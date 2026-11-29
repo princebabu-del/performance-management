@@ -1707,7 +1707,14 @@ function renderNav(){
  $("#pmNav").classList.toggle("on",S.view!=="users");$("#resNav").classList.toggle("on",S.view==="users");
 }
 function setRole(r){S.role=r;S.pmOpen=false;closeLayer();if(r!=="admin"&&S.newCo)init(false);nav(ROLE_HOME[r]);toast({admin:"Viewing as HR admin.",super:"Viewing as Dana Whitfield, superintendent over 4 crews.",foreman:"Viewing as Luis Delgado, foreman of Roofing Crew A.",worker:"Viewing as Miguel Torres on his phone."}[r])}
-render=function(){const R=S.role||"admin";if(!ROLE_OK[R].includes(S.view))S.view=ROLE_HOME[R];_render();document.body.classList.toggle("phonemode",S.view==="checkin")};
+/* Layers call render() as they load, before later layers have defined their helpers (e.g. layer 06's dashboard uses layer 12/17
+   helpers). A render that throws while scripts are still loading is skipped — otherwise the throw aborts the rest of that layer
+   file. Once every script has run (DOMContentLoaded), one full render paints the page with everything defined. */
+var PM_READY=false;
+render=function(){const R=S.role||"admin";if(!ROLE_OK[R].includes(S.view))S.view=ROLE_HOME[R];
+ try{_render()}catch(e){if(PM_READY)throw e;return}
+ document.body.classList.toggle("phonemode",S.view==="checkin")};
+document.addEventListener("DOMContentLoaded",()=>{PM_READY=true;render()});
 
 /* --- crew helpers --- */
 const lvl3=v=>M3.find(m=>m[0]===v);

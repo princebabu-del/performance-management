@@ -34,7 +34,7 @@
 .dropdown__secondary:empty{display:none}
 .select__option:disabled .dropdown__primary,.select__option:disabled .dropdown__secondary{color:#98A2B3}
 .dropdown__menu.dropdown__menu--two-line,.questionnaire-picker__menu{--dd-row:56px}
-.questionnaire-picker__menu .questionnaire-picker__meta{color:var(--text-tertiary,#667085);font-weight:500}
+.questionnaire-picker__menu .questionnaire-picker__meta{color:var(--text-tertiary,#667085);font-weight:400}   /* 14px regular (22-section-rows.css) */
 .questionnaire-picker__preview{font-weight:600}   /* links in the secondary line stay semibold */
 
 /* single-select: options now live in .dropdown__list (gap moves there) */

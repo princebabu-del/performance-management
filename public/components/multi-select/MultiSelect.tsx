@@ -100,8 +100,8 @@
  *   Overflow     —          —           Chips stay on one line; the ones that don't fit hide behind "+N".
  *                                       "+N" sits before the 40px right padding: the chevron stays visible
  *                                       (30px, 0 8px padding, 6px radius, #F2F4F7, 14/500 #344054)
- *   Open         #2970FF    —           Chevron flips up. No ring by click; + 4px ring rgba(41,112,255,.16) when opened
- *                                       from the keyboard (see FOCUS in ../input-field/InputField.tsx)
+ *   Open         #2970FF    —           Chevron flips up, + 4px ring rgba(41,112,255,.16), however it was opened
+ *                                       (see FOCUS in ../input-field/InputField.tsx)
  *   Focus (kbd)  —          —           2px #2970FF outline, 2px offset (on the chevron button)
  *   Error        #DC2626    —
  *   Disabled     #D0D5DD    #F9FAFB     not-allowed cursor, placeholder #98A2B3
@@ -633,6 +633,7 @@ export function MultiSelect<V extends string = string>({
     position: "relative", height: T.field.height, boxSizing: "border-box", overflow: "hidden",
     display: "flex", flexWrap: "nowrap", alignItems: "center", gap: T.field.gap, padding: T.field.padding,
     border: `1px solid ${invalid ? T.color.error : open ? T.color.blue : T.color.border}`, borderRadius: T.field.radius,
+    boxShadow: open ? `0 0 0 4px ${invalid ? "rgba(220,38,38,.16)" : "rgba(41,112,255,.16)"}` : undefined,   // ring whenever open
     background: disabled ? T.color.disabledBg : "#fff", cursor: disabled ? "not-allowed" : "pointer",
     fontFamily: T.font, fontSize: T.field.fontSize,
   };

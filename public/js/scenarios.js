@@ -15,6 +15,8 @@ const FLAGS=[["outlier","Outlier check","Review Details page › Outlier check t
 /* page versions (layers/34-listing-v2.js): V1 = current page, V2 = the redesign in progress. Kept across refreshes. */
 const VER_PAGES=[["cycles","Performance page"]];   // one switch: Overview, Review Cycles and Questionnaires together
 const VERS=[["v1","V1","Current page"],["v2","V2","Performance header tabs, status control + toolbar above the table"]];
+/* New Review Cycle page on V2 (layers/34-listing-v2.js): White (default) or Cards. Shown only while the Performance page is on V2 */
+const ED_VERS=[["white","White","White page, sections split by dividers"],["cards","Cards","Grey page, one card per section"]];
 const isMac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent);
 const KEY=(isMac?"⌘":"Ctrl")+" /";
 let open=false;
@@ -46,6 +48,7 @@ function draw(){
   <section><h3 id="scnS">State</h3><div role="radiogroup" aria-labelledby="scnS">${STATES.map(([n,l,s])=>opt(!!S.newCo===n,l,s,"state:"+n,n&&!adm)).join("")}</div>
    ${adm?"":`<p class="scn-note">The empty state is only available for Admin.</p>`}</section>
   ${VER_PAGES.map(([p,l])=>`<section><h3 id="scnV-${p}">${l}</h3><div role="radiogroup" aria-labelledby="scnV-${p}">${VERS.map(([v,vl,s])=>opt(PAGE_VER[p]===v,vl,s,`ver:${p}:${v}`)).join("")}</div></section>`).join("")}
+  ${PAGE_VER.cycles==="v2"?`<section><h3 id="scnE">New Review Cycle page</h3><div role="radiogroup" aria-labelledby="scnE">${ED_VERS.map(([v,vl,s])=>opt((PAGE_VER.editor||"white")===v,vl,s,`edver:${v}`)).join("")}</div></section>`:""}
   <section><h3 id="scnF">Features</h3><div role="group" aria-labelledby="scnF">${FLAGS.map(([k,l,s])=>chk(!!FEATURES[k],l,s,"flag:"+k)).join("")}</div></section>
  </div>
  <div class="scn-ft"><button type="button" class="btn scn-reset" data-act="reset">Reset demo</button></div>`;
@@ -65,6 +68,7 @@ panel.addEventListener("click",e=>{
  else if(a==="state"){const n=v==="true";if(n!==!!S.newCo){setMode(n);toast(n?"Showing the empty state.":"Showing the filled state.")}}
  else if(a==="flag"){FEATURES[v]=!FEATURES[v];render();toast(`${(FLAGS.find(f=>f[0]===v)||[,v])[1]} ${FEATURES[v]?"shown":"hidden"}.`)}
  else if(a==="ver"){if(v2!==PAGE_VER[v]){setPageVer(v2);toast(`${VER_PAGES.find(p=>p[0]===v)[1]}: ${v2.toUpperCase()}.`)}}
+ else if(a==="edver"){if(v!==(PAGE_VER.editor||"white")){setEditorVer(v);toast(`New Review Cycle page: ${ED_VERS.find(o=>o[0]===v)[1]}.`)}}
  else if(a==="reset")resetDemo();
  if(open)draw();
 });

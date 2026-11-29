@@ -49,9 +49,9 @@
  *   Empty        #FFFFFF     #D0D5DD   #98A2B3   Placeholder "e.g. <example>" (see PLACEHOLDER TEXT)
  *   Filled       #FFFFFF     #D0D5DD   #101828
  *   Hover        #FFFFFF     #98A2B3   —         Not applied while focused or disabled
- *   Focus        #FFFFFF     #2970FF   —         Clicked / tapped: border only. From the keyboard:
- *                                                + 0 0 0 4px rgba(41,112,255,.16) ring. No outline (see FOCUS)
- *   Error        #FFFFFF     #DC2626   —         Keyboard focus ring turns 0 0 0 4px rgba(220,38,38,.16).
+ *   Focus        #FFFFFF     #2970FF   —         + 0 0 0 4px rgba(41,112,255,.16) ring whenever active (click, tap,
+ *                                                typing, keyboard). No outline (see FOCUS)
+ *   Error        #FFFFFF     #DC2626   —         Focus ring turns 0 0 0 4px rgba(220,38,38,.16).
  *                                                aria-invalid="true", message in .field__error
  *   Disabled     #F9FAFB     #D0D5DD   #98A2B3   cursor not-allowed, no hover
  *   Read-only    #F9FAFB     #EAECF0   #344054   Selectable text, no focus ring
@@ -59,21 +59,17 @@
  * ─────────────────────────────────────────────────────────────────────────────
  * FOCUS (every field: input, textarea, select, multi-select, date range, stepper)
  * ─────────────────────────────────────────────────────────────────────────────
- *   How focus arrived    Border    Ring
- *   ───────────────────  ────────  ──────────────────────────────────────────────────────
- *   Click / tap / open   #2970FF   none
- *   Keyboard (Tab)       #2970FF   0 0 0 4px rgba(41,112,255,.16)
- *   Error, click / tap   #DC2626   none
- *   Error, keyboard      #DC2626   0 0 0 4px rgba(220,38,38,.16)
+ *   State                         Border    Ring
+ *   ────────────────────────────  ────────  ──────────────────────────────────────────────
+ *   Active (focused or open,      #2970FF   0 0 0 4px rgba(41,112,255,.16)
+ *   by click, tap or keyboard)
+ *   Active, error                 #DC2626   0 0 0 4px rgba(220,38,38,.16)
  *
- *   - The ring tells keyboard users where they are. Mouse and touch users already know, so
- *     they get the blue border only.
- *   - A clicked text input always matches :focus-visible, so CSS alone can't tell click from
- *     Tab. The prototype tracks it on the page: Tab adds `html.is-keyboard`, any pointer press
- *     removes it, and every ring rule needs that class.
+ *   - The ring shows for as long as the field is active, however focus arrived: clicked, tapped,
+ *     typed in, tabbed to, or open (select, multi-select, date range). It goes on blur / close.
  *   - Search bars are the exception: blue border only, never a ring (../search-bar).
- *   - Prototype: src/styles/22-section-rows.css ("Focus, every field"), the listener in
- *     public/js/layers/14-reviewee-reviewers.js. Older .inp / .finp fields: src/styles/01-base.css.
+ *   - Prototype (V2): src/styles/30-listing-v2.css ("every field … shows the 4px focus ring").
+ *     V1 still shows the ring from the keyboard only (22-section-rows.css, html.is-keyboard).
  *
  * ─────────────────────────────────────────────────────────────────────────────
  * PLACEHOLDER TEXT

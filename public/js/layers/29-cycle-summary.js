@@ -40,7 +40,7 @@ function fcSumLines(w){const x=rxInit(w),L=[],t=w.ctype||"General Review",s=toIS
  return L}
 function fcSumDraw(){if(S.view!=="wizard")return;const body=document.querySelector(".editor__body"),w=W();if(!body||!w)return;
  let el=body.querySelector(":scope>.summary");   // redraw the one card in place
- if(!el){el=document.createElement("aside");el.className="summary";el.setAttribute("aria-label","Cycle Summary");body.appendChild(el)}
+ if(!el){el=document.createElement("div");el.className="summary";el.setAttribute("role","complementary");el.setAttribute("aria-label","Cycle Summary");body.appendChild(el)}
  el.innerHTML=`<div class="summary__header"><h2>Cycle Summary</h2></div>
   <ul class="summary__body">${fcSumLines(w).map(l=>`<li><img src="/assets/check-green-16.svg" width="16" height="16" alt="">${`<span>${l}</span>`}</li>`).join("")}</ul>`}
 const _renderSum=render;render=function(...a){const r=_renderSum(...a);fcSumDraw();return r};

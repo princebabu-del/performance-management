@@ -12,6 +12,10 @@ function setPageVer(v){PAGE_VER.cycles=PAGE_VER.templates=v;try{localStorage.set
 const perfAdmin=()=>(S.role||"admin")==="admin";
 /* Performance page on V2 (HR admin): the Overview gets the V2 header and the top bar lists Performance under HR */
 const perfV2=()=>perfAdmin()&&PAGE_VER.cycles==="v2";
+/* New Review Cycle page on V2 (Scenarios › New Review Cycle page): "white" (default) = white page, sections split by dividers;
+   "cards" = the grey canvas with one card per section. Styles: src/styles/30-listing-v2.css (body.editor-white) */
+function editorWhite(){return perfV2()&&PAGE_VER.editor!=="cards"}
+function setEditorVer(v){PAGE_VER.editor=v;try{localStorage.setItem("pmPageVer",JSON.stringify(PAGE_VER))}catch(e){}render()}
 const listpageV2=()=>perfAdmin()&&["cycles","templates"].includes(S.view)&&PAGE_VER[S.view]==="v2";
 
 /* ---------- Header: "Performance" + page tabs ---------- */
@@ -103,8 +107,11 @@ render=function(...a){
     checkbox column for the pinned name column). Set after, the first render from another page measured V1's 68px
     checkbox column, so the pinned name column sat 16px too far right and left a gap. */
  document.body.classList.toggle("listpage-v2",listpageV2());
+ document.body.classList.toggle("perf-v2",perfV2());   // any V2 Performance screen (editor, listings, details): V2-only shared styles hang off this
  _renderListpageV2(...a);
+ document.body.classList.toggle("perf-v2",perfV2());
  document.body.classList.toggle("listpage-v2",listpageV2());
+ document.body.classList.toggle("editor-white",S.view==="wizard"&&editorWhite());   // New Review Cycle V2: White (default) vs Cards
  const home=S.view==="home"&&perfAdmin()&&perfV2();document.body.classList.toggle("perf-head",home);
  /* Overview on V2: same header as the other tabs — title + tabs only (no New Review Cycle split button) */
  if(home){const h=document.querySelector("#main>.pagehead");if(h){const k=h.querySelector(".ph>.kebab");if(k)k.remove();

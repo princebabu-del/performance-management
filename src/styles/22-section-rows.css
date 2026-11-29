@@ -159,8 +159,8 @@ html.is-keyboard .input.bad:is(:focus,:focus-visible,.open){border-color:#DC2626
 .questionnaire-picker__menu .questionnaire-picker__name-button,.questionnaire-picker__menu .questionnaire-picker__name-button.on{display:block;width:100%;min-width:0;padding:0;border-radius:0;background:none;text-align:left}
 .questionnaire-picker__menu .questionnaire-picker__name-button:focus-visible{outline:none}
 .questionnaire-picker__menu .questionnaire-picker__name,.questionnaire-picker__menu .questionnaire-picker__name-button.on .questionnaire-picker__name{display:block;font-size:14px;font-weight:500;line-height:20px;color:#101828;overflow-wrap:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.questionnaire-picker__menu .questionnaire-picker__meta{font-size:12px;font-weight:500;line-height:18px;color:var(--text-tertiary);white-space:nowrap}
-.questionnaire-picker__preview{border:0;background:none;padding:0;margin:0;font-family:var(--f);font-size:12px;font-weight:600;line-height:18px;color:var(--fc-blue);cursor:pointer}
+.questionnaire-picker__menu .questionnaire-picker__meta{font-size:14px;font-weight:400;line-height:20px;color:var(--text-tertiary);white-space:nowrap}
+.questionnaire-picker__preview{border:0;background:none;padding:0;margin:0;font-family:var(--f);font-size:14px;font-weight:600;line-height:20px;color:var(--text-secondary);cursor:pointer}
 .questionnaire-picker__preview:hover{text-decoration:underline}
 .questionnaire-picker__preview:focus-visible{outline:2px solid var(--fc-blue);outline-offset:1px;border-radius:2px}
 .questionnaire-picker__menu .questionnaire-picker__check{margin-left:12px}

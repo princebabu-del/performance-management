@@ -44,7 +44,7 @@ function myTasksSeed(){
 const _initMT=init;init=function(...a){_initMT(...a);myTasksSeed()};
 myTasksSeed();
 /* phase end date of a cycle as MM/DD/YYYY ("Share results" → 10/24/2026) */
-const phaseEnd=(cid,re)=>{const c=C(cid),ph=c&&(c.phases||[]).find(x=>re.test(x.n));return ph?cdMDY(ph.e,c):""};
+const phaseEnd=(cid,re)=>{const c=C(cid),ph=c&&(c.phases||[]).find(x=>re.test(x.n));return ph?(typeof cdMDY==="function"?cdMDY(ph.e,c):ph.e):""};   // cdMDY lives in layer 17; earlier layers render at load, before it exists
 /* Needs attention for the HR admin: [severity, heading, subtext, button, action], red → amber */
 attention=function(){
  if(S.newCo)return[];const P=D.packets,it=[];
@@ -79,8 +79,9 @@ V.home=()=>{
  const myCard=`<div class="card"><div class="hd"><div class="row" style="gap:8px;flex-wrap:nowrap"><h3>My Tasks</h3><span class="cntpill ${nTask?"r":"g"}">${nTask}</span></div></div>
   ${nTask?grp("Needs attention",attItems)+grp("Reviews to give",revItems):emptyState("You're all caught up","Reviews you owe and issues that need you will show up here.")}</div>`;
  /* Cycle row: type tile · name · type • period • reviewee role · progress (or acknowledged %) · chevron */
- const cycMeta=c=>{const rr=clReviewee(c);return [clType(c),clPeriod(c)!=="—"?clPeriod(c):/^Rolling/i.test(c.period||"")?"Rolling":"",rr!=="—"?rr:""].filter(x=>x&&x!=="—").map(esc).join(SEP)};
- const cycRow=(c,right)=>`<button type="button" class="hrow" onclick="nav('cycle',{cid:'${c.id}',tab:'overview'})">${cdTypeTile(c).replace('class="cd-tile ','class="cd-tile sm ')}<div class="grow"><div class="hrow-t">${esc(c.name)}${c.status==="Paused"?' <span class="pill a">Paused</span>':""}</div><div class="dim sm hrow-m">${cycMeta(c)}</div></div><div class="hrow-r">${right}${CHEV}</div></button>`;
+ const cycMeta=c=>{if(typeof clReviewee!=="function")return esc(c.period||"");   // layer 12 helpers aren't loaded yet during the load-time renders
+ const rr=clReviewee(c);return [clType(c),clPeriod(c)!=="—"?clPeriod(c):/^Rolling/i.test(c.period||"")?"Rolling":"",rr!=="—"?rr:""].filter(x=>x&&x!=="—").map(esc).join(SEP)};
+ const cycRow=(c,right)=>`<button type="button" class="hrow" onclick="nav('cycle',{cid:'${c.id}',tab:'overview'})">${(typeof cdTypeTile==="function"?cdTypeTile(c):"").replace('class="cd-tile ','class="cd-tile sm ')}<div class="grow"><div class="hrow-t">${esc(c.name)}${c.status==="Paused"?' <span class="pill a">Paused</span>':""}</div><div class="dim sm hrow-m">${cycMeta(c)}</div></div><div class="hrow-r">${right}${CHEV}</div></button>`;
  const bar=(v,l)=>`<div class="row" style="flex-wrap:nowrap;gap:8px" title="${l}"><div class="bar b" style="width:64px"><span style="width:${v}%"></span></div><span class="sm tab-num">${v}%</span></div>`;
  const liveTbl=live.length?`<div class="hlist">${live.map(c=>{const cur=cycDue(c);return cycRow(c,bar(cur?pct(cur.d,cur.t):0,"Current stage progress"))}).join("")}</div>`
   :emptyState("No active cycles","Launch a review cycle to start collecting reviews from your crews and office.",`<button type="button" class="btn s" onclick="startCycle()">${ic("plus")} New Review Cycle</button>`);

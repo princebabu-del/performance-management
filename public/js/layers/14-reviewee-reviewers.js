@@ -144,7 +144,7 @@ function rxTplField(x,k){const r=rxRow(x,k),id=`tpl:${k}`,open=RXP.id===id,t=r.t
    <div class="dropdown__search"><input class="dropdown__search-input" type="search" placeholder="Search questionnaires" aria-label="Search questionnaires" autocomplete="off" oninput="rxTplFilter(this)"></div>${rxKeys(x).length>1?`<label class="dropdown__option questionnaire-picker__apply-all"><input class="checkbox sm" type="checkbox" ${RXP.tplAll?"checked":""} onchange="rxTplAll('${k}',this.checked)"><span>Apply to all reviewers</span></label>`:""}
    <div class="dropdown__list">${rxTpls().map(o=>{const on=o.id===r.tpl;return `<div class="questionnaire-picker__option ${on?"on":""}" data-n="${esc(o.name.toLowerCase())}" onclick="rxTplPick('${k}','${o.id}')">
     <div class="questionnaire-picker__text"><button type="button" class="questionnaire-picker__name-button ${on?"on":""}" ${on?'aria-current="true"':""} title="${esc(o.name)}"><span class="questionnaire-picker__name">${esc(o.name)}</span></button>
-     <span class="questionnaire-picker__meta">${esc(o.type)} · ${o.q} questions · <button type="button" class="questionnaire-picker__preview" aria-label="Preview ${esc(o.name)}" onclick="event.stopPropagation();rxPrev('${o.id}')">Preview</button></span></div>
+     <span class="questionnaire-picker__meta">${o.q} questions · <button type="button" class="questionnaire-picker__preview" aria-label="Preview ${esc(o.name)}" onclick="event.stopPropagation();rxPrev('${o.id}')">Preview</button></span></div>
     ${on?`<img class="select__check questionnaire-picker__check" src="/assets/check-blue-16.svg" width="16" height="16" alt="">`:""}</div>`}).join("")}
     <div class="dropdown__empty" hidden>No questionnaires match your search</div></div>
    <div class="questionnaire-picker__footer"><button type="button" class="lb-btn lb-btn--tertiary lb-btn--sm" onclick="rxAddTpl('${k}')"><span class="lb-btn__icon lb-btn__icon--plus" aria-hidden="true"></span><span class="lb-btn__label">Add Questionnaire</span></button></div></div>`:""}
@@ -573,3 +573,15 @@ render();
 const _renderRxScroll=render;render=function(...a){const sc=S.view==="wizard"&&document.querySelector(".editor__main .reviewer-table__scroll"),left=sc?sc.scrollLeft:0;
  _renderRxScroll(...a);if(!left||S.view!=="wizard")return;const n=document.querySelector(".editor__main .reviewer-table__scroll");if(!n)return;
  n.scrollLeft=left;n.classList.toggle("is-scrolled",n.scrollLeft>0);if(RXP.id)rxPlacePops()};
+/* V2: when a section appears (Evaluation & Scoring + Review Guidance once a reviewee role is picked), its left-nav item fades + slides in, then
+   gets a light blue background for 300ms that fades (.is-new, 650ms in all; background from 150ms). A re-render mid-way resumes it (negative delay) instead of restarting.
+   The first draw of the editor doesn't animate anything. */
+var fcSeenSecs=null,fcNewUntil={};
+const _renderFcNewSec=render;render=function(...a){_renderFcNewSec(...a);
+ if(S.view!=="wizard"||!rxV2()){fcSeenSecs=null;fcNewUntil={};return}
+ const now=Date.now(),ids=[...document.querySelectorAll(".editor__main>.section[id]")].map(s=>s.id);
+ if(fcSeenSecs)ids.filter(i=>!fcSeenSecs.includes(i)).forEach(i=>{fcNewUntil[i]=now+650});
+ const items=document.querySelectorAll(".editor__nav .editor__nav-item");
+ ids.forEach(i=>{if(fcNewUntil[i]>now){const b=items[FC_SEC_IDS.indexOf(i)];
+  if(b){b.classList.add("is-new");b.style.animationDelay=`-${650-(fcNewUntil[i]-now)}ms`}}});
+ fcSeenSecs=ids};

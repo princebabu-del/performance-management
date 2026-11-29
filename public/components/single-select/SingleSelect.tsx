@@ -85,8 +85,8 @@
  *   ───────────  ─────────  ────────  ──────────────────────────────────────────
  *   Empty        #D0D5DD    #98A2B3   Placeholder "Select" (always just "Select")
  *   Filled       #D0D5DD    #101828   Inter 16/400
- *   Open         #2970FF    —         Chevron flips up. No ring by click; + 4px ring when opened from the keyboard
- *   Focus (kbd)  #2970FF    —         + 4px ring rgba(41,112,255,.16). Clicked: border only
+ *   Open         #2970FF    —         Chevron flips up, + 4px ring rgba(41,112,255,.16), however it was opened
+ *   Focus        #2970FF    —         + 4px ring rgba(41,112,255,.16), by click, tap or keyboard
  *                                     (see FOCUS in ../input-field/InputField.tsx)
  *   Error        #DC2626    —         Message under the field, not part of this component
  *   Clearable    —          —         16px solid x-circle at right 40px, shown on hover / focus-within.
@@ -583,7 +583,7 @@ export function SingleSelect<V extends string = string>({
     padding: `0 ${showClear ? T.field.clearPaddingRight : T.field.paddingRight}px 0 ${T.field.paddingLeft}px`,
     border: `1px solid ${invalid ? T.color.error : open || fieldFocus ? T.color.blue : T.color.border}`,
     borderRadius: T.field.radius, background: "#fff",
-    boxShadow: fieldFocus && !open ? `0 0 0 4px ${T.color.focusRing}` : undefined,
+    boxShadow: fieldFocus || open ? `0 0 0 4px ${invalid ? "rgba(220,38,38,.16)" : T.color.focusRing}` : undefined,   // ring whenever active
     outline: "none", cursor: disabled ? "not-allowed" : "pointer", opacity: disabled ? 0.6 : 1,
     fontFamily: T.font, fontSize: T.field.fontSize, fontWeight: T.field.fontWeight, textAlign: "left",
     color: current ? T.color.text : T.color.placeholder,
@@ -617,7 +617,7 @@ export function SingleSelect<V extends string = string>({
         aria-labelledby={`${qId} ${vId}`}
         aria-invalid={invalid || undefined}
         onClick={toggle}
-        onFocus={(e) => setFieldFocus(e.currentTarget.matches(":focus-visible"))}
+        onFocus={() => setFieldFocus(true)}
         onBlur={() => setFieldFocus(false)}
         style={fieldStyle}
       >

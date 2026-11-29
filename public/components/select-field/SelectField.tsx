@@ -50,9 +50,9 @@
  *   Empty        #FFFFFF     #D0D5DD   #98A2B3   Placeholder "Select" (always just "Select", see PLACEHOLDER)
  *   Filled       #FFFFFF     #D0D5DD   #101828
  *   Hover        #FFFFFF     #98A2B3   —
- *   Open         #FFFFFF     #2970FF   —         aria-expanded="true", chevron flips up (chevron-up.svg). No ring when
- *                                                opened by click; + 4px ring when opened from the keyboard
- *   Focus        #FFFFFF     #2970FF   —         Click: border only. Keyboard: + 0 0 0 4px rgba(41,112,255,.16)
+ *   Open         #FFFFFF     #2970FF   —         aria-expanded="true", chevron flips up (chevron-up.svg), + 4px ring
+ *                                                0 0 0 4px rgba(41,112,255,.16), however it was opened
+ *   Focus        #FFFFFF     #2970FF   —         + 0 0 0 4px rgba(41,112,255,.16), by click, tap or keyboard
  *                                                (see FOCUS in ../input-field/InputField.tsx)
  *   Error        #FFFFFF     #DC2626   —         aria-invalid="true", message in .field__error
  *   Disabled     #F9FAFB     #D0D5DD   #98A2B3   chevron #D0D5DD, not-allowed, no clear button

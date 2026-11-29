@@ -100,6 +100,12 @@ body.focusmode .main{padding:0;background:#F2F4F7;min-height:100vh}
 /* Overview › section Edit: brief blue highlight on the section scrolled to */
 .section{transition:border-color .2s ease-out,box-shadow .2s ease-out}
 .section.is-flash{border-color:#2970FF;box-shadow:0 0 0 3px rgba(41,112,255,.16)}
-@media (prefers-reduced-motion:reduce){.section{transition:none}}
+/* V2: a left-nav item for a section that just appeared (layer 14), 650ms in all:
+   0–300ms fades + slides in from 4px above; a light blue (#EFF4FF) background comes in at 150ms,
+   holds to 450ms and fades out 450–650ms. The delay lives inside the highlight keyframes so one animation-delay resumes both. */
+@keyframes navItemIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes navItemHighlight{0%,23%{background-color:rgba(239,244,255,0)}23.1%,69.2%{background-color:#EFF4FF}100%{background-color:rgba(239,244,255,0)}}
+.editor__nav-item.is-new{animation:navItemIn .3s ease-out both,navItemHighlight .65s linear both}
+@media (prefers-reduced-motion:reduce){.section{transition:none}.editor__nav-item.is-new{animation:none}}
 /* Cycle period with a value: the clear × (right 40px, see .clearable__button) sits just before the calendar icon; the dates keep clear of it */
 .date-range.clearable.has .input--date-range span{padding-right:32px}

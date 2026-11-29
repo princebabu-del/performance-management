@@ -170,3 +170,35 @@ body.listpage-v2 .cyctbl .cl-sub{display:block;margin-top:2px;font-size:12px;fon
    (the selector matches the listing / Review Details header rules' weight — .card .tbl th — so it wins by coming later) */
 :is(body.listpage-v2,body.cd-v2,body.perf-head) :is(.card,.cd-card,div) :is(.tbl,.cd-tbl,table) th,
 :is(body.listpage-v2,body.cd-v2,body.perf-head) :is(.card,.cd-card,div) :is(.tbl,.cd-tbl,table) th :is(.ls-sort,.th-sort,button){font-weight:600}
+/* V2: descriptions under setting labels (left column) and the second line in select dropdown options: 14px regular, tertiary */
+body.perf-v2 .setting-desc,body.perf-v2 .dropdown__secondary{font-size:14px;font-weight:400;line-height:20px;color:var(--text-tertiary)}
+/* V2: every field (text, textarea, number / stepper, select, multi-select, date range, weightage %) shows the 4px focus ring
+   whenever it's active — clicked, tapped, typed in or open — not only from the keyboard. Red ring in error.
+   Search bars keep the blue border only (SearchBar spec). Selectors outrank the "border only" rules in 22-section-rows.css. */
+body.perf-v2 .editor__main :is(input.input,textarea.input):focus,body.perf-v2 .editor__main button.input:focus,
+body.perf-v2 .editor__main .input.open,body.perf-v2 .editor__main .input--date-range[aria-expanded="true"],body.perf-v2 .editor__main .percent-input:focus-within,
+body.perf-v2 :is(input.input,textarea.input,.inp,.finp):focus,body.perf-v2 button.input:focus,body.perf-v2 .input.open,body.perf-v2 .select__trigger.open,
+body.perf-v2 .percent-input:focus-within{border-color:#2970FF;box-shadow:0 0 0 4px rgba(41,112,255,.16)}
+body.perf-v2 .editor__main .input.bad:is(:focus,:focus-visible,.open),body.perf-v2 .input.bad:is(:focus,:focus-visible,.open){border-color:#DC2626;box-shadow:0 0 0 4px rgba(220,38,38,.16)}
+
+/* New Review Cycle page, V2 "White" (the default; Scenarios › New Review Cycle page › Cards keeps the grey canvas with cards).
+   body.editor-white is set in public/js/layers/34-listing-v2.js. Only White changes live here.
+   White page, no cards: sections sit straight on the page, split by a 1px #EAECF0 divider with 40px above and below.
+   Grid: nav | sections | summary, 40px apart; 24px top/bottom padding on the body; the sections column adds 8px above and 24px below. */
+body.focusmode.editor-white,body.focusmode.editor-white .main{background:#fff}
+
+body.editor-white .editor__body{column-gap:40px;padding-top:24px;padding-bottom:24px}
+
+/* sections: no card */
+body.editor-white .editor__main{gap:40px;padding:8px 0 24px}
+body.editor-white .editor__main>.section{background:none;border:0;border-radius:0;padding:0;box-shadow:none}
+body.editor-white .editor__main>.section+.section{border-top:1px solid #EAECF0;padding-top:40px}
+
+/* section nav: current item on light grey (the Cards page colour), hover a step lighter */
+body.editor-white .editor__nav-item:hover{background:#F9FAFB}
+body.editor-white .editor__nav-item.on{background:#F2F4F7}
+/* items: 8px top/bottom, 12px sides; 20px text line → 36px tall */
+body.editor-white .editor__nav-item{padding:8px 12px}
+body.editor-white .editor__nav-label{line-height:20px}
+/* setting titles (the question column) in secondary text */
+body.editor-white .setting-title{color:var(--text-secondary)}

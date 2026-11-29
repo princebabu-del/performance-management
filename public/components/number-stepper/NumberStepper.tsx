@@ -45,15 +45,14 @@
  *   Field: same as InputField (#D0D5DD border, #98A2B3 hover, #DC2626 error, #F9FAFB / #98A2B3
  *   disabled), except focus:
  *
- *   Focus source         Border    Ring
+ *   State                Border    Ring
  *   ───────────────────  ────────  ──────────────────────────────────────────────────────
- *   Click / tap          #2970FF   none
- *   Keyboard (Tab)       #2970FF   0 0 0 4px rgba(41,112,255,.16)
- *   Error, click / tap   #DC2626   none
- *   Error, keyboard      #DC2626   0 0 0 4px rgba(220,38,38,.16)
+ *   Active (any focus)   #2970FF   0 0 0 4px rgba(41,112,255,.16)
+ *   Active, error        #DC2626   0 0 0 4px rgba(220,38,38,.16)
  *
- *   Same rule as every field (FOCUS in ../input-field/InputField.tsx). Clicking a stepper
- *   button keeps focus in the input without adding the ring. Applies to every stepper:
+ *   Same rule as every field (FOCUS in ../input-field/InputField.tsx): the ring shows while the
+ *   input is focused, by click, tap or keyboard. Clicking a stepper button keeps focus (and the
+ *   ring) in the input. Applies to every stepper:
  *   .number-stepper and the weightage .percent-input.
  *
  *   Buttons

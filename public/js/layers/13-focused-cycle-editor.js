@@ -86,7 +86,7 @@ function fcDetails(w){
  const s=toISO(w.start),e=toISO(w.end);
  return `<section class="section"><h2 class="section-hd">Cycle Details</h2><div class="setting-list">
   <div class="setting">${fcQ("Cycle name"+FC_REQ,{for:"wName"})}
-   <input class="input ${fcErr(w,"name")?"bad":""}" id="wName" aria-required="true" maxlength="100" placeholder="e.g. Q4 2026 performance review" value="${esc(w.name)}" oninput="fcName(this)" autocomplete="off">${fcMsg(w,"name")}</div>
+   <input class="input ${fcErr(w,"name")?"bad":""}" id="wName" aria-required="true" maxlength="100" placeholder="Enter cycle name" value="${esc(w.name)}" oninput="fcName(this)" autocomplete="off">${fcMsg(w,"name")}</div>
   <div class="setting">${fcQ("Review type"+FC_REQ,{id:"fcTypeSelQ"})}
    ${fcSel({id:"fcTypeSel",value:w.ctype,options:FC_TYPES.map(o=>({v:o,t:o})),ph:"Select",pick:"fcTypePick"})}</div>
   ${w.ctype==="New Hire Review"?fcProbation(w):""}
