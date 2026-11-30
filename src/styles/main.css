@@ -34,3 +34,4 @@
 @import "./30-listing-v2.css"; /* Review Cycles + Questionnaires V2 (Scenarios › page versions), scoped to body.listpage-v2 */
 @import "./31-success-dialog.css"; /* Success dialog after Create Cycle (Figma LMS 1:20615) */
 @import "./32-review-write-editor.css"; /* V2 admin review form: Review Form editor layout (36-review-write-editor.js) */
+@import "./33-cycle-form-preview.css"; /* V2 New Review Cycle › Preview: the Review Form editor preview, full screen (37-cycle-form-preview.js) */

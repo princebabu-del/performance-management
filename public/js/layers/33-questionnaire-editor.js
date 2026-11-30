@@ -502,13 +502,8 @@ function qeWebPreview(t){const es=S.bld.lang==="ES",L=es?"ES":"EN";
  const tpl={sections:t.sections.map(s=>({...s,nes:s.es||s.nes}))};
  const name=es?(t.nameEs||qeNameOr(t)):qeNameOr(t),desc=(es?(t.descEs||t.desc||""):(t.desc||"")).trim();
  let form="";
- if(tpl.sections.length){let i=0;const rw=typeof rwSections==="function";   // module header row: name + "n questions"
-  const ans=S.bld.pvAns||(S.bld.pvAns={});
-  form=qePhApply(formBody(tpl,ans,{L,e:EN("Miguel Torres"),preview:true}),t,es);
-  if(rw)form=rwSections(form,tpl);
-  /* module count = answered / total ("0/2 questions"), kept live by qePvInput */
-  let ci=0;form=form.replace(/<span class="wsec__count">(\d+) questions?<\/span>/g,(m,n)=>{const si=ci++;return `<span class="wsec__count" data-si="${si}">${qePvCountText(si,+n,es)}</span>`});
-  form=form.replace(rw?/<span class="wsec__count"[^>]*>[^<]*<\/span><\/div>/g:/<\/h3>/g,m=>m+qeSecDescPreview(t.sections[i++]||{},S.bld.lang).replace("question-section__description","wsec__description"))}
+ /* the review-taking screen's renderer (rwForm, 36-review-write-editor.js): same modules, cards, answer boxes and "answered/total questions" counts */
+ if(tpl.sections.length)form=rwForm(tpl,S.bld.pvAns||(S.bld.pvAns={}),{e:EN("Miguel Torres"),ro:false,err:new Set(),L,desc:si=>{const s=t.sections[si]||{};return ((es?(s.descEs||s.desc):s.desc)||"").trim()}});
  return `<article class="questionnaire-sheet review-sheet review-sheet--preview" aria-label="Web preview">
   <header class="questionnaire-sheet__header"><h2 class="questionnaire-sheet__title">${esc(name)}</h2>${desc?`<p class="questionnaire-sheet__description">${esc(desc)}</p>`:""}</header>
   ${form?`<form class="review-sheet__form" id="qePvForm" onsubmit="return false" oninput="qePvInput()" onchange="qePvChange()">${form}</form>`:`<p class="review-sheet__empty">${es?"Este formulario aún no tiene preguntas.":"This form doesn't have any questions yet."}</p>`}
@@ -518,8 +513,7 @@ function qePvDone(si){const a=S.bld.pvAns||{},s=bT().sections[si];if(!s)return 0
  return s.qs.filter((q,qi)=>{const v=a[si+"_"+qi];return v!==undefined&&v!==""&&v!==false&&!(Array.isArray(v)&&!v.length)}).length}
 function qePvCountText(si,n,es){return `${qePvDone(si)}/${n} ${es?"pregunta":"question"}${n===1?"":"s"}`}
 function qePvRead(){const f=document.getElementById("qePvForm");if(!f)return false;const t=bT();readForm(f,{sections:t.sections},S.bld.pvAns=S.bld.pvAns||{});return true}
-function qePvInput(){if(!qePvRead())return;const es=S.bld.lang==="ES";
- document.querySelectorAll("#qePvForm .wsec__count[data-si]").forEach(el=>{const si=+el.dataset.si,s=bT().sections[si];if(s)el.textContent=qePvCountText(si,s.qs.length,es)})}
+function qePvInput(){if(!qePvRead())return;rwCounts(document.getElementById("qePvForm"),bT(),S.bld.pvAns,S.bld.lang==="ES"?"ES":"EN")}
 /* choices can open the "Why this rating?" box, so redraw (keeping the scroll) */
 function qePvChange(){if(!qePvRead())return;const y=window.scrollY;render();window.scrollTo(0,y)}
 function qePhone(t){const es=S.bld.lang==="ES",L=es?"ES":"EN";
@@ -633,8 +627,12 @@ const _openBuilderQe=openBuilder;openBuilder=function(...a){_openBuilderQe(...a)
  /* V2: a new blank questionnaire opens with an empty name field (title shows "New Review Form" until one is typed) */
  const t=bT();if(qeV2()&&t&&t.isNew&&!a[0]&&!a[1]&&t.name==="Untitled questionnaire"){t.name="";t.sections=[]}   /* …and an empty sheet: no modules or questions until Add Module */
  S.bld.sel=null;S.bld.add=null;S.bld.panel=true;S.bld.setLang="EN";S.bld.preview=false;render();
- /* V2: the page opens with the cursor in the form name on the sheet, at the end of any existing name */
- if(qeV2()){const el=document.getElementById("qeSheetTitle");if(el){el.focus({preventScroll:true});el.setSelectionRange(el.value.length,el.value.length)}}}};
+ /* V2: the page opens with the cursor in the form name on the sheet, at the end of any existing name.
+    Done after the opening click (or closing modal) has finished and any follow-up render has run, so nothing takes the focus back */
+ if(qeV2())qeFocusName()}};
+function qeFocusName(tries=6){setTimeout(()=>{if(S.view!=="builder"||!S.bld||S.bld.preview)return;const el=document.getElementById("qeSheetTitle");
+ if(el&&document.activeElement!==el){el.focus({preventScroll:true});const n=el.value.length;try{el.setSelectionRange(n,n)}catch(e){}}
+ if(tries>1&&document.activeElement!==document.getElementById("qeSheetTitle"))qeFocusName(tries-1)},tries===6?0:50)}
 document.addEventListener("dragstart",e=>{const c=S.view==="builder"&&e.target.closest&&e.target.closest(".question-card[data-si]");if(!c||!c.draggable)return;
  QE_DRAG={si:+c.dataset.si,qi:+c.dataset.qi};c.classList.add("is-dragging");e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain","")});
 document.addEventListener("dragover",e=>{if(!QE_DRAG)return;const d=qeDropAt(e);if(!d)return;e.preventDefault();e.dataTransfer.dropEffect="move";

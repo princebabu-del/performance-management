@@ -6,40 +6,125 @@
 .review-pager{display:flex;align-items:center;gap:8px}
 .review-pager__label{margin-right:4px;font-size:14px;font-weight:500;color:var(--text-tertiary);font-variant-numeric:tabular-nums;white-space:nowrap}
 
-/* sheet header: review type 32/600, cycle · due 16/400 secondary, progress 14/500 tertiary */
-.review-sheet__progress{margin:0;font-size:14px;font-weight:500;line-height:1.4;color:var(--text-tertiary);font-variant-numeric:tabular-nums}
+/* top bar heading: reviewee name (20/600) + badge, then review cycle · due (14/400 secondary #344054, one line, ellipsis).
+   The sheet itself only shows the review form's name and description. */
+.review-heading{display:flex;flex-direction:column;gap:2px;min-width:0}
+.review-heading__meta{margin:0;font-size:14px;font-weight:400;line-height:1.4;color:var(--text-secondary);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:700px){.review-heading__meta{white-space:normal}}
 .review-sheet .lb-banner .lb-banner__action{margin-left:auto}
 
-/* modules 40px apart, questions as cards 12px apart */
+/* modules and question cards: the Review Form editor's V2 Preview (.question-section / .question-card--v2 --static, 29-questionnaire-editor.css) */
 .review-sheet__form{display:flex;flex-direction:column;gap:40px}
-.review-sheet .wsec{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;border:0}
-.review-sheet .wsec__header{display:flex;align-items:center;gap:12px;margin-bottom:4px}
-.review-sheet .wsec__title{flex:1;min-width:0;margin:0;padding:0;font-size:20px;font-weight:600;line-height:1.2;color:var(--text-primary)}
-.review-sheet .wsec__count{flex:none;font-size:14px;font-weight:500;color:var(--text-tertiary);white-space:nowrap}
-
-/* question card (.question-card spec): 16px in, #EAECF0 1px, 12px corners; number badge 28px #F2F4F7, question 16/500; answer area 40px in */
-.review-sheet .wq{display:flex;flex-direction:column;gap:8px;margin:0;padding:16px;border:1px solid #EAECF0;border-radius:12px;background:#fff}
-.review-sheet .wq>:not(.lbl){margin-left:40px}
-/* label text runs inline (keeps "*" and tags next to the words); the number badge sits in the 40px gutter */
-.review-sheet .wq .lbl{display:block;position:relative;min-height:28px;box-sizing:border-box;padding:3px 0 0 40px;font-size:16px;font-weight:500;line-height:1.4;letter-spacing:-.32px;color:var(--text-primary);overflow-wrap:anywhere}
-.review-sheet .wq .qn{position:absolute;left:0;top:0;display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 6px;box-sizing:border-box;border-radius:8px;background:#F2F4F7;
-  font-size:14px;font-weight:600;line-height:1;color:var(--text-secondary)}
-.review-sheet .wq .lbl .req{margin-left:2px}
-.review-sheet .wq .hlp{margin-top:-4px;font-size:14px;font-weight:400;line-height:1.4;color:var(--text-tertiary)}
-/* needs attention: red stroke + light red fill (Error 300 / 25) */
-.review-sheet .wq.qerr{margin:0;padding:16px;border-color:#FDA29B;background:#FFFBFA}
-/* credentials acknowledgement: a card without a number */
-.review-sheet .wq.review-sheet__ack>*{margin-left:0}
+/* the V2 sheet has no padding of its own (its header and modules pad themselves, 29-questionnaire-editor.css);
+   the modules sit inside the form here, so the form carries the same 40px (24px × 16px on phones) */
+.perf-v2 .questionnaire-sheet>.review-sheet__form{padding:40px;box-sizing:border-box}
+@media (max-width:700px){.perf-v2 .questionnaire-sheet>.review-sheet__form{padding:24px 16px;gap:32px}}
+/* answer boxes are answerable here: whole box is the hit area, the radio / checkbox itself is hidden; full opacity, hover darkens the stroke,
+   the picked box is Blue (stroke #2970FF, fill #F5F8FF, text #004EEB), keyboard focus adds a 4px ring */
+.review-sheet .answer-box--choice{position:relative;opacity:1;cursor:pointer;transition:border-color .12s,background-color .12s}
+.review-sheet .answer-box--choice:hover{border-color:#98A2B3}
+.review-sheet .answer-box__control{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:inherit}
+.review-sheet .answer-box--choice:has(.answer-box__control:checked){border-color:#2970FF;background:#F5F8FF;color:#004EEB}
+.review-sheet .answer-box--choice:has(.answer-box__control:focus-visible){box-shadow:0 0 0 4px rgba(41,112,255,.16)}
+.review-sheet .answer-box--choice:focus-within{border-color:#D0D5DD}
+.review-sheet .answer-box--choice:has(.answer-box__control:checked):focus-within{border-color:#2970FF}
+.review-sheet .answer-box--choice .answer-box__label{white-space:normal;overflow-wrap:anywhere}
+/* read-only (locked review): no pointer, no hover; unpicked boxes fade */
+.review-sheet .answer-box--choice:has(.answer-box__control:disabled){cursor:default}
+.review-sheet .answer-box--choice:has(.answer-box__control:disabled):hover{border-color:#D0D5DD}
+.review-sheet .answer-box--choice:has(.answer-box__control:disabled:not(:checked)){opacity:.6}
+/* typed answers (text, paragraph, number, date, signature, file), checkbox and "Why this rating?": 8px in like the boxes */
+.review-sheet .answer-field{display:flex;flex-direction:column;gap:8px;padding-left:8px}
+.review-sheet .answer-field--short .finp{max-width:320px}
+.review-sheet .answer-field .input--textarea{height:96px;min-height:72px;font-size:16px;font-weight:400}
+.review-sheet .answer-field .field__label{font-size:14px;font-weight:600;color:var(--text-primary)}
+.review-sheet .answer-field .required-mark,.review-sheet .field__label .required-mark{margin-left:2px;color:#D92D20}
+.review-sheet .question-card__note .dnote{margin:0}
+/* needs attention: Error 300 stroke on the card, red line under the answer */
+.perf-v2 .review-sheet .question-card--v2.qerr,.perf-v2 .review-sheet .question-card--v2.qerr:hover{border-color:#FDA29B}
+.review-sheet .review-question__error{margin:-4px 0 0;padding-left:8px}
 
 /* Review Details panel: the context cards stack flat, split by #EAECF0 rules (like settings-panel groups) */
 .review-details__body{display:flex;flex-direction:column}
 .review-details__body>.card{margin:0;background:none;border-radius:0;box-shadow:none;border:0}
 .review-details__body>.card+.card{border-top:1px solid #EAECF0}
 .review-details__body>.card>.hd{padding:24px 24px 4px;border-bottom:0}
-.review-details__body>.card>.hd h3{font-size:16px;font-weight:600;letter-spacing:-.32px;color:#1D2939}
+.review-details__body>.card>.hd h3{font-size:16px;font-weight:600;letter-spacing:-.32px;color:var(--text-primary)}
 .review-details__body>.card>.bd{padding:12px 24px 24px}
 .review-details__body .ci-list{max-height:none;overflow:visible;padding-right:0}
 
-@media (max-width:700px){
-  .review-sheet .wq>:not(.lbl){margin-left:0}
-}
+
+/* Review Details panel: 480px (Review Form Settings stays 560px); full width once it drops under the canvas (≤1100px) */
+.editor--review .settings-panel{flex-basis:480px;max-width:480px}
+@media (max-width:1100px){.editor--review .settings-panel{flex-basis:auto;max-width:none}}
+
+/* credentials confirmation: a plain checkbox row under the last module (no card); 20px box beside a 16/500 title + 14/400 tertiary line */
+.review-sheet .review-ack{display:flex;flex-direction:column;gap:6px;scroll-margin-top:107px}
+.review-sheet .review-ack .check-option .checkbox{flex:none;margin-top:1px}
+.review-sheet .review-ack .check-option__title{font-size:16px;font-weight:500}
+.review-sheet .review-ack .review-question__error{margin:0;padding-left:28px}
+/* Review Form editor › Preview › Web reuses this form (qeWebPreview → rwForm); its sheet already has the 40px padding */
+.perf-v2 .questionnaire-sheet.review-sheet--preview>.review-sheet__form{padding:0}
+/* required "*": same colour as the question text (#101828), not red — on this screen and the Review Form Preview */
+.review-sheet .question-card__question .required-mark,.review-sheet .field__label .required-mark{color:inherit}
+
+/* canvas (gray body around the sheet): 24px all round on the review page (the Review Form editor keeps 32px); phones keep 16px */
+.editor--review .editor__canvas{padding:24px}
+@media (max-width:700px){.editor--review .editor__canvas{padding:16px}}
+
+/* Reviewee at a glance (key / value rows): 120px key column, value left-aligned, 12px between */
+.review-details__body .kv>div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;justify-content:start}
+/* key 14/400 tertiary (#667085) · value 14/500 primary (#101828) */
+.review-details__body .kv>div>span{font-size:14px;font-weight:400;line-height:1.4;color:var(--text-tertiary)}
+.review-details__body .kv b{font-size:14px;font-weight:500;line-height:1.4;color:var(--text-primary);text-align:left;overflow-wrap:anywhere}
+/* rows match the review cycle detail key / value pairs (.cs-kv, 17-cycle-detail.css + 27-review-details.css):
+   12px between pairs (cycle detail uses 16px), key and value on one baseline, -0.28px tracking (key column stays 120px here) */
+.review-details__body .kv{gap:12px}
+.review-details__body .kv>div{align-items:baseline}
+.review-details__body .kv>div>span,.review-details__body .kv b{letter-spacing:-.28px}
+/* Reviewee at a glance: 20px line height on keys and values (14px text) */
+
+/* sections 32px apart: 16px under one section's content, the #EAECF0 rule, 16px above the next heading (panel edges keep 24px) */
+.review-details__body>.card>.hd{padding-top:16px}
+.review-details__body>.card>.bd{padding-bottom:16px}
+.review-details__body>.card:first-child>.hd{padding-top:24px}
+.review-details__body>.card:last-child>.bd{padding-bottom:24px}
+/* sections sit 24px in from the panel edges, so the #EAECF0 rules between them stop at the content instead of running edge to edge */
+.review-details__body>.card{margin:0 24px}
+.review-details__body>.card>.hd,.review-details__body>.card>.bd{padding-left:0;padding-right:0}
+/* sections: 32px of content, the inset #EAECF0 rule, 32px to the next heading (24px at the panel's top and bottom edges) */
+.review-details__body{gap:32px;padding:24px 0}
+.review-details__body>.card+.card{border-top:1px solid #EAECF0;padding-top:32px}
+.review-details__body>.card>.hd,.review-details__body>.card:first-child>.hd{padding-top:0}
+.review-details__body>.card>.bd,.review-details__body>.card:last-child>.bd{padding-bottom:0}
+/* Additional notes text: 14px medium, secondary (#344054), 20px lines (keeps the note's own line breaks) */
+.review-details__body .review-details__notes{font-size:14px;font-weight:500;line-height:20px!important;color:var(--text-secondary)}
+/* header secondary line (Figma Exploration – Lumber Web App 910:19909): "Cycle name • due on MMM DD, YYYY", 14/400 Gray 700 #344054, 1.4 line height; bullet Gray 300 #D0D5DD */
+.review-heading__meta{font-size:14px;font-weight:400;line-height:1.4;color:#344054;font-variant-numeric:normal}
+.review-heading__dot{color:#D0D5DD}
+.review-heading__meta{line-height:20px}   /* 20px line height (overrides Figma's 1.4) */
+
+/* reviewee (top of the first section, no heading): 48px gray avatar · name 16/600 primary over employee code 14/400 tertiary · View Profile link (blue, sm) at the right end */
+.review-person{display:flex;align-items:center;gap:12px;min-width:0}
+.review-person>.avatar{width:48px;height:48px;flex:none;background:#F2F4F7!important;color:#475467;font-size:16px;font-weight:600}
+.review-person__text{flex:1;min-width:0;display:flex;flex-direction:column}
+.review-person__name{font-size:16px;font-weight:600;line-height:24px;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.review-person__code{font-size:14px;font-weight:400;line-height:20px;color:var(--text-tertiary);font-variant-numeric:tabular-nums}
+.review-person__link{flex:none;margin-left:auto}
+/* reviewee row pinned to the top of the panel while it scrolls: white, 24px padding all round, #EAECF0 bottom rule once scrolled;
+   the body below has no top padding, so the first key / value row stays 24px under the reviewee */
+.review-details__head{position:sticky;top:0;z-index:3;padding:24px;background:#fff;box-shadow:inset 0 -1px 0 transparent;transition:box-shadow .12s}
+/* once it sticks (panel scrolled): 16px top and bottom; the 16px it gives up becomes a bottom margin, so the content below doesn't jump */
+.review-details.is-scrolled .review-details__head{padding-top:16px;padding-bottom:16px;margin-bottom:16px;box-shadow:inset 0 -1px 0 #EAECF0}
+.review-details__head+.review-details__body{padding-top:0}
+.review-details__body>.card:first-child>.bd{padding-top:0}
+/* page title "Name • Cycle name": the bullet in Gray 300 (#D0D5DD), 20px title keeps its weight */
+.editor--review .editor__title .review-heading__dot{color:#D0D5DD;font-weight:400}
+/* panel body: 24px padding all round on the container itself (sections no longer carry their own 24px side margins) */
+.review-details__body{padding:24px}
+.review-details__body>.card{margin:0}
+/* Self-evaluation: one line, 14/400 tertiary, 20px lines; View button (when it can be opened) 12px under it */
+.review-details__self{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.review-details__self-text{margin:0;font-size:14px;font-weight:400;line-height:20px;color:var(--text-tertiary)}
+/* ≤1100px the panel drops under the canvas and no longer scrolls on its own: the reviewee row stays in place */
+@media (max-width:1100px){.review-details__head{position:static}}
