@@ -62,8 +62,7 @@ body.listpage-v2 .listing-toolbar{flex-wrap:wrap;gap:12px;padding:0}   /* narrow
    the same as every other toolbar control. */
 :is(body.listpage-v2 .listing-toolbar,body.perf-head,.cd-tools-l) .lb-bgrp--segmented{box-sizing:border-box;height:44px;gap:0}
 :is(body.listpage-v2 .listing-toolbar,body.perf-head,.cd-tools-l) .lb-bgrp--segmented .lb-bgrp__btn{position:relative;height:100%;padding:0 12px;gap:8px;line-height:1.4;letter-spacing:-.28px}
-/* lighter #F9FAFB track on the Review Cycles + Questionnaires listings and the Review Details Employees toolbar */
-:is(body.listpage-v2 .listing-toolbar,.cd-tools-l) .lb-bgrp--segmented{background:#F9FAFB}
+/* track colours come from the shared component (#F2F4F7 fill, 1px #EAECF0 border — Figma Exploration – Lumber Web App 899:811); no override */
 body.listpage-v2 .listing-toolbar__end{flex-shrink:0;flex-wrap:nowrap;gap:12px}
 body.listpage-v2 .listing-toolbar .srch{width:320px;flex:none}
 /* SearchBar spec (public/components/search-bar/SearchBar.tsx), lg: 44px, 12px side padding, 20px #667085 icon, 16/400 (regular) text,

@@ -22,8 +22,8 @@
  *   └ .lb-bgrp__btn       <button>       40px tall (44px with size "lg"), 0 × 16px padding, 8px gap to badge
  *
  *   Segmented variant (variant="segmented"): gray track, selected button raised in white. Two sizes:
- *     lg (default; "md" renders the same)  Figma Employee-Onboarding 9768:54864
- *        track   44px, #F2F4F7 fill, 1px #EAECF0, 8px radius, 4px in, 2px gap
+ *     lg (default; "md" renders the same)  Figma Employee-Onboarding 9768:54864 · track colours: Exploration – Lumber Web App 899:811
+ *        track   44px, #F2F4F7 fill (Gray/100), 1px #EAECF0 border (Gray/200), 8px radius, 4px in, 2px gap (every page, no overrides)
  *        button  fills the track, 0 × 12px, 6px radius, 8px badge gap, 14/600 #344054
  *        badge   the shared count badge (see BADGE)
  *     sm  Figma Exploration – Lumber Web App 892:19935. Used for the questionnaire preview's device + language switchers.

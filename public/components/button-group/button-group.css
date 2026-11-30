@@ -31,6 +31,7 @@
 .lb-bgrp__badge--danger{background:#FEF3F2;border-color:#FECDCA;color:#B42318}
 
 /* ---- Large segmented (opts.variant "segmented", size "lg" — default; "md" renders the same): Figma Employee-Onboarding 9768:54864 "Horizontal tabs".
+   Track colours: Figma Exploration – Lumber Web App 899:811 (used on every page, no overrides).
    Track: 44px, #F2F4F7 fill, 1px #EAECF0 border, 8px corners, 4px in, 2px between buttons.
    Button: fills the track's height, 12px side padding, 6px corners, 8px to the badge, 14/600 #344054, no dividers.
    Selected: white with the sm shadow, text primary #101828. Badge: the shared count badge above. */
