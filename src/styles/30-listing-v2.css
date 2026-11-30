@@ -183,7 +183,7 @@ body.perf-v2 .editor__main .input.bad:is(:focus,:focus-visible,.open),body.perf-
 
 /* New Review Cycle page, V2 "White" (the default; Scenarios › New Review Cycle page › Cards keeps the grey canvas with cards).
    body.editor-white is set in public/js/layers/34-listing-v2.js. Only White changes live here.
-   White page, no cards: sections sit straight on the page, split by a 1px #EAECF0 divider with 40px above and below.
+   White page, no cards: sections sit straight on the page, split by a 2px #F2F4F7 (Gray/100) divider with 40px above and below (Figma 881:917).
    Grid: nav | sections | summary, 40px apart; 24px top/bottom padding on the body; the sections column adds 8px above and 24px below. */
 body.focusmode.editor-white,body.focusmode.editor-white .main{background:#fff}
 
@@ -192,7 +192,7 @@ body.editor-white .editor__body{column-gap:40px;padding-top:24px;padding-bottom:
 /* sections: no card */
 body.editor-white .editor__main{gap:40px;padding:8px 0 24px}
 body.editor-white .editor__main>.section{background:none;border:0;border-radius:0;padding:0;box-shadow:none}
-body.editor-white .editor__main>.section+.section{border-top:1px solid #EAECF0;padding-top:40px}
+body.editor-white .editor__main>.section+.section{border-top:2px solid #F2F4F7;padding-top:40px}
 
 /* section nav: current item on light grey (the Cards page colour), hover a step lighter */
 body.editor-white .editor__nav-item:hover{background:#F9FAFB}
@@ -202,3 +202,6 @@ body.editor-white .editor__nav-item{padding:8px 12px}
 body.editor-white .editor__nav-label{line-height:20px}
 /* setting titles (the question column) in secondary text */
 body.editor-white .setting-title{color:var(--text-secondary)}
+/* Overall Rating › "No rating" note hugs its text instead of spanning the column */
+body.editor-white .lb-banner.rating-none{width:fit-content;max-width:100%}
+body.editor-white .lb-banner.rating-none .lb-banner__text{flex:0 1 auto}

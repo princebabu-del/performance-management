@@ -336,7 +336,7 @@ function rxGuidance(w,x){
 </section>`}
 /* checkbox setting: an ordinary .setting row (question + description left; short checkbox label right, nested settings
    under it). It must sit directly in a .setting-list so fcWrapAnswers (27-section-rows.js) moves .setting__options into the answer column. */
-const RX_OPT_SHORT={"Editing submissions":"Allow edits after submission","Auto-assign cycle":"Allow",
+const RX_OPT_SHORT={"Editing submissions":"Allow edits after submission","Eligibility criteria":"Allow",
  "Credentials":"Include credentials in review","Cycle reopening":"Allow reopening after the end date",
  "Self-evaluation":"Allow","Peer nomination":"Allow"};
 let rxRowN=0;
@@ -386,7 +386,7 @@ function aaGroupRow(w,a,g,i){const used=a.groups.map(x=>x.by),c=AA_CAT[g.by],bad
    options:AA_CATS.map(([k,o])=>({v:k,t:o,dis:k!==g.by&&used.includes(k),title:"Already used in another group"}))})}
   ${aaMulti("v"+i,g.vals,"Select",c?c.pl:`Group ${i+1} values`,bad&&g.by&&!g.vals.length,!c)}
   <button type="button" class="lb-icon-btn lb-icon-btn--tertiary auto-assign__remove" aria-label="Remove group ${i+1}" ${a.groups.length>1?'data-tip="Remove"':""} onclick="aaDelGroup(${i})" ${a.groups.length>1?"":"disabled"}><span class="lb-icon-btn__icon lb-icon-btn__icon--close" aria-hidden="true"></span></button></div>`}
-function aaBody(w,x){return `<div class="setting-list">${rxOpt(aaInit(x).on,"aaOn(this.checked)","Auto-assign cycle",AA_DESC,aaFields(w,x))}</div>`}
+function aaBody(w,x){return `<div class="setting-list">${rxOpt(aaInit(x).on,"aaOn(this.checked)","Eligibility criteria",AA_DESC,aaFields(w,x))}</div>`}
 const AA_DESC="Add all reviewees or only those in specific groups automatically. You can also assign people to the cycle manually.";
 function aaFields(w,x){const a=aaInit(x),role=x.reviewee?(x.reviewee+"s").replace(/\b([A-Z])(?=[a-z])/g,c=>c.toLowerCase()):"employees",   // "workers", "project managers" (acronyms like HR stay)
  n=aaMatch(a).filter(e=>!a.excl.includes(e.id)).length,
@@ -395,7 +395,7 @@ function aaFields(w,x){const a=aaInit(x),role=x.reviewee?(x.reviewee+"s").replac
  const body=a.on?`<div class="auto-assign">
   <div class="choice-list" role="radiogroup" aria-label="Employees to auto-assign">${rad("all",`All ${esc(role)}`)}${rad("groups",`Only ${esc(role)} from selected groups`)}</div>
   ${a.mode==="groups"?`<div class="auto-assign__groups">${a.groups.map((g,i)=>aaGroupRow(w,a,g,i)).join("")}${fcMsg(w,"autoVals")}
-   ${more?`<button type="button" class="lb-btn lb-btn--tertiary-blue lb-btn--sm auto-assign__add" onclick="aaAddGroup()"><span class="lb-btn__icon lb-btn__icon--plus" aria-hidden="true"></span><span class="lb-btn__label">Add category</span></button>`:""}</div>`:""}
+   ${more?`<button type="button" class="lb-btn lb-btn--tertiary-blue lb-btn--sm auto-assign__add" onclick="aaAddGroup()"><span class="lb-btn__icon lb-btn__icon--plus" aria-hidden="true"></span><span class="lb-btn__label">Add criteria</span></button>`:""}</div>`:""}
   <div class="field"><label class="field__label" for="aa_excl">Exclude</label>${aaMulti("excl",a.excl,"Select","Employees to exclude",false)}</div>
   ${ready?banner("info",`<b>${n} employee${n===1?"":"s"}</b> will be added when the cycle starts${a.excl.length?` (${a.excl.length} excluded)`:""}. Anyone who joins later and matches will be added automatically.`):""}</div>`:"";
  return body}
