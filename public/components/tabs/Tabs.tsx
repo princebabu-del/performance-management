@@ -41,13 +41,15 @@
  * ─────────────────────────────────────────────────────────────────────────────
  * BADGE
  * ─────────────────────────────────────────────────────────────────────────────
- *   20px tall, min-width 24px, 0 × 8px padding, full pill radius, 12/20 Inter, tabular figures.
+ *   Shared with ButtonGroup (segmented control): same size, tones and selected look.
+ *   19px tall (1px border + 1px × 7px padding + 15px line), 16px radius, 12/500 Inter, line height 15px, tabular figures.
  *
- *   Tone      Background  Text      Weight  Use for
- *   ────────  ──────────  ────────  ──────  ──────────────────────────────────────────
- *   neutral   #F3F4F6     #6B7280   500     Item counts (default). Same on selected tabs.
- *   info      #EFF4FF     #2970FF   500     New or unread items worth noticing
- *   danger    #FEE2E2     #DC2626   600     Items that need action (Issues, Overdue)
+ *   Tone                Background  Border    Text      Use for
+ *   ──────────────────  ──────────  ────────  ────────  ──────────────────────────────────────────
+ *   neutral             #F9FAFB     #EAECF0   #344054   Item counts (default)
+ *   neutral, selected   #F6F6F6     #E6E6E6   #555555   Count on the selected tab
+ *   info                #EFF4FF     #D1E0FF   #155EEF   New or unread items worth noticing
+ *   danger              #FEF3F2     #FECDCA   #B42318   Items that need action (Issues, Overdue, open tasks)
  *
  *   Rules
  *   - `count` left out → no badge. `0` → badge shows "0" (an empty view is still useful info).
@@ -99,14 +101,18 @@ export const TAB_TOKENS = {
 } as const;
 
 export const BADGE_TOKENS = {
-  height: 20,
-  minWidth: 24,
-  paddingX: 8,
+  height: 19,
+  paddingY: 1,
+  paddingX: 7,
+  borderWidth: 1,
+  radius: 16,
   fontSize: 12,
+  fontWeight: 500,
+  lineHeight: 15,
   tone: {
-    neutral: { bg: "#F3F4F6", color: "#6B7280", weight: 500 },
-    info:    { bg: "#EFF4FF", color: "#2970FF", weight: 500 },
-    danger:  { bg: "#FEE2E2", color: "#DC2626", weight: 600 },
+    neutral: { bg: "#F9FAFB", border: "#EAECF0", color: "#344054", selected: { bg: "#F6F6F6", border: "#E6E6E6", color: "#555555" } },
+    info:    { bg: "#EFF4FF", border: "#D1E0FF", color: "#155EEF" },
+    danger:  { bg: "#FEF3F2", border: "#FECDCA", color: "#B42318" },
   },
 } as const;
 

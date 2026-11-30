@@ -28,6 +28,8 @@
  *   │ └ .input__suffix          optional unit ("%", "days"), 16/400 #667085, 12px in
  *   ├ p.field__hint             optional help text: Inter 14/400, line height 1.4, #667085
  *   └ p.field__error            error text (replaces the hint): Inter 14/400, #DC2626, role="alert"
+ *   .field__count               optional character count "n/max" at the right end of the label row
+ *                               (.field__label-row): Inter 14/400, line height 1.4, #667085, tabular numbers
  *
  * ─────────────────────────────────────────────────────────────────────────────
  * SIZES
@@ -46,7 +48,7 @@
  * ─────────────────────────────────────────────────────────────────────────────
  *   State        Background  Border    Text      Notes
  *   ───────────  ──────────  ────────  ────────  ──────────────────────────────────────────
- *   Empty        #FFFFFF     #D0D5DD   #98A2B3   Placeholder "e.g. <example>" (see PLACEHOLDER TEXT)
+ *   Empty        #FFFFFF     #D0D5DD   #98A2B3   Placeholder "Enter <field name>" (see PLACEHOLDER TEXT)
  *   Filled       #FFFFFF     #D0D5DD   #101828
  *   Hover        #FFFFFF     #98A2B3   —         Not applied while focused or disabled
  *   Focus        #FFFFFF     #2970FF   —         + 0 0 0 4px rgba(41,112,255,.16) ring whenever active (click, tap,
@@ -74,23 +76,33 @@
  * ─────────────────────────────────────────────────────────────────────────────
  * PLACEHOLDER TEXT
  * ─────────────────────────────────────────────────────────────────────────────
- *   A normal input field's placeholder is a realistic example value, written as "e.g. <example>".
- *   Lowercase "e.g." with both dots, one space, then the example in sentence case, no full stop.
+ *   A normal input field's placeholder is a short prompt: "Enter <field name>", sentence case,
+ *   no full stop. Never an example value ("e.g. …"): examples read like a pre-filled answer.
  *
- *     Do:     placeholder="e.g. Q4 2026 performance review"
- *     Do:     placeholder="e.g. Quarterly field crew check-in"
- *     Don't:  placeholder="Enter cycle name"     ← repeats the label, tells the user nothing new
- *     Don't:  placeholder="Cycle name"           ← the label again
- *     Don't:  placeholder="Eg: Q4 review."       ← wrong form of "e.g.", stray colon and full stop
+ *     Do:     placeholder="Enter cycle name"
+ *     Do:     placeholder="Enter questionnaire name"
+ *     Don't:  placeholder="e.g. Q4 2026 performance review"   ← example value, looks pre-filled
+ *     Don't:  placeholder="Cycle name"                        ← the label alone, reads as a value
+ *     Don't:  placeholder="Enter Cycle Name."                 ← title case and a full stop
  *
  *   - The placeholder is never the only label: it disappears on typing. Keep the <label>.
  *   - Never put instructions or rules in the placeholder ("Max 100 characters"). Use the hint.
- *   - Exceptions (no "e.g."):
+ *   - Exceptions:
  *       · Search fields use "Search <things>" (see ../search-bar).
  *       · Formatted values whose shape is the point show the format itself: "name@company.com",
  *         "(555) 555-0142".
+ *       · Spanish fields use "Type it in Spanish".
  *       · Textareas may use a short prompt ("Shown under the question").
  *       · Select fields (single and multi) use just "Select" (see ../select-field).
+ *
+ * ─────────────────────────────────────────────────────────────────────────────
+ * CHARACTER COUNT
+ * ─────────────────────────────────────────────────────────────────────────────
+ *   Fields with a maxlength that people fill with free text (names, descriptions) show "n/max"
+ *   in the label row, right-aligned on the label's line, updated on every keystroke ("12/100").
+ *   A label-row action (Translate with AI) sits before it, 12px apart. Set the same `maxLength`
+ *   on the control so typing stops at the limit.
+ *   Prototype: .field__count (src/styles/29-questionnaire-editor.css, questionnaire editor V2).
  *
  * ─────────────────────────────────────────────────────────────────────────────
  * BEHAVIOUR & ACCESSIBILITY
@@ -107,7 +119,7 @@
  * ─────────────────────────────────────────────────────────────────────────────
  *   <div class="field">
  *     <label class="field__label" for="cyc-name">Cycle name<span class="required-mark">*</span></label>
- *     <input id="cyc-name" class="input" placeholder="e.g. Q4 2026 performance review" aria-describedby="cyc-name-hint">
+ *     <input id="cyc-name" class="input" placeholder="Enter cycle name" aria-describedby="cyc-name-hint">
  *     <p class="field__hint" id="cyc-name-hint">Shown to reviewers in emails.</p>
  *   </div>
  */
@@ -240,7 +252,7 @@ const MailIcon = () => (
 export function InputFieldStates() {
   return (
     <div style={{ display: "grid", gap: 24, maxWidth: 480, fontFamily: "Inter, sans-serif" }}>
-      <InputField id="s-empty" label="Empty" placeholder="e.g. Q4 2026 performance review" />
+      <InputField id="s-empty" label="Empty" placeholder="Enter cycle name" />
       <InputField id="s-filled" label="Filled, required, with hint" required defaultValue="Q4 2026 performance review" hint="Shown to reviewers in emails." />
       <InputField id="s-icon" label="Leading icon" iconLeading={<MailIcon />} placeholder="name@company.com" />
       <InputField id="s-suffix" label="Suffix" defaultValue="30" suffix="days" />

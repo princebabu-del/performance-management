@@ -26,19 +26,43 @@ const QE_TYPES={
 const qeIcon=type=>`<svg class="featured-icon__svg ph" width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">${(QE_TYPES[type]||QE_TYPES["Short text"])[1]}</svg>`;
 const qeFeatured=type=>`<span class="featured-icon" aria-hidden="true">${qeIcon(type)}</span>`;
 const QE_STANDARD=["Safety","Quality and rework","Attendance and reliability","Leadership"];
+/* V2 buttons follow the component specs (public/components/button: Button.tsx · IconButton.tsx); V1 keeps its older per-screen classes */
+const qeIconBtnCls=danger=>qeV2()?`lb-icon-btn lb-icon-btn--tertiary lb-icon-btn--sm${danger?" icon-button--danger":""}`:`icon-button${danger?" icon-button--danger":""}`;
+/* 20px icon from an asset file: V2 masks it in currentColor (follows the button's state colours), V1 keeps the <img> */
+const qeAssetIcon=file=>qeV2()?`<span class="lb-icon-btn__icon icon-mask" style="--lb-icon:url(${file})" aria-hidden="true"></span>`:`<img src="${file}" width="20" height="20" alt="">`;
+/* "+ label" secondary button: V2 = lb-btn secondary sm; V1 = .button (+ small) */
+function qeAddBtn(label,onclick,small,attrs=""){
+ return qeV2()?`<button type="button" class="lb-btn lb-btn--secondary lb-btn--sm" onclick="${onclick}"${attrs}><span class="lb-btn__icon lb-btn__icon--plus" aria-hidden="true"></span><span class="lb-btn__label">${label}</span></button>`
+  :`<button type="button" class="button ${small?"button--small ":""}button--with-icon" onclick="${onclick}"${attrs}><img src="/assets/plus-gray-20.svg" width="20" height="20" alt="">${label}</button>`}
+/* divider-row button (Add Question / Add Module): V2 = lb-btn secondary sm, keeps .divider-action__button as the JS hook */
+function qeDividerBtn(label,onclick,attrs=""){
+ return qeV2()?`<button type="button" class="lb-btn lb-btn--secondary lb-btn--sm divider-action__button"${attrs} onclick="${onclick}"><span class="lb-btn__icon lb-btn__icon--plus" aria-hidden="true"></span><span class="lb-btn__label">${label}</span></button>`
+  :`<button type="button" class="divider-action__button"${attrs} onclick="${onclick}"><img src="/assets/plus-gray-20.svg" width="20" height="20" alt="">${label}</button>`}
+const qeLinkBtnCls=()=>qeV2()?"lb-btn lb-btn--link-blue lb-btn--sm":"link-button";
+/* checkbox size: V2 settings are a form → md (20px box, 16/500 label, Checkbox.tsx); V1 keeps sm */
+const qeCbCls=()=>qeV2()?"checkbox":"checkbox sm";
+/* V2 character count, right end of the label row ("12/100", InputField.tsx › CHARACTER COUNT); kept live by the input listener at the bottom */
+const qeCount=(id,v,max)=>qeV2()?`<span class="field__count" id="${id}Count" aria-live="polite">${(v||"").length}/${max}</span>`:"";
+/* field whose label row carries a character count on the right */
+const qeFieldCount=(label,id,control,count)=>`<div class="field"><div class="field__label-row"><label class="field__label" for="${id}" id="${id}Q">${label}</label>${count}</div>${control}</div>`;
 const QE_REQ=`<span class="required-mark" aria-hidden="true">*</span>`;
 const qeSel=()=>{const s=S.bld&&S.bld.sel;if(!s)return null;const t=bT(),sec=t&&t.sections[s[0]],q=sec&&sec.qs[s[1]];return q?{si:s[0],qi:s[1],sec,q}:null};
 const qeNewQ=type=>({t:"New question",es:"",type,req:true,help:"",hes:"",cond:"Everyone",low:false,data:"",o:/select/i.test(type)?[["Option 1",""],["Option 2",""]]:null});
 
+/* V2: the status badge moves out of the sheet; a Draft shows it next to the title in the top bar (8px gap, .editor__title-group).
+   A brand-new questionnaire isn't a draft until Save as Draft is clicked once (t.saved). */
 /* ---- top bar: the New Review Cycle header (fcHeader, 14-reviewee-reviewers.js · 23-cycle-header.css) plus the Edit / Preview segmented control (button-group component) ---- */
 function qeHeader(t){
  return `<header class="editor__header">
-  <div class="editor__heading"><button type="button" class="lb-btn lb-btn--link-gray editor__exit" onclick="qeExit()"><span class="lb-btn__icon lb-btn__icon--close" aria-hidden="true"></span><span class="lb-btn__label">Exit</span></button><span class="editor__divider" aria-hidden="true"></span><h1 class="editor__title" id="qeTitle">${esc(t.name||"Untitled questionnaire")}</h1></div>
+  <div class="editor__heading"><button type="button" class="lb-btn lb-btn--link-gray editor__exit" onclick="qeExit()"><span class="lb-btn__icon lb-btn__icon--close" aria-hidden="true"></span><span class="lb-btn__label">Exit</span></button><span class="editor__divider" aria-hidden="true"></span>${qeV2()&&t.status==="Draft"&&!(t.isNew&&!t.saved)?`<div class="editor__title-group"><h1 class="editor__title" id="qeTitle">${esc(qeNameOr(t))}</h1>${pill("Draft")}</div>`:`<h1 class="editor__title" id="qeTitle">${esc(qeNameOr(t))}</h1>`}</div>
   <div class="editor__actions">${btnGroup([{id:"Edit",label:"Edit"},{id:"Preview",label:"Preview"}],{active:S.bld.preview?"Preview":"Edit",label:"Editor mode",variant:"segmented",onSelect:id=>`qeMode(${id==="Preview"})`})}
    <button type="button" class="lb-btn lb-btn--secondary editor__save" id="qeSaveBtn" onclick="qeSave()">Save as Draft</button>
-   <button type="button" class="lb-btn lb-btn--primary" onclick="bPublish()">${t.status==="Active"?"Publish Changes":"Publish"}</button></div>
+   <button type="button" class="lb-btn lb-btn--primary" onclick="bPublish()">${t.status==="Active"?"Publish Changes":qeV2()?"Create":"Publish"}</button></div>
  </header>`}
-function qeExit(){S.bld.add=null;if(S.returnTo==="wizard"){S.returnTo=null;nav("wizard")}else nav("templates")}
+/* fallback title while the name field is empty: V2 says "New Questionnaire", V1 keeps "Untitled questionnaire" */
+function qeNameOr(t){return (t&&t.name)||(qeV2()?"New Questionnaire":"Untitled questionnaire")}
+function qeExit(){S.bld.add=null;{const t=bT();if(t&&!(t.name||"").trim())t.name=qeNameOr(t)}   // never leave a blank name in the listing
+ if(S.returnTo==="wizard"){S.returnTo=null;nav("wizard")}else nav("templates")}
 
 /* ---- canvas: the questionnaire sheet ---- */
 function qeLength(t,n,m){const field=/Field|New hires/.test(t.aud);
@@ -51,7 +75,7 @@ function qeSheet(t,n,m){if(S.bld.lang==="BOTH"&&qeV2())S.bld.lang="EN";const liv
   ${qeV2()?qeLangBar(t,pv):""}
   <header class="questionnaire-sheet__header">
    ${qeSheetHead(t,lang)}
-   <div class="questionnaire-sheet__meta">${pill(t.status)}${live.length?`<span class="pill a">In use by ${live.length} live cycle${live.length>1?"s":""}</span>`:""}</div>
+   <div class="questionnaire-sheet__meta">${qeV2()?"":pill(t.status)}${live.length?`<span class="pill a">In use by ${live.length} live cycle${live.length>1?"s":""}</span>`:""}</div>
    ${qeLength(t,n,m)}
    ${ai?banner("warning",`<b>${ai} Spanish text${ai>1?"s were":" was"} translated by AI.</b> Check each one before publishing. Select a question to edit its translation or mark it checked.`):""}
    ${lang!=="EN"&&missing?banner("warning",`${missing} question${missing>1?"s":""} still need Spanish text. Spanish speakers see English for those.`):""}
@@ -60,17 +84,17 @@ function qeSheet(t,n,m){if(S.bld.lang==="BOTH"&&qeV2())S.bld.lang="EN";const liv
    <div class="question-section__header">
     ${qeSecName(s,si,pv,lang)}
     <span class="question-section__count">${s.qs.length} question${s.qs.length===1?"":"s"}</span>
-    ${!pv&&t.sections.length>1?`<button type="button" class="icon-button icon-button--danger" aria-label="Delete module ${esc(s.n)}" data-tip="Delete Module" onclick="qeDelSection(${si})">${ic("trash")}</button>`:""}
+    ${!pv&&t.sections.length>1?`<button type="button" class="${qeIconBtnCls(true)}" aria-label="Delete module ${esc(s.n)}" data-tip="Delete Module" onclick="qeDelSection(${si})">${ic("trash")}</button>`:""}
    </div>
    ${lang==="BOTH"?qeSecNameEs(s,si,pv):""}
    <div class="question-section__list" data-si="${si}">${s.qs.map((q,qi)=>qeCard(q,si,qi,qi+1,s.qs.length)).join("")}</div>
    ${pv?"":qeAddQ(si)}
   </section>`).join("")}
-  ${pv?"":`<div class="divider-action"><button type="button" class="divider-action__button" onclick="qeAddSection()"><img src="/assets/plus-gray-20.svg" width="20" height="20" alt="">Add Module</button></div>
-  ${std.length?`<div class="standard-sections"><span class="standard-sections__label">Standard modules</span><div class="chip-buttons">${std.map(x=>`<button type="button" class="button button--small button--with-icon" onclick="qeAddStandard('${x}')"><img src="/assets/plus-gray-20.svg" width="20" height="20" alt="">${x}</button>`).join("")}</div></div>`:""}`}
+  ${pv?"":`<div class="divider-action">${qeDividerBtn("Add Module","qeAddSection()")}</div>
+  ${std.length?`<div class="standard-sections"><span class="standard-sections__label">Standard modules</span><div class="chip-buttons">${std.map(x=>qeAddBtn(x,`qeAddStandard('${x}')`,true)).join("")}</div></div>`:""}`}
  </article>`}
 /* sheet title + description in the selected language: Español shows the Spanish (or "Needs Spanish"), Both adds an ES line under each */
-function qeSheetHead(t,lang){const nm=esc(t.name||"Untitled questionnaire"),miss=v=>`<span class="question-card__missing">${v}</span>`;
+function qeSheetHead(t,lang){const nm=esc(qeNameOr(t)),miss=v=>`<span class="question-card__missing">${v}</span>`;
  const es=lang==="ES",both=lang==="BOTH";
  const title=es?(t.nameEs?esc(t.nameEs):miss("Needs Spanish · "+nm)):nm;
  const desc=es?(t.descEs?esc(t.descEs):t.desc?miss("Needs Spanish · "+esc(t.desc)):""):esc(t.desc||"");
@@ -88,7 +112,7 @@ function qeSecNameEs(s,si,pv){const aiTag=s.ai&&s.ai.es?QE_AI_TAG:"";
 /* "Add Question" on the section's bottom rule; opens the answer-type menu (Figma "Add Module" + Resource Link / Document menu) */
 function qeAddQ(si){const open=S.bld.add===si;
  return `<div class="divider-action">
-  <button type="button" class="divider-action__button" aria-haspopup="menu" aria-expanded="${open}" onclick="qeToggleAdd(${si})"><img src="/assets/plus-gray-20.svg" width="20" height="20" alt="">Add Question</button>
+  ${qeDividerBtn("Add Question",`qeToggleAdd(${si})`,` aria-haspopup="menu" aria-expanded="${open}"`)}
   ${open?`<div class="type-menu" role="menu" aria-label="Answer type">${QT.map(x=>`<button type="button" role="menuitem" class="type-menu__item" onclick="qeAddQuestion(${si},'${x}')">${qeFeatured(x)}<span class="type-menu__text"><span class="type-menu__title">${x}</span><span class="type-menu__description">${(QE_TYPES[x]||[""])[0]}</span></span></button>`).join("")}</div>`:""}
  </div>`}
 function qeCard(q,si,qi,num,count){
@@ -111,7 +135,7 @@ function qeCard(q,si,qi,num,count){
  const mi=(icon,label,js,cls="")=>`<button type="button" role="menuitem" class="action-menu__item${cls}" onclick="event.stopPropagation();S.menu=null;${js}">${icon}${label}</button>`;
  const arrow=n=>`<svg class="action-menu__icon ph" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">${n}</svg>`;   // Phosphor path markup
  const mask=f=>`<span class="action-menu__icon action-menu__icon--mask" style="--icon:url(/assets/icons/${f})" aria-hidden="true"></span>`;
- const kebab=`<div class="question-card__actions kebab"><button type="button" class="icon-button" aria-label="Question actions" aria-haspopup="menu" aria-expanded="${open}" data-tip="More Options" onclick="toggleMenu('${menuId}',event)"><img src="/assets/icons/dots-vertical.svg" width="20" height="20" alt=""></button>${open?`<div class="action-menu question-menu" role="menu" aria-label="Question actions">${[
+ const kebab=`<div class="question-card__actions kebab"><button type="button" class="${qeIconBtnCls()}" aria-label="Question actions" aria-haspopup="menu" aria-expanded="${open}" data-tip="More Options" onclick="toggleMenu('${menuId}',event)">${qeAssetIcon("/assets/icons/dots-vertical.svg")}</button>${open?`<div class="action-menu question-menu" role="menu" aria-label="Question actions">${[
    qi>0?mi(arrow('<path d="M205.66,117.66a8,8,0,0,1-11.32,0L136,59.31V216a8,8,0,0,1-16,0V59.31L61.66,117.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0l72,72A8,8,0,0,1,205.66,117.66Z"/>'),"Move Up",`bMove(${si},${qi},-1)`):"",
    qi<count-1?mi(arrow('<path d="M205.66,149.66l-72,72a8,8,0,0,1-11.32,0l-72-72a8,8,0,0,1,11.32-11.32L120,196.69V40a8,8,0,0,1,16,0V196.69l58.34-58.35a8,8,0,0,1,11.32,11.32Z"/>'),"Move Down",`bMove(${si},${qi},1)`):"",
    mi(mask("copy-03.svg"),"Duplicate",`qeDuplicate(${si},${qi})`),
@@ -120,9 +144,10 @@ function qeCard(q,si,qi,num,count){
  return `<div class="question-card ${on?"is-selected":""}" data-si="${si}" data-qi="${qi}" role="button" tabindex="0" aria-pressed="${on}" onclick="qeSelect(${si},${qi})" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();qeSelect(${si},${qi})}">
 ${qeCardInner(q,si,qi,num,txt,help,body,kebab,trans,true,aiTag)}
  </div>`}
+/* drag grip = Figma "reorder" icon (Exploration 894:19988, also public/assets/icons/reorder.svg): 20px, 1.25 stroke, #344054 */
 /* card contents shared by Edit (selectable, with move / duplicate / delete) and Preview (read-only, no actions) */
 function qeCardInner(q,si,qi,num,txt,help,body,actions,trans,drag,aiTag){return `  <div class="question-card__header">
-   ${drag?`<span class="question-card__handle" aria-hidden="true" data-tip="Drag to Reorder" onmousedown="this.closest('.question-card').draggable=true" onclick="event.stopPropagation()"><svg class="ph" width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="M104,60A12,12,0,1,1,92,48,12,12,0,0,1,104,60Zm60,12a12,12,0,1,0-12-12A12,12,0,0,0,164,72ZM92,116a12,12,0,1,0,12,12A12,12,0,0,0,92,116Zm72,0a12,12,0,1,0,12,12A12,12,0,0,0,164,116ZM92,184a12,12,0,1,0,12,12A12,12,0,0,0,92,184Zm72,0a12,12,0,1,0,12,12A12,12,0,0,0,164,184Z"/></svg></span>`:""}
+   ${drag?`<span class="question-card__handle" aria-hidden="true" data-tip="Drag to Reorder" onmousedown="this.closest('.question-card').draggable=true" onclick="event.stopPropagation()"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M14.1667 4.16667C14.1667 4.6269 13.7936 5 13.3333 5C12.8731 5 12.5 4.6269 12.5 4.16667C12.5 3.70643 12.8731 3.33333 13.3333 3.33333C13.7936 3.33333 14.1667 3.70643 14.1667 4.16667ZM14.1667 10C14.1667 10.4602 13.7936 10.8333 13.3333 10.8333C12.8731 10.8333 12.5 10.4602 12.5 10C12.5 9.53976 12.8731 9.16667 13.3333 9.16667C13.7936 9.16667 14.1667 9.53976 14.1667 10ZM14.1667 15.8333C14.1667 16.2936 13.7936 16.6667 13.3333 16.6667C12.8731 16.6667 12.5 16.2936 12.5 15.8333C12.5 15.3731 12.8731 15 13.3333 15C13.7936 15 14.1667 15.3731 14.1667 15.8333ZM8.33333 4.16667C8.33333 4.6269 7.96024 5 7.5 5C7.03976 5 6.66667 4.6269 6.66667 4.16667C6.66667 3.70643 7.03976 3.33333 7.5 3.33333C7.96024 3.33333 8.33333 3.70643 8.33333 4.16667ZM8.33333 10C8.33333 10.4602 7.96024 10.8333 7.5 10.8333C7.03976 10.8333 6.66667 10.4602 6.66667 10C6.66667 9.53976 7.03976 9.16667 7.5 9.16667C7.96024 9.16667 8.33333 9.53976 8.33333 10ZM8.33333 15.8333C8.33333 16.2936 7.96024 16.6667 7.5 16.6667C7.03976 16.6667 6.66667 16.2936 6.66667 15.8333C6.66667 15.3731 7.03976 15 7.5 15C7.96024 15 8.33333 15.3731 8.33333 15.8333Z" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`:""}
    <span class="question-card__number">${num}</span>
    <div class="question-card__text"><span id="qt${si}_${qi}">${txt}</span>${q.req?`<span class="req">*</span>`:""}</div>
    ${actions}
@@ -137,38 +162,54 @@ function qeCardInner(q,si,qi,num,txt,help,body,actions,trans,drag,aiTag){return 
 /* ---- settings panel ---- */
 const qeGroup=(title,body)=>`<section class="settings-panel__group"><h3 class="settings-panel__group-title">${title}</h3>${body}</section>`;
 const qeField=(label,id,control,hint)=>`<div class="field"><label class="field__label" for="${id}" id="${id}Q">${label}</label>${control}${hint?`<p class="field__hint">${hint}</p>`:""}</div>`;
-const qeCheck=(checked,onchange,title,desc)=>`<label class="check-option"><input class="checkbox sm" type="checkbox" ${checked?"checked":""} onchange="${onchange}"><span class="check-option__text"><span class="check-option__title">${title}</span>${desc?`<span class="check-option__description">${desc}</span>`:""}</span></label>`;
+const qeCheck=(checked,onchange,title,desc)=>`<label class="check-option"><input class="${qeCbCls()}" type="checkbox" ${checked?"checked":""} onchange="${onchange}"><span class="check-option__text"><span class="check-option__title">${title}</span>${desc?`<span class="check-option__description">${desc}</span>`:""}</span></label>`;
 const QE_DIVIDER=`<hr class="settings-panel__divider">`;
 function qePanelHead(title,back){
- return `<header class="settings-panel__header">${back?`<button type="button" class="settings-panel__back" aria-label="Back to Questionnaire Settings" data-tip="Back" onclick="qeSelect(null)"><img src="/assets/arrow-left-20.svg" width="20" height="20" alt=""></button>`:""}
+ return `<header class="settings-panel__header">${back?`<button type="button" class="${qeV2()?qeIconBtnCls():"settings-panel__back"}" aria-label="Back to Questionnaire Settings" data-tip="Back" onclick="qeSelect(null)">${qeAssetIcon("/assets/arrow-left-20.svg")}</button>`:""}
   <h2 class="settings-panel__title">${title}</h2>
-  <button type="button" class="settings-panel__close" aria-label="Close ${title}" data-tip="Close" onclick="${back?"qeSelect(null)":"qePanel(false)"}"><img src="/assets/x-close-header-20.svg" width="20" height="20" alt=""></button></header>`}
+  <button type="button" class="${qeV2()?qeIconBtnCls():"settings-panel__close"}" aria-label="Close ${title}" data-tip="Close" onclick="${back?"qeSelect(null)":"qePanel(false)"}">${qeAssetIcon("/assets/x-close-header-20.svg")}</button></header>`}
+/* V2 Content group: one Name + one Description, switched between English and Español by a small segmented control (S.bld.setLang) */
+function qeTplContent(t){const es=S.bld.setLang==="ES";
+ const body=es?`${qeTplEsField(t,"Questionnaire Name","qeNameEs","nameEs","name",true)}
+   ${qeTplEsField(t,"Description","qeDescEs","descEs","desc",false)}`
+  :`${qeFieldCount("Questionnaire Name"+QE_REQ,"qeName",`<input class="input" id="qeName" aria-required="true" maxlength="100" placeholder="Enter questionnaire name" value="${esc(t.name)}" oninput="qeName(this.value)" autocomplete="off">`,qeCount("qeName",t.name,100))}
+   ${qeFieldCount("Description","qeDesc",`<textarea class="input input--textarea" id="qeDesc" maxlength="500" placeholder="What this questionnaire covers and who fills it in" oninput="qeDesc(this.value)">${esc(t.desc||"")}</textarea>`,qeCount("qeDesc",t.desc,500))}`;
+ return qeContentGroup(body)}
+/* V2 "Content" group shell (Questionnaire Settings and Question Settings): title + small English / Español segmented control; the language is shared (S.bld.setLang) */
+function qeContentGroup(body){const seg=btnGroup([{id:"EN",label:"English"},{id:"ES",label:"Español"}],{active:S.bld.setLang==="ES"?"ES":"EN",label:"Content language",variant:"segmented",size:"sm",onSelect:id=>`qeSetLang('${id}')`});
+ return `<section class="settings-panel__group"><div class="settings-panel__group-header"><h3 class="settings-panel__group-title">Content</h3>${seg}</div>${body}</section>`}
+function qeSetLang(id){if(S.bld.setLang===id)return;S.bld.setLang=id;render()}
 function qeTplSettings(t){
  return `${qePanelHead("Questionnaire Settings")}<div class="settings-panel__body">
-  ${qeGroup("Questionnaire Details",`
-   ${qeField("Questionnaire Name · English"+QE_REQ,"qeName",`<input class="input" id="qeName" aria-required="true" maxlength="100" placeholder="e.g. Quarterly field crew check-in" value="${esc(t.name)}" oninput="qeName(this.value)" autocomplete="off">`)}
+  ${qeV2()?qeTplContent(t):qeGroup("Questionnaire Details",`
+   ${qeField("Questionnaire Name · English"+QE_REQ,"qeName",`<input class="input" id="qeName" aria-required="true" maxlength="100" placeholder="Enter questionnaire name" value="${esc(t.name)}" oninput="qeName(this.value)" autocomplete="off">`)}
    ${qeTplEsField(t,"Questionnaire Name · Spanish","qeNameEs","nameEs","name",true)}
    ${qeField("Description · English","qeDesc",`<textarea class="input input--textarea" id="qeDesc" maxlength="500" placeholder="What this questionnaire covers and who fills it in" oninput="qeDesc(this.value)">${esc(t.desc||"")}</textarea>`)}
    ${qeTplEsField(t,"Description · Spanish","qeDescEs","descEs","desc",false)}`)}
   ${QE_DIVIDER}
   ${qeGroup("Modules",`
    <div class="section-list">${t.sections.map((s,i)=>`<button type="button" class="section-list__item" onclick="qeJump(${i})"><span class="section-list__name" id="qeSecRow${i}">${esc(s.n)}</span><span class="section-list__count">${s.qs.length}</span></button>`).join("")}</div>
-   <button type="button" class="button button--with-icon" onclick="qeAddSection()"><img src="/assets/plus-gray-20.svg" width="20" height="20" alt="">Add Module</button>`)}
+   ${qeAddBtn("Add Module","qeAddSection()")}`)}
  </div>`}
 /* Spanish field in Question Settings: typed by hand, or filled by "Translate with AI" (flagged until edited or marked checked) */
 function qeEsField(label,id,k,src,q,si,qi,input){const ai=q.ai&&q.ai[k];
  const on=`qeEsInput(${si},${qi},'${k}',this.value)`;
  const ctl=input?`<input class="input" id="${id}" value="${esc(q[k]||"")}" placeholder="Type it in Spanish" oninput="${on}">`:`<textarea class="input input--textarea settings-panel__textarea--short" id="${id}" placeholder="Type it in Spanish" oninput="${on}">${esc(q[k]||"")}</textarea>`;
  return `<div class="field"><div class="field__label-row"><label class="field__label" for="${id}">${label}</label>${src?qeAiButton(`qeAiOne(${si},${qi},'${k}')`):""}</div>${ctl}
-  ${ai?`<p class="field__hint field__hint--ai">Translated by AI. Check it before publishing. <button type="button" class="link-button" onclick="qeAiChecked(${si},${qi},'${k}')">Mark as Checked</button></p>`:""}</div>`}
+  ${ai?`<p class="field__hint field__hint--ai">Translated by AI. Check it before publishing. <button type="button" class="${qeLinkBtnCls()}" onclick="qeAiChecked(${si},${qi},'${k}')">Mark as Checked</button></p>`:""}</div>`}
 /* Spanish name / description (Questionnaire Details): typed by hand or Translate with AI — same flagging as the question fields (t.ai) */
 function qeTplEsField(t,label,id,k,src,input){const ai=t.ai&&t.ai[k],on=`qeTplEsInput('${k}',this.value)`;
  const ctl=input?`<input class="input" id="${id}" maxlength="100" value="${esc(t[k]||"")}" placeholder="Type it in Spanish" oninput="${on}" autocomplete="off">`:`<textarea class="input input--textarea" id="${id}" maxlength="500" placeholder="Type it in Spanish" oninput="${on}">${esc(t[k]||"")}</textarea>`;
- return `<div class="field"><div class="field__label-row"><label class="field__label" for="${id}">${label}</label>${(t[src]||"").trim()?qeAiButton(`qeTplAi('${k}','${src}')`):""}</div>${ctl}
-  ${ai?`<p class="field__hint field__hint--ai">Translated by AI. Check it before publishing. <button type="button" class="link-button" onclick="qeTplChecked('${k}')">Mark as Checked</button></p>`:""}</div>`}
+ const count=qeCount(id,t[k],input?100:500);
+ return `<div class="field"><div class="field__label-row"><label class="field__label" for="${id}">${label}</label>${(()=>{const ai=(t[src]||"").trim()?qeAiButton(`qeTplAi('${k}','${src}')`):"";return count&&ai?`<span class="field__label-actions">${ai}${count}</span>`:ai+count})()}</div>${ctl}
+  ${ai?`<p class="field__hint field__hint--ai">Translated by AI. Check it before publishing. <button type="button" class="${qeLinkBtnCls()}" onclick="qeTplChecked('${k}')">Mark as Checked</button></p>`:""}</div>`}
 function qeQSettings(x){const {si,qi,q}=x,set=(k,v)=>`bT().sections[${si}].qs[${qi}].${k}=${v}`;
  return `${qePanelHead("Question Settings",true)}<div class="settings-panel__body">
-  ${qeGroup("Content",`
+  ${qeV2()?qeContentGroup(S.bld.setLang==="ES"?`${qeEsField("Question","qeQEs","es",q.t,q,si,qi,true)}
+   ${qeEsField("Help Text","qeHelpEs","hes",q.help,q,si,qi,false)}`
+   :`${qeField("Question"+QE_REQ,"qeQEn",`<input class="input" id="qeQEn" aria-required="true" value="${esc(q.t)}" oninput="bTxt(${si},${qi},'t',this.value)" autocomplete="off">`)}
+   ${qeField("Help Text","qeHelp",`<textarea class="input input--textarea settings-panel__textarea--short" id="qeHelp" placeholder="Shown under the question" oninput="${set("help","this.value")};qeLiveCard()">${esc(q.help)}</textarea>`)}`)
+  :qeGroup("Content",`
    ${qeField("Question · English"+QE_REQ,"qeQEn",`<input class="input" id="qeQEn" aria-required="true" value="${esc(q.t)}" oninput="bTxt(${si},${qi},'t',this.value)" autocomplete="off">`)}
    ${qeEsField("Question · Spanish","qeQEs","es",q.t,q,si,qi,true)}
    ${qeField("Help Text · English","qeHelp",`<textarea class="input input--textarea settings-panel__textarea--short" id="qeHelp" placeholder="Shown under the question" oninput="${set("help","this.value")};qeLiveCard()">${esc(q.help)}</textarea>`)}
@@ -192,8 +233,8 @@ function qeOptions(q,si,qi){
    ${q.o.map((o,i)=>`<div class="answer-options__row answer-options__row--edit">
     <input class="input" id="qeOpt${i}" value="${esc(o[0])}" aria-label="Option ${i+1} in English" oninput="qeOptText(${si},${qi},${i},0,this.value)" autocomplete="off">
     <input class="input" value="${esc(o[1]||"")}" placeholder="Type it in Spanish" aria-label="Option ${i+1} in Spanish" oninput="qeOptText(${si},${qi},${i},1,this.value)" autocomplete="off">
-    <button type="button" class="icon-button icon-button--danger" aria-label="Delete option ${i+1}" ${one?`disabled data-tip="At least 2 options"`:`data-tip="Delete Option"`} onclick="qeOptDel(${si},${qi},${i})">${ic("trash")}</button></div>`).join("")}</div>
-   <button type="button" class="button button--with-icon" onclick="qeOptAdd(${si},${qi})"><img src="/assets/plus-gray-20.svg" width="20" height="20" alt="">Add Option</button></div>`}
+    <button type="button" class="${qeIconBtnCls(true)}" aria-label="Delete option ${i+1}" ${one?`disabled data-tip="At least 2 options"`:`data-tip="Delete Option"`} onclick="qeOptDel(${si},${qi},${i})">${ic("trash")}</button></div>`).join("")}</div>
+   ${qeAddBtn("Add Option",`qeOptAdd(${si},${qi})`)}</div>`}
  const levels=q.type==="Named-level scale"?[["Below","Por debajo"],["Meets","Cumple"],["Exceeds","Supera"]]
   :/scale|rating/i.test(q.type)?[0,1,2,3,4].map(i=>[`${i+1} · ${lvl(i,"EN")}`,`${i+1} · ${lvl(i,"ES")}`]):null;
  if(!levels)return "";
@@ -298,7 +339,7 @@ function qeSaveSync(){const b=document.getElementById("qeSaveBtn"),t=S.bld&&bT()
  b.textContent=clean?"Saved":"Save as Draft";b.classList.toggle("is-saved",clean);b.disabled=clean}
 function qeSave(){if(QE_SAVING)return;QE_SAVING=true;qeSaveSync();
  setTimeout(()=>{QE_SAVING=false;if(S.view!=="builder"||!S.bld)return;const t=bT();
-  t.upd="Today";if(t.status==="Starter")t.status="Active";if(S.newCo)D.checklist[2]=true;   // what bSave does, without its toast — the button says Saved
+  t.upd="Today";t.saved=true;if(t.status==="Starter")t.status="Active";if(S.newCo)D.checklist[2]=true;   // what bSave does, without its toast — the button says Saved
   S.bld.snap=qeSnap(t);render()},1200)}
 ["input","change","click"].forEach(ev=>document.addEventListener(ev,()=>{if(S.view==="builder")setTimeout(qeSaveSync,0)},true));
 
@@ -318,10 +359,11 @@ function qeClearDrop(){document.querySelectorAll(".question-card.is-drop-before,
 function qeSelect(si,qi){S.bld.add=null;S.bld.sel=si==null?null:[si,qi];if(si!=null)S.bld.panel=true;render()}
 function qeMode(preview){if(!!S.bld.preview===preview)return;S.bld.preview=preview;S.bld.add=null;render();scrollTo(0,0)}
 function qePanel(on){S.bld.panel=on;if(!on)S.bld.sel=null;render()}
-function qeName(v){bT().name=v;["qeTitle",...(S.bld.lang!=="ES"?["qeSheetTitle"]:[])].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=v||"Untitled questionnaire"})}
+function qeName(v){bT().name=v;["qeTitle",...(S.bld.lang!=="ES"?["qeSheetTitle"]:[])].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=v||qeNameOr(bT())})}
 function qeSecRow(si,v){const el=document.getElementById("qeSecRow"+si);if(el)el.textContent=v}
 function qeJump(si){const el=document.getElementById("qeSec"+si);if(el)el.scrollIntoView({block:"start",behavior:"smooth"})}
-function qeToggleAdd(si){S.bld.add=S.bld.add===si?null:si;render()}
+function qeToggleAdd(si){S.bld.add=S.bld.add===si?null:si;render();
+ const b=document.querySelector(`#qeSec${si} .divider-action__button`);if(b)b.focus({preventScroll:true})}   // re-render drops focus; keep it on the button
 function qeAddQuestion(si,type){const s=bT().sections[si];s.qs.push(qeNewQ(type));S.bld.add=null;qeSelect(si,s.qs.length-1);
  const el=document.getElementById("qeQEn");if(el){el.focus();el.select()}}
 function qeAddSection(){const t=bT();t.sections.push({n:"New module",qs:[qeNewQ("Numeric scale")]});const si=t.sections.length-1;qeSelect(si,0);
@@ -341,7 +383,9 @@ function qePickAud(v){if(v){bT().aud=v;render()}}
 function qePickAnswer(v){const x=qeSel();if(!x||!v)return;x.q.type=v;if(/select/i.test(v)&&!x.q.o)x.q.o=[["Option 1",""],["Option 2",""]];if(!/scale|rating/i.test(v))x.q.low=false;render()}
 
 /* a questionnaire opens on Questionnaire Settings (nothing selected), like a new course */
-const _openBuilderQe=openBuilder;openBuilder=function(...a){_openBuilderQe(...a);if(S.bld){S.bld.sel=null;S.bld.add=null;S.bld.panel=true;S.bld.preview=false;render()}};
+const _openBuilderQe=openBuilder;openBuilder=function(...a){_openBuilderQe(...a);if(S.bld){
+ /* V2: a new blank questionnaire opens with an empty name field (title shows "New Questionnaire" until one is typed) */
+ const t=bT();if(qeV2()&&t&&t.isNew&&!a[0]&&!a[1]&&t.name==="Untitled questionnaire")t.name="";S.bld.sel=null;S.bld.add=null;S.bld.panel=true;S.bld.setLang="EN";S.bld.preview=false;render()}};
 document.addEventListener("dragstart",e=>{const c=S.view==="builder"&&e.target.closest&&e.target.closest(".question-card[data-si]");if(!c||!c.draggable)return;
  QE_DRAG={si:+c.dataset.si,qi:+c.dataset.qi};c.classList.add("is-dragging");e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain","")});
 document.addEventListener("dragover",e=>{if(!QE_DRAG)return;const d=qeDropAt(e);if(!d)return;e.preventDefault();e.dataTransfer.dropEffect="move";
@@ -354,8 +398,11 @@ document.addEventListener("drop",e=>{if(!QE_DRAG)return;const d=qeDropAt(e);qeCl
 document.addEventListener("dragend",e=>{const c=e.target.closest&&e.target.closest(".question-card");if(c){c.draggable=false;c.classList.remove("is-dragging")}qeClearDrop();QE_DRAG=null});
 document.addEventListener("mouseup",()=>{if(!QE_DRAG)document.querySelectorAll(".question-card[draggable=true]").forEach(c=>c.draggable=false)});
 /* Add Question menu: outside click / Escape closes it */
-document.addEventListener("mousedown",e=>{if(S.view==="builder"&&S.bld&&S.bld.add!=null&&!e.target.closest(".divider-action")){S.bld.add=null;render()}});
+/* anywhere but the open menu or an Add Question button (its own click toggles) closes it — including the rest of the divider row */
+document.addEventListener("mousedown",e=>{if(S.view==="builder"&&S.bld&&S.bld.add!=null&&!e.target.closest(".type-menu,.divider-action__button[aria-haspopup]")){S.bld.add=null;render()}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.view==="builder"&&S.bld&&S.bld.add!=null){const si=S.bld.add;S.bld.add=null;render();
  const b=document.querySelector(`#qeSec${si} .divider-action__button`);if(b)b.focus()}});
 /* full-page mode, like the New Review Cycle editor: hide the Lumber top nav */
 const _renderQe=render;render=function(...a){const r=_renderQe(...a);if(S.view==="builder"){document.body.classList.add("focusmode");qeSaveSync()}return r};
+/* V2 character counts: update "n/max" as the field changes */
+document.addEventListener("input",e=>{const el=e.target;if(S.view!=="builder"||!el.id||!el.maxLength||el.maxLength<0)return;const c=document.getElementById(el.id+"Count");if(c)c.textContent=`${el.value.length}/${el.maxLength}`});

@@ -41,9 +41,6 @@ body.listpage .lb-tabs,.lb-tabs.cd-tabs{gap:16px}
 :is(body.listpage,.cd-tabs) .lb-tab{gap:8px;height:44px;box-sizing:border-box;padding:12px 4px 10px;border-bottom-width:2px;font-size:14px;font-weight:600;line-height:20px;color:var(--text-secondary)}
 :is(body.listpage,.cd-tabs) .lb-tab.is-selected{color:var(--text-primary);border-bottom-color:#2970FF}
 :is(body.listpage,.cd-tabs) .lb-tab:hover:not(.is-selected):not(:disabled){color:var(--text-primary);border-bottom-color:transparent}
-:is(body.listpage,.cd-tabs) .lb-tab__badge{min-width:0;height:19px;padding:1px 7px;border:1px solid #EAECF0;border-radius:16px;
- font-size:12px;font-weight:500;line-height:15px;background:#F9FAFB;color:#344054}
-:is(body.listpage,.cd-tabs) .lb-tab.is-selected .lb-tab__badge{background:#F6F6F6;border-color:#E6E6E6;color:#555}
 
 /* ---------- Card ---------- */
 body.listpage .pagebody>.card{border:1px solid #EAECF0;border-radius:20px;box-shadow:none}

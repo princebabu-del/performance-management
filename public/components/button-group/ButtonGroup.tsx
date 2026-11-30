@@ -20,6 +20,19 @@
  * ─────────────────────────────────────────────────────────────────────────────
  *   .lb-bgrp              role="group"   inline-flex, 1px border, 8px radius, clips children
  *   └ .lb-bgrp__btn       <button>       40px tall (44px with size "lg"), 0 × 16px padding, 8px gap to badge
+ *
+ *   Segmented variant (variant="segmented"): gray track, selected button raised in white. Two sizes:
+ *     lg (default; "md" renders the same)  Figma Employee-Onboarding 9768:54864
+ *        track   44px, #F2F4F7 fill, 1px #EAECF0, 8px radius, 4px in, 2px gap
+ *        button  fills the track, 0 × 12px, 6px radius, 8px badge gap, 14/600 #344054
+ *        badge   the shared count badge (see BADGE)
+ *     sm  Figma Exploration – Lumber Web App 892:19935. Used for the questionnaire preview's device + language switchers.
+ *        track   28px without badges, 34px with (from content), #F9FAFB fill, 1px #EAECF0, 4px radius, 1px in, no gap, centred
+ *        button  4px × 8px, 2px radius, 4px badge gap, label 12/600 lh 16px -0.24px #344054
+ *        badge   2px × 8px, 1px #EAECF0, 16px radius, #F9FAFB, 12/500 lh 16px -0.24px #344054,
+ *                max 100px; neutral badge keeps this look on the selected button
+ *     Selected (both): #FFFFFF with shadow sm (0 1px 3px rgba(16,24,40,.1), 0 1px 2px rgba(16,24,40,.06)),
+ *              label in text primary #101828 (badge colours unchanged).
  *     ├ .lb-bgrp__label                  Inter 14/20, weight 500
  *     └ .lb-bgrp__badge                  optional count pill
  *
@@ -37,14 +50,18 @@
  * ─────────────────────────────────────────────────────────────────────────────
  * BADGE
  * ─────────────────────────────────────────────────────────────────────────────
- *   20px tall, min-width 24px, 0 × 8px padding, full pill radius, 12/20 Inter, tabular figures.
+ *   Same badge as Tabs (tab count badge): same size, tones and selected look, in the bordered and large segmented
+ *   controls. Small segmented uses its own badge size (see ANATOMY › sm).
+ *   19px tall (1px border + 1px × 7px padding + 15px line), 16px radius, 12/500 Inter, line height 15px, tabular figures,
+ *   max 100px wide (longer text ends in …).
  *
- *   Tone      Background  Text      Weight  Use for
- *   ────────  ──────────  ────────  ──────  ──────────────────────────────────────────
- *   neutral   #F2F4F7     #344054   500     Item counts (default). #FFFFFF / #2563EB when selected.
- *   info      #EFF4FF     #2563EB   500     New or unread items worth noticing
- *   warning   #FEF0C7     #B54708   600     Needs attention: items someone should look at
- *   danger    #FEE4E2     #B42318   600     Errors / blocked items
+ *   Tone                Background  Border    Text      Use for
+ *   ──────────────────  ──────────  ────────  ────────  ──────────────────────────────────────────
+ *   neutral             #F9FAFB     #EAECF0   #344054   Item counts (default)
+ *   neutral, selected   #F6F6F6     #E6E6E6   #555555   Count on the selected button
+ *   info                #EFF4FF     #D1E0FF   #155EEF   New or unread items worth noticing
+ *   warning             #FFFAEB     #FEDF89   #B54708   Needs attention: items someone should look at
+ *   danger              #FEF3F2     #FECDCA   #B42318   Errors / blocked items
  *
  *   Rules
  *   - `count` left out → no badge. `0` → badge shows "0".
@@ -90,22 +107,47 @@ export const BUTTON_GROUP_TOKENS = {
   },
 } as const;
 
+/** Segmented variant, per size. */
+export const SEGMENTED_TOKENS = {
+  lg: {
+    track:  { height: 44, padding: 4, gap: 2, radius: 8, bg: "#F2F4F7", border: "#EAECF0" },
+    button: { paddingY: 0, paddingX: 12, radius: 6, badgeGap: 8, font: { size: 14, weight: 600, lineHeight: "normal", letterSpacing: 0 } },
+  },
+  sm: {
+    track:  { height: "auto", padding: 1, gap: 0, radius: 4, bg: "#F9FAFB", border: "#EAECF0" },
+    button: { paddingY: 4, paddingX: 8, radius: 2, badgeGap: 4, font: { size: 12, weight: 600, lineHeight: 16, letterSpacing: -0.24 } },
+    badge:  { paddingY: 2, paddingX: 8, radius: 16, maxWidth: 100, bg: "#F9FAFB", border: "#EAECF0", color: "#344054",
+              font: { size: 12, weight: 500, lineHeight: 16, letterSpacing: -0.24 } },
+  },
+  color: "#344054",
+  selected: { bg: "#FFFFFF", color: "#101828", shadow: "0 1px 3px rgba(16,24,40,.1), 0 1px 2px rgba(16,24,40,.06)" },
+} as const;
+
 export const BUTTON_GROUP_BADGE_TOKENS = {
-  height: 20,
-  minWidth: 24,
-  paddingX: 8,
+  height: 19,
+  paddingY: 1,
+  paddingX: 7,
+  borderWidth: 1,
+  radius: 16,
+  maxWidth: 100,
   fontSize: 12,
+  fontWeight: 500,
+  lineHeight: 15,
   tone: {
-    neutral: { bg: "#F2F4F7", color: "#344054", weight: 500, selected: { bg: "#FFFFFF", color: "#2563EB" } },
-    info:    { bg: "#EFF4FF", color: "#2563EB", weight: 500 },
-    warning: { bg: "#FEF0C7", color: "#B54708", weight: 600 },
-    danger:  { bg: "#FEE4E2", color: "#B42318", weight: 600 },
+    neutral: { bg: "#F9FAFB", border: "#EAECF0", color: "#344054", selected: { bg: "#F6F6F6", border: "#E6E6E6", color: "#555555" } },
+    info:    { bg: "#EFF4FF", border: "#D1E0FF", color: "#155EEF" },
+    warning: { bg: "#FFFAEB", border: "#FEDF89", color: "#B54708" },
+    danger:  { bg: "#FEF3F2", border: "#FECDCA", color: "#B42318" },
   },
 } as const;
 
 /* ───────────── Types ───────────── */
 
 export type ButtonGroupBadgeTone = keyof typeof BUTTON_GROUP_BADGE_TOKENS.tone;
+
+export type ButtonGroupSize = "sm" | "md" | "lg";
+/** Sizes the segmented variant offers. */
+export type SegmentedSize = "sm" | "lg";
 
 export interface ButtonGroupItem<Id extends string = string> {
   /** Stable key, passed to `onSelect`. */
@@ -127,8 +169,11 @@ export interface ButtonGroupProps<Id extends string = string> {
   onSelect: (id: Id) => void;
   /** aria-label for the group. */
   label: string;
-  /** "md" = 40px (default), "lg" = 44px to line up with 44px search fields / buttons. */
-  size?: "md" | "lg";
+  /** Bordered: "md" = 40px (default), "lg" = 44px to line up with 44px search fields / buttons.
+   *  Segmented: "lg" = 44px track (default; "md" renders the same), "sm" = 28px track (34px with badges) with 12px text on a 16px line height. */
+  size?: ButtonGroupSize;
+  /** "bordered" (default) or "segmented" (gray track, white raised selected button). */
+  variant?: "bordered" | "segmented";
   /** Counts above this render as "max+". Default 99. */
   max?: number;
   className?: string;
@@ -159,12 +204,13 @@ export function ButtonGroup<Id extends string>({
   onSelect,
   label,
   size = "md",
+  variant = "bordered",
   max = 99,
   className,
 }: ButtonGroupProps<Id>) {
   return (
     <div
-      className={`lb-bgrp${size === "lg" ? " lb-bgrp--lg" : ""}${className ? ` ${className}` : ""}`}
+      className={`lb-bgrp${size === "lg" ? " lb-bgrp--lg" : size === "sm" ? " lb-bgrp--sm" : ""}${variant === "segmented" ? " lb-bgrp--segmented" : ""}${className ? ` ${className}` : ""}`}
       role="group"
       aria-label={label}
     >
@@ -194,6 +240,7 @@ export function ButtonGroup<Id extends string>({
 export function ButtonGroupStates() {
   const [cyc, setCyc] = React.useState<"Active" | "Closed">("Active");
   const [quick, setQuick] = React.useState("All");
+  const [seg, setSeg] = React.useState("All");
   return (
     <div style={{ display: "grid", gap: 32, fontFamily: "Inter, sans-serif" }}>
       <section>
@@ -227,7 +274,29 @@ export function ButtonGroupStates() {
       </section>
 
       <section>
-        <h4>3 · Badges: none · neutral · info · warning · danger · overflow · disabled</h4>
+        <h4>3 · Segmented sizes: lg (default, 44px) · sm (28px, 34px with badges)</h4>
+        <div style={{ display: "grid", gap: 16, justifyItems: "start" }}>
+          {(["lg", "sm"] as const).map((sz) => (
+            <ButtonGroup
+              key={sz}
+              label={`Segmented ${sz}`}
+              variant="segmented"
+              size={sz}
+              active={seg}
+              onSelect={setSeg}
+              items={[
+                { id: "All", label: "All", count: 23 },
+                { id: "Active", label: "Active", count: 16 },
+                { id: "Past", label: "Past", count: 7 },
+                { id: "Removed", label: "Removed", count: 0 },
+              ]}
+            />
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <h4>4 · Badges: none · neutral · info · warning · danger · overflow · disabled</h4>
         <ButtonGroup
           label="Badge tones"
           active="none"

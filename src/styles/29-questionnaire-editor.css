@@ -9,6 +9,9 @@
 
 /* ---- top bar: the New Review Cycle bar as-is (Exit · rule · title, lb-btn actions — 23-cycle-header.css); only the Edit | Preview segmented control is added ---- */
 .editor--questionnaire .editor__title{color:var(--text-primary)}
+/* V2 Draft badge next to the title: 8px gap, the title truncates first */
+.editor__title-group{display:flex;align-items:center;gap:8px;min-width:0}
+.editor__title-group .pill{flex:none}
 /* Edit | Preview: the shared segmented control (button-group component, 44px) — no overrides */
 /* canvas toolbar above the sheet (sheet width): English · Español · Both left; Translate Missing with AI + Questionnaire Settings right */
 .canvas-toolbar{width:100%;max-width:1044px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
@@ -58,7 +61,7 @@
 .question-card--static{cursor:default}
 .question-card--static:hover{border-color:#EAECF0}
 /* drag to reorder: grip in the sheet's left gutter, shown on hover; 2px #2970FF line where the card will land */
-.question-card__handle{position:absolute;top:18px;left:-30px;display:flex;align-items:center;justify-content:center;width:24px;height:28px;border-radius:6px;color:#98A2B3;cursor:grab;opacity:0;transition:opacity .12s}
+.question-card__handle{position:absolute;top:18px;left:-30px;display:flex;align-items:center;justify-content:center;width:24px;height:28px;border-radius:6px;color:#344054;cursor:grab;opacity:0;transition:opacity .12s}
 .question-card:hover .question-card__handle,.question-card.is-selected .question-card__handle{opacity:1}
 .question-card__handle:hover{background:#F2F4F7;color:#344054}
 .question-card.is-dragging{opacity:.5}
@@ -109,7 +112,7 @@
 .divider-action__button{position:relative;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid #D0D5DD;border-radius:8px;background:#fff;cursor:pointer;
   box-shadow:0 1px 2px rgba(16,24,40,.05),0 0 0 4px #F2F4F7;font-family:var(--f);font-size:14px;font-weight:600;line-height:normal;color:#344054;white-space:nowrap}
 .divider-action__button:hover{background:#F9FAFB}
-.divider-action__button:focus-visible{outline:none;box-shadow:0 1px 2px rgba(16,24,40,.05),0 0 0 4px rgba(41,112,255,.24)}
+.divider-action__button:focus-visible,.divider-action__button[aria-expanded="true"]{outline:none;box-shadow:0 1px 2px rgba(16,24,40,.05),0 0 0 4px rgba(41,112,255,.24)}
 .divider-action__button img{display:block}
 
 /* ---- answer-type menu (Figma command menu: 280px, 8px in, items 2px × 8px, content 10px × 12px, 40px featured icon, 14/500 + 14/400) ---- */
@@ -127,7 +130,7 @@
 
 /* ---- settings panel (Figma "Course Settings" / "Module Settings"): 560px, 24px in, groups 32px apart split by #EAECF0 rules ---- */
 .settings-panel{flex:0 0 560px;max-width:560px;box-sizing:border-box;position:sticky;top:75px;align-self:flex-start;height:calc(100vh - 75px);overflow-y:auto;
-  display:flex;flex-direction:column;background:#fff;border-left:1px solid #D0D5DD}
+  display:flex;flex-direction:column;background:#fff;border-left:1px solid #EAECF0}   /* same stroke as the top bar's bottom rule (.editor__header) */
 /* header (Figma LMS 1129:14349 "Slide out menu header"): 16px in, 8px gaps, #EAECF0 bottom rule;
    [← back 36px] title 20/600 black [× close 36px]; both buttons 8px padding, 8px radius, 20px #344054 icon. Questionnaire Settings has no back. */
 .settings-panel__header{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;padding:16px;background:#fff;border-bottom:1px solid #EAECF0}
@@ -140,6 +143,8 @@
 .settings-panel__group{display:flex;flex-direction:column;align-items:flex-start;gap:20px}
 .settings-panel__group>*{width:100%}
 .settings-panel__group>.button{width:auto}
+/* V2 Content group: title left, small English / Español segmented control right */
+.settings-panel__group-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .settings-panel__group-title{margin:0;font-size:16px;font-weight:600;line-height:1.2;letter-spacing:-.32px;color:#1D2939}
 .settings-panel__divider{width:100%;height:1px;margin:0;border:0;background:#EAECF0}
 
@@ -190,7 +195,7 @@
 /* narrower screens: panel drops under the canvas */
 @media (max-width:1100px){
   .editor--questionnaire .editor__body{flex-direction:column}
-  .settings-panel{position:static;flex:none;width:100%;max-width:none;height:auto;border-left:0;border-top:1px solid #D0D5DD}
+  .settings-panel{position:static;flex:none;width:100%;max-width:none;height:auto;border-left:0;border-top:1px solid #EAECF0}
   .settings-panel__header{position:static}
 }
 @media (max-width:700px){
@@ -200,3 +205,33 @@
   .question-card>:not(.question-card__header):not(.question-card__tags),.question-card__tags{margin-left:0;padding-left:0}
   .question-card__handle{position:static;flex:none;opacity:1}   /* no gutter at this width: grip sits before the number */
 }
+
+/* ===== V2: buttons and fields follow the component specs (public/components: Button.tsx · IconButton.tsx · InputField.tsx · Checkbox.tsx) ===== */
+/* asset icon painted in currentColor, so it follows the icon button's state colours */
+.icon-mask{background:currentColor;-webkit-mask:var(--lb-icon) center/20px 20px no-repeat;mask:var(--lb-icon) center/20px 20px no-repeat}
+/* delete icon buttons (tertiary sm): red on hover */
+.perf-v2 .lb-icon-btn.icon-button--danger:hover:not(:disabled){background:#FEF3F2;color:#D92D20}
+/* Add Question / Add Module: secondary sm (36px, 12px sides with an icon, xs shadow); 4px gray ring on keyboard focus and while its menu is open */
+.perf-v2 .divider-action__button.lb-btn{padding:0 12px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.perf-v2 .divider-action__button.lb-btn:focus-visible,.perf-v2 .divider-action__button.lb-btn[aria-expanded="true"]{outline:none;box-shadow:0 1px 2px rgba(16,24,40,.05),0 0 0 4px rgba(152,162,179,.14)}
+/* fields (InputField lg): label 14/600 #101828, "*" 2px after; 44px input, 16/400; hint 14/400 #667085, 6px below */
+.perf-v2 .settings-panel .field__label{font-weight:600}
+.perf-v2 .settings-panel .field__label .required-mark{margin-left:2px}
+.perf-v2 .settings-panel .input:not(textarea){height:44px;font-weight:400}
+.perf-v2 .settings-panel textarea.input{font-weight:400}
+.perf-v2 .settings-panel .field__hint{margin-top:-2px}
+.perf-v2 .settings-panel .field__hint:not(.field__hint--ai){color:#667085}
+.perf-v2 .field__hint--ai .lb-btn{display:inline-flex;margin-left:4px;vertical-align:baseline}
+/* fixed scale levels are read-only fields: #F9FAFB fill, #EAECF0 border, #344054 text */
+.perf-v2 .settings-panel .answer-options .input:disabled{background:#F9FAFB;border-color:#EAECF0;color:#344054}
+/* checkboxes in the panel are form checkboxes (md): 20px box 1px down, 16/500 label, 14/400 #667085 description */
+.perf-v2 .settings-panel .check-option .checkbox{margin-top:1px}
+.perf-v2 .settings-panel .check-option__title{font-size:16px}
+/* panel buttons (Add Module, Add Option) hug their label on the left instead of filling the width */
+.perf-v2 .settings-panel__group>.lb-btn,.perf-v2 .settings-panel .field>.lb-btn{width:auto;align-self:flex-start}
+/* character count on Name / Description (InputField.tsx › CHARACTER COUNT): "n/max" at the right end of the label row, 14/400 #667085;
+   with Translate with AI (Spanish), the button sits before the count, 12px apart */
+.perf-v2 .settings-panel .field__count{flex:none;font-size:14px;font-weight:400;line-height:1.4;color:#667085;font-variant-numeric:tabular-nums}
+.perf-v2 .settings-panel .field__label-actions{display:flex;align-items:center;gap:12px;flex:none}
+/* panel header: 24px left and right (16px top and bottom unchanged) */
+.perf-v2 .settings-panel__header{padding-left:24px;padding-right:24px}

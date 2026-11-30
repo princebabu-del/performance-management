@@ -1494,7 +1494,8 @@ function previewTpl(id){
  const empFacing=/Self|Peer|Upward/.test(t.type)&&!/Manager/.test(t.type);
  S.pv=S.pv||{dev:"Phone",lang:"EN"};const pv=S.pv;if(!empFacing)pv.dev="Web";
  const e=E(1),L=pv.lang;
- const seg=(k,opts)=>`<span class="seg">${opts.map(o=>`<button class="btn xs ${pv[k]===o[0]?"p":""}" onclick="S.pv.${k}='${o[0]}';previewTpl('${id}')">${o[1]}</button>`).join(" ")}</span>`;
+ /* device + language switchers: small segmented control (button-group component, Figma Exploration – Lumber Web App 892:19935) */
+ const seg=(k,opts)=>btnGroup(opts.map(([v,l])=>({id:v,label:l})),{active:pv[k],variant:"segmented",size:"sm",label:k==="dev"?"Preview device":"Preview language",onSelect:v=>`S.pv.${k}='${v}';previewTpl('${id}')`});
  const title=(L==="ES"?{Self:"Autoevaluación",Peer:"Evaluación de compañero",Upward:"Evaluación de su capataz"}[t.type]:null)||t.name;
  const mob=`<div class="phone2"><div class="sbar"><span>9:41</span><span>●●● ▮</span></div><div class="abar"><span class="back">‹</span><b>${esc(title)}</b><span></span></div>
   <div class="ascroll"><div class="mf"><div class="fld"><div class="lbl">${L==="ES"?"Nombre del empleado":"Employee Name"}</div><div class="finp ro">${t.type==="Peer"?"Andre Wilson":t.type==="Upward"?"Luis Delgado":e.name}</div></div>

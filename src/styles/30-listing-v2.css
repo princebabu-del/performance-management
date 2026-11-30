@@ -53,17 +53,15 @@ body.listpage-v2 .listing-toolbar{flex-wrap:wrap;gap:12px;padding:0}   /* narrow
 /* Status segmented control: Figma Employee-Onboarding 9768:54864. Same control on the Review Details page
    (.cd-tools-l, Employees toolbar — layers/17-cycle-detail-layout.js). The shared component already matches the track, buttons
    and selected state; the count badge is a flat #F9FAFB pill (no multiply blend), so it reads lighter than the #F2F4F7 track. */
-:is(body.listpage-v2 .listing-toolbar,body.perf-head,.cd-tools-l) .lb-bgrp--segmented .lb-bgrp__badge{mix-blend-mode:normal}
 /* labels: secondary text when unselected (hover too), primary text on the selected button */
 :is(body.listpage-v2 .listing-toolbar,body.perf-head,.cd-tools-l) .lb-bgrp--segmented .lb-bgrp__btn,
 :is(body.listpage-v2 .listing-toolbar,body.perf-head,.cd-tools-l) .lb-bgrp--segmented .lb-bgrp__btn:hover:not(.is-selected):not(:disabled){color:var(--text-secondary)}
 :is(body.listpage-v2 .listing-toolbar,body.perf-head,.cd-tools-l) .lb-bgrp--segmented .lb-bgrp__btn.is-selected{color:var(--text-primary)}
-/* Figma 9768:54864 (updated): no gap between tabs, 8px x 12px tab padding, 4px label to badge; label 14/600 line-height 1.4,
-   badge 12/500 line-height 1.3, both -2% letter-spacing. Track is 44px tall overall (1px border + 4px in + 34px tabs),
+/* Figma 9768:54864 (updated): no gap between tabs, 8px x 12px tab padding, 8px label to badge; label 14/600 line-height 1.4,
+   badge = the shared count badge (tabs.css), label -2% letter-spacing. Track is 44px tall overall (1px border + 4px in + 34px tabs),
    the same as every other toolbar control. */
 :is(body.listpage-v2 .listing-toolbar,body.perf-head,.cd-tools-l) .lb-bgrp--segmented{box-sizing:border-box;height:44px;gap:0}
-:is(body.listpage-v2 .listing-toolbar,body.perf-head,.cd-tools-l) .lb-bgrp--segmented .lb-bgrp__btn{position:relative;height:100%;padding:0 12px;gap:4px;line-height:1.4;letter-spacing:-.28px}
-:is(body.listpage-v2 .listing-toolbar,body.perf-head,.cd-tools-l) .lb-bgrp--segmented .lb-bgrp__badge{line-height:1.3;letter-spacing:-.24px}
+:is(body.listpage-v2 .listing-toolbar,body.perf-head,.cd-tools-l) .lb-bgrp--segmented .lb-bgrp__btn{position:relative;height:100%;padding:0 12px;gap:8px;line-height:1.4;letter-spacing:-.28px}
 /* lighter #F9FAFB track on the Review Cycles + Questionnaires listings and the Review Details Employees toolbar */
 :is(body.listpage-v2 .listing-toolbar,.cd-tools-l) .lb-bgrp--segmented{background:#F9FAFB}
 body.listpage-v2 .listing-toolbar__end{flex-shrink:0;flex-wrap:nowrap;gap:12px}
@@ -100,6 +98,9 @@ body.perf-head .ph h1{line-height:1.2;color:#000}
 /* Header tabs: listing-page tab style (14px semibold, 20px line height, 44px tall incl. the 2px stroke (12px top / 10px bottom + 2px stroke), 2px blue (#2970FF) stroke on the selected tab;
    selected / hover = primary text, unselected = secondary text) on the Overview too */
 body.perf-head .perf-tabs{gap:16px}
+/* header bottom stroke: 2px solid #F2F4F7; the tab row is pulled down 2px so the selected tab's 2px blue stroke sits on top of it */
+:is(body.listpage-v2,body.perf-head) .pagehead{border-bottom:2px solid #F2F4F7}
+:is(body.listpage-v2,body.perf-head) .pagehead .perf-tabs{margin-bottom:-2px}
 body.perf-head .perf-tabs .lb-tab{gap:8px;height:44px;box-sizing:border-box;padding:12px 4px 10px;border-bottom-width:2px;font-size:14px;font-weight:600;line-height:20px;color:var(--text-secondary)}
 body.perf-head .perf-tabs .lb-tab.is-selected{color:var(--text-primary);border-bottom-color:#2970FF}
 body.perf-head .perf-tabs .lb-tab:hover:not(.is-selected):not(:disabled){color:var(--text-primary);border-bottom-color:transparent}

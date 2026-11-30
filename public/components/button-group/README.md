@@ -36,9 +36,9 @@ btnGroup(
 | `active` | id of the selected button |
 | `onSelect` | `id => "js string"` run on click |
 | `label` | `aria-label` for the group |
-| `size` | `md` (40px, default) or `lg` (44px, to line up with 44px search fields and buttons) |
+| `size` | `md` (40px, default) or `lg` (44px, to line up with 44px search fields and buttons). With `variant: "segmented"`: `lg` (44px track, default) or `sm` (28px track (34px with badges), 12px text on a 16px line height, 1px in, 4px × 8px buttons; Figma Exploration – Lumber Web App 892:19935) |
 | `max` | Counts above this show as `max+` (default 99) |
-| `variant` | `bordered` (default) or `segmented`: gray track with the selected button raised in white (Figma Employee-Onboarding 9768:54864). Always 44px; `size` doesn't apply |
+| `variant` | `bordered` (default) or `segmented`: gray track with the selected button raised in white (Figma Employee-Onboarding 9768:54864). Sizes `lg` (default) and `sm` |
 | `cls`, `id` | Extra class names / element id |
 
 States, colours and accessibility are documented in `ButtonGroup.tsx`.
