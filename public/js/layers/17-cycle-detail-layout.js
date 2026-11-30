@@ -191,7 +191,7 @@ cycPeople=function(c,ps,attn){
 
   ${rows.length?`<div class="tw"><table class="tbl cd-tbl cd-tbl-fixed"><colgroup><col class="c-cbx"><col class="c-chev"><col class="c-emp"><col class="c-rev"><col class="c-tpl"><col class="c-due"><col class="c-st"><col class="c-act"></colgroup><thead><tr><th class="cbx"><input type="checkbox" aria-label="Select all" ${sel.length&&sel.length===rows.length?"checked":""} ${sel.length&&sel.length<rows.length?'data-indet="1" aria-checked="mixed"':""} onchange="S.sel=new Set(this.checked&&!this.hasAttribute('data-indet')?[${rows.map(p=>p.id)}]:[]);render()"></th><th class="cd-chev-c"><span class="cd-vh">Expand</span></th>${cdSortTh("Employee","Employee")}${cdSortTh("Reviewer","Reviewer")}${cdSortTh("Questionnaire","Questionnaire")}${cdSortTh("Due","Due Date")}${cdSortTh("Status","Status")}<th class="cd-act"><span class="cd-vh">Actions</span></th></tr></thead><tbody>
   ${pgRows(rows,pk).map(p=>cdEmpGroup(c,p)).join("")}
-  </tbody></table></div>${pgFoot(rows.length,pk)}`:`<div class="empty"><b>No employees here</b><button class="link" onclick="S.quick='All';S.q='';S.flt.cycle={};render()">Show all employees</button></div>`}
+  </tbody></table></div>${pgFoot(rows.length,pk)}`:`<div class="empty"><b>No employees here</b><button class="link" onclick="S.quick='All';S.q='';S.flt.cycle={};S.cdMine=null;render()">Show all employees</button></div>`}
  </div>`};
 /* Audit Log tab: the activity log, inline */
 function cycAudit(c){const ev=D.packets.filter(p=>p.cid===c.id).flatMap(p=>p.hist.map(h=>({...h,n:E(p.eid).name}))).reverse();

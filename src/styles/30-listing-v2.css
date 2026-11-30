@@ -115,6 +115,8 @@ body.cd-v2 .cd-head{gap:16px}
 
 /* Employees tab: the Review Cycles tab body — white page, toolbar above the card, 24px top, 16px apart */
 html:has(body.cd-people-v2),body.cd-people-v2{background:#fff}
+/* Review Details (V2), every tab: 24px top and bottom padding in the body container */
+body.cd-v2 .cd-body{padding-top:24px;padding-bottom:24px}
 body.cd-people-v2 .cd-body{padding-top:24px;gap:16px}
 body.cd-people-v2 .cd-body>.cd-tools{padding:0;flex-wrap:wrap}   /* narrow screens: Search + Filters drop under the segmented control */
 
@@ -207,3 +209,12 @@ body.editor-white .lb-banner.rating-none{width:fit-content;max-width:100%}
 body.editor-white .lb-banner.rating-none .lb-banner__text{flex:0 1 auto}
 /* V2 My Tasks tab (Overview option "tasks"): the Tasks card is capped at 900px and centered */
 body.perf-head .dgrid>.my-tasks{width:100%;max-width:900px;justify-self:center}
+/* V2 review form (HR admin): context cards merged into one right panel, sections split by #EAECF0 dividers, not collapsible.
+   The panel scrolls on its own; the Certifications list shows in full (no inner scroll). */
+.review-panel{gap:0;background:var(--surface);border-radius:16px;box-shadow:0 0 0 1px #EAECF0;max-height:calc(100vh - 100px);overflow-y:auto;overscroll-behavior:contain}
+.review-panel>.card{background:none;border-radius:0;box-shadow:none}
+.review-panel>.card+.card{border-top:1px solid #EAECF0}
+.review-panel>.card>.hd{border-bottom:0;padding-bottom:4px}
+.review-panel>.card>.bd{padding-top:12px;padding-bottom:20px}
+.review-panel .ci-list{max-height:none;overflow:visible;padding-right:0}
+@media (max-width:1050px){.review-panel{max-height:none;overflow:visible}}

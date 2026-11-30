@@ -48,6 +48,7 @@ banner("gray", "You can change this later.", { cls: "my-extra-class" });
 | --- | --- | --- |
 | `cls` | — | Extra class names on the banner |
 | `id` | — | Element id |
+| `action` | — | HTML for a button on the right, e.g. `<button type="button" class="lb-banner__action" onclick="…">Show</button>` |
 | `live` | `false` | Use `role="alert"` for warning and error banners, so screen readers announce them when they appear. Leave it off for banners that show on every render. |
 
 `content` is inserted as HTML. Escape any user-supplied data with `esc()` first.

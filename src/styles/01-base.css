@@ -23,6 +23,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
    The kebab (more / kebab) is the Figma dots-vertical (885:1472): a 1.25px outline on a 20 grid. */
 svg.i{width:18px;height:18px;fill:currentColor;stroke:none;vertical-align:middle;flex-shrink:0}
 svg.i.i--kebab{fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+/* assign (useradd / userplus) = Figma users-plus, same as the listing table: 1.67px outline on a 20 grid */
+svg.i.i--users-plus{fill:none;stroke:currentColor;stroke-width:1.67;stroke-linecap:round;stroke-linejoin:round}
 /* inline Phosphor icons outside ic() (svg.ph): beat older outline rules (fill:none / stroke) on their containers.
    An explicit fill colour on the svg (fill="#fff") is kept. */
 svg.ph{stroke:none!important}

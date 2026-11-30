@@ -24,7 +24,14 @@ const listpageV2=()=>perfAdmin()&&["cycles","templates"].includes(S.view)&&PAGE_
 
 /* ---------- Header: "Performance" + page tabs ---------- */
 const PERF_TABS=[["home","Overview"],["cycles","Review Cycles"],["templates","Questionnaires"]];
-const perfTabs=()=>tabBar(PERF_TABS.map(([id,label])=>({id,label:id==="home"&&overviewTasksOnly()?"My Tasks":label})),{active:S.view,label:"Performance",cls:"perf-tabs",onSelect:id=>`nav('${id}')`});
+/* tab count badges: My Tasks = open tasks (danger tone while any are open, like the card's count), Review Cycles = every cycle
+   across the Active · Scheduled · Drafts · Closed tabs, Questionnaires = every questionnaire across its status tabs */
+function perfTabCount(id){
+ if(id==="home"){const n=typeof myTaskCount==="function"?myTaskCount():0;return {count:n,tone:n?"danger":"neutral"}}
+ if(id==="cycles")return {count:D.cycles.filter(c=>CYC_V2_TABS.some(t=>t.f(c))).length};
+ if(id==="templates")return {count:D.templates.filter(t=>tplV2Tabs().some(x=>x.f(t))).length};
+ return {}}
+const perfTabs=()=>tabBar(PERF_TABS.map(([id,label])=>({id,label:id==="home"&&overviewTasksOnly()?"My Tasks":label,...perfTabCount(id)})),{active:S.view,label:"Performance",cls:"perf-tabs",onSelect:id=>`nav('${id}')`});
 const perfHead=()=>`<div class="ph"><div><h1>Performance</h1></div></div>${perfTabs()}`;
 
 /* ---------- My Tasks tab (V2, Overview option "tasks"): only the My Tasks card, full width (06-admin-dashboard.js › adminTasksCard) ---------- */
@@ -154,6 +161,13 @@ colSync=function(...a){_colSyncV2(...a);if(!listpageV2())return;const p=document
    cycPeople (layer 17), so it's moved out after render. */
 const cdV2=()=>S.view==="cycle"&&perfV2();
 const cdPeopleV2=()=>cdV2()&&(CD_TAB_ALIAS[S.tab]||S.tab)==="people";
+/* Employees tab (V2, HR admin): when the admin owes reviews in this cycle, a note above the toolbar gives the count;
+   Show narrows the table to those employees (S.cdMine = that cycle's id), Show all clears it */
+function cdMyTasks(cid){return perfAdmin()&&typeof myAdminTasks==="function"?myAdminTasks().filter(t=>t.p.cid===cid):[]}
+function cdMineOn(){return cdPeopleV2()&&S.cdMine===S.cid&&cdMyTasks(S.cid).length>0}
+function cdMineSet(on){S.cdMine=on?S.cid:null;if(on){S.quick="All";S.q=""}S.sel=new Set();render()}
+const _filterPkV2=filterPk;
+filterPk=function(ps){const r=_filterPkV2(ps);if(!cdMineOn())return r;const ids=new Set(cdMyTasks(S.cid).map(t=>t.p.id));return r.filter(p=>ids.has(p.id))};
 function cdClearSearch(){S.q="";render();const i=document.getElementById("rq");if(i)i.focus()}
 const _renderCdV2=render;
 render=function(...a){
@@ -163,6 +177,10 @@ render=function(...a){
  if(!cdPeopleV2())return;
  const card=document.querySelector("#main .cd-body>.cd-card"),tools=card&&card.querySelector(":scope>.cd-tools");if(!tools)return;
  card.before(tools);
+ const mine=cdMyTasks(S.cid);
+ if(mine.length){const n=mine.length,on=cdMineOn(),tasks=`<b>${n} review task${n>1?"s":""}</b>`;
+  tools.insertAdjacentHTML("beforebegin",banner("info",on?`Showing only the employees in your ${tasks}.`:`You have ${tasks} in this cycle.`,
+   {cls:"cd-mine",action:`<button type="button" class="lb-banner__action" onclick="cdMineSet(${!on})">${on?"Show all":"Show"}</button>`}))}
  const srch=tools.querySelector(".cd-srch"),inp=srch&&srch.querySelector("input");
  if(inp){inp.placeholder="Search";if(S.q)srch.insertAdjacentHTML("beforeend",`<button type="button" class="srch__clear" aria-label="Clear search" onclick="cdClearSearch()"><img src="/assets/x-close-panel-20.svg" width="20" height="20" alt=""></button>`)}
  const f=tools.querySelector('.cd-tools-r button[onclick^="openFilters"]');
@@ -219,3 +237,10 @@ function lsPerson(n){return `<span class="person-cell">${av(n,32)}<span class="p
  if(cyc){const td=cyc.td;cyc.td=(c,...r)=>perfV2()?`<td>${lsPerson(clStamp(c).createdBy)}</td>`:td(c,...r)}
  if(tpl){const td=tpl.td;tpl.td=(t,...r)=>perfV2()?`<td>${lsPerson(tplBy(t))}</td>`:td(t,...r)}
 })();
+
+/* ---------- Review form (V2, HR admin from My Tasks): the context cards (At a glance · Certifications · Self-evaluation ·
+   Additional notes, see app.js › V.write and 18-cycle-description.js) become one right panel, sections split by dividers.
+   Always open, not collapsible. Styles: src/styles/30-listing-v2.css (.review-panel) ---------- */
+const _vWriteV2=V.write;
+V.write=(...a)=>{const h=_vWriteV2(...a);
+ return perfV2()?h.replace(`<aside class="stack ctxp">`,`<aside class="stack ctxp review-panel" aria-label="Review details">`):h};
