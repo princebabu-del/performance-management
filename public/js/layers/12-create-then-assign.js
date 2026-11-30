@@ -20,12 +20,15 @@ function createCycle(){const iss=wzIssuesCreate().filter(x=>x.b);if(iss.length){
  const rolling=!!w.ctype&&w.ctype!=="General Review",fut=!rolling&&(!s||s>"2026-11-03");
  Object.assign(c,{status:fut?"Scheduled":"Active",period:rolling?"Rolling":`${w.start} – ${w.end}`,startISO:rolling?"":s,endISO:rolling?"":toISO(w.end),phases:w.phases.map((p,i)=>({...p,st:!fut&&i===0?"cur":""})),wz:JSON.parse(JSON.stringify(w)),draftStep:null});
  D.activity.unshift({t:"Just now",txt:`${c.name} created · no one assigned yet`,c:"b"});
- S.wz=null;S.hl=c.id;nav("cycles",{cycTab:fut?"Scheduled":"Active"});
+ /* the success dialog opens over the New Review Cycle page; closing it any way (Done, ×, Escape, backdrop) goes to the list */
+ S.hl=c.id;S.createdNav={tab:fut?"Scheduled":"Active"};
  successDialog({title:"Review Cycle Created",text:`<b>${esc(c.name)}</b> has been created successfully. Feel free to assign employees to it.`,
   action:"Assign Employees",onAction:`assignCycle('${c.id}')`})}
+function createdLeave(){const p=S.createdNav;if(!p)return;S.createdNav=null;S.wz=null;nav("cycles",{cycTab:p.tab})}
+var _createdCloseModal=closeModal;closeModal=function(){const r=_createdCloseModal.apply(this,arguments);if(S.createdNav&&!$("#layer .mbg"))createdLeave();return r};
 /* Success dialog — Figma LMS 1:20615 "Success Modal Dialog". Styles: src/styles/31-success-dialog.css.
    400px white card, 12px corners, xl shadow; decorative circles top-left; 48px green featured icon (check-circle);
-   18/28 semibold title + 14/20 #475467 text; × top-right; Done (secondary) + action (primary), equal widths. */
+   18/28 semibold title + 14/20 #475467 text; × top-right; action (secondary, left) + Done (primary, right), equal widths. */
 function successDialog({title,text,action,onAction}){
  openModal(`<div class="success-dialog__pattern" aria-hidden="true"></div>
   <div class="success-dialog__header">
@@ -34,8 +37,8 @@ function successDialog({title,text,action,onAction}){
    <button type="button" class="success-dialog__close" aria-label="Close" onclick="closeModal()"><img src="/assets/x-close-modal-24.svg" width="24" height="24" alt=""></button>
   </div>
   <div class="success-dialog__actions">
-   <button type="button" class="lb-btn lb-btn--secondary" onclick="closeModal()">Done</button>
-   ${action?`<button type="button" class="lb-btn lb-btn--primary" onclick="closeModal();${onAction}">${action}</button>`:""}
+   ${action?`<button type="button" class="lb-btn lb-btn--secondary" onclick="closeModal();${onAction}">${action}</button>`:""}
+   <button type="button" class="lb-btn lb-btn--primary" onclick="closeModal()">Done</button>
   </div>`,400);
  const m=document.querySelector("#layer .mbg .modal");if(m){m.classList.add("success-dialog");m.setAttribute("aria-labelledby","successTitle")}}
 /* date helpers for the list */
@@ -89,7 +92,7 @@ const CL_COLS=[
  {k:"name",l:"Cycle Name",lock:true,sv:c=>c.name,td:c=>`<td>${clT(esc(c.name))}</td>`},
  {k:"type",l:"Review Type",sv:c=>clType(c),td:c=>`<td>${clT(esc(clType(c)))}</td>`},
  {k:"period",l:"Cycle Period",sv:c=>clType(c)!=="General Review"?clSchedWindow(c):clPeriod(c),td:c=>`<td>${clT(esc(clType(c)!=="General Review"?clSchedWindow(c):clPeriod(c)))}</td>`},
- {k:"repeats",l:"Repeats",sv:c=>clType(c)!=="General Review"?clSchedEvery(c):clRepeats(c),td:c=>`<td>${clT(esc(clType(c)!=="General Review"?clSchedEvery(c):clRepeats(c)))}</td>`},
+ {k:"repeats",l:"Repeats",off:true,sv:c=>clType(c)!=="General Review"?clSchedEvery(c):clRepeats(c),td:c=>`<td>${clT(esc(clType(c)!=="General Review"?clSchedEvery(c):clRepeats(c)))}</td>`},
  {k:"reviewee",l:"Reviewee",sv:c=>clReviewee(c),td:c=>`<td>${clT(esc(clReviewee(c)))}</td>`},
  {k:"reviewers",l:"Reviewers",num:true,sv:c=>Number(clReviewers(c))||0,td:c=>`<td class="num">${clReviewers(c)}</td>`},
  {k:"rating",l:"Rating System",sv:c=>clRating(c),td:c=>`<td>${clT(esc(clRating(c)))}</td>`},

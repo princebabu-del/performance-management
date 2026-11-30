@@ -99,6 +99,7 @@ html.is-keyboard .input.bad:is(:focus,:focus-visible,.open){border-color:#DC2626
    Row heights and layout are unchanged. */
 .editor__main .reviewer-table__frame{letter-spacing:-.28px}
 .editor__main .reviewer-table__row--head{font-weight:500;line-height:1.4;letter-spacing:-.28px;color:#667085}
+.reviewer-table__optional{font-weight:400}   /* Due Date (optional): same colour as the heading, regular weight */
 .editor__main .reviewer-table__name,.editor__main .due-date__unit{font-size:14px;font-weight:500;letter-spacing:-.28px;color:#344054}   /* line height left to the row, which centres the text */
 .editor__main .due-date__unit{font-weight:400}   /* "days" between the due-date fields: 14px regular */
 /* Table fields = the sm size of the shared specs (InputField / SelectField / NumberStepper): 36px, 14/400, value #101828, placeholder #98A2B3 */
@@ -143,8 +144,8 @@ html.is-keyboard .input.bad:is(:focus,:focus-visible,.open){border-color:#DC2626
 .editor__main .reviewer-table__row--body>:is(.reviewer-table__weight,.reviewer-table__questionnaire,.reviewer-table__due){padding-left:4px;padding-right:4px}
 .editor__main .percent-input input{padding:0 12px}
 .editor__main .reviewer-table__row .due-date__days{padding-left:12px}
-/* selects in the table: 12px left / 40px right padding, 20px chevron 12px from the right (SelectField sm) */
-.editor__main .questionnaire-picker__trigger,.editor__main .due-date__from .select__trigger{padding-left:12px;padding-right:40px;background-position:right 12px center;background-size:20px 20px}
+/* selects in the table: 12px left / 36px right padding, 16px chevron 12px from the right */
+.editor__main .questionnaire-picker__trigger,.editor__main .due-date__from .select__trigger{padding-left:12px;padding-right:36px;background-position:right 12px center;background-size:16px 16px}
 
 /* Questionnaire dropdown in the reviewer table: rows follow the standard single-select (.select__option / .dropdown__option) — 8px 12px padding (28-dropdown-menu.css),
    14/500 #101828 one-line name (… when long), #F9FAFB hover / keyboard focus, no blue fill on the chosen row, which ends in the

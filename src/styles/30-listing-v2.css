@@ -205,5 +205,3 @@ body.editor-white .setting-title,body.editor-white .setting .field__label{color:
 /* Overall Rating › "No rating" note hugs its text instead of spanning the column */
 body.editor-white .lb-banner.rating-none{width:fit-content;max-width:100%}
 body.editor-white .lb-banner.rating-none .lb-banner__text{flex:0 1 auto}
-/* reviewer table (Evaluation & Scoring): fields 44px tall, like every other field on the page (weightage, questionnaire, due-date days + from) */
-body.editor-white .editor__main .reviewer-table__row :is(.input,.percent-input,.due-date__days,.select__trigger){height:44px;box-sizing:border-box}

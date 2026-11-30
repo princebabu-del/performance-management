@@ -197,7 +197,7 @@ function rxDueCell(w,k,r){rxDueMig(r);r.due=rxDueISO(w,r);
 /* reviewer table header: every column has a resize handle on its right edge (1px #EAECF0 stroke, none on the last column,
    blue while hovered / dragged), same as the Review Cycles table. View self-evaluation and Visible to reviewee show a dark
    tooltip (pointer bottom centre) on hover of the header cell. */
-function rxHead(sv){const H=[["Reviewer"],["Wgt. (%)","","Weightage"],["Questionnaire"],["Due Date"]];   // header text in title case; Wgt. is spelled out in its tooltip
+function rxHead(sv){const H=[["Reviewer"],["Wgt. (%)","","Weightage"],["Questionnaire"],['Due Date <span class="reviewer-table__optional">(optional)</span>']];   // header text in title case; Wgt. is spelled out in its tooltip
  if(sv)H.push(["View Self-Evaluation","c","Reviewers can view the reviewee's self-evaluation"]);
  H.push(["Visible to Reviewee","c","The reviewee can view this reviewer's review"]);
  H.push(["Anonymous","c reviewer-table__anonymous"]);
@@ -356,17 +356,11 @@ function rxEvaluation(w,x){
     ${fcSel({id:"rxSelfVis",value:x.selfVis,options:RX_SELFVIS.map(o=>({v:o.v,t:o.t})),ph:"Select",pick:"rxVisPick"}).replace('aria-haspopup="listbox"','aria-haspopup="listbox" aria-describedby="rxSelfVisD"')}</div>`:""}
    <div class="setting">${fcQ("Reviewee view final results"+FC_REQ,{id:"rxResultsQ",d:"When reviewees can see their reviews and rating.",did:"rxResultsD"})}
     ${fcSel({id:"rxResults",value:x.results,options:RX_RESULTS.map(o=>({v:o.v,t:o.t})),ph:"Select",pick:"rxVisPick"}).replace('aria-haspopup="listbox"','aria-haspopup="listbox" aria-describedby="rxResultsD"')}</div>
-   ${rxKeys(x).length?(!editorWhite()?rxOpt(x.revEdit.on,"rxEditSet('revEdit','on',this.checked)","Editing submissions",rxEditDesc())
-     :x.revEdit.on?rxAddedOpt("Editing submissions",rxEditDesc(),`<div class="inline-fields">${moreRemoveBtn("rxEditRemove()","Editing submissions")}</div>`):""):""}
+   ${rxKeys(x).length?rxOpt(x.revEdit.on,"rxEditSet('revEdit','on',this.checked)","Editing submissions",rxEditDesc()):""}
   </div>
   ${rating}
-  ${editorWhite()&&rxKeys(x).length&&!x.revEdit.on?moreMenu("rxEvalMore",[{t:"Editing submissions",act:"rxEditAdd()"}]):""}
 </section>`}
 function rxEditDesc(){return "Reviewers can edit a submission until it's due, or until the cycle ends if there's no due date."}
-/* V2 White › Evaluation & Scoring: Editing submissions behind Additional Options. Adding = allowed (no checkbox, nothing to fill in,
-   so the row is the question + the trash); trash = not allowed, back into the menu. */
-function rxEditAdd(){RXP.id=null;rxEditSet("revEdit","on",true);const b=document.querySelector('.setting__remove[aria-label="Remove Editing submissions"]');if(b)b.focus({preventScroll:true})}
-function rxEditRemove(){rxEditSet("revEdit","on",false);const b=document.querySelector('.more-options[data-for="rxEvalMore"]');if(b)b.focus({preventScroll:true})}
 /* ---- Review Guidance (last card): what reviewers get alongside the questionnaire — additional notes (18-cycle-description.js) · credentials ---- */
 function rxGuidance(w,x){
  return `<section class="section">${rxHd("Review Guidance")}
