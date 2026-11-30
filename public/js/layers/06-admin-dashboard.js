@@ -67,17 +67,21 @@ function myAdminTasks(){
 }
 /* one source for the My Tasks count: used by the card header and the Overview badge in the top nav */
 function myTaskCount(){return S.newCo?0:attention().length+myAdminTasks().length}
-V.home=()=>{
- const live=D.cycles.filter(c=>["Active","Paused"].includes(c.status)),done=D.cycles.filter(c=>c.status==="Closed"),att=attention();
- /* My Tasks: things that need the admin (issues first) followed by reviews they owe, as one list */
+/* My Tasks card: things that need the admin (issues first) followed by reviews they owe, as one list.
+   Own function so the V2 "My Tasks" tab (layers/34-listing-v2.js) can render it on its own. */
+function adminTasksCard(att=attention()){
  const revItems=myAdminTasks().map(({p,kind,st,due})=>{const e=E(p.eid),pid=typeof p.id==="number"?p.id:"'"+p.id+"'",ip=st==="In progress",selfWait=kind==="mgr"&&!ip&&p.self&&!["Submitted","Off"].includes(p.self.st);
    const pill=ip?["b","In progress"]:selfWait?["n","Waiting on self-evaluation"]:["a","Not started"];
    return `<div class="att task">${av(e.name,30)}<div class="grow"><div class="t">Review ${esc(e.name)}</div><div class="d">${esc(e.title)}${SEP}${kind==="peer"?"Peer review":"Manager review"}${due?`${SEP}Due ${due}`:""}</div></div><span class="pill ${pill[0]}">${pill[1]}</span><button class="btn s" onclick="openWrite(${pid},'${kind}')">${ip?"Continue":"Start review"}</button></div>`});
  const attItems=att.map(a=>`<div class="att task"><span class="sev ${a[0]}"></span><div class="grow"><div class="t">${a[1]}</div><div class="d">${sepd(esc(a[2]))}</div></div><button class="btn s" onclick="${a[4]}">${a[3]}</button></div>`);
  const grp=(l,items)=>items.length?`<div class="task-grp">${l}<span class="dim">${items.length}</span></div><div>${items.join("")}</div>`:"";
  const nTask=revItems.length+attItems.length;
- const myCard=`<div class="card"><div class="hd"><div class="row" style="gap:8px;flex-wrap:nowrap"><h3>My Tasks</h3><span class="cntpill ${nTask?"r":"g"}">${nTask}</span></div></div>
+ return `<div class="card"><div class="hd"><div class="row" style="gap:8px;flex-wrap:nowrap"><h3>My Tasks</h3><span class="cntpill ${nTask?"r":"g"}">${nTask}</span></div></div>
   ${nTask?grp("Needs attention",attItems)+grp("Reviews to give",revItems):emptyState("You're all caught up","Reviews you owe and issues that need you will show up here.")}</div>`;
+}
+V.home=()=>{
+ const live=D.cycles.filter(c=>["Active","Paused"].includes(c.status)),done=D.cycles.filter(c=>c.status==="Closed"),att=attention();
+ const myCard=adminTasksCard(att);
  /* Cycle row: type tile · name · type • period • reviewee role · progress (or acknowledged %) · chevron */
  const cycMeta=c=>{if(typeof clReviewee!=="function")return esc(c.period||"");   // layer 12 helpers aren't loaded yet during the load-time renders
  const rr=clReviewee(c);return [clType(c),clPeriod(c)!=="—"?clPeriod(c):/^Rolling/i.test(c.period||"")?"Rolling":"",rr!=="—"?rr:""].filter(x=>x&&x!=="—").map(esc).join(SEP)};

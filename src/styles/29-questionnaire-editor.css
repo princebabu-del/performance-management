@@ -13,10 +13,14 @@
 /* canvas toolbar above the sheet (sheet width): English · Español · Both left; Translate Missing with AI + Questionnaire Settings right */
 .canvas-toolbar{width:100%;max-width:1044px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .canvas-toolbar__actions{display:flex;align-items:center;gap:12px;margin-left:auto}
+/* V2: language switcher + Translate Missing with AI inside the sheet, above the title (sheet content width) */
+.questionnaire-sheet__toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 /* AI actions: sparkle icon before the label */
-.ai-button{display:inline-flex;align-items:center;gap:8px}
-.ai-button__icon{flex:none;display:block}
-.link-button.ai-button{gap:6px}
+.ai-button{flex:none}
+.ai-button__icon{background:#2970FF;-webkit-mask:url(/assets/icons/sparkle-ai.svg) center/20px 20px no-repeat;mask:url(/assets/icons/sparkle-ai.svg) center/20px 20px no-repeat}
+.ai-button__label{background:linear-gradient(90deg,#2970FF,#EE46BC);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.ai-button:hover:not(:disabled){filter:brightness(.88)}
+.ai-button:disabled{opacity:.5}
 
 /* ---- the sheet (Figma "Course" card without the cover banner): 12px corners, 40px in, 80px at the bottom, content 900px ---- */
 .questionnaire-sheet{width:100%;max-width:1044px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:40px;padding:40px 40px 80px;background:#fff;border-radius:12px}

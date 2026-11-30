@@ -21,9 +21,6 @@
 .scn-opt:hover:not(:disabled){background:var(--sub)}
 .scn-opt.on{background:var(--blue-t)}
 .scn-opt:disabled{opacity:.45;cursor:not-allowed}
-.scn-txt{display:flex;flex-direction:column;min-width:0}
-.scn-txt b{font-weight:600;font-size:14px}
-.scn-txt span{font-size:12px;color:var(--mute)}
 .scn-note{font-size:12px;color:var(--mute);margin:4px 8px 0}
 .scn-ft{padding:12px 16px;border-top:1px solid var(--line)}
 .scn-reset{width:100%;justify-content:center}
@@ -33,5 +30,5 @@
 .scn-opt.on .scn-check{border-color:var(--blue);background:var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M11.7 3.5 5.5 9.8 2.3 6.6' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
 /* single-choice groups (User, State, versions): single-select options (25-single-select.css + 28-dropdown-menu.css), no radio */
 .scn-body .select__option{font-size:14px}
+.scn-body .select__option:disabled .dropdown__primary{color:#98A2B3}
 .scn-body .select__option:hover:not(.on,:disabled){background:#F9FAFB}
-.scn-body .select__option:disabled .dropdown__secondary{color:#98A2B3}

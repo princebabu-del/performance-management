@@ -11,13 +11,14 @@ const cdKV=(k,v)=>`<div class="cd-m"><span class="cd-mk">${k}</span><span class=
 const cdStrip=items=>`<div class="cd-meta">${items.join('<span class="cd-div" aria-hidden="true"></span>')}</div>`;
 /* ISO → "Sep 15, 2026" */
 const cdMMM=iso=>iso?new Date(iso+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"2-digit",year:"numeric"}):"";
-/* review-type icon tile (56×56) before the cycle name — Phosphor icons (regular), one color per type */
+/* review-type icon tile (56×56) before the cycle name — Phosphor icons (regular), one color per type;
+   line:true = 24px stroked icon (New Hire keeps its original user-check) */
 const CD_TYPE_TILE={
  "General Review":{k:"general",svg:'<path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Zm-38.34-85.66a8,8,0,0,1,0,11.32l-48,48a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L116,164.69l42.34-42.35A8,8,0,0,1,169.66,122.34Z"/>'},
- "New Hire Review":{k:"probation",svg:'<path d="M144,157.68a68,68,0,1,0-71.9,0c-20.65,6.76-39.23,19.39-54.17,37.17a8,8,0,0,0,12.25,10.3C50.25,181.19,77.91,168,108,168s57.75,13.19,77.87,37.15a8,8,0,0,0,12.25-10.3C183.18,177.07,164.6,164.44,144,157.68ZM56,100a52,52,0,1,1,52,52A52.06,52.06,0,0,1,56,100Zm197.66,33.66-32,32a8,8,0,0,1-11.32,0l-16-16a8,8,0,0,1,11.32-11.32L216,148.69l26.34-26.35a8,8,0,0,1,11.32,11.32Z"/>'},
+ "New Hire Review":{k:"probation",line:true,svg:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/>'},
  "Project Completion Review":{k:"project",svg:'<path d="M216,56H176V48a24,24,0,0,0-24-24H104A24,24,0,0,0,80,48v8H40A16,16,0,0,0,24,72V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V72A16,16,0,0,0,216,56ZM96,48a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96ZM216,72v41.61A184,184,0,0,1,128,136a184.07,184.07,0,0,1-88-22.38V72Zm0,128H40V131.64A200.19,200.19,0,0,0,128,152a200.25,200.25,0,0,0,88-20.37V200ZM104,112a8,8,0,0,1,8-8h32a8,8,0,0,1,0,16H112A8,8,0,0,1,104,112Z"/>'},};
 const cdTypeTile=c=>{const t=clType(c),d=CD_TYPE_TILE[t]||CD_TYPE_TILE["General Review"];
- return `<span class="cd-tile cd-tile--${d.k}" role="img" aria-label="${esc(t)}" title="${esc(t)}"><svg class="ph" viewBox="0 0 256 256" width="24" height="24" fill="currentColor" aria-hidden="true">${d.svg}</svg></span>`};
+ return `<span class="cd-tile cd-tile--${d.k}" role="img" aria-label="${esc(t)}" title="${esc(t)}">${d.line?`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">`:`<svg class="ph" viewBox="0 0 256 256" width="24" height="24" fill="currentColor" aria-hidden="true">`}${d.svg}</svg></span>`};
 const cdAv=n=>`<span class="cd-av" aria-hidden="true">${initials(n)}</span>`;
 /* header kebab: the existing More menu behind a 44px icon button */
 /* the header shows Reopen as its own button, so the ⋮ menu leaves it out */

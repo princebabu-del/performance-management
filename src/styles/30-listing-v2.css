@@ -71,7 +71,7 @@ body.listpage-v2 .listing-toolbar .srch{width:320px;flex:none}
 /* SearchBar spec (public/components/search-bar/SearchBar.tsx), lg: 44px, 12px side padding, 20px #667085 icon, 16/400 (regular) text,
    #7D89B0 placeholder; no native WebKit cancel button (the × is ours) */
 body.listpage-v2 .listing-toolbar .srch{padding:0 12px;color:#667085}
-body.listpage-v2 .listing-toolbar .srch__icon{flex:none;width:20px;height:20px}
+body.listpage-v2 .listing-toolbar .srch__icon{flex:none;width:20px;height:20px;margin:0} /* margin:0 — svg.ph also matches the page-header .ph rule (margin-bottom:18px), which pushed the icon up */
 body.listpage-v2 .listing-toolbar .srch__input{-webkit-appearance:none;appearance:none;font-family:inherit}
 /* V2 search bars (listings + Review Details Employees): regular 400 text, per the SearchBar spec */
 body.listpage-v2 .tools .srch input,body.cd-people-v2 .cd-tools .cd-srch input{font-weight:400}
@@ -166,10 +166,10 @@ body.listpage-v2 .cyctbl .cl-sub{display:block;margin-top:2px;font-size:12px;fon
 .person-cell__name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* V2: avatars inside any table are gray (#F2F4F7 fill, #475467 initials) instead of the per-name color set inline by av() */
 :is(body.listpage-v2,body.cd-v2,body.perf-head) table .avatar{background:#F2F4F7!important;color:#475467}
-/* V2: table header text is semibold (600) in every table, including the sortable header buttons
+/* V2: table header text is medium (500) in every table, including the sortable header buttons
    (the selector matches the listing / Review Details header rules' weight — .card .tbl th — so it wins by coming later) */
 :is(body.listpage-v2,body.cd-v2,body.perf-head) :is(.card,.cd-card,div) :is(.tbl,.cd-tbl,table) th,
-:is(body.listpage-v2,body.cd-v2,body.perf-head) :is(.card,.cd-card,div) :is(.tbl,.cd-tbl,table) th :is(.ls-sort,.th-sort,button){font-weight:600}
+:is(body.listpage-v2,body.cd-v2,body.perf-head) :is(.card,.cd-card,div) :is(.tbl,.cd-tbl,table) th :is(.ls-sort,.th-sort,button){font-weight:500}
 /* V2: descriptions under setting labels (left column) and the second line in select dropdown options: 14px regular, tertiary */
 body.perf-v2 .setting-desc,body.perf-v2 .dropdown__secondary{font-size:14px;font-weight:400;line-height:20px;color:var(--text-tertiary)}
 /* V2: every field (text, textarea, number / stepper, select, multi-select, date range, weightage %) shows the 4px focus ring
@@ -205,3 +205,5 @@ body.editor-white .setting-title,body.editor-white .setting .field__label{color:
 /* Overall Rating › "No rating" note hugs its text instead of spanning the column */
 body.editor-white .lb-banner.rating-none{width:fit-content;max-width:100%}
 body.editor-white .lb-banner.rating-none .lb-banner__text{flex:0 1 auto}
+/* V2 My Tasks tab (Overview option "tasks"): the Tasks card is capped at 900px and centered */
+body.perf-head .dgrid>.my-tasks{width:100%;max-width:900px;justify-self:center}

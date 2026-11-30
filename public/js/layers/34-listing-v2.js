@@ -16,20 +16,30 @@ const perfV2=()=>perfAdmin()&&PAGE_VER.cycles==="v2";
    "cards" = the grey canvas with one card per section. Styles: src/styles/30-listing-v2.css (body.editor-white) */
 function editorWhite(){return perfV2()&&PAGE_VER.editor!=="cards"}
 function setEditorVer(v){PAGE_VER.editor=v;try{localStorage.setItem("pmPageVer",JSON.stringify(PAGE_VER))}catch(e){}render()}
+/* Overview tab on V2 (Scenarios › Overview tab): "tasks" (default) = the tab is named My Tasks and shows only the My Tasks card;
+   "full" = the current Overview (stats, My Tasks, Cycles, Recent Questionnaires) */
+function overviewTasksOnly(){return perfV2()&&PAGE_VER.overview!=="full"}
+function setOverviewVer(v){PAGE_VER.overview=v;try{localStorage.setItem("pmPageVer",JSON.stringify(PAGE_VER))}catch(e){}render()}
 const listpageV2=()=>perfAdmin()&&["cycles","templates"].includes(S.view)&&PAGE_VER[S.view]==="v2";
 
 /* ---------- Header: "Performance" + page tabs ---------- */
 const PERF_TABS=[["home","Overview"],["cycles","Review Cycles"],["templates","Questionnaires"]];
-const perfTabs=()=>tabBar(PERF_TABS.map(([id,label])=>({id,label})),{active:S.view,label:"Performance",cls:"perf-tabs",onSelect:id=>`nav('${id}')`});
+const perfTabs=()=>tabBar(PERF_TABS.map(([id,label])=>({id,label:id==="home"&&overviewTasksOnly()?"My Tasks":label})),{active:S.view,label:"Performance",cls:"perf-tabs",onSelect:id=>`nav('${id}')`});
 const perfHead=()=>`<div class="ph"><div><h1>Performance</h1></div></div>${perfTabs()}`;
+
+/* ---------- My Tasks tab (V2, Overview option "tasks"): only the My Tasks card, full width (06-admin-dashboard.js › adminTasksCard) ---------- */
+const _vHomeV2=V.home;
+V.home=()=>{if(!(perfAdmin()&&overviewTasksOnly()))return _vHomeV2();
+ return `<div class="ph"><div><h1>Performance</h1></div></div>
+ <div class="dgrid ov"><div class="dcol g12 my-tasks">${adminTasksCard()}</div></div>`};
 
 /* ---------- Toolbar: [segmented status control][bulk bar] ……… [Search][Filters][Columns][Add] ---------- */
 const lsV2Js=s=>s.replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/"/g,"&quot;");
 function lsV2Tools({seg,bulk="",id,label,add}){const n=fCount();
  return `<div class="tools listing-toolbar"><div class="listing-toolbar__start">${seg}${bulk}</div>
- <div class="row listing-toolbar__end"><div class="srch" role="search"><svg class="ph srch__icon" width="1.67" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg><input id="${id}" type="search" class="srch__input" placeholder="Search" aria-label="${label}" value="${esc(S.q)}" oninput="S.q=this.value;render();const i=$('#${id}');i.focus();i.setSelectionRange(i.value.length,i.value.length)" onkeydown="if(event.key==='Escape'&&this.value){event.preventDefault();lfdClearSearch()}">${S.q?`<button type="button" class="srch__clear" aria-label="Clear search" data-tip="Clear search" onclick="lfdClearSearch()"><img src="/assets/x-close-20-tertiary.svg" width="20" height="20" alt=""></button>`:""}</div>
+ <div class="row listing-toolbar__end"><div class="srch" role="search"><svg class="ph srch__icon" width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg><input id="${id}" type="search" class="srch__input" placeholder="Search" aria-label="${label}" value="${esc(S.q)}" oninput="S.q=this.value;render();const i=$('#${id}');i.focus();i.setSelectionRange(i.value.length,i.value.length)" onkeydown="if(event.key==='Escape'&&this.value){event.preventDefault();lfdClearSearch()}">${S.q?`<button type="button" class="srch__clear" aria-label="Clear search" data-tip="Clear search" onclick="lfdClearSearch()"><img src="/assets/x-close-20-tertiary.svg" width="20" height="20" alt=""></button>`:""}</div>
   <button type="button" class="lb-btn lb-btn--secondary" aria-label="Filters${n?`, ${n} applied`:""}" onclick="openFilters()"><img src="/assets/icons/filter-funnel-02.svg" width="20" height="20" alt=""><span class="lb-btn__label">Filters</span>${n?`<span class="listing-toolbar__count">${n}</span>`:""}</button>
-  <button type="button" class="lb-btn lb-btn--secondary" onclick="colMenu(event)">${ic("cols")}<span class="lb-btn__label">Columns</span></button>
+  <button type="button" class="lb-btn lb-btn--secondary" onclick="colMenu(event)"><img src="/assets/icons/columns-02.svg" width="20" height="20" alt=""><span class="lb-btn__label">Columns</span></button>
   ${add}</div></div>`}
 /* search "x" / Escape: clear the text and keep the cursor in the search (SearchBar spec: public/components/search-bar/SearchBar.tsx) */
 function lfdClearSearch(){S.q="";render();const i=document.querySelector("#main .listing-toolbar .srch input");if(i)i.focus()}
