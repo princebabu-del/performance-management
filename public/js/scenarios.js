@@ -25,15 +25,16 @@ const root=document.createElement("div");
 root.className="scn";
 root.innerHTML=`<div class="scn-panel" id="scnPanel" role="dialog" aria-modal="false" aria-labelledby="scnTitle" hidden></div>
 <button type="button" class="scn-fab" id="scnFab" aria-haspopup="dialog" aria-expanded="false" aria-controls="scnPanel" title="Prototype scenarios (${KEY})">
- <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg>
+ <svg viewBox="0 0 256 256" aria-hidden="true"><path d="M40,88H73a32,32,0,0,0,62,0h81a8,8,0,0,0,0-16H135a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16Zm64-24A16,16,0,1,1,88,80,16,16,0,0,1,104,64ZM216,168H199a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16h97a32,32,0,0,0,62,0h17a8,8,0,0,0,0-16Zm-48,24a16,16,0,1,1,16-16A16,16,0,0,1,168,192Z"/></svg>
  <span class="scn-fab-l">Scenarios</span>
 </button>`;
 document.body.appendChild(root);
 const fab=root.querySelector("#scnFab"),panel=root.querySelector("#scnPanel");
 
+/* single-choice groups use the single-select option (public/components/single-select): #F2F4F7 fill + 16px blue check on the chosen row */
 function opt(on,label,sub,act,disabled){
- return `<button type="button" class="scn-opt${on?" on":""}" role="radio" aria-checked="${on}" ${disabled?`disabled aria-disabled="true"`:""} data-act="${act}">
-  <span class="scn-radio" aria-hidden="true"></span><span class="scn-txt"><b>${esc(label)}</b><span>${esc(sub)}</span></span></button>`;
+ return `<button type="button" class="dropdown__option select__option${on?" on":""}" role="radio" aria-checked="${on}" ${disabled?`disabled aria-disabled="true"`:""} data-act="${act}">
+  <span class="dropdown__text"><span class="dropdown__primary">${esc(label)}</span><span class="dropdown__secondary">${esc(sub)}</span></span>${on?`<img class="select__check" src="/assets/check-blue-16.svg" width="16" height="16" alt="">`:""}</button>`;
 }
 function chk(on,label,sub,act){
  return `<button type="button" class="scn-opt${on?" on":""}" role="checkbox" aria-checked="${on}" data-act="${act}">
@@ -55,7 +56,7 @@ function draw(){
 }
 function setOpen(v,focusFab){
  open=v;panel.hidden=!v;fab.setAttribute("aria-expanded",String(v));fab.classList.toggle("on",v);
- if(v){draw();const f=panel.querySelector(".scn-opt.on")||panel.querySelector("button");f&&f.focus()}
+ if(v){draw();const f=panel.querySelector(".select__option.on,.scn-opt.on")||panel.querySelector("button");f&&f.focus()}
  else if(focusFab)fab.focus();
 }
 fab.addEventListener("click",e=>{e.stopPropagation();setOpen(!open)});

@@ -232,3 +232,27 @@ html.is-keyboard .input.bad:is(:focus,:focus-visible,.open){border-color:#DC2626
 /* Rule-based settings ("Every [2] months till […]", "[3] occurrences", "[1] peers", "[3] months"): the text between the
    fields is regular weight (400). Steppers, line breaks and hidden labels are left alone. */
 .editor__main :is(.sub-settings,.inline-fields)>span:not(.number-stepper,.sub-settings__break,.sr-only){font-weight:400}
+
+/* Additional Options (Participants): blue link button under the section's settings — 20px + icon, 8px gap, 14/600 #2970FF label.
+   Open: "Hide Additional Options" with a minus. Markup: rxMore in 14-reviewee-reviewers.js · button: .lb-btn--link-blue.lb-btn--sm (public/components/button) */
+.more-options{align-self:flex-start}
+.more-options__icon{background:currentColor;-webkit-mask:url(/assets/icons/plus.svg) center/20px 20px no-repeat;mask:url(/assets/icons/plus.svg) center/20px 20px no-repeat}
+.more-options__icon.is-open{-webkit-mask-image:url(/assets/icons/minus.svg);mask-image:url(/assets/icons/minus.svg)}
+/* V2 White: the button opens a menu of the settings not added yet (rxMoreMenu). While it's open, icon + label are tertiary text. */
+.more-options__wrap{align-self:flex-start}
+.more-options__wrap .more-options[aria-expanded="true"]{color:var(--text-tertiary)}
+.more-options__wrap .more-options[aria-expanded="true"]:hover{color:var(--text-secondary)}   /* open + hover: secondary text, keeps the link underline */
+.more-options__menu{width:max-content;min-width:240px;top:calc(100% + 4px)}
+.more-options__menu .dropdown__option{white-space:nowrap}
+/* added settings (Peer nomination, Eligibility criteria): no checkbox, no wrapper — the 44px trash sits inside the fields' own
+   container, 12px after the last field (Peer nomination / Repeats / reopening: end of the inline-fields row; Eligibility: right end, out of the radio flow).
+   Trash: tertiary #667085; hover = red #D92D20 on #FEF3F2 + "Remove" tooltip (data-tip). Icon: trash-04 (Figma 822:780). */
+.setting__options--added>:is(.sub-settings,.sub-settings--column,.auto-assign){margin:0;padding:0;border-left:0}   /* no checkbox to hang under: no indent or vertical line */
+.setting__options--added{position:relative}
+/* Eligibility criteria: the trash sits at the right end of the fields column, centred on the first radio's line;
+   taken out of the flow so the radio group keeps its own spacing */
+.setting__options--added .choice-list>.setting__remove{position:absolute;top:-11px;right:0}   /* 22px first line (16px × 1.4) − 44px button, halved */
+.setting__remove{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:8px;background:none;color:var(--text-tertiary);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:background-color .12s,color .12s}
+.setting__remove:hover{background:#FEF3F2;color:#D92D20}
+.setting__remove:focus-visible{outline:2px solid #2970FF;outline-offset:2px}
+.setting__remove-icon{width:20px;height:20px;background:currentColor;-webkit-mask:url(/assets/icons/trash-04.svg) center/20px 20px no-repeat;mask:url(/assets/icons/trash-04.svg) center/20px 20px no-repeat}

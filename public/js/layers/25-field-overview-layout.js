@@ -4,7 +4,7 @@
 const fpad=n=>String(n).padStart(2,"0");
 /* stat card, same markup as adminStats(); go = click handler, none → static */
 function fStat(l,v,d,go,tone){
- const chev=`<svg class="stat-chev" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+ const chev=`<svg class="ph stat-chev" width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/></svg>`;
  return `<${go?`button type="button" onclick="${go}"`:"div"} class="stat${go?"":" static"}${tone?" "+tone:""}"><span class="stat-l"><span class="stat-lt">${l}</span>${go?chev:""}</span><span class="stat-v tab-num">${v}${d?`<span class="stat-d">${d}</span>`:""}</span></${go?"button":"div"}>`}
 /* My Tasks card: "Needs attention" rows (severity dot) then "Reviews to give" rows (avatar · pill · button) */
 function fTasksCard(att,revs,extra){

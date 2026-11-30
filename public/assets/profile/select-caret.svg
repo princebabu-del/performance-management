@@ -1,5 +1,1 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="23.99" height="23.99" viewBox="0 0 23.99 23.99" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="SVG">
-<path id="Vector" d="M7.40551 8.58594L11.9936 13.164L16.5817 8.58594L17.9911 9.99535L11.9936 15.9929L5.99609 9.99535L7.40551 8.58594Z" fill="black" fill-opacity="0.54"/>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 256 256" fill="rgba(0,0,0,.54)"><!-- Phosphor caret-down (regular) --><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg>

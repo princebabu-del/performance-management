@@ -7,7 +7,7 @@ function cycDue(c){const sc=stageCounts(c),cur=sc.find(s=>s.st==="cur")||sc[sc.l
 function mdy(str){const t=Date.parse(str);if(isNaN(t))return str||"—";const d=new Date(t);return `${String(d.getMonth()+1).padStart(2,"0")}/${String(d.getDate()).padStart(2,"0")}/${d.getFullYear()}`}
 /* Header split button: New Review Cycle, with Add Questionnaire in the dropdown */
 function newCycleSplit(){return `<span class="kebab"><span class="splitbtn"><button class="btn p" onclick="startCycle()">${ic("plus")} New Review Cycle</button><button class="btn p" aria-label="More create options" aria-haspopup="menu" aria-expanded="${S.menu==="homeAdd"}" onclick="toggleMenu('homeAdd',event)">▾</button></span>${S.menu==="homeAdd"?`<div class="action-menu split-menu" role="menu" style="top:46px"><button type="button" role="menuitem" class="action-menu__item" onclick="S.menu=null;newTemplate()">${ic("tpl","action-menu__icon")}Add Questionnaire</button></div>`:""}</span>`}
-const CHEV=`<svg class="hrow-chev" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const CHEV=`<svg class="ph hrow-chev" width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/></svg>`;
 /* Metadata separator: one small light-gray dot everywhere in subtext */
 const SEP=`<span class="sep" aria-hidden="true">·</span>`,sepd=t=>t.replace(/ [·•] /g,SEP);
 /* Card empty state: 16px medium heading, 14px gray description, optional action */
@@ -19,7 +19,7 @@ function adminStats(live,att){
  const pad=n=>String(n).padStart(2,"0"),cyc=D.cycles.filter(c=>c.status!=="Archived"),by=st=>cyc.filter(c=>c.status===st).length;
  const tpl=D.templates.filter(t=>!["Archived","Starter"].includes(t.status)),tplDraft=tpl.filter(t=>t.status==="Draft").length;
  const lp=D.packets.filter(p=>live.some(c=>c.id===p.cid)&&p.exc!=="Removed"),subm=lp.filter(p=>p.mgr&&p.mgr.st==="Submitted").length,od=lp.filter(p=>p.exc==="Overdue").length;
- const chev=`<svg class="stat-chev" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+ const chev=`<svg class="ph stat-chev" width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/></svg>`;
  /* go = click handler; cards without one render as plain, non-interactive blocks */
  const card=(l,v,d,go,tone)=>`<${go?`button type="button" onclick="${go}"`:"div"} class="stat${go?"":" static"}${tone?" "+tone:""}"><span class="stat-l"><span class="stat-lt">${l}</span>${go?chev:""}</span><span class="stat-v tab-num">${v}${d?`<span class="stat-d">${d}</span>`:""}</span></${go?"button":"div"}>`;
  return `<div class="g12 statrow">${[

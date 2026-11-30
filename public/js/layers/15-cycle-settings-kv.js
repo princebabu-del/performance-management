@@ -95,8 +95,8 @@ function csSections(c){const x=csRx(c),type=clType(c),rev=clReviewee(c),rep=clRe
   csRow("Reviewers",K.map(rxName).join(", "))];
  if(!proj)people.push(csRow("Peer nomination",peerTxt),{k:"Auto-assign",html:csAutoAssign(x,rev)||"Off"});
  const evals=csReviewerRows(c,x);
- evals.push(csRow(rxResultsLbl(),visT(rxResultsOpts(),x.results||D.settings.results)));
  if(x.self)evals.push(csRow("Reviewers view self-evaluation",visT(rxSelfVisOpts(),rxSelfVisVal({selfVis:x.selfVis||D.settings.selfVis}))));
+ evals.push(csRow(rxResultsLbl(),visT(rxResultsOpts(),x.results||D.settings.results)));
  if(K.length)evals.push(csRow("Editing submissions",x.revEdit&&x.revEdit.on?"Allowed until the due date, or the cycle end date if there's no due date":"Not allowed"));
  const rk=csRatingKey(c.rating||(c.wz||{}).rating||"");   // value = the format's name (as in the editor's Rating format dropdown), its scale underneath
  evals.push(csRow("Rating Format",RX_FMT_LBL[rk]||rk,rxV2()&&rk!=="No rating"?csRatingDist(c,rk):csScale(rk)));
@@ -127,7 +127,7 @@ function csReviewerRows(c,x){const K=rxKeys(x);if(!K.length)return[];
  return rows}
 /* key info icon: outline 16px info circle (tertiary) beside the key, 4px gap; hover/focus shows the same tooltip as the
    matching reviewer-table column header (shared data-tip tooltip) */
-const CS_INFO=t=>`<span class="cs-kv-info" tabindex="0" role="img" aria-label="${esc(t)}" data-tip="${esc(t)}"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 10.67V8M8 5.33h.007M14.67 8A6.67 6.67 0 1 1 1.33 8a6.67 6.67 0 0 1 13.34 0Z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+const CS_INFO=t=>`<span class="cs-kv-info" tabindex="0" role="img" aria-label="${esc(t)}" data-tip="${esc(t)}"><svg class="ph" width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"/></svg></span>`;
 /* anything not configured shows an em dash */
 const CS_EMPTY=`<span class="cs-empty" aria-label="Not set">—</span>`;
 /* Auto Assign: "—" when off; otherwise who's added — all of the reviewed role, or each category with its values, one per line — then exclusions */
@@ -141,7 +141,7 @@ function csAutoAssign(x,rev){const a=x.auto;if(!a||!a.on)return"";const role=rev
    The four sections alternate left/right in editor order (Cycle Details | Participants, Evaluation & Scoring | Review Guidance).
    Edit buttons open the editor at that section. */
 /* Edit icon: Untitled UI edit-02, 20px (Figma "Exploration – Lumber Web App" 797:34489); stroke follows the button's text color */
-const CS_EDIT_ICO='<svg class="cs-edit-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10 14 6M2.5 21.5l3.384-.376c.414-.046.62-.069.814-.131.171-.056.334-.134.485-.233.17-.112.316-.259.61-.553L21 7a2.828 2.828 0 1 0-4-4L3.794 16.206c-.294.294-.442.442-.553.611a2 2 0 0 0-.233.485c-.063.193-.086.4-.132.814L2.5 21.5Z"/></svg>';
+const CS_EDIT_ICO='<svg class="ph cs-edit-i" width="2" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.68,147.31,64l24-24L216,84.68Z"/></svg>';
 cycSettings=function(c){
  const ro=["Closed","Archived"].includes(c.status),cols=[[],[]];
  csSections(c).forEach(([title,rows],i)=>{

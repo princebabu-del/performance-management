@@ -20,7 +20,24 @@ function createCycle(){const iss=wzIssuesCreate().filter(x=>x.b);if(iss.length){
  const rolling=!!w.ctype&&w.ctype!=="General Review",fut=!rolling&&(!s||s>"2026-11-03");
  Object.assign(c,{status:fut?"Scheduled":"Active",period:rolling?"Rolling":`${w.start} – ${w.end}`,startISO:rolling?"":s,endISO:rolling?"":toISO(w.end),phases:w.phases.map((p,i)=>({...p,st:!fut&&i===0?"cur":""})),wz:JSON.parse(JSON.stringify(w)),draftStep:null});
  D.activity.unshift({t:"Just now",txt:`${c.name} created · no one assigned yet`,c:"b"});
- S.wz=null;S.hl=c.id;nav("cycles",{cycTab:fut?"Scheduled":"Active"});toast(`${c.name} created. Click Assign to add people.`)}
+ S.wz=null;S.hl=c.id;nav("cycles",{cycTab:fut?"Scheduled":"Active"});
+ successDialog({title:"Review Cycle Created",text:`<b>${esc(c.name)}</b> has been created successfully. Feel free to assign employees to it.`,
+  action:"Assign Employees",onAction:`assignCycle('${c.id}')`})}
+/* Success dialog — Figma LMS 1:20615 "Success Modal Dialog". Styles: src/styles/31-success-dialog.css.
+   400px white card, 12px corners, xl shadow; decorative circles top-left; 48px green featured icon (check-circle);
+   18/28 semibold title + 14/20 #475467 text; × top-right; Done (secondary) + action (primary), equal widths. */
+function successDialog({title,text,action,onAction}){
+ openModal(`<div class="success-dialog__pattern" aria-hidden="true"></div>
+  <div class="success-dialog__header">
+   <span class="success-dialog__icon" aria-hidden="true"><img src="/assets/check-circle-success-24.svg" width="24" height="24" alt=""></span>
+   <div class="success-dialog__text"><h2 class="success-dialog__title" id="successTitle">${title}</h2><p class="success-dialog__description">${text}</p></div>
+   <button type="button" class="success-dialog__close" aria-label="Close" onclick="closeModal()"><img src="/assets/x-close-modal-24.svg" width="24" height="24" alt=""></button>
+  </div>
+  <div class="success-dialog__actions">
+   <button type="button" class="lb-btn lb-btn--secondary" onclick="closeModal()">Done</button>
+   ${action?`<button type="button" class="lb-btn lb-btn--primary" onclick="closeModal();${onAction}">${action}</button>`:""}
+  </div>`,400);
+ const m=document.querySelector("#layer .mbg .modal");if(m){m.classList.add("success-dialog");m.setAttribute("aria-labelledby","successTitle")}}
 /* date helpers for the list */
 const isoMDY=i=>{if(!i)return"—";const[y,m,d]=i.split("-");return `${m}/${d}/${y}`};
 function cycDates(c){if(c.startISO)return[c.startISO,c.endISO];const m=/^([A-Z][a-z]{2} \d{1,2})(?:, (\d{4}))? – ([A-Z][a-z]{2} \d{1,2}), (\d{4})$/.exec(c.period||"");if(!m)return["",""];return[toISO(`${m[1]}, ${m[2]||m[4]}`),toISO(`${m[3]}, ${m[4]}`)]}

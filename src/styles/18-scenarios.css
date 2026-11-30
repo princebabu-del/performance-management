@@ -16,13 +16,11 @@
 .scn-body{overflow:auto;padding:4px 8px}
 .scn-body section{padding:8px 0}
 .scn-body section+section{border-top:1px solid var(--line)}
-.scn-body h3{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:4px 8px 6px}
-.scn-opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;border-radius:8px;padding:8px;cursor:pointer}
+.scn-body h3{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:4px 12px 6px}
+.scn-opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;border-radius:8px;padding:8px 12px;cursor:pointer}
 .scn-opt:hover:not(:disabled){background:var(--sub)}
 .scn-opt.on{background:var(--blue-t)}
 .scn-opt:disabled{opacity:.45;cursor:not-allowed}
-.scn-radio{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line2);flex-shrink:0;background:#fff}
-.scn-opt.on .scn-radio{border-color:var(--blue);box-shadow:inset 0 0 0 3.5px #fff;background:var(--blue)}
 .scn-txt{display:flex;flex-direction:column;min-width:0}
 .scn-txt b{font-weight:600;font-size:14px}
 .scn-txt span{font-size:12px;color:var(--mute)}
@@ -33,3 +31,7 @@
 /* Features section: checkbox options (same row as the radios, square box with a white check when on) */
 .scn-check{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--line2);flex-shrink:0;box-sizing:border-box;background:#fff}
 .scn-opt.on .scn-check{border-color:var(--blue);background:var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M11.7 3.5 5.5 9.8 2.3 6.6' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
+/* single-choice groups (User, State, versions): single-select options (25-single-select.css + 28-dropdown-menu.css), no radio */
+.scn-body .select__option{font-size:14px}
+.scn-body .select__option:hover:not(.on,:disabled){background:#F9FAFB}
+.scn-body .select__option:disabled .dropdown__secondary{color:#98A2B3}

@@ -19,7 +19,15 @@ html,body{background:var(--bg);color:var(--ink)}
 body{font-family:var(--f);font-size:14px;line-height:1.45;overflow-x:hidden}
 button,input,select,textarea{font-family:inherit;color:var(--ink)}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;flex-shrink:0}
+/* icons: Phosphor (regular, 256 grid) — filled shapes, so fill = text color and no stroke. ic() in app.js draws them.
+   The kebab (more / kebab) is the Figma dots-vertical (885:1472): a 1.25px outline on a 20 grid. */
+svg.i{width:18px;height:18px;fill:currentColor;stroke:none;vertical-align:middle;flex-shrink:0}
+svg.i.i--kebab{fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+/* inline Phosphor icons outside ic() (svg.ph): beat older outline rules (fill:none / stroke) on their containers.
+   An explicit fill colour on the svg (fill="#fff") is kept. */
+svg.ph{stroke:none!important}
+svg.ph[fill="currentColor"],svg.ph:not([fill]){fill:currentColor!important}
+.ci-img svg.ph,.ci-ok svg.ph,.ci-wi svg.ph{fill:#fff!important}
 svg.i.s{width:15px;height:15px}
 input[type=radio],input[type=checkbox]{accent-color:var(--blue);width:17px;height:17px;margin:0;flex-shrink:0}
 .tab-num{font-variant-numeric:tabular-nums}

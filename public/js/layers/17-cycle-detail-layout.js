@@ -2,7 +2,6 @@
    Sub header (← Review Cycles) · header (name, metadata strip, kebab + Assign) · tabs (Employees · Outlier check · Settings · Audit Log)
    · Employees tab: table card (search · quick filters · Filters, sortable table, pagination).
    Same data as before, only rearranged. ===== */
-P.kebab='<circle cx="12" cy="5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="19" r="1.3"/>';
 /* "Oct 1" / "Nov 15, 2026" → MM/DD/YYYY; dates without a year take the cycle's start year (or the next year when they fall before the start month) */
 function cdMDY(str,c){if(!str)return"";if(/^\d{2}\/\d{2}\/\d{4}$/.test(str))return str;const s=(cycDates(c)[0]||"2026-01-01"),y0=+s.slice(0,4),m0=+s.slice(5,7);
  let t=Date.parse(/\d{4}/.test(str)?str:`${str}, ${y0}`);if(isNaN(t))return str;let d=new Date(t);
@@ -12,13 +11,13 @@ const cdKV=(k,v)=>`<div class="cd-m"><span class="cd-mk">${k}</span><span class=
 const cdStrip=items=>`<div class="cd-meta">${items.join('<span class="cd-div" aria-hidden="true"></span>')}</div>`;
 /* ISO → "Sep 15, 2026" */
 const cdMMM=iso=>iso?new Date(iso+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"2-digit",year:"numeric"}):"";
-/* review-type icon tile (56×56) before the cycle name — Lucide icons (lucide-static 0.460.0, ISC), one color per type */
+/* review-type icon tile (56×56) before the cycle name — Phosphor icons (regular), one color per type */
 const CD_TYPE_TILE={
- "General Review":{k:"general",svg:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M3 10h18"/><path d="M8 2v4"/><path d="M17 14h-6"/><path d="M13 18H7"/><path d="M7 14h.01"/><path d="M17 18h.01"/>'},
- "New Hire Review":{k:"probation",svg:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/>'},
- "Project Completion Review":{k:"project",svg:'<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>'},};
+ "General Review":{k:"general",svg:'<path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Zm-38.34-85.66a8,8,0,0,1,0,11.32l-48,48a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L116,164.69l42.34-42.35A8,8,0,0,1,169.66,122.34Z"/>'},
+ "New Hire Review":{k:"probation",svg:'<path d="M144,157.68a68,68,0,1,0-71.9,0c-20.65,6.76-39.23,19.39-54.17,37.17a8,8,0,0,0,12.25,10.3C50.25,181.19,77.91,168,108,168s57.75,13.19,77.87,37.15a8,8,0,0,0,12.25-10.3C183.18,177.07,164.6,164.44,144,157.68ZM56,100a52,52,0,1,1,52,52A52.06,52.06,0,0,1,56,100Zm197.66,33.66-32,32a8,8,0,0,1-11.32,0l-16-16a8,8,0,0,1,11.32-11.32L216,148.69l26.34-26.35a8,8,0,0,1,11.32,11.32Z"/>'},
+ "Project Completion Review":{k:"project",svg:'<path d="M216,56H176V48a24,24,0,0,0-24-24H104A24,24,0,0,0,80,48v8H40A16,16,0,0,0,24,72V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V72A16,16,0,0,0,216,56ZM96,48a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96ZM216,72v41.61A184,184,0,0,1,128,136a184.07,184.07,0,0,1-88-22.38V72Zm0,128H40V131.64A200.19,200.19,0,0,0,128,152a200.25,200.25,0,0,0,88-20.37V200ZM104,112a8,8,0,0,1,8-8h32a8,8,0,0,1,0,16H112A8,8,0,0,1,104,112Z"/>'},};
 const cdTypeTile=c=>{const t=clType(c),d=CD_TYPE_TILE[t]||CD_TYPE_TILE["General Review"];
- return `<span class="cd-tile cd-tile--${d.k}" role="img" aria-label="${esc(t)}" title="${esc(t)}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d.svg}</svg></span>`};
+ return `<span class="cd-tile cd-tile--${d.k}" role="img" aria-label="${esc(t)}" title="${esc(t)}"><svg class="ph" viewBox="0 0 256 256" width="24" height="24" fill="currentColor" aria-hidden="true">${d.svg}</svg></span>`};
 const cdAv=n=>`<span class="cd-av" aria-hidden="true">${initials(n)}</span>`;
 /* header kebab: the existing More menu behind a 44px icon button */
 /* the header shows Reopen as its own button, so the ⋮ menu leaves it out */
@@ -57,7 +56,7 @@ const cdStats=c=>`<div class="cd-stats">${stageCounts(c).map(s=>`<div class="cd-
 /* Questionnaire sorts by the number shown in the group row: distinct questionnaires across that employee's reviewers (none → last) */
 EMP_SORT.Questionnaire=p=>{const c=C(p.cid),n=c?new Set(cdRevs(c,p).map(r=>r.tpl).filter(Boolean)).size:0;return n||null};
 function cdSortTh(k,label){const s=S.empSort,on=s&&s.k===k,dir=on?(s.dir>0?"ascending":"descending"):"none";
- return `<th class="ls-th" aria-sort="${dir}"><button type="button" class="th-sort ls-sort" data-k="${k}" onclick="empSort('${k}')">${label}${on?`<svg class="ls-sort-i" viewBox="0 0 20 20" aria-hidden="true">${LS_ARROW[s.dir>0?"1":"-1"]}</svg>`:""}</button></th>`}
+ return `<th class="ls-th" aria-sort="${dir}"><button type="button" class="th-sort ls-sort" data-k="${k}" onclick="empSort('${k}')">${label}${on?`<svg class="ls-sort-i ph" viewBox="0 0 256 256" aria-hidden="true">${LS_ARROW[s.dir>0?"1":"-1"]}</svg>`:""}</button></th>`}
 /* Employees table: one collapsible group per reviewee. The group row is the reviewee (chevron · attention dot · avatar · name)
    with the packet's overall due date, status and next step; expanding it shows one row per reviewer, in the cycle's reviewer order
    (Settings › Reviewers): role · reviewer · due · that reviewer's status · remind. Needs-attention states are yellow. */
@@ -126,7 +125,7 @@ function cdDueSum(c,p,R){if(!R.length)return'<span class="dim">No due date</span
 function cdEmpGroup(c,p){const e=E(p.eid),at=needsAttn(p),open=S.empOpen.has(p.id),R=cdRevs(c,p),gid="eg"+p.id;
  const allDone=R.length&&R.every(r=>r.by&&CD_REV_DONE.has(r.st)),q=s=>esc(s).replace(/'/g,"\\'");
  const head=`<tr class="click cd-grp ${S.sel.has(p.id)?"sel":""}" onclick="cdEmpToggle(${p.id})"><td class="cbx" onclick="event.stopPropagation()"><input type="checkbox" aria-label="Select ${esc(e.name)}" ${S.sel.has(p.id)?"checked":""} onchange="this.checked?S.sel.add(${p.id}):S.sel.delete(${p.id});render()"></td>
-  <td class="cd-chev-c"><button type="button" class="cd-chev ${open?"open":""}" aria-expanded="${open}" aria-controls="${gid}" aria-label="${open?"Hide":"Show"} reviewers for ${esc(e.name)}" onclick="event.stopPropagation();cdEmpToggle(${p.id})"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 5l5 5-5 5"/></svg></button></td>
+  <td class="cd-chev-c"><button type="button" class="cd-chev ${open?"open":""}" aria-expanded="${open}" aria-controls="${gid}" aria-label="${open?"Hide":"Show"} reviewers for ${esc(e.name)}" onclick="event.stopPropagation();cdEmpToggle(${p.id})"><svg class="ph" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/></svg></button></td>
   <td class="cd-emp-c">${at?'<span class="rdot" title="Needs attention"></span>':""}<div class="cd-who">${cdAv(e.name)}<div style="min-width:0"><button type="button" class="cd-n cd-n-link" title="View employee profile" onclick="event.stopPropagation();openProfile(${e.id},'Performance & Skills','${c.id}')">${esc(e.name)}</button><div class="cd-s">${e.code?esc(e.code):"—"}</div></div></div></td>
   <td><span class="cd-n tab-num" title="${R.length} reviewer${R.length===1?"":"s"}">${R.length}</span></td>
   <td>${(n=>`<span class="cd-n tab-num" title="${n} questionnaire${n===1?"":"s"}">${n}</span>`)(new Set(R.map(r=>r.tpl).filter(Boolean)).size)}</td>
@@ -156,7 +155,7 @@ function bulkBar(n,A){
  return `<div class="cd-bulk-wrap"><div class="cd-bulk" role="toolbar" aria-label="Bulk actions">
   <div class="cd-bulk-n" aria-live="polite">${sel.length} selected</div>
   <div class="cd-bulk-acts">${A.map((a,i)=>`<button type="button" class="cd-bulk-a${a[3]?" d":""}" data-i="${i}" onclick="${js(a)}">${ic(a[0])}<span>${a[1]}</span></button>`).join("")}
-   <button type="button" class="cd-bulk-a cd-bulk-more" hidden aria-haspopup="menu" aria-expanded="${open}" onclick="toggleMenu('bulkMore',event)"><span>More</span><svg class="cd-bulk-car" viewBox="0 0 20 20" aria-hidden="true"><path d="${open?"M5 12.5l5-5 5 5":"M5 7.5l5 5 5-5"}"/></svg></button></div>
+   <button type="button" class="cd-bulk-a cd-bulk-more" hidden aria-haspopup="menu" aria-expanded="${open}" onclick="toggleMenu('bulkMore',event)"><span>More</span><svg class="cd-bulk-car ph" viewBox="0 0 256 256" aria-hidden="true">${open?'<path d="M213.66,165.66a8,8,0,0,1-11.32,0L128,91.31,53.66,165.66a8,8,0,0,1-11.32-11.32l80-80a8,8,0,0,1,11.32,0l80,80A8,8,0,0,1,213.66,165.66Z"/>':'<path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/>'}</svg></button></div>
   <button type="button" class="cd-bulk-x" aria-label="Clear selection" onclick="S.sel=new Set();S.menu=null;render()">${ic("x")}</button></div>
   ${open?`<div class="action-menu cd-bulk-menu" role="menu">${A.map((a,i)=>`<button type="button" role="menuitem" class="action-menu__item${a[3]?" action-menu__item--danger":""}" data-i="${i}" onclick="S.menu=null;${js(a)}">${ic(a[0],"action-menu__icon")}${a[1]}</button>`).join("")}</div>`:""}</div>`}
 function cdBulkFit(){const wrap=document.querySelector(".cd-bulk-wrap");if(!wrap)return;

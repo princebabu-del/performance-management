@@ -3,7 +3,7 @@
 
    Container .dropdown__menu          1px #EAECF0 · 8px radius · 4px padding (options sit directly inside: reviewer roles, Who can reopen)
    With a list .dropdown__list   container padding 0; the list carries the 4px padding and scrolls
-   Search .dropdown__search            its own block above the list: 8px 8px 4px padding, 36px input
+   Search .dropdown__search            its own block above the list: 8px padding, 36px input
    Option .dropdown__option / .select__option   hugs its content (36px one-line) · 8px 12px padding · 8px radius · no gap between options
      primary   .dropdown__primary         14/20 medium #101828
      secondary .dropdown__secondary         12/18 medium #667085 (tertiary), 2px under the primary line; links in it (Preview) semibold #2970FF
@@ -15,7 +15,7 @@
 .dropdown__menu:has(>.dropdown__list){padding:0}
 
 /* search: a container of its own above the list */
-.dropdown__search{padding:8px 8px 4px;flex:none}
+.dropdown__search{padding:8px;flex:none}
 
 /* the list: 4px padding, no gap between options, 7 options tall, then scrolls under an overlay thumb */
 .dropdown__list{position:relative;padding:4px;gap:0;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;

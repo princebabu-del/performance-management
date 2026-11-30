@@ -83,7 +83,7 @@ function fcQ(t,o={}){const id=o.id?` id="${o.id}"`:"";
  return `<div class="setting-label">${o.for?`<label class="setting-title" for="${o.for}"${id}>${t}</label>`:`<span class="setting-title"${id}>${t}</span>`}${o.d?`<span class="setting-desc"${o.did?` id="${o.did}"`:""}>${o.d}</span>`:""}</div>`}
 function fcDetails(w){
  fcRecur(w);fcTypeInit(w);
- const s=toISO(w.start),e=toISO(w.end);
+ const s=toISO(w.start),e=toISO(w.end),white=typeof editorWhite==="function"&&editorWhite();
  return `<section class="section"><h2 class="section-hd">Cycle Details</h2><div class="setting-list">
   <div class="setting">${fcQ("Cycle name"+FC_REQ,{for:"wName"})}
    <input class="input ${fcErr(w,"name")?"bad":""}" id="wName" aria-required="true" maxlength="100" placeholder="Enter cycle name" value="${esc(w.name)}" oninput="fcName(this)" autocomplete="off">${fcMsg(w,"name")}</div>
@@ -92,13 +92,18 @@ function fcDetails(w){
   ${w.ctype==="New Hire Review"?fcProbation(w):""}
   ${w.ctype==="General Review"?`<div class="setting">${fcQ("Cycle period"+FC_REQ,{id:"fcPeriodQ"})}
    <div class="date-range clearable ${s&&e?"has":""}" id="fcPeriodWrap"><button type="button" class="input input--date-range ${s&&e?"":"empty"} ${fcErr(w,"period")?"bad":""}" id="fcPeriod" aria-haspopup="dialog" aria-expanded="false" aria-required="true" aria-labelledby="fcPeriodQ fcPeriodV" onclick="fcPeriodOpen()"><span id="fcPeriodV">${s&&e?`${fcMDY(s)} – ${fcMDY(e)}`:"MM/DD/YYYY – MM/DD/YYYY"}</span><img src="/assets/calendar.svg" width="20" height="20" alt=""></button>${s&&e?`<button type="button" class="clearable__button" aria-label="Clear cycle period" data-tip="Remove" data-tip-delay="300" onclick="fcPeriodClear()"><span class="clearable__icon" aria-hidden="true"></span></button>`:""}</div>${fcMsg(w,"period")}</div>
-  <div class="setting">${fcQ("Repeats",{id:"fcRepeatsQ"})}
+  `:""}
+  ${w.ctype==="General Review"?(white?"":fcRepeatsRow(w)):""}
+  ${w.ctype==="General Review"&&!white&&typeof rxReopenOpt==="function"?rxReopenOpt(w,rxInit(w)):""}
+  ${w.ctype==="General Review"&&white?fcMoreRows(w,rxInit(w)):""}
+ </div>${w.ctype==="General Review"&&white?moreMenu("fcMore",fcMoreItems(w,rxInit(w))):""}</section>`}   // Cycle reopening sits under Repeats (defined in 14-reviewee-reviewers.js); V2 White: both behind Additional Options (fcMoreRows / fcMoreItems there)
+/* Repeats row (General Review). rm: the White editor's Remove button, last in the fields row */
+function fcRepeatsRow(w,rm=""){
+ return `  <div class="setting">${fcQ("Repeats",{id:"fcRepeatsQ"})}
    <div class="inline-fields">${fcSel({id:"fcRepeats",value:w.recur||"",options:FC_REPEATS.map(o=>({v:o,t:o})),ph:"Select",pick:"fcRepeatPick",clear:"Clear repeats"})}
-    ${w.recur?`${fcNumIn("fcRecurN",w.recurN,fcErr(w,"recurN"),"Number of occurrences, including this cycle","fcRecurNIn(this)",FC_RECUR_MAX).replace('<input ','<input onkeydown="if([\'-\',\'+\',\'e\',\'E\',\'.\',\',\'].includes(event.key))event.preventDefault()" ')}<span class="inline-fields__text">occurrences</span>`:""}</div>
+    ${w.recur?`${fcNumIn("fcRecurN",w.recurN,fcErr(w,"recurN"),"Number of occurrences, including this cycle","fcRecurNIn(this)",FC_RECUR_MAX).replace('<input ','<input onkeydown="if([\'-\',\'+\',\'e\',\'E\',\'.\',\',\'].includes(event.key))event.preventDefault()" ')}<span class="inline-fields__text">occurrences</span>`:""}${rm}</div>
    ${fcMsg(w,"recurN")}
-   <div class="repeat-note" id="fcRepeatInfo" ${w.recur&&fcRecurOk(w.recurN)?"":"hidden"}>${fcRepeatInfo(w)}</div></div>`:""}
-  ${w.ctype==="General Review"&&typeof rxReopenOpt==="function"?rxReopenOpt(w,rxInit(w)):""}
- </div></section>`}   // Cycle reopening sits under Repeats (defined in 14-reviewee-reviewers.js)
+   <div class="repeat-note" id="fcRepeatInfo" ${w.recur&&fcRecurOk(w.recurN)?"":"hidden"}>${fcRepeatInfo(w)}</div></div>`}
 /* ---- Repeats: explain what happens after this cycle, using the chosen period ---- */
 const FC_STEP={"Every month":1,"Every 3 months":3,"Every 6 months":6,"Every year":12};
 const FC_EVERY={"Every month":"every month","Every 3 months":"every 3 months","Every 6 months":"every 6 months","Every year":"every year"};

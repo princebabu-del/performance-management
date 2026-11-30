@@ -11,19 +11,19 @@
 
 /* answer types: short description + 24px stroke icon, used by the Add Question menu and the Question Settings type row */
 const QE_TYPES={
- "Numeric scale":["Rate from 1 to 5",'<path d="M4 20V14M10 20V9M16 20V4"/><path d="M20 20H2"/>'],
- "Star rating":["1 to 5 stars",'<path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z"/>'],
- "Named-level scale":["Below, Meets, Exceeds",'<rect x="3" y="8" width="5" height="8" rx="1.5"/><rect x="9.5" y="8" width="5" height="8" rx="1.5"/><rect x="16" y="8" width="5" height="8" rx="1.5"/>'],
- "Short text":["One-line answer",'<path d="M4 7V5h16v2M12 5v14M9 19h6"/>'],
- "Paragraph":["Longer written answer",'<path d="M4 6h16M4 10h16M4 14h16M4 18h10"/>'],
- "Number":["A number, like hours or a count",'<path d="M9 4L7 20M17 4l-2 16M4 9h16M3 15h16"/>'],
- "Single select":["Pick one option",'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/>'],
- "Multi-select":["Pick one or more options",'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12l3 3 5-6"/>'],
- "Date":["A calendar date",'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
- "Checkbox":["Yes or no confirmation",'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12l3 3 5-6"/>'],
- "E-signature":["Sign to confirm the answers",'<path d="M3 17c3-1 4-9 6-9s0 9 2 9 2-4 4-4 1 3 3 3 2-1 3-1"/><path d="M3 21h18"/>'],
- "Attachment":["Upload a file or photo",'<path d="M21 11.5l-8.6 8.6a5 5 0 01-7.1-7.1l8.6-8.6a3.3 3.3 0 014.7 4.7l-8.6 8.6a1.7 1.7 0 01-2.4-2.4l7.9-7.9"/>']};
-const qeIcon=type=>`<svg class="featured-icon__svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${(QE_TYPES[type]||QE_TYPES["Short text"])[1]}</svg>`;
+ "Numeric scale":["Rate from 1 to 5",'<path d="M224,200h-8V40a8,8,0,0,0-8-8H152a8,8,0,0,0-8,8V80H96a8,8,0,0,0-8,8v40H48a8,8,0,0,0-8,8v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16ZM160,48h40V200H160ZM104,96h40V200H104ZM56,144H88v56H56Z"/>'],
+ "Star rating":["1 to 5 stars",'<path d="M239.18,97.26A16.38,16.38,0,0,0,224.92,86l-59-4.76L143.14,26.15a16.36,16.36,0,0,0-30.27,0L90.11,81.23,31.08,86a16.46,16.46,0,0,0-9.37,28.86l45,38.83L53,211.75a16.38,16.38,0,0,0,24.5,17.82L128,198.49l50.53,31.08A16.4,16.4,0,0,0,203,211.75l-13.76-58.07,45-38.83A16.43,16.43,0,0,0,239.18,97.26Zm-15.34,5.47-48.7,42a8,8,0,0,0-2.56,7.91l14.88,62.8a.37.37,0,0,1-.17.48c-.18.14-.23.11-.38,0l-54.72-33.65a8,8,0,0,0-8.38,0L69.09,215.94c-.15.09-.19.12-.38,0a.37.37,0,0,1-.17-.48l14.88-62.8a8,8,0,0,0-2.56-7.91l-48.7-42c-.12-.1-.23-.19-.13-.5s.18-.27.33-.29l63.92-5.16A8,8,0,0,0,103,91.86l24.62-59.61c.08-.17.11-.25.35-.25s.27.08.35.25L153,91.86a8,8,0,0,0,6.75,4.92l63.92,5.16c.15,0,.24,0,.33.29S224,102.63,223.84,102.73Z"/>'],
+ "Named-level scale":["Below, Meets, Exceeds",'<path d="M224,128a8,8,0,0,1-8,8H104a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM104,72H216a8,8,0,0,0,0-16H104a8,8,0,0,0,0,16ZM216,184H104a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16ZM43.58,55.16,48,52.94V104a8,8,0,0,0,16,0V40a8,8,0,0,0-11.58-7.16l-16,8a8,8,0,0,0,7.16,14.32ZM79.77,156.72a23.73,23.73,0,0,0-9.6-15.95,24.86,24.86,0,0,0-34.11,4.7,23.63,23.63,0,0,0-3.57,6.46,8,8,0,1,0,15,5.47,7.84,7.84,0,0,1,1.18-2.13,8.76,8.76,0,0,1,12-1.59A7.91,7.91,0,0,1,63.93,159a7.64,7.64,0,0,1-1.57,5.78,1,1,0,0,0-.08.11L33.59,203.21A8,8,0,0,0,40,216H72a8,8,0,0,0,0-16H56l19.08-25.53A23.47,23.47,0,0,0,79.77,156.72Z"/>'],
+ "Short text":["One-line answer",'<path d="M208,56V88a8,8,0,0,1-16,0V64H136V192h24a8,8,0,0,1,0,16H96a8,8,0,0,1,0-16h24V64H64V88a8,8,0,0,1-16,0V56a8,8,0,0,1,8-8H200A8,8,0,0,1,208,56Z"/>'],
+ "Paragraph":["Longer written answer",'<path d="M32,64a8,8,0,0,1,8-8H216a8,8,0,0,1,0,16H40A8,8,0,0,1,32,64Zm8,48H168a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16Zm176,24H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Zm-48,40H40a8,8,0,0,0,0,16H168a8,8,0,0,0,0-16Z"/>'],
+ "Number":["A number, like hours or a count",'<path d="M224,88H175.4l8.47-46.57a8,8,0,0,0-15.74-2.86l-9,49.43H111.4l8.47-46.57a8,8,0,0,0-15.74-2.86L95.14,88H48a8,8,0,0,0,0,16H92.23L83.5,152H32a8,8,0,0,0,0,16H80.6l-8.47,46.57a8,8,0,0,0,6.44,9.3A7.79,7.79,0,0,0,80,224a8,8,0,0,0,7.86-6.57l9-49.43H144.6l-8.47,46.57a8,8,0,0,0,6.44,9.3A7.79,7.79,0,0,0,144,224a8,8,0,0,0,7.86-6.57l9-49.43H208a8,8,0,0,0,0-16H163.77l8.73-48H224a8,8,0,0,0,0-16Zm-76.5,64H99.77l8.73-48h47.73Z"/>'],
+ "Single select":["Pick one option",'<path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm0-144a56,56,0,1,0,56,56A56.06,56.06,0,0,0,128,72Zm0,96a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z"/>'],
+ "Multi-select":["Pick one or more options",'<path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM224,48V208a16,16,0,0,1-16,16H48a16,16,0,0,1-16-16V48A16,16,0,0,1,48,32H208A16,16,0,0,1,224,48ZM208,208V48H48V208H208Z"/>'],
+ "Date":["A calendar date",'<path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Z"/>'],
+ "Checkbox":["Yes or no confirmation",'<path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM224,48V208a16,16,0,0,1-16,16H48a16,16,0,0,1-16-16V48A16,16,0,0,1,48,32H208A16,16,0,0,1,224,48ZM208,208V48H48V208H208Z"/>'],
+ "E-signature":["Sign to confirm the answers",'<path d="M232,168H63.86c2.66-5.24,5.33-10.63,8-16.11,15,1.65,32.58-8.78,52.66-31.14,5,13.46,14.45,30.93,30.58,31.25,9.06.18,18.11-5.2,27.42-16.37C189.31,143.75,203.3,152,232,152a8,8,0,0,0,0-16c-30.43,0-39.43-10.45-40-16.11a7.67,7.67,0,0,0-5.46-7.75,8.14,8.14,0,0,0-9.25,3.49c-12.07,18.54-19.38,20.43-21.92,20.37-8.26-.16-16.66-19.52-19.54-33.42a8,8,0,0,0-14.09-3.37C101.54,124.55,88,133.08,79.57,135.29,88.06,116.42,94.4,99.85,98.46,85.9c6.82-23.44,7.32-39.83,1.51-50.1-3-5.38-9.34-11.8-22.06-11.8C61.85,24,49.18,39.18,43.14,65.65c-3.59,15.71-4.18,33.21-1.62,48s7.87,25.55,15.59,31.94c-3.73,7.72-7.53,15.26-11.23,22.41H24a8,8,0,0,0,0,16H37.41c-11.32,21-20.12,35.64-20.26,35.88a8,8,0,1,0,13.71,8.24c.15-.26,11.27-18.79,24.7-44.12H232a8,8,0,0,0,0-16ZM58.74,69.21C62.72,51.74,70.43,40,77.91,40c5.33,0,7.1,1.86,8.13,3.67,3,5.33,6.52,24.19-21.66,86.39C56.12,118.78,53.31,93,58.74,69.21Z"/>'],
+ "Attachment":["Upload a file or photo",'<path d="M209.66,122.34a8,8,0,0,1,0,11.32l-82.05,82a56,56,0,0,1-79.2-79.21L147.67,35.73a40,40,0,1,1,56.61,56.55L105,193A24,24,0,1,1,71,159L154.3,74.38A8,8,0,1,1,165.7,85.6L82.39,170.31a8,8,0,1,0,11.27,11.36L192.93,81A24,24,0,1,0,159,47L59.76,147.68a40,40,0,1,0,56.53,56.62l82.06-82A8,8,0,0,1,209.66,122.34Z"/>']};
+const qeIcon=type=>`<svg class="featured-icon__svg ph" width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">${(QE_TYPES[type]||QE_TYPES["Short text"])[1]}</svg>`;
 const qeFeatured=type=>`<span class="featured-icon" aria-hidden="true">${qeIcon(type)}</span>`;
 const QE_STANDARD=["Safety","Quality and rework","Attendance and reliability","Leadership"];
 const QE_REQ=`<span class="required-mark" aria-hidden="true">*</span>`;
@@ -35,7 +35,7 @@ function qeHeader(t){
  return `<header class="editor__header">
   <div class="editor__heading"><button type="button" class="lb-btn lb-btn--link-gray editor__exit" onclick="qeExit()"><span class="lb-btn__icon lb-btn__icon--close" aria-hidden="true"></span><span class="lb-btn__label">Exit</span></button><span class="editor__divider" aria-hidden="true"></span><h1 class="editor__title" id="qeTitle">${esc(t.name||"Untitled questionnaire")}</h1></div>
   <div class="editor__actions">${btnGroup([{id:"Edit",label:"Edit"},{id:"Preview",label:"Preview"}],{active:S.bld.preview?"Preview":"Edit",label:"Editor mode",variant:"segmented",onSelect:id=>`qeMode(${id==="Preview"})`})}
-   <button type="button" class="lb-btn lb-btn--secondary editor__save" onclick="bSave()">Save as Draft</button>
+   <button type="button" class="lb-btn lb-btn--secondary editor__save" id="qeSaveBtn" onclick="qeSave()">Save as Draft</button>
    <button type="button" class="lb-btn lb-btn--primary" onclick="bPublish()">${t.status==="Active"?"Publish Changes":"Publish"}</button></div>
  </header>`}
 function qeExit(){S.bld.add=null;if(S.returnTo==="wizard"){S.returnTo=null;nav("wizard")}else nav("templates")}
@@ -100,11 +100,11 @@ function qeCard(q,si,qi,num,count){
  /* card actions behind a kebab (shared .kebab / S.menu / toggleMenu — outside click and Escape close it); items stop the click so the card isn't selected */
  const menuId=`qe-q-${si}-${qi}`,open=S.menu===menuId;
  const mi=(icon,label,js,cls="")=>`<button type="button" role="menuitem" class="action-menu__item${cls}" onclick="event.stopPropagation();S.menu=null;${js}">${icon}${label}</button>`;
- const arrow=d=>`<svg class="action-menu__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+ const arrow=n=>`<svg class="action-menu__icon ph" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">${n}</svg>`;   // Phosphor path markup
  const mask=f=>`<span class="action-menu__icon action-menu__icon--mask" style="--icon:url(/assets/icons/${f})" aria-hidden="true"></span>`;
  const kebab=`<div class="question-card__actions kebab"><button type="button" class="icon-button" aria-label="Question actions" aria-haspopup="menu" aria-expanded="${open}" data-tip="More Options" onclick="toggleMenu('${menuId}',event)"><img src="/assets/icons/dots-vertical.svg" width="20" height="20" alt=""></button>${open?`<div class="action-menu question-menu" role="menu" aria-label="Question actions">${[
-   qi>0?mi(arrow("M10 15.8V4.2M4.2 10L10 4.2l5.8 5.8"),"Move Up",`bMove(${si},${qi},-1)`):"",
-   qi<count-1?mi(arrow("M10 4.2v11.6M15.8 10L10 15.8 4.2 10"),"Move Down",`bMove(${si},${qi},1)`):"",
+   qi>0?mi(arrow('<path d="M205.66,117.66a8,8,0,0,1-11.32,0L136,59.31V216a8,8,0,0,1-16,0V59.31L61.66,117.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0l72,72A8,8,0,0,1,205.66,117.66Z"/>'),"Move Up",`bMove(${si},${qi},-1)`):"",
+   qi<count-1?mi(arrow('<path d="M205.66,149.66l-72,72a8,8,0,0,1-11.32,0l-72-72a8,8,0,0,1,11.32-11.32L120,196.69V40a8,8,0,0,1,16,0V196.69l58.34-58.35a8,8,0,0,1,11.32,11.32Z"/>'),"Move Down",`bMove(${si},${qi},1)`):"",
    mi(mask("copy-03.svg"),"Duplicate",`qeDuplicate(${si},${qi})`),
    count>1?mi(mask("trash-01.svg"),"Delete",`qeDelete(${si},${qi})`," action-menu__item--danger"):""].join("")}</div>`:""}</div>`;
  if(pv)return `<div class="question-card question-card--static">${qeCardInner(q,si,qi,num,txt,help,body,"",trans,false,aiTag)}</div>`;
@@ -113,7 +113,7 @@ ${qeCardInner(q,si,qi,num,txt,help,body,kebab,trans,true,aiTag)}
  </div>`}
 /* card contents shared by Edit (selectable, with move / duplicate / delete) and Preview (read-only, no actions) */
 function qeCardInner(q,si,qi,num,txt,help,body,actions,trans,drag,aiTag){return `  <div class="question-card__header">
-   ${drag?`<span class="question-card__handle" aria-hidden="true" data-tip="Drag to Reorder" onmousedown="this.closest('.question-card').draggable=true" onclick="event.stopPropagation()"><svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor"><circle cx="7.5" cy="5" r="1.4"/><circle cx="12.5" cy="5" r="1.4"/><circle cx="7.5" cy="10" r="1.4"/><circle cx="12.5" cy="10" r="1.4"/><circle cx="7.5" cy="15" r="1.4"/><circle cx="12.5" cy="15" r="1.4"/></svg></span>`:""}
+   ${drag?`<span class="question-card__handle" aria-hidden="true" data-tip="Drag to Reorder" onmousedown="this.closest('.question-card').draggable=true" onclick="event.stopPropagation()"><svg class="ph" width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="M104,60A12,12,0,1,1,92,48,12,12,0,0,1,104,60Zm60,12a12,12,0,1,0-12-12A12,12,0,0,0,164,72ZM92,116a12,12,0,1,0,12,12A12,12,0,0,0,92,116Zm72,0a12,12,0,1,0,12,12A12,12,0,0,0,164,116ZM92,184a12,12,0,1,0,12,12A12,12,0,0,0,92,184Zm72,0a12,12,0,1,0,12,12A12,12,0,0,0,164,184Z"/></svg></span>`:""}
    <span class="question-card__number">${num}</span>
    <div class="question-card__text"><span id="qt${si}_${qi}">${txt}</span>${q.req?`<span class="req">*</span>`:""}</div>
    ${actions}
@@ -204,7 +204,7 @@ V.builder=()=>{
 
 /* ---- languages: canvas toolbar + AI translation ----
    Left: English · Español · Both. Right (Edit only): Translate Missing with AI (when Spanish is missing) · Questionnaire Settings (when the panel is closed). */
-var QE_AI_ICON='<svg class="ai-button__icon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5zM15 11.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>';
+var QE_AI_ICON='<svg class="ph ai-button__icon" width="1.6" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M197.58,129.06,146,110l-19-51.62a15.92,15.92,0,0,0-29.88,0L78,110l-51.62,19a15.92,15.92,0,0,0,0,29.88L78,178l19,51.62a15.92,15.92,0,0,0,29.88,0L146,178l51.62-19a15.92,15.92,0,0,0,0-29.88ZM137,164.22a8,8,0,0,0-4.74,4.74L112,223.85,91.78,169A8,8,0,0,0,87,164.22L32.15,144,87,123.78A8,8,0,0,0,91.78,119L112,64.15,132.22,119a8,8,0,0,0,4.74,4.74L191.85,144ZM144,40a8,8,0,0,1,8-8h16V16a8,8,0,0,1,16,0V32h16a8,8,0,0,1,0,16H184V64a8,8,0,0,1-16,0V48H152A8,8,0,0,1,144,40ZM248,88a8,8,0,0,1-8,8h-8v8a8,8,0,0,1-16,0V96h-8a8,8,0,0,1,0-16h8V72a8,8,0,0,1,16,0v8h8A8,8,0,0,1,248,88Z"/></svg>';
 var QE_AI_TAG='<span class="tag tag--ai">AI translation · Check</span>';
 /* everything that still needs Spanish: question text, help text, section names */
 function qeMissingEs(t){let n=0;t.sections.forEach(s=>{if(!s.es)n++;s.qs.forEach(q=>{if(!q.es)n++;if(q.help&&!q.hes)n++})});return n}
@@ -247,6 +247,19 @@ const _bPublishQe=bPublish;bPublish=function(...a){const n=qeAiCount(bT());if(!n
  window._pubAi=()=>{closeModal();_bPublishQe(...a)};
  openModal(`<h3>Check AI translations first</h3><p class="dim" style="margin:0 0 12px">${n} Spanish text${n>1?"s were":" was"} translated by AI and ${n>1?"haven't":"hasn't"} been checked. Spanish speakers see exactly what's written, so check ${n>1?"each one":"it"} before publishing.</p>
  <div class="mf"><button class="btn" onclick="closeModal();qeLang('BOTH');S.bld.preview=false;render()">Review Translations</button><button class="btn p" onclick="window._pubAi()">Publish Anyway</button></div>`)};
+
+/* ---- Save as Draft → "Saving…" (disabled) for a moment → "Saved" until something changes (same as the New Review Cycle editor) ---- */
+var QE_SAVING=false;
+function qeSnap(t){return JSON.stringify({name:t.name,desc:t.desc||"",sections:t.sections})}
+function qeSaveSync(){const b=document.getElementById("qeSaveBtn"),t=S.bld&&bT();if(!b||!t)return;
+ if(QE_SAVING){b.textContent="Saving…";b.classList.add("is-saved");b.disabled=true;b.setAttribute("aria-busy","true");return}
+ const clean=!!S.bld.snap&&S.bld.snap===qeSnap(t);b.removeAttribute("aria-busy");
+ b.textContent=clean?"Saved":"Save as Draft";b.classList.toggle("is-saved",clean);b.disabled=clean}
+function qeSave(){if(QE_SAVING)return;QE_SAVING=true;qeSaveSync();
+ setTimeout(()=>{QE_SAVING=false;if(S.view!=="builder"||!S.bld)return;const t=bT();
+  t.upd="Today";if(t.status==="Starter")t.status="Active";if(S.newCo)D.checklist[2]=true;   // what bSave does, without its toast — the button says Saved
+  S.bld.snap=qeSnap(t);render()},1200)}
+["input","change","click"].forEach(ev=>document.addEventListener(ev,()=>{if(S.view==="builder")setTimeout(qeSaveSync,0)},true));
 
 /* ---- actions ---- */
 function qeDesc(v){bT().desc=v;const el=document.getElementById("qeSheetDesc");if(el)el.textContent=v}
@@ -304,4 +317,4 @@ document.addEventListener("mousedown",e=>{if(S.view==="builder"&&S.bld&&S.bld.ad
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.view==="builder"&&S.bld&&S.bld.add!=null){const si=S.bld.add;S.bld.add=null;render();
  const b=document.querySelector(`#qeSec${si} .divider-action__button`);if(b)b.focus()}});
 /* full-page mode, like the New Review Cycle editor: hide the Lumber top nav */
-const _renderQe=render;render=function(...a){const r=_renderQe(...a);if(S.view==="builder")document.body.classList.add("focusmode");return r};
+const _renderQe=render;render=function(...a){const r=_renderQe(...a);if(S.view==="builder"){document.body.classList.add("focusmode");qeSaveSync()}return r};

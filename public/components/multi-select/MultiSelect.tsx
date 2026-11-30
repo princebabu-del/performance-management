@@ -10,7 +10,7 @@
  *   └──────────────────────────────────────────────┘
  *     6px gap
  *   ┌──────────────────────────────────────────────┐
- *   │  ┌────────────────────────────────────────┐  │   ← search block (optional): 8px 8px 4px
+ *   │  ┌────────────────────────────────────────┐  │   ← search block (optional): 8px
  *   │  │ 🔍 Search                              │  │
  *   │  └────────────────────────────────────────┘  │
  *   │ ┌──────────────────────────────────────────┐ │   ← list: 4px padding, 2px gap
@@ -36,7 +36,7 @@
  *   ────────────────────  ────────────────────────────  ─────────────────────────────────────
  *   No search             options in the 4px menu,      options in the 4px menu,
  *                         36px rows, max 7 → 260px      56px rows, max 7 → 400px
- *   Search                search block (8px 8px 4px)    search block (8px 8px 4px)
+ *   Search                search block (8px)    search block (8px)
  *   (`searchPlaceholder`) + 4px list, 36px rows         + 4px list, 56px rows
  *   A list uses 56px rows as soon as any option has a description; an option without one keeps a single line.
  *   Search matches the primary and the secondary text.
@@ -47,7 +47,7 @@
  *   Part            Value
  *   ──────────────  ─────────────────────────────────────────────────────────────
  *   Container       4px padding (0 when it holds a search block + list; the list then has the 4px)
- *   Search block    8px top · 8px sides · 4px bottom, sits above the list, doesn't scroll
+ *   Search block    8px on all sides, sits above the list, doesn't scroll
  *   Search clear    16px x-close in text-tertiary #667085, 8px after the text, shown once there is text; empties the search
  *   Option          hugs content (36px) · 8px 12px padding · 8px radius
  *   Primary text    Inter 14/20 medium · #101828 (text-primary)

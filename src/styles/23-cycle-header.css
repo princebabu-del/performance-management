@@ -20,6 +20,8 @@
 .editor__action.is-primary:hover{border-color:#155EEF;background:#155EEF}
 /* Save as Draft reads "Saved" (greyed, not clickable) until something changes — fcSaveSync in 14-reviewee-reviewers.js */
 .editor__action.is-saved,.editor__action:disabled{cursor:default;background:#fff;color:#667085}
+/* Save as Draft (lb-btn secondary) while Saving… and once Saved: white, normal border, #667085 text, not clickable — not the faded disabled look */
+.editor__save.lb-btn.is-saved:disabled{cursor:default;background:#fff;border-color:#D0D5DD;color:#667085}
 
 @media (max-width:700px){
   .editor__header{flex-wrap:wrap;gap:12px;padding:12px 16px}
