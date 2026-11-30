@@ -85,6 +85,9 @@
  *     Don't:  placeholder="Cycle name"                        ← the label alone, reads as a value
  *     Don't:  placeholder="Enter Cycle Name."                 ← title case and a full stop
  *
+ *   - Placeholder colour is always #98A2B3 (Gray/400), at full opacity, on every kind of field: boxed inputs,
+ *     textareas, inline fields typed straight on a page (e.g. the review form sheet) and option boxes.
+ *     Never darker, even where the surrounding text is #344054.
  *   - The placeholder is never the only label: it disappears on typing. Keep the <label>.
  *   - Never put instructions or rules in the placeholder ("Max 100 characters"). Use the hint.
  *   - Exceptions:

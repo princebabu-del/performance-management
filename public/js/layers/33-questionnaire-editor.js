@@ -3,7 +3,7 @@
    Top bar: same as New Review Cycle (fcHeader) — Exit | questionnaire name · Edit / Preview · Save as Draft · Publish.
    Left: grey canvas with one white sheet (name, type, length note, then each section's question cards, "Add Question" under each section, "Add Section" at the end).
    Right: 560px settings panel. Nothing selected → Questionnaire Settings; a question selected → Question Settings (← back, × close).
-   Canvas toolbar: English · Español · Both segmented control (S.bld.lang EN / ES / BOTH). Spanish is typed by hand or filled by "Translate with AI";
+   Canvas toolbar: English · Español · Both segmented control (S.bld.lang EN / ES / BOTH; V2: Preview only, V2 Edit has none). Spanish is typed by hand or filled by "Translate with AI";
    AI text is flagged (obj.ai = {es, hes}) with an "AI translation · Check" tag until it's edited or marked checked, and Publish asks for a check first.
    Questions reorder by dragging the grip (or Move Up / Move Down); standard sections are added from the canvas, under Add Section.
    Preview (header Edit / Preview, S.bld.preview): no settings panel and a read-only sheet — no inline editing, selecting, moving or adding.
@@ -45,6 +45,26 @@ const qeCbCls=()=>qeV2()?"checkbox":"checkbox sm";
 const qeCount=(id,v,max)=>qeV2()?`<span class="field__count" id="${id}Count" aria-live="polite">${(v||"").length}/${max}</span>`:"";
 /* field whose label row carries a character count on the right */
 const qeFieldCount=(label,id,control,count)=>`<div class="field"><div class="field__label-row"><label class="field__label" for="${id}" id="${id}Q">${label}</label>${count}</div>${control}</div>`;
+/* V2 character limits: questionnaire name 200 · description 500 · question 200 · help text 300 · module name 200 (V1 keeps name 100, no limit on the rest) */
+const QE_MAX={name:200,desc:500,q:200,mod:200,help:300};
+const qeMaxName=()=>qeV2()?QE_MAX.name:100;
+const qeMaxAttr=k=>qeV2()?` maxlength="${QE_MAX[k]}"`:"";
+/* V2 Español: the sheet reads in Spanish — every label, button, tag and placeholder the English view shows has a Spanish twin.
+   qeL(en, es) picks by the sheet language; QE_ES holds answer types (name + menu description) and standard modules. */
+function qeEsOn(){return qeV2()&&!!S.bld&&S.bld.lang==="ES"}
+function qeL(en,es){return qeEsOn()?es:en}
+var QE_ES={types:{"Numeric scale":["Escala numérica","Califique del 1 al 5"],"Star rating":["Calificación con estrellas","De 1 a 5 estrellas"],"Named-level scale":["Escala por niveles","Por debajo, Cumple, Supera"],
+ "Short text":["Texto corto","Respuesta de una línea"],"Paragraph":["Párrafo","Respuesta escrita más larga"],"Number":["Número","Un número, como horas o una cantidad"],
+ "Single select":["Selección única","Elija una opción"],"Multi-select":["Selección múltiple","Elija una o más opciones"],"Date":["Fecha","Una fecha del calendario"],
+ "Checkbox":["Casilla","Confirmación de sí o no"],"E-signature":["Firma electrónica","Firme para confirmar las respuestas"],"Attachment":["Archivo adjunto","Suba un archivo o foto"]},
+ std:{"Safety":"Seguridad","Quality and rework":"Calidad y retrabajo","Attendance and reliability":"Asistencia y confiabilidad","Leadership":"Liderazgo"}};
+function qeTypeName(x){return qeEsOn()&&QE_ES.types[x]?QE_ES.types[x][0]:x}
+function qeTypeDesc(x){return qeEsOn()&&QE_ES.types[x]?QE_ES.types[x][1]:(QE_TYPES[x]||[""])[0]}
+/* Spanish for the app's own default texts (shown as the Spanish placeholder until someone types the real Spanish) */
+function qeEsDefault(en){en=(en||"").trim();const std=QE_ES.std;let m;
+ if(en==="New question")return "Nueva pregunta";if(en==="New module")return "Nuevo módulo";
+ if((m=en.match(/^Module (\d+)$/)))return "Módulo "+m[1];if(std[en])return std[en];
+ if((m=en.match(/^(.+) rating$/))&&std[m[1]])return "Calificación de "+std[m[1]].toLowerCase();return ""}
 const QE_REQ=`<span class="required-mark" aria-hidden="true">*</span>`;
 const qeSel=()=>{const s=S.bld&&S.bld.sel;if(!s)return null;const t=bT(),sec=t&&t.sections[s[0]],q=sec&&sec.qs[s[1]];return q?{si:s[0],qi:s[1],sec,q}:null};
 const qeNewQ=type=>({t:"New question",es:"",type,req:true,help:"",hes:"",cond:"Everyone",low:false,data:"",o:/select/i.test(type)?[["Option 1",""],["Option 2",""]]:null});
@@ -59,8 +79,8 @@ function qeHeader(t){
    <button type="button" class="lb-btn lb-btn--secondary editor__save" id="qeSaveBtn" onclick="qeSave()">Save as Draft</button>
    <button type="button" class="lb-btn lb-btn--primary" onclick="bPublish()">${t.status==="Active"?"Publish Changes":qeV2()?"Create":"Publish"}</button></div>
  </header>`}
-/* fallback title while the name field is empty: V2 says "New Questionnaire", V1 keeps "Untitled questionnaire" */
-function qeNameOr(t){return (t&&t.name)||(qeV2()?"New Questionnaire":"Untitled questionnaire")}
+/* fallback title while the name field is empty: V2 says "New Review Form", V1 keeps "Untitled questionnaire" */
+function qeNameOr(t){return (t&&t.name)||(qeV2()?"New Review Form":"Untitled questionnaire")}
 function qeExit(){S.bld.add=null;{const t=bT();if(t&&!(t.name||"").trim())t.name=qeNameOr(t)}   // never leave a blank name in the listing
  if(S.returnTo==="wizard"){S.returnTo=null;nav("wizard")}else nav("templates")}
 
@@ -72,29 +92,29 @@ function qeSheet(t,n,m){if(S.bld.lang==="BOTH"&&qeV2())S.bld.lang="EN";const liv
  /* numbering restarts at 1 in each section, so a move only renumbers the sections involved */
  const lang=S.bld.lang,pv=!!S.bld.preview,std=QE_STANDARD.filter(x=>!t.sections.some(s=>s.n===x)),ai=qeAiCount(t),missing=t.sections.reduce((a,s)=>a+s.qs.filter(q=>!q.es).length,0);
  return `<article class="questionnaire-sheet">
-  ${qeV2()?qeLangBar(t,pv):""}
   <header class="questionnaire-sheet__header">
    ${qeSheetHead(t,lang)}
    <div class="questionnaire-sheet__meta">${qeV2()?"":pill(t.status)}${live.length?`<span class="pill a">In use by ${live.length} live cycle${live.length>1?"s":""}</span>`:""}</div>
-   ${qeLength(t,n,m)}
+   ${qeV2()?"":qeLength(t,n,m)}
    ${ai?banner("warning",`<b>${ai} Spanish text${ai>1?"s were":" was"} translated by AI.</b> Check each one before publishing. Select a question to edit its translation or mark it checked.`):""}
    ${lang!=="EN"&&missing?banner("warning",`${missing} question${missing>1?"s":""} still need Spanish text. Spanish speakers see English for those.`):""}
   </header>
-  ${t.sections.map((s,si)=>`<section class="question-section" id="qeSec${si}" aria-label="${esc(s.n)}">
-   <div class="question-section__header">
+  ${qeV2()&&t.sections.length?`<hr class="questionnaire-sheet__divider">`:""}
+  ${t.sections.map((s,si)=>`${si&&qeV2()&&!pv?qeInsertModule(si):""}<section class="question-section" id="qeSec${si}" aria-label="${esc(s.n)}">
+   ${qeV2()?(pv?qeSecHeadV2Static(s,lang):qeSecHeadV2(t,s,si,lang)):`<div class="question-section__header">
     ${qeSecName(s,si,pv,lang)}
-    <span class="question-section__count">${s.qs.length} question${s.qs.length===1?"":"s"}</span>
+    <span class="question-section__count">${s.qs.length} ${qeL("question","pregunta")}${s.qs.length===1?"":qeL("s","s")}</span>
     ${!pv&&t.sections.length>1?`<button type="button" class="${qeIconBtnCls(true)}" aria-label="Delete module ${esc(s.n)}" data-tip="Delete Module" onclick="qeDelSection(${si})">${ic("trash")}</button>`:""}
-   </div>
+   </div>`}
    ${lang==="BOTH"?qeSecNameEs(s,si,pv):""}
-   <div class="question-section__list" data-si="${si}">${s.qs.map((q,qi)=>qeCard(q,si,qi,qi+1,s.qs.length)).join("")}</div>
+   <div class="question-section__list" data-si="${si}">${s.qs.map((q,qi)=>qeCard(q,si,qi,qeNum(t,si,qi),s.qs.length)).join("")}</div>
    ${pv?"":qeAddQ(si)}
   </section>`).join("")}
-  ${pv?"":`<div class="divider-action">${qeDividerBtn("Add Module","qeAddSection()")}</div>
-  ${std.length?`<div class="standard-sections"><span class="standard-sections__label">Standard modules</span><div class="chip-buttons">${std.map(x=>qeAddBtn(x,`qeAddStandard('${x}')`,true)).join("")}</div></div>`:""}`}
+  ${pv?"":`<div class="divider-action">${qeDividerBtn(qeL("Add Module","Agregar módulo"),"qeAddSection()")}</div>
+  ${std.length?`<div class="standard-sections"><span class="standard-sections__label">${qeL("Standard modules","Módulos estándar")}</span><div class="chip-buttons">${std.map(x=>qeAddBtn(qeL(x,QE_ES.std[x]||x),`qeAddStandard('${x}')`,true)).join("")}</div></div>`:""}`}
  </article>`}
 /* sheet title + description in the selected language: Español shows the Spanish (or "Needs Spanish"), Both adds an ES line under each */
-function qeSheetHead(t,lang){const nm=esc(qeNameOr(t)),miss=v=>`<span class="question-card__missing">${v}</span>`;
+function qeSheetHead(t,lang){if(qeV2()&&!S.bld.preview)return qeSheetHeadEdit(t,lang);const nm=esc(qeNameOr(t)),miss=v=>`<span class="question-card__missing">${v}</span>`;
  const es=lang==="ES",both=lang==="BOTH";
  const title=es?(t.nameEs?esc(t.nameEs):miss("Needs Spanish · "+nm)):nm;
  const desc=es?(t.descEs?esc(t.descEs):t.desc?miss("Needs Spanish · "+esc(t.desc)):""):esc(t.desc||"");
@@ -102,34 +122,53 @@ function qeSheetHead(t,lang){const nm=esc(qeNameOr(t)),miss=v=>`<span class="que
    ${both?`<p class="question-card__translation"><span class="lang-tag">ES</span><span id="qeSheetTitleEs">${t.nameEs?esc(t.nameEs):miss("No Spanish name yet")}</span></p>`:""}
    <p class="questionnaire-sheet__description" id="qeSheetDesc">${desc}</p>
    ${both&&t.desc?`<p class="question-card__translation"><span class="lang-tag">ES</span><span id="qeSheetDescEs">${t.descEs?esc(t.descEs):miss("No Spanish description yet")}</span></p>`:""}`}
+/* V2 Edit: name and description are typed straight on the sheet (inline fields, 4px in); Español edits the Spanish text.
+   They stay in sync with the settings panel fields (qeName / qeDesc / qeTplEsInput → qeSetText). */
+/* V2 Español: empty Spanish fields on the sheet say so in Spanish ("Falta en español · <English text>") */
+function qeSheetHeadEdit(t,lang){const es=lang==="ES",nm=esc(qeNameOr(t));
+ const badName=!es&&qeErr("name");
+ return `<input class="questionnaire-sheet__title inline-field${badName?" bad":""}"${badName?' aria-invalid="true"':""} id="qeSheetTitle" maxlength="${QE_MAX.name}" value="${esc(es?t.nameEs||"":t.name||"")}" placeholder="${es?(t.name?"Nombre del formulario":"Nuevo formulario de evaluación"):"New Review Form"}" aria-label="Questionnaire name${es?" in Spanish":""}" oninput="${es?"qeTplEsInput('nameEs',this.value)":"qeName(this.value)"}" autocomplete="off">${badName?qeErrMsg("name"):""}
+   <textarea class="questionnaire-sheet__description inline-field" id="qeSheetDesc" rows="1" maxlength="500" placeholder="${es?"Agregue una descripción":"Add a description"}" aria-label="Description${es?" in Spanish":""}" oninput="qeAutoGrow(this);${es?"qeTplEsInput('descEs',this.value)":"qeDesc(this.value)"}">${esc(es?t.descEs||"":t.desc||"")}</textarea>`}
+/* textarea grows with its text (no scrollbar, no resize handle) */
+function qeAutoGrow(el){el.style.height="auto";el.style.height=el.scrollHeight+2+"px"}
+/* write a value into a field (or text into a heading) unless it's the one being typed in */
+function qeSetText(id,v,fallback=""){const el=document.getElementById(id);if(!el||el===document.activeElement)return;
+ if(el.tagName==="INPUT"||el.tagName==="TEXTAREA"){el.value=v||"";if(el.tagName==="TEXTAREA"&&el.classList.contains("inline-field"))qeAutoGrow(el);
+  const c=document.getElementById(id+"Count");if(c&&el.maxLength>0)c.textContent=`${el.value.length}/${el.maxLength}`}   // keep a panel field's count in step with sheet typing
+ else el.textContent=v||fallback}
+/* re-render but keep the caret in the field being typed in */
+function qeRenderKeep(){const a=document.activeElement,id=a&&a.id,ss=a&&a.selectionStart,se=a&&a.selectionEnd;render();
+ const el=id&&document.getElementById(id);if(el){el.focus({preventScroll:true});try{el.setSelectionRange(ss,se)}catch(e){}}}
 /* section name: EN edits s.n, ES edits s.es (typing clears the AI flag); Both shows English here and Spanish on the line below (qeSecNameEs) */
 function qeSecName(s,si,pv,lang){const es=lang==="ES",v=es?s.es||"":s.n,aiTag=es&&s.ai&&s.ai.es?QE_AI_TAG:"";
  if(pv)return `<h3 class="question-section__name question-section__name--static">${es&&!v?`<span class="question-card__missing">Needs Spanish · ${esc(s.n)}</span>`:esc(v)}${aiTag}</h3>`;
- return `<input class="question-section__name" value="${esc(v)}" ${es?`placeholder="Spanish name for ${esc(s.n)}"`:""} aria-label="Module name${es?" in Spanish":""}" oninput="${es?`qeSecEs(${si},this.value)`:`bT().sections[${si}].n=this.value;qeSecRow(${si},this.value)`}">${aiTag}`}
+ return `<input class="question-section__name"${qeMaxAttr("mod")} value="${esc(v)}" ${es?`placeholder="${qeV2()?esc(qeEsDefault(s.n)||"Nombre del módulo"):`Spanish name for ${esc(s.n)}`}"`:""} aria-label="Module name${es?" in Spanish":""}" oninput="${es?`qeSecEs(${si},this.value)`:`bT().sections[${si}].n=this.value;qeSecRow(${si},this.value)`}">${aiTag}`}
 function qeSecNameEs(s,si,pv){const aiTag=s.ai&&s.ai.es?QE_AI_TAG:"";
  if(pv)return `<p class="question-section__translation"><span class="lang-tag">ES</span>${s.es?esc(s.es):`<span class="question-card__missing">No Spanish name yet</span>`}${aiTag}</p>`;
- return `<div class="question-section__translation"><span class="lang-tag">ES</span><input class="question-section__name question-section__name--translation" value="${esc(s.es||"")}" placeholder="Spanish module name" aria-label="Module name in Spanish" oninput="qeSecEs(${si},this.value)">${aiTag}</div>`}
+ return `<div class="question-section__translation"><span class="lang-tag">ES</span><input class="question-section__name question-section__name--translation"${qeMaxAttr("mod")} value="${esc(s.es||"")}" placeholder="Spanish module name" aria-label="Module name in Spanish" oninput="qeSecEs(${si},this.value)">${aiTag}</div>`}
 /* "Add Question" on the section's bottom rule; opens the answer-type menu (Figma "Add Module" + Resource Link / Document menu) */
 function qeAddQ(si){const open=S.bld.add===si;
  return `<div class="divider-action">
-  ${qeDividerBtn("Add Question",`qeToggleAdd(${si})`,` aria-haspopup="menu" aria-expanded="${open}"`)}
-  ${open?`<div class="type-menu" role="menu" aria-label="Answer type">${QT.map(x=>`<button type="button" role="menuitem" class="type-menu__item" onclick="qeAddQuestion(${si},'${x}')">${qeFeatured(x)}<span class="type-menu__text"><span class="type-menu__title">${x}</span><span class="type-menu__description">${(QE_TYPES[x]||[""])[0]}</span></span></button>`).join("")}</div>`:""}
+  ${qeDividerBtn(qeL("Add Question","Agregar pregunta"),`qeToggleAdd(${si})`,` aria-haspopup="menu" aria-expanded="${open}"`)}
+  ${open?`<div class="type-menu" role="menu" aria-label="Answer type">${QT.map(x=>`<button type="button" role="menuitem" class="type-menu__item" onclick="qeAddQuestion(${si},'${x}')">${qeFeatured(x)}<span class="type-menu__text"><span class="type-menu__title">${qeTypeName(x)}</span><span class="type-menu__description">${qeTypeDesc(x)}</span></span></button>`).join("")}</div>`:""}
  </div>`}
-function qeCard(q,si,qi,num,count){
+function qeCard(q,si,qi,num,count){if(qeV2())return S.bld.preview?qeCardV2Static(q,si,qi,num):qeCardV2(q,si,qi,num,count);
  const pv=!!S.bld.preview,on=!pv&&!!(S.bld.sel&&S.bld.sel[0]===si&&S.bld.sel[1]===qi),lang=S.bld.lang,es=lang==="ES",both=lang==="BOTH";
- const txt=es?(q.es?esc(q.es):`<span class="question-card__missing">Needs Spanish · ${esc(q.t)}</span>`):esc(q.t);
+ const inline=qeV2()&&!pv;   // V2 Edit: the question is typed straight on the card (focusing it selects the card)
+ const txt=inline?`<input class="question-card__input inline-field" id="qt${si}_${qi}" maxlength="${QE_MAX.q}" value="${esc(es?q.es||"":q.t)}" placeholder="${es?esc(qeEsDefault(q.t)||"Ingrese la pregunta"):"Enter question"}" aria-label="Question ${num}${es?" in Spanish":""}" onclick="event.stopPropagation()" onfocus="qeFocusQ(${si},${qi})" onkeydown="event.stopPropagation()" oninput="${es?`qeEsInput(${si},${qi},'es',this.value)`:`bTxt(${si},${qi},'t',this.value)`}" autocomplete="off">`
+  :es?(q.es?esc(q.es):`<span class="question-card__missing">Needs Spanish · ${esc(q.t)}</span>`):esc(q.t);
  const help=es&&q.hes?q.hes:q.help;
  const esLine=(v,id,none)=>`<p class="question-card__translation"><span class="lang-tag">ES</span><span ${id?`id="${id}"`:""}>${v?esc(v):`<span class="question-card__missing">${none}</span>`}</span></p>`;
  const trans=both?esLine(q.es,`qtes${si}_${qi}`,"No Spanish text yet")+(q.help?esLine(q.hes,"","No Spanish help text yet"):""):"";
  const aiTag=lang!=="EN"&&q.ai&&(q.ai.es||q.ai.hes)?`<span class="tag tag--ai">AI translation · Check</span>`:"";
  const body=/scale/i.test(q.type)&&q.type!=="Named-level scale"?`<div class="scale">${[1,2,3,4,5].map(n=>`<span title="${lvl(n-1,es?"ES":"EN")}">${n}<small>${lvl(n-1,es?"ES":"EN").split(" ")[0]}</small></span>`).join("")}</div>`
-  :q.type==="Named-level scale"?`<div class="scale">${["Below","Meets","Exceeds"].map(s=>`<span>${s}</span>`).join("")}</div>`
+  :q.type==="Named-level scale"?`<div class="scale">${(qeEsOn()?["Por debajo","Cumple","Supera"]:["Below","Meets","Exceeds"]).map(s=>`<span>${s}</span>`).join("")}</div>`
   :q.type==="Star rating"?`<div class="scale">${"★★★★★".split("").map(s=>`<span>${s}</span>`).join("")}</div>`
   :q.o?`<div class="ochips">${q.o.map(o=>`<span>${q.type==="Multi-select"?"☐":"○"} ${esc(es&&o[1]?o[1]:o[0])}${both&&o[1]?` / ${esc(o[1])}`:""}</span>`).join("")}</div>`
   :q.type==="Paragraph"?`<div class="finp ta question-card__field question-card__field--tall"></div>`
-  :q.type==="E-signature"?`<div class="sigbox question-card__gap">Sign here</div>`
-  :q.type==="Checkbox"?`<label class="check-option question-card__gap"><input class="checkbox sm" type="checkbox" disabled><span class="check-option__title">Yes</span></label>`
-  :`<div class="finp question-card__field ${q.type==="Number"||q.type==="Date"?"question-card__field--short":""}">${q.type==="Date"?'<span class="dim">MM/DD/YYYY</span>':q.type==="Attachment"?'<span class="dim">Upload a file or photo</span>':""}</div>`;
+  :q.type==="E-signature"?`<div class="sigbox question-card__gap">${qeL("Sign here","Firme aquí")}</div>`
+  :q.type==="Checkbox"?`<label class="check-option question-card__gap"><input class="checkbox sm" type="checkbox" disabled><span class="check-option__title">${qeL("Yes","Sí")}</span></label>`
+  :`<div class="finp question-card__field ${q.type==="Number"||q.type==="Date"?"question-card__field--short":""}">${q.type==="Date"?`<span class="dim">${qeL("MM/DD/YYYY","MM/DD/AAAA")}</span>`:q.type==="Attachment"?`<span class="dim">${qeL("Upload a file or photo","Suba un archivo o foto")}</span>`:""}</div>`;
  /* card actions behind a kebab (shared .kebab / S.menu / toggleMenu — outside click and Escape close it); items stop the click so the card isn't selected */
  const menuId=`qe-q-${si}-${qi}`,open=S.menu===menuId;
  const mi=(icon,label,js,cls="")=>`<button type="button" role="menuitem" class="action-menu__item${cls}" onclick="event.stopPropagation();S.menu=null;${js}">${icon}${label}</button>`;
@@ -144,20 +183,127 @@ function qeCard(q,si,qi,num,count){
  return `<div class="question-card ${on?"is-selected":""}" data-si="${si}" data-qi="${qi}" role="button" tabindex="0" aria-pressed="${on}" onclick="qeSelect(${si},${qi})" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();qeSelect(${si},${qi})}">
 ${qeCardInner(q,si,qi,num,txt,help,body,kebab,trans,true,aiTag)}
  </div>`}
+/* ===== V2 Edit sheet (Figma Exploration – Lumber Web App 904:1006) =====
+   Module: [name (20/600 #000) + description (14/400 #344054), 4px in] · "n questions" (14/400 #344054, 36px row) · kebab (Move / Delete).
+   Question card: #F9FAFB shell, 1px #EAECF0, 12px corners, 2px in →
+     top bar (4px in, 16px gaps): grip + "QUESTION n" (12/600, 0.96px tracking, caps) · answer type (36px, 14/500, chevron) · Required (16px checkbox) · kebab
+     block (white, 1px #EAECF0, 8px corners, 16px in, 12px gaps): question field (8px × 6px in, 16/400) · answer preview 8px in (options 1px #D0D5DD boxes, 80% opacity) · help text. */
+const QE_CARET='<svg class="ph" width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg>';
+const QE_CARET_UP='<svg class="ph" width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66,165.66a8,8,0,0,1-11.32,0L128,91.31,53.66,165.66a8,8,0,0,1-11.32-11.32l80-80a8,8,0,0,1,11.32,0l80,80A8,8,0,0,1,213.66,165.66Z"/></svg>';   // open menu
+const QE_UP='<path d="M205.66,117.66a8,8,0,0,1-11.32,0L136,59.31V216a8,8,0,0,1-16,0V59.31L61.66,117.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0l72,72A8,8,0,0,1,205.66,117.66Z"/>';
+const QE_DOWN='<path d="M205.66,149.66l-72,72a8,8,0,0,1-11.32,0l-72-72a8,8,0,0,1,11.32-11.32L120,196.69V40a8,8,0,0,1,16,0V196.69l58.34-58.35a8,8,0,0,1,11.32,11.32Z"/>';
+/* shared kebab + action menu (S.menu / toggleMenu: outside click and Escape close it) */
+function qeKebab(menuId,label,items){const open=S.menu===menuId,list=items.filter(Boolean);if(!list.length)return "";
+ return `<div class="kebab question-card__menu"><button type="button" class="${qeIconBtnCls()}" aria-label="${label}" aria-haspopup="menu" aria-expanded="${open}" data-tip="More Options" onclick="event.stopPropagation();toggleMenu('${menuId}',event)">${qeAssetIcon("/assets/icons/dots-vertical.svg")}</button>${open?`<div class="action-menu question-menu" role="menu" aria-label="${label}">${list.join("")}</div>`:""}</div>`}
+function qeMenuItem(icon,label,js,danger){return `<button type="button" role="menuitem" class="action-menu__item${danger?" action-menu__item--danger":""}" onclick="event.stopPropagation();S.menu=null;${js}">${icon}${label}</button>`}
+const qeMenuArrow=n=>`<svg class="action-menu__icon ph" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">${n}</svg>`;
+const qeMenuMask=f=>`<span class="action-menu__icon action-menu__icon--mask" style="--icon:url(/assets/icons/${f})" aria-hidden="true"></span>`;
+/* drag a module: its grip (left of the name, in the sheet's padding) or any empty part of its header; drop before / after another module */
+function qeArmSecDrag(e,head){if(e.button!==0||e.target.closest("button,input,textarea,label,.action-menu"))return;head.closest(".question-section").draggable=true}
+function qeSecHeadV2(t,s,si,lang){const es=lang==="ES",n=t.sections.length,name=es?s.es||"":s.n,desc=es?s.descEs||"":s.desc||"";
+ const aiTag=es&&s.ai&&s.ai.es?QE_AI_TAG:"";
+ const menu=qeKebab(`qe-sec-${si}`,"Module actions",[
+  si>0?qeMenuItem(qeMenuArrow(QE_UP),qeL("Move Up","Subir"),`qeMoveSection(${si},-1)`):"",
+  si<n-1?qeMenuItem(qeMenuArrow(QE_DOWN),qeL("Move Down","Bajar"),`qeMoveSection(${si},1)`):"",
+  qeMenuItem(qeMenuMask("copy-03.svg"),qeL("Duplicate","Duplicar"),`qeDupSection(${si})`),
+  qeMenuItem(qeMenuMask("trash-01.svg"),qeL("Delete","Eliminar"),`qeDelSection(${si})`,true)]);   // the sheet can be empty (V2), so the last module can be deleted too
+ return `<div class="question-section__header question-section__header--v2" onmousedown="qeArmSecDrag(event,this)">
+   ${n>1?`<span class="question-section__handle" aria-hidden="true" data-tip="Drag to Reorder" onmousedown="this.closest('.question-section').draggable=true"><img src="/assets/icons/reorder.svg" width="20" height="20" alt=""></span>`:""}
+   <div class="question-section__titles">
+    <input class="question-section__name inline-field" id="qeSecName${si}"${qeMaxAttr("mod")} value="${esc(name)}" placeholder="${es?esc(qeEsDefault(s.n)||"Nombre del módulo"):"Module name"}" aria-label="Module name${es?" in Spanish":""}" oninput="${es?`qeSecEs(${si},this.value)`:`bT().sections[${si}].n=this.value;qeSecRow(${si},this.value)`}" autocomplete="off">${aiTag}
+    <textarea class="question-section__description inline-field" id="qeSecDesc${si}" rows="1" maxlength="500" placeholder="${es?"Agregue una descripción":"Add a description"}" aria-label="Module description${es?" in Spanish":""}" oninput="qeAutoGrow(this);bT().sections[${si}].${es?"descEs":"desc"}=this.value">${esc(desc)}</textarea>
+   </div>
+   <span class="question-section__count">${s.qs.length} ${qeL("question","pregunta")}${s.qs.length===1?"":"s"}</span>
+   ${menu}
+  </div>`}
+function qeDupSection(si){const t=bT(),c=JSON.parse(JSON.stringify(t.sections[si]));c.n=c.n+" (copy)";if(c.es)c.es=c.es+" (copia)";t.sections.splice(si+1,0,c);S.bld.sel=null;render();qeJump(si+1)}
+/* Preview: optional descriptions only show when written (Español falls back to the English one, like the questions do) */
+function qeSecDescPreview(s,lang){const d=lang==="ES"?(s.descEs||s.desc||""):(s.desc||"");return d.trim()?`<p class="question-section__description">${esc(d)}</p>`:""}
+/* question numbers: V2 counts 1…N through the whole form (moving a module or question renumbers everything after it, like the app);
+   V1 restarts at 1 in each module */
+function qeNum(t,si,qi){if(!qeV2())return qi+1;let n=0;for(let i=0;i<si;i++)n+=t.sections[i].qs.length;return n+qi+1}
+function qeMoveSection(si,d){const t=bT(),j=si+d;if(j<0||j>=t.sections.length)return;const [x]=t.sections.splice(si,1);t.sections.splice(j,0,x);S.bld.sel=null;render();qeJump(j)}
+/* answer preview inside the block: scale levels / options as boxes (number + label); other types keep their field preview */
+function qeAnswerBoxes(q,si,qi,body,ro){const es=qeEsOn(),k=es?1:0;
+ const box=(n,inner)=>`<div class="answer-box"><span class="answer-box__number">${n}</span>${inner}</div>`;
+ if(/select/i.test(q.type)&&q.o&&ro)return `<div class="${qeBoxesCls(q)}">${q.o.map((o,i)=>box(i+1,`<span class="answer-box__label">${esc((es&&o[1])||o[0]||"")}</span>`)).join("")}</div>`;
+ if(/select/i.test(q.type)&&q.o)return `<div class="${qeBoxesCls(q)}">${q.o.map((o,i)=>box(i+1,`<input class="answer-box__input" id="qo${si}_${qi}_${i}" value="${esc(o[k]||"")}" placeholder="${es?"Ingrese el texto de la opción":"Enter option text"}" aria-label="Option ${i+1}${es?" in Spanish":""}" onclick="event.stopPropagation()" onfocus="qeFocusQ(${si},${qi})" onkeydown="event.stopPropagation()" oninput="qeOptInline(${si},${qi},${i},${k},this.value)" autocomplete="off">`)).join("")}</div>`;
+ if(/scale|rating/i.test(q.type)){const lv=qeLevels(q);   // scale levels: editable labels, starting from the rating format
+  return `<div class="${qeBoxesCls(q)}">${lv.map((l,i)=>box(i+1,ro?`<span class="answer-box__label">${esc((es&&l[1])||l[0]||"")}</span>`
+   :`<input class="answer-box__input" id="qo${si}_${qi}_${i}" value="${esc(l[k]||"")}" placeholder="${esc(qeLevelDefaults(q.type)[i][k]||(es?"Ingrese la etiqueta":"Enter label"))}" aria-label="Level ${i+1}${es?" in Spanish":""}" onclick="event.stopPropagation()" onfocus="qeFocusQ(${si},${qi})" onkeydown="event.stopPropagation()" oninput="qeLvText(${si},${qi},${i},${k},this.value,true)" autocomplete="off">`)).join("")}</div>`}
+ return `<div class="answer-preview">${body}</div>`}
+/* ===== V2 Preview › Web: the same module header and question card as Edit, read-only =====
+   Module: name + description (only when written) · count. Card: "QUESTION n" bar, then the question (red * when required), answer boxes and help text.
+   Español shows the Spanish text, falling back to English where it's missing (as reviewers see it). */
+function qeSecHeadV2Static(s,lang){const es=lang==="ES",name=es?(s.es||s.n):s.n;
+ return `<div class="question-section__header question-section__header--v2">
+   <div class="question-section__titles"><h3 class="question-section__name question-section__name--preview">${esc(name)}</h3>${qeSecDescPreview(s,lang)}</div>
+   <span class="question-section__count">${s.qs.length} ${qeL("question","pregunta")}${s.qs.length===1?"":"s"}</span>
+  </div>`}
+function qeCardV2Static(q,si,qi,num){const es=qeEsOn(),txt=es?(q.es||q.t):q.t,help=es?(q.hes||q.help):q.help;
+ return `<div class="question-card question-card--v2 question-card--static" role="group" aria-label="${qeL("Question","Pregunta")} ${num}">
+  <div class="question-card__bar question-card__bar--static"><div class="question-card__bar-start"><span class="question-card__label">${qeL("Question","Pregunta")} ${num}</span></div></div>
+  <div class="question-card__block">
+   <p class="question-card__question">${esc(txt)}${q.req?`<span class="required-mark" aria-label="${qeL("Required","Obligatorio")}">*</span>`:""}</p>
+   ${qeAnswerBoxes(q,si,qi,qeCardBody(q,es,si,qi),true)}
+   ${help?`<p class="question-card__help">${esc(help)}</p>`:""}
+   ${q.data?`<div class="question-card__note"><span class="datafield">${ic("chart","s")} ${qeL("Shows","Muestra")}: ${q.data} (${qeL("from Lumber","de Lumber")})</span></div>`:""}
+   ${q.low?`<p class="question-card__help">${qeL("Comment required for ratings of 2 or lower","Comentario obligatorio para calificaciones de 2 o menos")}</p>`:""}
+  </div>
+ </div>`}
+/* typing an option on the card: save it and mirror it into Question Settings when that shows the same language */
+function qeOptInline(si,qi,i,k,v){bT().sections[si].qs[qi].o[i][k]=v;if((S.bld.setLang==="ES"?1:0)===k)qeSetText("qeOpt"+i,v)}
+function qeCardV2(q,si,qi,num,count){const on=!!(S.bld.sel&&S.bld.sel[0]===si&&S.bld.sel[1]===qi),es=qeEsOn(),key=`${si}_${qi}`,typeOpen=S.bld.typeFor===key;
+ const aiTag=es&&q.ai&&(q.ai.es||q.ai.hes)?`<span class="tag tag--ai">AI translation · Check</span>`:"";
+ const help=es&&q.hes?q.hes:q.help;
+ const body=qeCardBody(q,es,si,qi);
+ const menu=qeKebab(`qe-q-${si}-${qi}`,"Question actions",[
+  qi>0?qeMenuItem(qeMenuArrow(QE_UP),qeL("Move Up","Subir"),`bMove(${si},${qi},-1)`):"",
+  qi<count-1?qeMenuItem(qeMenuArrow(QE_DOWN),qeL("Move Down","Bajar"),`bMove(${si},${qi},1)`):"",
+  qeMenuItem(qeMenuMask("copy-03.svg"),qeL("Duplicate","Duplicar"),`qeDuplicate(${si},${qi})`),
+  count>1?qeMenuItem(qeMenuMask("trash-01.svg"),qeL("Delete","Eliminar"),`qeDelete(${si},${qi})`,true):""]);
+ const grip=`<span class="question-card__handle" aria-hidden="true" data-tip="Drag to Reorder" onmousedown="this.closest('.question-card').draggable=true" onclick="event.stopPropagation()"><img src="/assets/icons/reorder.svg" width="20" height="20" alt=""></span>`;
+ const type=`<div class="question-card__type"><button type="button" class="question-card__type-button" aria-haspopup="menu" aria-expanded="${typeOpen}" onclick="event.stopPropagation();qeToggleType(${si},${qi})"><span>${qeTypeName(q.type)}</span>${typeOpen?QE_CARET_UP:QE_CARET}</button>
+  ${typeOpen?`<div class="type-menu type-menu--card" role="menu" aria-label="Answer type">${QT.map(x=>`<button type="button" role="menuitem" class="type-menu__item${x===q.type?" is-active":""}" onclick="event.stopPropagation();qeSetType(${si},${qi},'${x}')">${qeFeatured(x)}<span class="type-menu__text"><span class="type-menu__title">${qeTypeName(x)}</span><span class="type-menu__description">${qeTypeDesc(x)}</span></span></button>`).join("")}</div>`:""}</div>`;
+ const req=`<label class="question-card__required" onclick="event.stopPropagation()"><input class="checkbox sm" type="checkbox" ${q.req?"checked":""} onchange="bT().sections[${si}].qs[${qi}].req=this.checked;qeRenderKeep()"><span>${qeL("Required","Obligatorio")}</span></label>`;
+ return `<div class="question-card question-card--v2 ${on?"is-selected":""}" data-si="${si}" data-qi="${qi}" role="group" aria-label="${qeL("Question","Pregunta")} ${num}" onclick="qeSelect(${si},${qi})">
+  <div class="question-card__bar" onmousedown="qeArmDrag(event,this)">
+   <div class="question-card__bar-start">${grip}<span class="question-card__label">${qeL("Question","Pregunta")} ${num}</span>${aiTag}${q.cond!=="Everyone"?`<span class="tag">${qeL("Only","Solo")}: ${esc(q.cond)}</span>`:""}</div>
+   ${type}${req}${menu}
+  </div>
+  <div class="question-card__block">
+   <input class="question-card__input${!es&&qeErr(`q${si}_${qi}`)?" bad":""}" id="qt${si}_${qi}" maxlength="${QE_MAX.q}" value="${esc(es?q.es||"":q.t)}" placeholder="${es?esc(qeEsDefault(q.t)||"Ingrese la pregunta"):"Enter your question"}" aria-label="Question ${num}${es?" in Spanish":""}" onclick="event.stopPropagation()" onfocus="qeFocusQ(${si},${qi})" onkeydown="event.stopPropagation()" oninput="${es?`qeEsInput(${si},${qi},'es',this.value)`:`bTxt(${si},${qi},'t',this.value)`}" autocomplete="off">${es?"":qeErrMsg(`q${si}_${qi}`)}
+   ${qeAnswerBoxes(q,si,qi,body)}
+   ${help?`<p class="question-card__help">${esc(help)}</p>`:""}
+   ${q.data?`<div class="question-card__note"><span class="datafield">${ic("chart","s")} ${qeL("Shows","Muestra")}: ${q.data} (${qeL("from Lumber","de Lumber")})</span></div>`:""}
+   ${q.low?`<p class="question-card__help">${qeL("Comment required for ratings of 2 or lower","Comentario obligatorio para calificaciones de 2 o menos")}</p>`:""}
+  </div>
+ </div>`}
+/* field previews for the non-option answer types (same as the classic card) */
+function qeCardBody(q,es,si,qi){const ph=qeHasPh(q)?esc(qePh(q,es)):"",phEl=`<span class="dim question-card__placeholder"${si!=null?` id="qph${si}_${qi}"`:""}>${ph}</span>`;   // si/qi let Question Settings update the placeholder live
+ return q.type==="Paragraph"?`<div class="finp ta question-card__field question-card__field--tall">${phEl}</div>`
+  :q.type==="E-signature"?`<div class="sigbox question-card__gap">${qeL("Sign here","Firme aquí")}</div>`
+  :q.type==="Checkbox"?`<label class="check-option question-card__gap"><input class="checkbox sm" type="checkbox" disabled><span class="check-option__title">${qeL("Yes","Sí")}</span></label>`
+  :`<div class="finp question-card__field ${q.type==="Number"||q.type==="Date"?"question-card__field--short":""}">${q.type==="Short text"?phEl:q.type==="Date"?`<span class="dim">${qeL("MM/DD/YYYY","MM/DD/AAAA")}</span>`:q.type==="Attachment"?`<span class="dim">${qeL("Upload a file or photo","Suba un archivo o foto")}</span>`:""}</div>`}
+/* the whole top bar is the drag handle: pressing anywhere on it (except its controls) arms the card for dragging */
+function qeArmDrag(e,bar){if(e.button!==0||e.target.closest("button,label,input,.type-menu,.action-menu"))return;bar.closest(".question-card").draggable=true}
+/* answer type from the card: same rules as Question Settings › Answer Type */
+function qeToggleType(si,qi){const k=`${si}_${qi}`;S.bld.typeFor=S.bld.typeFor===k?null:k;S.bld.add=null;S.bld.sel=[si,qi];S.bld.panel=true;render()}
+function qeSetType(si,qi,v){const q=bT().sections[si].qs[qi];if(q.type!==v)q.lv=null;q.type=v;if(/select/i.test(v)&&!q.o)q.o=[["Option 1",""],["Option 2",""]];if(!/scale|rating/i.test(v))q.low=false;S.bld.typeFor=null;S.bld.sel=[si,qi];render()}
 /* drag grip = Figma "reorder" icon (Exploration 894:19988, also public/assets/icons/reorder.svg): 20px, 1.25 stroke, #344054 */
 /* card contents shared by Edit (selectable, with move / duplicate / delete) and Preview (read-only, no actions) */
 function qeCardInner(q,si,qi,num,txt,help,body,actions,trans,drag,aiTag){return `  <div class="question-card__header">
    ${drag?`<span class="question-card__handle" aria-hidden="true" data-tip="Drag to Reorder" onmousedown="this.closest('.question-card').draggable=true" onclick="event.stopPropagation()"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M14.1667 4.16667C14.1667 4.6269 13.7936 5 13.3333 5C12.8731 5 12.5 4.6269 12.5 4.16667C12.5 3.70643 12.8731 3.33333 13.3333 3.33333C13.7936 3.33333 14.1667 3.70643 14.1667 4.16667ZM14.1667 10C14.1667 10.4602 13.7936 10.8333 13.3333 10.8333C12.8731 10.8333 12.5 10.4602 12.5 10C12.5 9.53976 12.8731 9.16667 13.3333 9.16667C13.7936 9.16667 14.1667 9.53976 14.1667 10ZM14.1667 15.8333C14.1667 16.2936 13.7936 16.6667 13.3333 16.6667C12.8731 16.6667 12.5 16.2936 12.5 15.8333C12.5 15.3731 12.8731 15 13.3333 15C13.7936 15 14.1667 15.3731 14.1667 15.8333ZM8.33333 4.16667C8.33333 4.6269 7.96024 5 7.5 5C7.03976 5 6.66667 4.6269 6.66667 4.16667C6.66667 3.70643 7.03976 3.33333 7.5 3.33333C7.96024 3.33333 8.33333 3.70643 8.33333 4.16667ZM8.33333 10C8.33333 10.4602 7.96024 10.8333 7.5 10.8333C7.03976 10.8333 6.66667 10.4602 6.66667 10C6.66667 9.53976 7.03976 9.16667 7.5 9.16667C7.96024 9.16667 8.33333 9.53976 8.33333 10ZM8.33333 15.8333C8.33333 16.2936 7.96024 16.6667 7.5 16.6667C7.03976 16.6667 6.66667 16.2936 6.66667 15.8333C6.66667 15.3731 7.03976 15 7.5 15C7.96024 15 8.33333 15.3731 8.33333 15.8333Z" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`:""}
    <span class="question-card__number">${num}</span>
-   <div class="question-card__text"><span id="qt${si}_${qi}">${txt}</span>${q.req?`<span class="req">*</span>`:""}</div>
+   <div class="question-card__text">${/^<input/.test(txt)?txt:`<span id="qt${si}_${qi}">${txt}</span>`}${q.req?`<span class="req">*</span>`:""}</div>
    ${actions}
   </div>
   ${trans}
-  <div class="question-card__tags"><span class="tag">${q.type}</span>${aiTag}${q.cond!=="Everyone"?`<span class="tag">Only: ${esc(q.cond)}</span>`:""}</div>
+  <div class="question-card__tags"><span class="tag">${qeTypeName(q.type)}</span>${aiTag}${q.cond!=="Everyone"?`<span class="tag">${qeL("Only","Solo")}: ${esc(q.cond)}</span>`:""}</div>
   ${help?`<p class="question-card__help">${esc(help)}</p>`:""}
-  ${q.data?`<div><span class="datafield">${ic("chart","s")} Shows: ${q.data} (from Lumber)</span></div>`:""}
+  ${q.data?`<div><span class="datafield">${ic("chart","s")} ${qeL("Shows","Muestra")}: ${q.data} (${qeL("from Lumber","de Lumber")})</span></div>`:""}
   ${body}
-  ${q.low?`<p class="question-card__help">Comment required for ratings of 2 or lower</p>`:""}`}
+  ${q.low?`<p class="question-card__help">${qeL("Comment required for ratings of 2 or lower","Comentario obligatorio para calificaciones de 2 o menos")}</p>`:""}`}
 
 /* ---- settings panel ---- */
 const qeGroup=(title,body)=>`<section class="settings-panel__group"><h3 class="settings-panel__group-title">${title}</h3>${body}</section>`;
@@ -170,14 +316,42 @@ function qePanelHead(title,back){
   <button type="button" class="${qeV2()?qeIconBtnCls():"settings-panel__close"}" aria-label="Close ${title}" data-tip="Close" onclick="${back?"qeSelect(null)":"qePanel(false)"}">${qeAssetIcon("/assets/x-close-header-20.svg")}</button></header>`}
 /* V2 Content group: one Name + one Description, switched between English and Español by a small segmented control (S.bld.setLang) */
 function qeTplContent(t){const es=S.bld.setLang==="ES";
- const body=es?`${qeTplEsField(t,"Questionnaire Name","qeNameEs","nameEs","name",true)}
-   ${qeTplEsField(t,"Description","qeDescEs","descEs","desc",false)}`
-  :`${qeFieldCount("Questionnaire Name"+QE_REQ,"qeName",`<input class="input" id="qeName" aria-required="true" maxlength="100" placeholder="Enter questionnaire name" value="${esc(t.name)}" oninput="qeName(this.value)" autocomplete="off">`,qeCount("qeName",t.name,100))}
+ const body=es?`${qeTplEsField(t,"Nombre del formulario","qeNameEs","nameEs","name",true,"Ingrese el nombre del formulario")}
+   ${qeTplEsField(t,"Descripción","qeDescEs","descEs","desc",false,"Qué cubre este formulario y quién lo completa")}`
+  :`${qeFieldCount("Form Name"+QE_REQ,"qeName",`<input class="input${qeErr("name")?" bad":""}" id="qeName" aria-required="true"${qeErr("name")?' aria-invalid="true"':""} maxlength="${QE_MAX.name}" placeholder="Enter form name" value="${esc(t.name)}" oninput="qeName(this.value)" autocomplete="off">${qeErrMsg("name")}`,qeCount("qeName",t.name,QE_MAX.name))}
    ${qeFieldCount("Description","qeDesc",`<textarea class="input input--textarea" id="qeDesc" maxlength="500" placeholder="What this questionnaire covers and who fills it in" oninput="qeDesc(this.value)">${esc(t.desc||"")}</textarea>`,qeCount("qeDesc",t.desc,500))}`;
  return qeContentGroup(body)}
 /* V2 "Content" group shell (Questionnaire Settings and Question Settings): title + small English / Español segmented control; the language is shared (S.bld.setLang) */
-function qeContentGroup(body){const seg=btnGroup([{id:"EN",label:"English"},{id:"ES",label:"Español"}],{active:S.bld.setLang==="ES"?"ES":"EN",label:"Content language",variant:"segmented",size:"sm",onSelect:id=>`qeSetLang('${id}')`});
- return `<section class="settings-panel__group"><div class="settings-panel__group-header"><h3 class="settings-panel__group-title">Content</h3>${seg}</div>${body}</section>`}
+function qeContentGroup(body,extra=""){const seg=btnGroup([{id:"EN",label:"English"},{id:"ES",label:"Español"}],{active:S.bld.setLang==="ES"?"ES":"EN",label:"Content language",variant:"segmented",size:"sm",onSelect:id=>`qeSetLang('${id}')`});
+ return `<section class="settings-panel__group"><div class="settings-panel__group-header"><h3 class="settings-panel__group-title">Content</h3>${seg}</div>${body}${extra}</section>`}
+/* V2 Question Settings › Content, after Question + Help Text: Answer Type, Answer Options, low-rating comment — in the Content language */
+function qeAnswerFields(q,si,qi,set){const es=S.bld.setLang==="ES",tn=v=>es&&QE_ES.types[v]?QE_ES.types[v]:[v,(QE_TYPES[v]||[""])[0]];
+ return `${qeField((es?"Tipo de respuesta":"Answer Type")+QE_REQ,"qeAns",fcSel({id:"qeAns",value:q.type,options:QT.map(v=>({v,t:tn(v)[0],s:tn(v)[1]})),ph:es?"Seleccione":"Select",pick:"qePickAnswer"}))}
+   ${qeOptions(q,si,qi)}
+   ${qeLayoutField(q)}
+   ${qePhField(q,si,qi)}
+   ${qeHelpField(q,si,qi,set)}
+   `}
+/* Options Layout (single-select field, 30-single-select.js): answer boxes side by side (default) or stacked — for scales and select questions */
+function qeHasBoxes(q){return /scale|rating/i.test(q.type)||(/select/i.test(q.type)&&!!q.o)}
+function qeBoxesCls(q){return `answer-boxes${q.layout==="vertical"?" answer-boxes--vertical":""}`}
+/* Placeholder Text (Short text / Paragraph): what the empty answer field says, per language (q.ph / q.phEs, 100 characters).
+   Shown in the card's field preview and in both Previews; empty = no placeholder */
+const QE_PH_MAX=100;
+function qeHasPh(q){return q.type==="Short text"||q.type==="Paragraph"}
+function qePh(q,es){return es?(q.phEs||q.ph||""):(q.ph||"")}
+function qePhField(q,si,qi){if(!qeHasPh(q))return "";const es=S.bld.setLang==="ES",k=es?"phEs":"ph";
+ return qeFieldCount(es?"Texto de ejemplo":"Placeholder Text","qePh",`<input class="input" id="qePh" maxlength="${QE_PH_MAX}" value="${esc(q[k]||"")}" placeholder="${es?(q.ph?esc(q.ph):"Se muestra en el campo de respuesta vacío"):"Shown in the empty answer field"}" oninput="qePhInput(${si},${qi},'${k}',this.value)" autocomplete="off">`,qeCount("qePh",q[k],QE_PH_MAX))}
+function qePhInput(si,qi,k,v){const q=bT().sections[si].qs[qi];q[k]=v;const el=document.getElementById(`qph${si}_${qi}`);if(el)el.textContent=qePh(q,qeEsOn())}
+/* put each Short text / Paragraph question's placeholder on its answer field in formBody() output (Preview › Web, Mobile App) */
+function qePhApply(html,t,es){t.sections.forEach((s,si)=>s.qs.forEach((q,qi)=>{const ph=qeHasPh(q)&&qePh(q,es);if(!ph)return;
+ html=html.replace(new RegExp(`name="q${si}_${qi}"`),m=>`${m} placeholder="${esc(ph)}"`)}));return html}
+function qeLayoutField(q){if(!qeHasBoxes(q))return "";const es=S.bld.setLang==="ES";
+ return qeField(es?"Disposición de las opciones":"Options Layout","qeLayout",fcSel({id:"qeLayout",value:q.layout==="vertical"?"vertical":"horizontal",
+  options:[{v:"horizontal",t:es?"Apilar horizontalmente":"Stack horizontally"},{v:"vertical",t:es?"Apilar verticalmente":"Stack vertically"}],ph:es?"Seleccione":"Select",pick:"qePickLayout"}))}
+function qePickLayout(v){const x=qeSel();if(!x||!v)return;x.q.layout=v;render()}
+/* Help Text sits under Answer Options (it shows under the options on the card too) */
+function qeHelpField(q,si,qi,set){return S.bld.setLang==="ES"?`${qeEsField("Texto de ayuda","qeHelpEs","hes",q.help,q,si,qi,false,"Se muestra debajo de las opciones")}`:`${qeFieldCount("Help Text","qeHelp",`<textarea class="input input--textarea settings-panel__textarea--short" id="qeHelp" maxlength="${QE_MAX.help}" placeholder="Shown under the answer options" oninput="${set("help","this.value")};qeLiveCard()">${esc(q.help)}</textarea>`,qeCount("qeHelp",q.help,QE_MAX.help))}`}
 function qeSetLang(id){if(S.bld.setLang===id)return;S.bld.setLang=id;render()}
 function qeTplSettings(t){
  return `${qePanelHead("Questionnaire Settings")}<div class="settings-panel__body">
@@ -188,45 +362,48 @@ function qeTplSettings(t){
    ${qeTplEsField(t,"Description · Spanish","qeDescEs","descEs","desc",false)}`)}
   ${QE_DIVIDER}
   ${qeGroup("Modules",`
-   <div class="section-list">${t.sections.map((s,i)=>`<button type="button" class="section-list__item" onclick="qeJump(${i})"><span class="section-list__name" id="qeSecRow${i}">${esc(s.n)}</span><span class="section-list__count">${s.qs.length}</span></button>`).join("")}</div>
+   <div class="section-list">${t.sections.map((s,i)=>`<button type="button" class="section-list__item" data-si="${i}" onclick="qeJump(${i})">${t.sections.length>1?`<span class="section-list__handle" aria-hidden="true" data-tip="Drag to Reorder" onmousedown="this.closest('.section-list__item').draggable=true" onclick="event.stopPropagation()"><img src="/assets/icons/reorder.svg" width="20" height="20" alt=""></span>`:""}<span class="section-list__name" id="qeSecRow${i}">${esc(s.n)}</span>${qeV2()?"":`<span class="section-list__count">${s.qs.length}</span>`}</button>`).join("")}</div>
    ${qeAddBtn("Add Module","qeAddSection()")}`)}
  </div>`}
 /* Spanish field in Question Settings: typed by hand, or filled by "Translate with AI" (flagged until edited or marked checked) */
-function qeEsField(label,id,k,src,q,si,qi,input){const ai=q.ai&&q.ai[k];
- const on=`qeEsInput(${si},${qi},'${k}',this.value)`;
- const ctl=input?`<input class="input" id="${id}" value="${esc(q[k]||"")}" placeholder="Type it in Spanish" oninput="${on}">`:`<textarea class="input input--textarea settings-panel__textarea--short" id="${id}" placeholder="Type it in Spanish" oninput="${on}">${esc(q[k]||"")}</textarea>`;
- return `<div class="field"><div class="field__label-row"><label class="field__label" for="${id}">${label}</label>${src?qeAiButton(`qeAiOne(${si},${qi},'${k}')`):""}</div>${ctl}
+function qeEsField(label,id,k,src,q,si,qi,input,ph="Type it in Spanish"){const ai=q.ai&&q.ai[k];
+ const on=`qeEsInput(${si},${qi},'${k}',this.value)`,lim=qeV2()?(k==="es"?QE_MAX.q:k==="hes"?QE_MAX.help:0):0;   // V2: question 200, help text 300
+ const ml=lim?` maxlength="${lim}"`:"";
+ const ctl=input?`<input class="input" id="${id}"${ml} value="${esc(q[k]||"")}" placeholder="${ph}" oninput="${on}" autocomplete="off">`:`<textarea class="input input--textarea settings-panel__textarea--short" id="${id}"${ml} placeholder="${ph}" oninput="${on}">${esc(q[k]||"")}</textarea>`;
+ const aiBtn=src?qeAiButton(`qeAiOne(${si},${qi},'${k}')`):"",count=lim?qeCount(id,q[k],lim):"";
+ return `<div class="field"><div class="field__label-row"><label class="field__label" for="${id}">${label}</label>${count&&aiBtn?`<span class="field__label-actions">${aiBtn}${count}</span>`:aiBtn+count}</div>${ctl}
   ${ai?`<p class="field__hint field__hint--ai">Translated by AI. Check it before publishing. <button type="button" class="${qeLinkBtnCls()}" onclick="qeAiChecked(${si},${qi},'${k}')">Mark as Checked</button></p>`:""}</div>`}
 /* Spanish name / description (Questionnaire Details): typed by hand or Translate with AI — same flagging as the question fields (t.ai) */
-function qeTplEsField(t,label,id,k,src,input){const ai=t.ai&&t.ai[k],on=`qeTplEsInput('${k}',this.value)`;
- const ctl=input?`<input class="input" id="${id}" maxlength="100" value="${esc(t[k]||"")}" placeholder="Type it in Spanish" oninput="${on}" autocomplete="off">`:`<textarea class="input input--textarea" id="${id}" maxlength="500" placeholder="Type it in Spanish" oninput="${on}">${esc(t[k]||"")}</textarea>`;
- const count=qeCount(id,t[k],input?100:500);
+function qeTplEsField(t,label,id,k,src,input,ph="Type it in Spanish"){const ai=t.ai&&t.ai[k],on=`qeTplEsInput('${k}',this.value)`,max=input?qeMaxName():500;
+ const ctl=input?`<input class="input" id="${id}" maxlength="${max}" value="${esc(t[k]||"")}" placeholder="${ph}" oninput="${on}" autocomplete="off">`:`<textarea class="input input--textarea" id="${id}" maxlength="${max}" placeholder="${ph}" oninput="${on}">${esc(t[k]||"")}</textarea>`;
+ const count=qeCount(id,t[k],max);
  return `<div class="field"><div class="field__label-row"><label class="field__label" for="${id}">${label}</label>${(()=>{const ai=(t[src]||"").trim()?qeAiButton(`qeTplAi('${k}','${src}')`):"";return count&&ai?`<span class="field__label-actions">${ai}${count}</span>`:ai+count})()}</div>${ctl}
   ${ai?`<p class="field__hint field__hint--ai">Translated by AI. Check it before publishing. <button type="button" class="${qeLinkBtnCls()}" onclick="qeTplChecked('${k}')">Mark as Checked</button></p>`:""}</div>`}
 function qeQSettings(x){const {si,qi,q}=x,set=(k,v)=>`bT().sections[${si}].qs[${qi}].${k}=${v}`;
  return `${qePanelHead("Question Settings",true)}<div class="settings-panel__body">
-  ${qeV2()?qeContentGroup(S.bld.setLang==="ES"?`${qeEsField("Question","qeQEs","es",q.t,q,si,qi,true)}
-   ${qeEsField("Help Text","qeHelpEs","hes",q.help,q,si,qi,false)}`
-   :`${qeField("Question"+QE_REQ,"qeQEn",`<input class="input" id="qeQEn" aria-required="true" value="${esc(q.t)}" oninput="bTxt(${si},${qi},'t',this.value)" autocomplete="off">`)}
-   ${qeField("Help Text","qeHelp",`<textarea class="input input--textarea settings-panel__textarea--short" id="qeHelp" placeholder="Shown under the question" oninput="${set("help","this.value")};qeLiveCard()">${esc(q.help)}</textarea>`)}`)
+  ${qeV2()?qeContentGroup(S.bld.setLang==="ES"?`${qeEsField("Pregunta","qeQEs","es",q.t,q,si,qi,true,"Ingrese la pregunta")}`
+   :`${qeFieldCount("Question"+QE_REQ,"qeQEn",`<input class="input${qeErr(`q${si}_${qi}`)?" bad":""}" id="qeQEn" aria-required="true" maxlength="${QE_MAX.q}" placeholder="Enter question" value="${esc(q.t)}" oninput="bTxt(${si},${qi},'t',this.value)" autocomplete="off">${qeErrMsg(`q${si}_${qi}`)}`,qeCount("qeQEn",q.t,QE_MAX.q))}
+   `,qeAnswerFields(q,si,qi,set))
   :qeGroup("Content",`
    ${qeField("Question · English"+QE_REQ,"qeQEn",`<input class="input" id="qeQEn" aria-required="true" value="${esc(q.t)}" oninput="bTxt(${si},${qi},'t',this.value)" autocomplete="off">`)}
    ${qeEsField("Question · Spanish","qeQEs","es",q.t,q,si,qi,true)}
    ${qeField("Help Text · English","qeHelp",`<textarea class="input input--textarea settings-panel__textarea--short" id="qeHelp" placeholder="Shown under the question" oninput="${set("help","this.value")};qeLiveCard()">${esc(q.help)}</textarea>`)}
    ${qeEsField("Help Text · Spanish","qeHelpEs","hes",q.help,q,si,qi,false)}`)}
-  ${QE_DIVIDER}
+  ${qeV2()?"":`${QE_DIVIDER}
   ${qeGroup("Answer",`
    ${qeField("Answer Type"+QE_REQ,"qeAns",fcSel({id:"qeAns",value:q.type,options:QT.map(v=>({v,t:v,s:(QE_TYPES[v]||[""])[0]})),ph:"Select",pick:"qePickAnswer"}))}
    ${qeOptions(q,si,qi)}
-   ${/scale|rating/i.test(q.type)?qeCheck(q.low,`${set("low","this.checked")};render()`,"Require a comment on low ratings","Ratings of 2 or lower need a comment"):""}`)}
+   ${/scale|rating/i.test(q.type)?qeCheck(q.low,`${set("low","this.checked")};render()`,"Require a comment on low ratings","Ratings of 2 or lower need a comment"):""}`)}`}
   ${QE_DIVIDER}
-  ${qeGroup("Access",qeCheck(q.req,`${set("req","this.checked")};render()`,"Required","Reviewers must answer this question"))}
+  ${qeV2()?qeGroup("Additional Settings",`${/scale|rating/i.test(q.type)?qeCheck(q.low,`${set("low","this.checked")};render()`,"Require a comment on low ratings","Ratings of 2 or lower need a comment"):""}
+   ${qeCheck(q.req,`${set("req","this.checked")};render()`,"Required","Reviewers must answer this question")}`)   /* V2: both question checkboxes live here */
+  :qeGroup("Access",qeCheck(q.req,`${set("req","this.checked")};render()`,"Required","Reviewers must answer this question"))}
  </div>`}
 /* Answer Options (Question Settings › Answer): English + Spanish side by side.
    Single select / Multi-select: editable rows (q.o = [[en, es], …]), at least 2, Add Option below.
    Scales: the fixed levels, read-only (Numeric scale and Star rating use the company levels from Performance Settings).
    Other types have no options, so nothing is shown. */
-function qeOptions(q,si,qi){
+function qeOptions(q,si,qi){if(qeV2())return qeOptionsV2(q,si,qi);
  const head=`<div class="answer-options__row answer-options__row--head" aria-hidden="true"><span>English</span><span>Spanish</span></div>`;
  if(/select/i.test(q.type)&&q.o){const one=q.o.length<=2;
   return `<div class="field"><span class="field__label" id="qeOptsQ">Answer Options</span><div class="answer-options" role="group" aria-labelledby="qeOptsQ">${head}
@@ -241,6 +418,26 @@ function qeOptions(q,si,qi){
  return `<div class="field"><span class="field__label" id="qeOptsQ">Answer Options</span><div class="answer-options" role="group" aria-labelledby="qeOptsQ">${head}
   ${levels.map(l=>`<div class="answer-options__row"><input class="input" value="${esc(l[0])}" disabled aria-label="${esc(l[0])}"><input class="input" value="${esc(l[1])}" disabled aria-label="${esc(l[1])} (Spanish)"></div>`).join("")}</div>
   ${q.type==="Named-level scale"?"":`<p class="field__hint">Labels come from Performance Settings.</p>`}</div>`}
+/* V2 Answer Options (inside Content): one column at a time, in the Content language (S.bld.setLang) */
+function qeOptionsV2(q,si,qi){const es=S.bld.setLang==="ES",k=es?1:0;
+ const head=`<span class="field__label" id="qeOptsQ">${es?"Opciones de respuesta":"Answer Options"}</span>`;
+ if(/select/i.test(q.type)&&q.o){const one=q.o.length<=2;
+  return `<div class="field">${head}<div class="answer-options" role="group" aria-labelledby="qeOptsQ">
+   ${q.o.map((o,i)=>`<div class="answer-options__row answer-options__row--single answer-options__row--edit">
+    <input class="input" id="qeOpt${i}" value="${esc(o[k]||"")}" ${es?`placeholder="${esc(o[0]?`Opción ${i+1}`:"Ingrese la opción")}"`:""} aria-label="Option ${i+1}${es?" in Spanish":" in English"}" oninput="qeOptText(${si},${qi},${i},${k},this.value)" autocomplete="off">
+    <button type="button" class="${qeIconBtnCls(true)}" aria-label="Delete option ${i+1}" ${one?`disabled data-tip="At least 2 options"`:`data-tip="Delete Option"`} onclick="qeOptDel(${si},${qi},${i})">${ic("trash")}</button></div>`).join("")}</div>
+   ${qeAddBtn(es?"Agregar opción":"Add Option",`qeOptAdd(${si},${qi})`)}</div>`}
+ if(!/scale|rating/i.test(q.type))return "";
+ const lv=qeLevels(q),def=qeLevelDefaults(q.type);
+ return `<div class="field">${head}<div class="answer-options" role="group" aria-labelledby="qeOptsQ">
+  ${lv.map((l,i)=>`<div class="answer-options__row answer-options__row--single answer-options__row--level"><span class="answer-options__number">${i+1}</span>
+   <input class="input" id="qeOpt${i}" value="${esc(l[k]||"")}" placeholder="${esc(def[i][k]||"")}" aria-label="Level ${i+1}${es?" in Spanish":" in English"}" oninput="qeLvText(${si},${qi},${i},${k},this.value)" autocomplete="off"></div>`).join("")}</div></div>`}
+/* scale levels per question (q.lv = [[en, es], …]); until edited they come from the rating format (Performance Settings) */
+function qeLevelDefaults(type){return type==="Named-level scale"?[["Below","Por debajo"],["Meets","Cumple"],["Exceeds","Supera"]]:[0,1,2,3,4].map(i=>[lvl(i,"EN"),lvl(i,"ES")])}
+function qeLevels(q){const d=qeLevelDefaults(q.type);return q.lv&&q.lv.length===d.length?q.lv:d}
+/* typing a level label (panel or card): copy the defaults into the question the first time, then save; mirror into the other place */
+function qeLvText(si,qi,i,k,v,fromCard){const q=bT().sections[si].qs[qi];if(!q.lv||q.lv.length!==qeLevelDefaults(q.type).length)q.lv=JSON.parse(JSON.stringify(qeLevelDefaults(q.type)));
+ q.lv[i][k]=v;if(fromCard){if((S.bld.setLang==="ES"?1:0)===k)qeSetText("qeOpt"+i,v)}else if((qeEsOn()?1:0)===k)qeSetText(`qo${si}_${qi}_${i}`,v)}
 function qeOptText(si,qi,i,k,v){bT().sections[si].qs[qi].o[i][k]=v;qeLiveCard()}
 function qeOptAdd(si,qi){const o=bT().sections[si].qs[qi].o;o.push([`Option ${o.length+1}`,""]);render();
  const el=document.getElementById("qeOpt"+(o.length-1));if(el){el.focus();el.select()}}
@@ -251,10 +448,11 @@ V.builder=()=>{
  const t=bT();if(!t)return V.templates();const {n,m}=bStats(t);
  if(S.bld.sel&&!qeSel())S.bld.sel=null;
  const pv=!!S.bld.preview,x=pv?null:qeSel(),panel=!pv&&(S.bld.panel!==false||!!x);
+ if(qeV2()&&!pv)S.bld.lang="EN";   // V2 Edit has no English / Español switch: the sheet is English, Spanish is edited in the settings panel's Content group
  return `<div class="editor editor--questionnaire">
   ${qeHeader(t)}
   <div class="editor__body">
-   <div class="editor__canvas">${qeToolbar(t,pv,panel)}${qeSheet(t,n,m)}</div>
+   <div class="editor__canvas">${qeToolbar(t,pv,panel)}${pv&&qeV2()?(S.bld.device==="mobile"?qePhone(t):qeWebPreview(t)):qeSheet(t,n,m)}</div>
    ${panel?`<aside class="settings-panel" aria-label="${x?"Question Settings":"Questionnaire Settings"}">${x?qeQSettings(x):qeTplSettings(t)}</aside>`:""}
   </div>
  </div>`};
@@ -277,22 +475,64 @@ async function qeTranslate(v){if(!v||!v.trim())return "";
  if(!r.ok||+j.responseStatus!==200||!out||/MYMEMORY WARNING/i.test(out))throw new Error("translation failed");
  const d=document.createElement("textarea");d.innerHTML=out;return d.value}   // decode &#39; etc.
 var qeAiBusy=false;
-/* V2 (Scenarios › page versions): English · Español only (no Both), and the switcher + AI button sit inside the sheet (qeLangBar);
-   the canvas toolbar keeps just Questionnaire Settings. V1 keeps all of it in the canvas toolbar. */
+/* V2 (Scenarios › page versions): English · Español only (no Both). V1 and V2 both put the switcher in the canvas toolbar above the sheet,
+   with Translate with AI (Edit, Español selected) and Questionnaire Settings (panel closed) on the right. */
 function qeV2(){return typeof perfV2==="function"&&perfV2()}
 function qeLangSeg(t){const missing=qeMissingEs(t),items=[{id:"EN",label:"English"},{id:"ES",label:"Español",count:missing||undefined,tone:"warning"}];
  if(!qeV2())items.push({id:"BOTH",label:"Both"});
  return btnGroup(items,{active:S.bld.lang,label:"Questionnaire language",variant:"segmented",onSelect:id=>`qeLang('${id}')`})}
 /* toolbar AI button: only while Español is selected and some Spanish is still empty; fills every empty Spanish field */
 function qeAiBtn(t){return S.bld.lang==="ES"&&qeMissingEs(t)?qeAiButton("qeAiAll()"):""}
+/* V2 Edit: no language switch on the canvas (only Questionnaire Settings when the panel is closed; nothing at all otherwise). Preview keeps it */
 function qeToolbar(t,pv,panel){const toggle=pv||panel?"":`<button type="button" class="lb-btn lb-btn--secondary" onclick="qePanel(true)">Questionnaire Settings</button>`;
- if(qeV2())return toggle?`<div class="canvas-toolbar"><div class="canvas-toolbar__actions">${toggle}</div></div>`:"";
+ const seg=qeV2()&&!pv?"":qeLangSeg(t),ai=qeAiBtn(t);
+ if(!seg&&!(pv&&qeV2())&&!ai&&!toggle)return "";
  return `<div class="canvas-toolbar">
-  ${qeLangSeg(t)}
-  ${pv?"":`<div class="canvas-toolbar__actions">${qeAiBtn(t)}${toggle}</div>`}
+  ${seg}
+  ${pv?(qeV2()?`<div class="canvas-toolbar__actions">${qeDeviceSeg()}</div>`:""):`<div class="canvas-toolbar__actions">${ai}${toggle}</div>`}
  </div>`}
-/* V2: language switcher left, Translate with AI right (Edit, Español selected), at the top of the sheet */
-function qeLangBar(t,pv){return `<div class="questionnaire-sheet__toolbar">${qeLangSeg(t)}${pv?"":qeAiBtn(t)}</div>`}
+/* ---- V2 Preview: English / Español (left) × Web / Mobile App (right). Web = the read-only sheet; Mobile App = the worker's Lumber app
+   in the same iPhone mockup as the worker side (08-worker-app.js: .pm-device / .phone2.wa, PM_SBAR, formBody), answerable but not saved ---- */
+function qeDeviceSeg(){return btnGroup([{id:"web",label:"Web"},{id:"mobile",label:"Mobile App"}],{active:S.bld.device==="mobile"?"mobile":"web",label:"Preview device",variant:"segmented",onSelect:id=>`qeDevice('${id}')`})}
+function qeDevice(id){if((S.bld.device||"web")===id)return;S.bld.device=id;render()}
+/* Preview › Web = the form exactly as it's filled in on the web: the same formBody() + .review-sheet cards as the review-taking screen
+   (36-review-write-editor.js) and New Review Cycle's preview (previewTpl), in the chosen language, answerable but not saved.
+   Optional descriptions only show when written. */
+function qeWebPreview(t){const es=S.bld.lang==="ES",L=es?"ES":"EN";
+ const tpl={sections:t.sections.map(s=>({...s,nes:s.es||s.nes}))};
+ const name=es?(t.nameEs||qeNameOr(t)):qeNameOr(t),desc=(es?(t.descEs||t.desc||""):(t.desc||"")).trim();
+ let form="";
+ if(tpl.sections.length){let i=0;const rw=typeof rwSections==="function";   // module header row: name + "n questions"
+  const ans=S.bld.pvAns||(S.bld.pvAns={});
+  form=qePhApply(formBody(tpl,ans,{L,e:EN("Miguel Torres"),preview:true}),t,es);
+  if(rw)form=rwSections(form,tpl);
+  /* module count = answered / total ("0/2 questions"), kept live by qePvInput */
+  let ci=0;form=form.replace(/<span class="wsec__count">(\d+) questions?<\/span>/g,(m,n)=>{const si=ci++;return `<span class="wsec__count" data-si="${si}">${qePvCountText(si,+n,es)}</span>`});
+  form=form.replace(rw?/<span class="wsec__count"[^>]*>[^<]*<\/span><\/div>/g:/<\/h3>/g,m=>m+qeSecDescPreview(t.sections[i++]||{},S.bld.lang).replace("question-section__description","wsec__description"))}
+ return `<article class="questionnaire-sheet review-sheet review-sheet--preview" aria-label="Web preview">
+  <header class="questionnaire-sheet__header"><h2 class="questionnaire-sheet__title">${esc(name)}</h2>${desc?`<p class="questionnaire-sheet__description">${esc(desc)}</p>`:""}</header>
+  ${form?`<form class="review-sheet__form" id="qePvForm" onsubmit="return false" oninput="qePvInput()" onchange="qePvChange()">${form}</form>`:`<p class="review-sheet__empty">${es?"Este formulario aún no tiene preguntas.":"This form doesn't have any questions yet."}</p>`}
+ </article>`}
+/* Preview answers are dummy: kept only while Preview is open (S.bld.pvAns) so the counts and the low-rating comment box react; Edit clears them */
+function qePvDone(si){const a=S.bld.pvAns||{},s=bT().sections[si];if(!s)return 0;
+ return s.qs.filter((q,qi)=>{const v=a[si+"_"+qi];return v!==undefined&&v!==""&&v!==false&&!(Array.isArray(v)&&!v.length)}).length}
+function qePvCountText(si,n,es){return `${qePvDone(si)}/${n} ${es?"pregunta":"question"}${n===1?"":"s"}`}
+function qePvRead(){const f=document.getElementById("qePvForm");if(!f)return false;const t=bT();readForm(f,{sections:t.sections},S.bld.pvAns=S.bld.pvAns||{});return true}
+function qePvInput(){if(!qePvRead())return;const es=S.bld.lang==="ES";
+ document.querySelectorAll("#qePvForm .wsec__count[data-si]").forEach(el=>{const si=+el.dataset.si,s=bT().sections[si];if(s)el.textContent=qePvCountText(si,s.qs.length,es)})}
+/* choices can open the "Why this rating?" box, so redraw (keeping the scroll) */
+function qePvChange(){if(!qePvRead())return;const y=window.scrollY;render();window.scrollTo(0,y)}
+function qePhone(t){const es=S.bld.lang==="ES",L=es?"ES":"EN";
+ const tpl={sections:t.sections.map(s=>({...s,nes:s.es||s.nes}))};   // formBody reads the Spanish module name from nes
+ const name=es?(t.nameEs||qeNameOr(t)):qeNameOr(t),desc=(es?(t.descEs||t.desc||""):(t.desc||"")).trim();
+ const lang=`<div class="wa-lang"><button type="button" class="${es?"":"on"}" onclick="qeLang('EN')">EN</button><button type="button" class="${es?"on":""}" onclick="qeLang('ES')">ES</button></div>`;
+ return `<div class="pm-stage preview-phone" aria-label="Mobile app preview"><div class="pm-device"><span class="pm-key act"></span><span class="pm-key vup"></span><span class="pm-key vdn"></span><span class="pm-key pwr"></span>
+  <div class="phone2 wa"><span class="pm-island" aria-hidden="true"></span><div class="sbar">${PM_SBAR}</div>
+   <div class="wa-screen"><div class="wa-page">
+    <div class="wa-fh"><div class="row" style="justify-content:space-between"><button type="button" class="wa-back" aria-label="Back" onclick="toast('${es?"Vista previa: la navegación está desactivada":"Preview: navigation is off"}')">${back}</button>${lang}</div>${logo}<h1>${esc(name)}</h1>${desc?`<div class="wa-sub2">${esc(desc)}</div>`:""}</div>
+    <div class="wa-scroll wa-body"><form class="wa-form" onsubmit="return false">${(()=>{let i=0;return qePhApply(formBody(tpl,{},{L,e:EN("Miguel Torres"),self:true}),t,es).replace(/<\/h3>/g,m=>{const d=qeSecDescPreview(t.sections[i++]||{},S.bld.lang);return d?m+d.replace("question-section__description","wa-secdesc"):m})})()}</form></div>
+    <div class="wa-foot"><button type="button" class="wa-submit" onclick="toast('${es?"Vista previa: las respuestas no se envían":"Preview: answers aren't submitted"}')">${es?"Enviar":"Submit"}</button></div>
+   </div></div><span class="pm-home" aria-hidden="true"></span></div></div></div>`}
 function qeLang(id){if(id==="BOTH"&&qeV2())id="EN";if(S.bld.lang===id)return;S.bld.lang=id;S.bld.add=null;render()}
 /* Translate Missing with AI: every empty Spanish field, in parallel. Each field is filled only if its own call succeeds. */
 async function qeAiAll(){if(qeAiBusy)return;const t=bT(),jobs=[];
@@ -301,7 +541,7 @@ async function qeAiAll(){if(qeAiBusy)return;const t=bT(),jobs=[];
  if(!jobs.length)return;qeAiBusy=true;toast("Translating with AI…");
  const res=await Promise.allSettled(jobs.map(([o,k,v])=>qeTranslate(v).then(es=>{if(es&&!o[k]){o[k]=es;o.ai={...o.ai,[k]:true};return 1}return 0})));
  qeAiBusy=false;const n=res.filter(r=>r.status==="fulfilled"&&r.value).length,bad=res.filter(r=>r.status==="rejected").length;
- if(n&&S.bld.lang==="EN")S.bld.lang=qeV2()?"ES":"BOTH";render();
+ if(n&&S.bld.lang==="EN"&&!(qeV2()&&!S.bld.preview))S.bld.lang=qeV2()?"ES":"BOTH";render();
  toast(bad?`${n} translated, ${bad} couldn't be translated. Try again or type the Spanish.`:`${n} Spanish text${n>1?"s":""} added by AI. Check each one before publishing.`)}
 async function qeAiOne(si,qi,k){if(qeAiBusy)return;const q=bT().sections[si].qs[qi],src=k==="es"?q.t:q.help;if(!src||!src.trim())return;
  qeAiBusy=true;toast("Translating with AI…");
@@ -316,13 +556,13 @@ async function qeTplAi(k,src){if(qeAiBusy)return;const t=bT(),v=t[src];if(!v||!v
 function qeTplChecked(k){const t=bT();if(t.ai)delete t.ai[k];render()}
 /* typing the Spanish name / description: update the sheet when Spanish shows there; clears the AI flag (re-render keeps focus) */
 function qeTplEsInput(k,v){const t=bT(),was=t.ai&&t.ai[k];t[k]=v;
- if(!was){const el=document.getElementById(k==="nameEs"?(S.bld.lang==="ES"?"qeSheetTitle":"qeSheetTitleEs"):(S.bld.lang==="ES"?"qeSheetDesc":"qeSheetDescEs"));if(el&&S.bld.lang!=="EN")el.textContent=v;return}
- delete t.ai[k];render();const el=document.getElementById(k==="nameEs"?"qeNameEs":"qeDescEs");if(el){el.focus();el.setSelectionRange(v.length,v.length)}}
+ if(!was){if(S.bld.lang!=="EN")qeSetText(k==="nameEs"?(S.bld.lang==="ES"?"qeSheetTitle":"qeSheetTitleEs"):(S.bld.lang==="ES"?"qeSheetDesc":"qeSheetDescEs"),v);qeSetText(k==="nameEs"?"qeNameEs":"qeDescEs",v);return}
+ delete t.ai[k];qeRenderKeep()}
 function qeAiChecked(si,qi,k){const q=bT().sections[si].qs[qi];if(q.ai)delete q.ai[k];render()}
 /* typing in a Spanish field counts as checking it: clear the AI flag (re-render only when the flag was on, so focus isn't lost mid-word otherwise) */
 function qeEsInput(si,qi,k,v){const q=bT().sections[si].qs[qi],was=q.ai&&q.ai[k];
  if(k==="es")bTxt(si,qi,k,v);else{q[k]=v;qeLiveCard()}
- if(was){delete q.ai[k];const id=k==="es"?"qeQEs":"qeHelpEs";render();const el=document.getElementById(id);if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}}}
+ if(was){delete q.ai[k];qeRenderKeep()}}
 function qeSecEs(si,v){const s=bT().sections[si];s.es=v;if(s.ai&&s.ai.es){delete s.ai.es;render();const el=document.querySelector(`#qeSec${si} input[aria-label="Module name in Spanish"]`);if(el){el.focus();el.setSelectionRange(v.length,v.length)}}}
 /* Publish: unchecked AI translations get a check-first step */
 const _bPublishQe=bPublish;bPublish=function(...a){const n=qeAiCount(bT());if(!n)return _bPublishQe(...a);
@@ -344,11 +584,14 @@ function qeSave(){if(QE_SAVING)return;QE_SAVING=true;qeSaveSync();
 ["input","change","click"].forEach(ev=>document.addEventListener(ev,()=>{if(S.view==="builder")setTimeout(qeSaveSync,0)},true));
 
 /* ---- actions ---- */
-function qeDesc(v){bT().desc=v;const el=S.bld.lang!=="ES"&&document.getElementById("qeSheetDesc");if(el)el.textContent=v}
+function qeDesc(v){bT().desc=v;if(S.bld.lang!=="ES")qeSetText("qeSheetDesc",v);qeSetText("qeDesc",v)}
 /* live typing in Question Settings: update the card text for whichever language(s) it shows */
-bTxt=function(si,qi,k,v){const q=bT().sections[si].qs[qi];q[k]=v;const L=S.bld.lang;
+bTxt=function(si,qi,k,v){const q=bT().sections[si].qs[qi];q[k]=v;if(k==="t"&&v.trim())qeClearErr([`qt${si}_${qi}`,...(S.bld.sel&&S.bld.sel[0]===si&&S.bld.sel[1]===qi?["qeQEn"]:[])]);const L=S.bld.lang;
  const id=k==="t"&&L!=="ES"?"qt":k==="es"&&L==="ES"?"qt":k==="es"&&L==="BOTH"?"qtes":"";
- const el=id&&document.getElementById(id+si+"_"+qi);if(el)el.textContent=v||""};
+ if(id)qeSetText(id+si+"_"+qi,v);
+ const sel=S.bld.sel&&S.bld.sel[0]===si&&S.bld.sel[1]===qi;if(sel&&k==="t")qeSetText("qeQEn",v);if(sel&&k==="es")qeSetText("qeQEs",v)};
+/* V2: focusing a question's inline field selects its card (opens Question Settings) without losing the caret */
+function qeFocusQ(si,qi){const s=S.bld.sel;if(s&&s[0]===si&&s[1]===qi)return;S.bld.add=null;S.bld.sel=[si,qi];S.bld.panel=true;qeRenderKeep()}
 /* drag to reorder: the grip arms the card (draggable) on mousedown; drop before/after another card, or into an empty section */
 var QE_DRAG=null;
 function qeDropAt(e){const card=e.target.closest(".question-card[data-si]");
@@ -357,18 +600,21 @@ function qeDropAt(e){const card=e.target.closest(".question-card[data-si]");
  return null}
 function qeClearDrop(){document.querySelectorAll(".question-card.is-drop-before,.question-card.is-drop-after").forEach(c=>c.classList.remove("is-drop-before","is-drop-after"))}
 function qeSelect(si,qi){S.bld.add=null;S.bld.sel=si==null?null:[si,qi];if(si!=null)S.bld.panel=true;render()}
-function qeMode(preview){if(!!S.bld.preview===preview)return;S.bld.preview=preview;S.bld.add=null;render();scrollTo(0,0)}
+function qeMode(preview){if(!!S.bld.preview===preview)return;S.bld.preview=preview;S.bld.pvAns={};   /* dummy Preview answers never survive a trip to Edit */S.bld.add=null;render();scrollTo(0,0)}
 function qePanel(on){S.bld.panel=on;if(!on)S.bld.sel=null;render()}
-function qeName(v){bT().name=v;["qeTitle",...(S.bld.lang!=="ES"?["qeSheetTitle"]:[])].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=v||qeNameOr(bT())})}
+function qeName(v){const t=bT();t.name=v;if(v.trim())qeClearErr(["qeName","qeSheetTitle"]);qeSetText("qeTitle",v,qeNameOr(t));if(S.bld.lang!=="ES")qeSetText("qeSheetTitle",v,qeNameOr(t));qeSetText("qeName",v)}
 function qeSecRow(si,v){const el=document.getElementById("qeSecRow"+si);if(el)el.textContent=v}
 function qeJump(si){const el=document.getElementById("qeSec"+si);if(el)el.scrollIntoView({block:"start",behavior:"smooth"})}
 function qeToggleAdd(si){S.bld.add=S.bld.add===si?null:si;render();
  const b=document.querySelector(`#qeSec${si} .divider-action__button`);if(b)b.focus({preventScroll:true})}   // re-render drops focus; keep it on the button
 function qeAddQuestion(si,type){const s=bT().sections[si];s.qs.push(qeNewQ(type));S.bld.add=null;qeSelect(si,s.qs.length-1);
  const el=document.getElementById("qeQEn");if(el){el.focus();el.select()}}
-function qeAddSection(){const t=bT();t.sections.push({n:"New module",qs:[qeNewQ("Numeric scale")]});const si=t.sections.length-1;qeSelect(si,0);
+/* V2: the separator between two modules; hovering it shows Add Module, which inserts a module right there (styles: .divider-action--insert) */
+function qeInsertModule(si){return `<div class="divider-action divider-action--insert">${qeDividerBtn(qeL("Add Module","Agregar módulo"),`qeAddSection(${si})`)}</div>`}
+function qeAddSection(at){const t=bT(),si=at==null?t.sections.length:at;t.sections.splice(si,0,{n:qeV2()?`Module ${t.sections.length+1}`:"New module",qs:[qeNewQ("Numeric scale")]});qeSelect(si,0);
  const el=document.querySelector(`#qeSec${si} .question-section__name`);if(el){el.scrollIntoView({block:"center",behavior:"smooth"});el.focus({preventScroll:true});el.select()}}
-function qeAddStandard(name){const t=bT();t.sections.push({n:name,qs:[{...qeNewQ("Numeric scale"),t:name+" rating",low:true}]});render();qeJump(t.sections.length-1)}
+function qeAddStandard(name){const t=bT(),es=QE_ES.std[name];   // standard modules come with their Spanish name and question
+ t.sections.push({n:name,es:qeV2()&&es?es:undefined,qs:[{...qeNewQ("Numeric scale"),t:name+" rating",es:qeV2()&&es?"Calificación de "+es.toLowerCase():"",low:true}]});render();qeJump(t.sections.length-1)}
 function qeDelSection(si){const t=bT(),s=t.sections[si];t.sections.splice(si,1);S.bld.sel=null;render();
  toast(`${s.n} deleted.`,()=>{t.sections.splice(si,0,s);render()})}
 function qeDuplicate(si,qi){const s=bT().sections[si];s.qs.splice(qi+1,0,JSON.parse(JSON.stringify(s.qs[qi])));qeSelect(si,qi+1)}
@@ -376,16 +622,19 @@ function qeDelete(si,qi){const s=bT().sections[si],q=s.qs[qi];s.qs.splice(qi,1);
  toast("Question deleted.",()=>{s.qs.splice(qi,0,q);render()})}
 /* help text typed in the panel: redraw just that card so the panel field keeps focus */
 function qeLiveCard(){const x=qeSel();if(!x)return;const el=document.querySelector(".question-card.is-selected");if(!el)return;
- const num=el.querySelector(".question-card__number").textContent;el.outerHTML=qeCard(x.q,x.si,x.qi,+num,x.sec.qs.length)}
+ el.outerHTML=qeCard(x.q,x.si,x.qi,qeNum(bT(),x.si,x.qi),x.sec.qs.length)}
 /* single-select picks (fcSel calls these with the value) */
 function qePickType(v){if(v){bT().type=v;render()}}
 function qePickAud(v){if(v){bT().aud=v;render()}}
-function qePickAnswer(v){const x=qeSel();if(!x||!v)return;x.q.type=v;if(/select/i.test(v)&&!x.q.o)x.q.o=[["Option 1",""],["Option 2",""]];if(!/scale|rating/i.test(v))x.q.low=false;render()}
+function qePickAnswer(v){const x=qeSel();if(!x||!v)return;if(x.q.type!==v)x.q.lv=null;x.q.type=v;if(/select/i.test(v)&&!x.q.o)x.q.o=[["Option 1",""],["Option 2",""]];if(!/scale|rating/i.test(v))x.q.low=false;render()}
 
 /* a questionnaire opens on Questionnaire Settings (nothing selected), like a new course */
 const _openBuilderQe=openBuilder;openBuilder=function(...a){_openBuilderQe(...a);if(S.bld){
- /* V2: a new blank questionnaire opens with an empty name field (title shows "New Questionnaire" until one is typed) */
- const t=bT();if(qeV2()&&t&&t.isNew&&!a[0]&&!a[1]&&t.name==="Untitled questionnaire")t.name="";S.bld.sel=null;S.bld.add=null;S.bld.panel=true;S.bld.setLang="EN";S.bld.preview=false;render()}};
+ /* V2: a new blank questionnaire opens with an empty name field (title shows "New Review Form" until one is typed) */
+ const t=bT();if(qeV2()&&t&&t.isNew&&!a[0]&&!a[1]&&t.name==="Untitled questionnaire"){t.name="";t.sections=[]}   /* …and an empty sheet: no modules or questions until Add Module */
+ S.bld.sel=null;S.bld.add=null;S.bld.panel=true;S.bld.setLang="EN";S.bld.preview=false;render();
+ /* V2: the page opens with the cursor in the form name on the sheet, at the end of any existing name */
+ if(qeV2()){const el=document.getElementById("qeSheetTitle");if(el){el.focus({preventScroll:true});el.setSelectionRange(el.value.length,el.value.length)}}}};
 document.addEventListener("dragstart",e=>{const c=S.view==="builder"&&e.target.closest&&e.target.closest(".question-card[data-si]");if(!c||!c.draggable)return;
  QE_DRAG={si:+c.dataset.si,qi:+c.dataset.qi};c.classList.add("is-dragging");e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain","")});
 document.addEventListener("dragover",e=>{if(!QE_DRAG)return;const d=qeDropAt(e);if(!d)return;e.preventDefault();e.dataTransfer.dropEffect="move";
@@ -396,13 +645,75 @@ document.addEventListener("drop",e=>{if(!QE_DRAG)return;const d=qeDropAt(e);qeCl
  const [q]=from.splice(QE_DRAG.qi,1);t.sections[d.si].qs.splice(qi,0,q);
  S.bld.sel=wasSel?[d.si,qi]:null;QE_DRAG=null;render()});
 document.addEventListener("dragend",e=>{const c=e.target.closest&&e.target.closest(".question-card");if(c){c.draggable=false;c.classList.remove("is-dragging")}qeClearDrop();QE_DRAG=null});
-document.addEventListener("mouseup",()=>{if(!QE_DRAG)document.querySelectorAll(".question-card[draggable=true]").forEach(c=>c.draggable=false)});
+document.addEventListener("mouseup",()=>{if(!QE_DRAG)document.querySelectorAll(".question-card[draggable=true]").forEach(c=>c.draggable=false);if(QE_SEC_DRAG==null)document.querySelectorAll(".question-section[draggable=true]").forEach(c=>c.draggable=false)});
+/* module reorder (V2): drag a module by its grip / header on the sheet, or by its grip in the side panel's Modules list.
+   The drop point follows the pointer's height (not the element under it), so the separators between modules, the header rule
+   and Add Module all accept the drop. A 2px blue line marks where the module will land; spots that wouldn't move it show nothing. */
+var QE_SEC_DRAG=null;
+function qeSecDropAt(e){const t=e.target.closest&&e.target;if(!t)return null;
+ const list=t.closest(".section-list"),sheet=!list&&t.closest(".editor__canvas");if(!list&&!sheet)return null;
+ const els=[...(list||sheet).querySelectorAll(list?".section-list__item[data-si]":".question-section[id^='qeSec']")];if(!els.length)return null;
+ let si=els.length;for(let i=0;i<els.length;i++){const r=els[i].getBoundingClientRect();if(e.clientY<r.top+r.height/2){si=i;break}}
+ const after=si===els.length,el=after?els[els.length-1]:els[si];
+ return{si,el,after,noop:si===QE_SEC_DRAG||si===QE_SEC_DRAG+1}}
+function qeClearSecDrop(){document.querySelectorAll(".is-drop-before,.is-drop-after").forEach(c=>{if(c.matches(".question-section,.section-list__item"))c.classList.remove("is-drop-before","is-drop-after")})}
+function qeSecSrc(e){const el=e.target.closest&&e.target.closest(".question-section,.section-list__item");return el&&el.draggable?el:null}
+document.addEventListener("dragstart",e=>{if(S.view!=="builder")return;const el=qeSecSrc(e);if(!el||e.target!==el)return;
+ QE_SEC_DRAG=el.dataset.si!=null&&el.classList.contains("section-list__item")?+el.dataset.si:+el.id.slice(5);
+ el.classList.add("is-dragging");e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain","")});
+document.addEventListener("dragover",e=>{if(QE_SEC_DRAG==null)return;const d=qeSecDropAt(e);qeClearSecDrop();if(!d)return;e.preventDefault();e.dataTransfer.dropEffect="move";
+ if(!d.noop)d.el.classList.add(d.after?"is-drop-after":"is-drop-before")});
+document.addEventListener("drop",e=>{if(QE_SEC_DRAG==null)return;const d=qeSecDropAt(e);qeClearSecDrop();if(!d){QE_SEC_DRAG=null;return}e.preventDefault();
+ const t=bT(),from=QE_SEC_DRAG;let to=d.si;if(to>from)to--;QE_SEC_DRAG=null;if(d.noop||to===from)return;
+ const [x]=t.sections.splice(from,1);t.sections.splice(to,0,x);S.bld.sel=null;S.bld.add=null;render()});
+document.addEventListener("dragend",e=>{const el=e.target.closest&&e.target.closest(".question-section,.section-list__item");if(el){el.draggable=false;el.classList.remove("is-dragging")}qeClearSecDrop();QE_SEC_DRAG=null});
+document.addEventListener("mouseup",()=>{if(QE_SEC_DRAG==null)document.querySelectorAll(".section-list__item[draggable=true]").forEach(c=>c.draggable=false)});
 /* Add Question menu: outside click / Escape closes it */
 /* anywhere but the open menu or an Add Question button (its own click toggles) closes it — including the rest of the divider row */
 document.addEventListener("mousedown",e=>{if(S.view==="builder"&&S.bld&&S.bld.add!=null&&!e.target.closest(".type-menu,.divider-action__button[aria-haspopup]")){S.bld.add=null;render()}});
+/* V2 card answer-type menu: outside click / Escape closes it */
+document.addEventListener("mousedown",e=>{if(S.view==="builder"&&S.bld&&S.bld.typeFor&&!e.target.closest(".question-card__type")){S.bld.typeFor=null;render()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.view==="builder"&&S.bld&&S.bld.typeFor){S.bld.typeFor=null;render()}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.view==="builder"&&S.bld&&S.bld.add!=null){const si=S.bld.add;S.bld.add=null;render();
  const b=document.querySelector(`#qeSec${si} .divider-action__button`);if(b)b.focus()}});
 /* full-page mode, like the New Review Cycle editor: hide the Lumber top nav */
-const _renderQe=render;render=function(...a){const r=_renderQe(...a);if(S.view==="builder"){document.body.classList.add("focusmode");qeSaveSync()}return r};
+const _renderQe=render;render=function(...a){const r=_renderQe(...a);if(S.view==="builder"){document.body.classList.add("focusmode");qeSaveSync();document.querySelectorAll("textarea.inline-field").forEach(qeAutoGrow)}return r};
 /* V2 character counts: update "n/max" as the field changes */
 document.addEventListener("input",e=>{const el=e.target;if(S.view!=="builder"||!el.id||!el.maxLength||el.maxLength<0)return;const c=document.getElementById(el.id+"Count");if(c)c.textContent=`${el.value.length}/${el.maxLength}`});
+/* V2: a click anywhere on the canvas outside a question card deselects it (panel goes back to Review Form Settings).
+   Clicks that re-rendered the page (Add Question, Add Module…) leave a detached target and are ignored; the caret stays in an inline field. */
+document.addEventListener("click",e=>{const t=e.target;
+ if(!qeV2()||S.view!=="builder"||!S.bld||!S.bld.sel||!t.isConnected)return;
+ if(!t.closest(".editor__canvas")||t.closest(".question-card,.action-menu,.type-menu"))return;
+ S.bld.sel=null;qeRenderKeep()});
+
+/* ===== V2 Create: the form name and every question are required (English). Same pattern as New Review Cycle's Create (fcCreate):
+   red border (.bad) + red message under the field (.error-text), "Fix n items first." toast, scroll to the first one.
+   After a failed Create (S.bld.check) errors are worked out from the data on every render, so they follow moved / deleted questions,
+   and each one clears as soon as its field gets text. Save as Draft is never blocked. ===== */
+function qeErrors(t){const e={};if(!(t.name||"").trim())e.name="Enter a form name";
+ t.sections.forEach((s,si)=>s.qs.forEach((q,qi)=>{if(!(q.t||"").trim())e[`q${si}_${qi}`]="Enter a question"}));return e}
+function qeErr(k){return qeV2()&&S.bld&&S.bld.check?qeErrors(bT())[k]:""}
+function qeErrMsg(k){const m=qeErr(k);return m?`<p class="error-text field__error" role="alert">${esc(m)}</p>`:""}
+function qeClearErr(ids){if(!S.bld||!S.bld.check)return;ids.forEach(id=>{const el=document.getElementById(id);if(!el)return;el.classList.remove("bad");el.removeAttribute("aria-invalid");
+ const m=el.parentElement&&el.parentElement.querySelector(".error-text");if(m)m.remove()})}
+const _bPublishReq=bPublish;bPublish=function(...a){if(!qeV2())return _bPublishReq(...a);
+ const t=bT(),n=Object.keys(qeErrors(t)).length;S.bld.check=true;
+ if(n){S.bld.lang="EN";S.bld.setLang="EN";S.bld.preview=false;S.bld.add=null;S.bld.typeFor=null;render();   // errors are on the English fields
+  const f=document.querySelector(".editor__canvas .bad");if(f){f.scrollIntoView({block:"center",behavior:"smooth"});f.focus({preventScroll:true})}
+  toast(`Fix ${n} item${n>1?"s":""} first.`);return}
+ return _bPublishReq(...a)};
+/* V2 drag look: the browser's faded drag image is replaced by a full-opacity copy of the question card / module that follows the cursor;
+   the original is taken out of the list while it's carried (.is-lifted, added a tick later — hiding the source inside dragstart cancels the drag).
+   Native drag & drop still does the moving (handlers above). */
+var QE_GHOST=null;
+function qeGhostEnd(){if(QE_GHOST){QE_GHOST.el.remove();QE_GHOST=null}document.querySelectorAll(".is-lifted").forEach(x=>x.classList.remove("is-lifted"))}
+document.addEventListener("dragstart",e=>{if(!qeV2()||S.view!=="builder")return;
+ const src=e.target.closest&&(e.target.closest(".question-card[draggable=true]")||(e.target.classList&&e.target.classList.contains("question-section")&&e.target.draggable?e.target:null));if(!src)return;
+ const r=src.getBoundingClientRect(),g=src.cloneNode(true);g.removeAttribute("id");g.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"));
+ g.classList.remove("is-dragging","is-selected");g.classList.add("drag-ghost");Object.assign(g.style,{width:r.width+"px",left:r.left+"px",top:r.top+"px"});
+ document.body.appendChild(g);QE_GHOST={el:g,dx:e.clientX-r.left,dy:e.clientY-r.top};setTimeout(()=>{if(QE_GHOST)src.classList.add("is-lifted")},0);
+ const img=new Image();img.src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";e.dataTransfer.setDragImage(img,0,0)},true);
+document.addEventListener("dragover",e=>{if(!QE_GHOST)return;QE_GHOST.el.style.left=(e.clientX-QE_GHOST.dx)+"px";QE_GHOST.el.style.top=(e.clientY-QE_GHOST.dy)+"px"},true);
+document.addEventListener("dragend",qeGhostEnd,true);
+document.addEventListener("drop",qeGhostEnd,true);

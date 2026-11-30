@@ -540,8 +540,10 @@ function fcMoreRemove(k){const w=W();
  const b=document.querySelector('.more-options[data-for="fcMore"]');if(b)b.focus({preventScroll:true})}
 /* ---- top bar (Figma Exploration – Lumber Web App 785:34380): Exit | title on the left, Save as Draft + Create on the right.
    Styles: src/styles/23-cycle-header.css. The Edit flow (16-edit-cycle.js) swaps the actions for Cancel / Save. ---- */
-const fcHeader=title=>`<header class="editor__header">
-  <div class="editor__heading"><button type="button" class="lb-btn lb-btn--link-gray editor__exit" onclick="fcExit()"><span class="lb-btn__icon lb-btn__icon--close" aria-hidden="true"></span><span class="lb-btn__label">Exit</span></button><span class="editor__divider" aria-hidden="true"></span><h1 class="editor__title">${title}</h1></div>
+/* V2: a saved draft cycle shows the Draft badge after the title (8px gap, .editor__title-group: same badge as the questionnaire editor) */
+function fcIsDraft(w){const c=w&&w.id&&!w.editing&&C(w.id);return !!(perfV2()&&c&&c.status==="Draft")}
+const fcHeader=(title,draft)=>`<header class="editor__header">
+  <div class="editor__heading"><button type="button" class="lb-btn lb-btn--link-gray editor__exit" onclick="fcExit()"><span class="lb-btn__icon lb-btn__icon--close" aria-hidden="true"></span><span class="lb-btn__label">Exit</span></button><span class="editor__divider" aria-hidden="true"></span>${draft?`<div class="editor__title-group"><h1 class="editor__title">${title}</h1>${pill("Draft")}</div>`:`<h1 class="editor__title">${title}</h1>`}</div>
   <div class="editor__actions"><button type="button" class="lb-btn lb-btn--secondary editor__save" id="fcSaveBtn" onclick="fcSaveDraft()">Save as Draft</button><button type="button" class="lb-btn lb-btn--primary" onclick="fcCreate()">Create Cycle</button></div>
  </header>`;
 /* ---- editor: Cycle Details → Participants → Evaluation & Scoring → Review Guidance ---- */
@@ -552,7 +554,7 @@ V.wizard=()=>{
  rxSync(w);w.overallBy="Weighted average of all reviewers";
  const edit=!!w.editing;
  return `<div class="editor">
-  ${fcHeader(fcTitle(w))}
+  ${fcHeader(fcTitle(w),fcIsDraft(w))}
   <div class="editor__body">${fcSteps()}<div class="editor__main">${fcSections([fcDetails(w),rxParticipants(w,x),...(rxReady(w,x)?[rxEvaluation(w,x),rxGuidance(w,x)]:[])])}</div></div>
  </div>`};
 /* ---- left section nav (Figma Exploration – Lumber Web App 785:34389): one step per card, text only, click to scroll, highlights the card in view ---- */

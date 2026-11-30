@@ -1,0 +1,45 @@
+/* V2 admin review form: Add / Edit Review Form layout (29-questionnaire-editor.css) around the reviewer's form.
+   Markup: public/js/layers/36-review-write-editor.js. Page grid, top bar, canvas, sheet and settings panel come from .editor--questionnaire;
+   this file only restyles the form's modules / questions as the editor's module headers and question cards, and the panel's context cards. */
+
+/* canvas toolbar: "2 of 5 to do ‹ ›" left, Review Details (panel closed) right */
+.review-pager{display:flex;align-items:center;gap:8px}
+.review-pager__label{margin-right:4px;font-size:14px;font-weight:500;color:var(--text-tertiary);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* sheet header: review type 32/600, cycle · due 16/400 secondary, progress 14/500 tertiary */
+.review-sheet__progress{margin:0;font-size:14px;font-weight:500;line-height:1.4;color:var(--text-tertiary);font-variant-numeric:tabular-nums}
+.review-sheet .lb-banner .lb-banner__action{margin-left:auto}
+
+/* modules 40px apart, questions as cards 12px apart */
+.review-sheet__form{display:flex;flex-direction:column;gap:40px}
+.review-sheet .wsec{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;border:0}
+.review-sheet .wsec__header{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+.review-sheet .wsec__title{flex:1;min-width:0;margin:0;padding:0;font-size:20px;font-weight:600;line-height:1.2;color:var(--text-primary)}
+.review-sheet .wsec__count{flex:none;font-size:14px;font-weight:500;color:var(--text-tertiary);white-space:nowrap}
+
+/* question card (.question-card spec): 16px in, #EAECF0 1px, 12px corners; number badge 28px #F2F4F7, question 16/500; answer area 40px in */
+.review-sheet .wq{display:flex;flex-direction:column;gap:8px;margin:0;padding:16px;border:1px solid #EAECF0;border-radius:12px;background:#fff}
+.review-sheet .wq>:not(.lbl){margin-left:40px}
+/* label text runs inline (keeps "*" and tags next to the words); the number badge sits in the 40px gutter */
+.review-sheet .wq .lbl{display:block;position:relative;min-height:28px;box-sizing:border-box;padding:3px 0 0 40px;font-size:16px;font-weight:500;line-height:1.4;letter-spacing:-.32px;color:var(--text-primary);overflow-wrap:anywhere}
+.review-sheet .wq .qn{position:absolute;left:0;top:0;display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 6px;box-sizing:border-box;border-radius:8px;background:#F2F4F7;
+  font-size:14px;font-weight:600;line-height:1;color:var(--text-secondary)}
+.review-sheet .wq .lbl .req{margin-left:2px}
+.review-sheet .wq .hlp{margin-top:-4px;font-size:14px;font-weight:400;line-height:1.4;color:var(--text-tertiary)}
+/* needs attention: red stroke + light red fill (Error 300 / 25) */
+.review-sheet .wq.qerr{margin:0;padding:16px;border-color:#FDA29B;background:#FFFBFA}
+/* credentials acknowledgement: a card without a number */
+.review-sheet .wq.review-sheet__ack>*{margin-left:0}
+
+/* Review Details panel: the context cards stack flat, split by #EAECF0 rules (like settings-panel groups) */
+.review-details__body{display:flex;flex-direction:column}
+.review-details__body>.card{margin:0;background:none;border-radius:0;box-shadow:none;border:0}
+.review-details__body>.card+.card{border-top:1px solid #EAECF0}
+.review-details__body>.card>.hd{padding:24px 24px 4px;border-bottom:0}
+.review-details__body>.card>.hd h3{font-size:16px;font-weight:600;letter-spacing:-.32px;color:#1D2939}
+.review-details__body>.card>.bd{padding:12px 24px 24px}
+.review-details__body .ci-list{max-height:none;overflow:visible;padding-right:0}
+
+@media (max-width:700px){
+  .review-sheet .wq>:not(.lbl){margin-left:0}
+}

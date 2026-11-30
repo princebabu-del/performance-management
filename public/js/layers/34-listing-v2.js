@@ -110,7 +110,7 @@ V.templates=()=>{if(!listpageV2())return _vTemplatesV2();
  list=lsSorted("templates",list,tplSortVal);
  const seg=lsV2Seg(tabs.map(t=>({...t,n:D.templates.filter(t.f).length})),S.tplTab,"Questionnaire status",id=>`S.tplTab='${id}';render()`);
  return `${perfHead()}
- ${lsV2Tools({seg,id:"tq",label:"Search questionnaires",add:`<button type="button" class="lb-btn lb-btn--primary" onclick="newTemplate()"><span class="lb-btn__icon lb-btn__icon--plus" aria-hidden="true"></span><span class="lb-btn__label">Add Questionnaire</span></button>`})}
+ ${lsV2Tools({seg,id:"tq",label:"Search questionnaires",add:`<button type="button" class="lb-btn lb-btn--primary" onclick="newTemplate()"><span class="lb-btn__icon lb-btn__icon--plus" aria-hidden="true"></span><span class="lb-btn__label">Add Form</span></button>`})}
  ${S.newCo&&S.tplTab==="Starter"?`<div class="note">Starter questionnaires are built for construction crews and offices, in English and Spanish. Preview one and save it to finish step 3 of setup.</div>`:""}
  <div class="card">${list.length?`<div class="tw"><table class="tbl tpltbl"><thead><tr><th class="cbx"><input type="checkbox" aria-label="Select all"></th>${tplColsOn().map(x=>lsTh("templates",x.k,x.l,x.num?"num":"")).join("")}<th class="act"></th></tr></thead><tbody>${list.map(t=>
   `<tr class="click" onclick="openBuilder('${t.id}')"><td class="cbx" onclick="event.stopPropagation()"><input type="checkbox" aria-label="Select ${esc(t.name)}"></td>${tplColsOn().map(x=>x.td(t)).join("")}

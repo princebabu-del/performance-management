@@ -10,6 +10,9 @@
 .editor__divider{flex:none;width:1px;height:28px;background:#EAECF0}
 .editor__title{min-width:0;margin:0;font-family:var(--f);font-size:20px;font-weight:600;line-height:1.2;color:#101828;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* V2 Draft badge next to the title (questionnaire and review cycle editors): 8px gap, the title truncates first */
+.editor__title-group{display:flex;align-items:center;gap:8px;min-width:0}
+.editor__title-group .pill{flex:none}
 .editor__actions{flex:none;display:flex;align-items:flex-start;gap:12px}
 .editor__action{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;margin:0;padding:0 20px;
   border:1px solid #D0D5DD;border-radius:8px;background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.05);cursor:pointer;white-space:nowrap;

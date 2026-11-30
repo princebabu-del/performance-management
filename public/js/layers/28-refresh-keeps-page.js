@@ -1,15 +1,19 @@
 /* ===== Refresh behaviour (prototype testing aid)
    · Refresh (Cmd/Ctrl + R, F5, the reload button): everything is kept. Just before the page unloads, the whole prototype state
      (D = demo data incl. cycles / questionnaires created this session, S = UI state incl. the cycle being edited, filters,
-     tabs, selections) and the scroll position are saved to sessionStorage (this tab only). After the reload the saved state
+     tabs, selections, F = Scenarios › Features switches) and the scroll position are saved to sessionStorage (this tab only). After the reload the saved state
      is drawn again with the latest code, so code changes show up on top of what you had set up.
    · Hard refresh (Cmd/Ctrl + Shift + R, Cmd + Option + R, Ctrl/Shift + F5): the keypress is caught before the reload, nothing
-     is saved, and the page reopens in its initial state (demo data, nothing typed), on the same screen (address hash below).
+     is saved, and the page reopens in its initial state (demo data, nothing typed, Features switches off), on the same screen
+     (address hash below: role, view, cycle, tab). Page versions (V1/V2) live in localStorage and stay either way.
      A shift-click on the browser's reload button can't be detected, so it behaves like a normal refresh.
    The address hash records the current screen (role, view and the few keys that pick the page: cycle + tab, list tab,
    questionnaire, review being written, cycle being edited). It's written with replaceState, so Back isn't affected.
-   Anything that no longer exists after a hard refresh (e.g. a draft saved this session) falls back to its list page. ===== */
-const RK_STORE="pmRefreshState",RK_HARD="pmHardRefresh";
+   A hard refresh never leaves the page or breaks the flow: scroll position, where Exit / Back returns to (cycle setup, the
+   page a review was opened from) and the editor's language / preview / panel are kept (RK_NAV). A questionnaire or cycle
+   draft made this session reopens as a fresh blank one on the same page; only a cycle created this session (its detail
+   page needs the cycle) falls back to Review Cycles. ===== */
+const RK_STORE="pmRefreshState",RK_HARD="pmHardRefresh",RK_NAV="pmHardRefreshNav";
 /* hard-refresh shortcuts: flag it so pagehide doesn't save and the next load starts fresh */
 addEventListener("keydown",e=>{const k=(e.key||"").toLowerCase(),mod=e.metaKey||e.ctrlKey;
  if((mod&&(e.shiftKey||e.altKey)&&k==="r")||(e.key==="F5"&&(e.ctrlKey||e.shiftKey))){try{sessionStorage.setItem(RK_HARD,"1")}catch(_){}}},true);
@@ -19,16 +23,21 @@ const rkPack=o=>JSON.stringify(o,function(k,v){const raw=this[k];
  return typeof v==="function"?undefined:v});
 const rkUnpack=t=>JSON.parse(t,(k,v)=>v&&v.__rk==="Set"?new Set(v.v):v&&v.__rk==="Map"?new Map(v.v):v&&v.__rk==="Date"?new Date(v.v):v);
 function rkSave(){let hard=false;try{hard=sessionStorage.getItem(RK_HARD)==="1"}catch(_){}
- try{if(hard){sessionStorage.removeItem(RK_STORE);return}
+ try{if(hard){sessionStorage.removeItem(RK_STORE);sessionStorage.setItem(RK_NAV,JSON.stringify(rkNavSnap()));return}
   const sc=document.querySelector(".editor__main .reviewer-table__scroll");
-  sessionStorage.setItem(RK_STORE,rkPack({D,S,y:scrollY,tableX:sc?sc.scrollLeft:0,hash:location.hash}))}catch(e){console.warn("Couldn't keep state for refresh",e)}}
+  sessionStorage.setItem(RK_STORE,rkPack({D,S,F:window.FEATURES||null,y:scrollY,tableX:sc?sc.scrollLeft:0,hash:location.hash}))}catch(e){console.warn("Couldn't keep state for refresh",e)}}
 addEventListener("pagehide",rkSave);
+/* hard refresh: no data is kept, only where you are and how you got there (scroll, the page Exit / Back returns to,
+   the questionnaire editor's language / preview / panel, the review form's Review Details panel) */
+function rkNavSnap(){const b=S.bld||{};
+ return {y:scrollY,wrFrom:S.wrFrom||null,wrPanel:S.wrPanel,returnTo:S.returnTo||null,
+  bld:S.view==="builder"?{lang:b.lang,setLang:b.setLang,preview:b.preview,device:b.device,panel:b.panel}:null}}
 /* on a plain reload, put the saved state back; returns true when it did */
 function rkRestoreState(){let t=null,hard=false;
  try{hard=sessionStorage.getItem(RK_HARD)==="1";sessionStorage.removeItem(RK_HARD);t=sessionStorage.getItem(RK_STORE);sessionStorage.removeItem(RK_STORE)}catch(_){return false}
  const nav0=(performance.getEntriesByType&&performance.getEntriesByType("navigation")[0])||{};
  if(hard||!t||nav0.type!=="reload")return false;
- try{const o=rkUnpack(t);if(!o.D||!o.S)return false;D=o.D;S=o.S;render();
+ try{const o=rkUnpack(t);if(!o.D||!o.S)return false;D=o.D;S=o.S;if(o.F)window.FEATURES=Object.assign(window.FEATURES||{},o.F);render();
   requestAnimationFrame(()=>{scrollTo(0,o.y||0);const sc=document.querySelector(".editor__main .reviewer-table__scroll");if(sc&&o.tableX){sc.scrollLeft=o.tableX;sc.classList.toggle("is-scrolled",sc.scrollLeft>0)}});
   return true}catch(e){console.warn("Couldn't restore state after refresh; opening the page fresh",e);return false}}
 const RK_KEYS={cycle:["cid","tab"],cycles:["cycTab"],templates:["tplTab"],myreviews:["mrTab"]};
@@ -53,6 +62,8 @@ function rkSyncUrl(){if(!rkReady)return;const h=rkHash();if(location.hash===h)re
 const _renderRk=render;render=function(...a){const r=_renderRk(...a);rkSyncUrl();return r};
 
 function rkRestore(){
+ let n={};try{const t=sessionStorage.getItem(RK_NAV);sessionStorage.removeItem(RK_NAV);
+  const nav0=(performance.getEntriesByType&&performance.getEntriesByType("navigation")[0])||{};if(t&&nav0.type==="reload")n=JSON.parse(t)||{}}catch(_){}
  const b=rkBoot;if(!b||!V[b.view])return;const p=b.p,g=k=>p.get(k);
  if(p.get("new")==="1"&&!S.newCo)init(true);
  const role=g("role")||"admin";
@@ -60,11 +71,14 @@ function rkRestore(){
  const v=b.view;
  if(v==="wizard"){const id=g("edit");
   if(id&&C(id)){(C(id).status==="Draft"?editDraft:cycEdit)(id)}else startCycle()}
- else if(v==="builder"){const id=g("tpl");id&&T(id)&&!T(id).isNew?openBuilder(id):nav("templates")}
- else if(v==="write"){const pid=+g("pid"),k=g("kind");PK(pid)&&k?openWrite(pid,k):nav("myreviews")}
+ else if(v==="builder"){const id=g("tpl");
+  if(n.returnTo==="wizard"&&!W())startCycle();          // questionnaire opened from cycle setup: Exit still goes back to it
+  id&&T(id)&&!T(id).isNew?openBuilder(id):openBuilder(null,"");   // made this session: a fresh blank one, same page
+  if(n.returnTo)S.returnTo=n.returnTo;if(n.bld&&S.bld){for(const k in n.bld)if(n.bld[k]!==undefined)S.bld[k]=n.bld[k];render()}}
+ else if(v==="write"){const pid=+g("pid"),k=g("kind");if(PK(pid)&&k){openWrite(pid,k);if(n.wrFrom)S.wrFrom=n.wrFrom;if(n.wrPanel!==undefined){S.wrPanel=n.wrPanel;render()}}else nav("myreviews")}
  else if(v==="cycle"){const cid=g("cid");C(cid)?nav("cycle",{cid,tab:g("tab")||S.tab}):nav("cycles")}
  else{const o={};(RK_KEYS[v]||[]).forEach(k=>{if(g(k))o[k]=g(k)});nav(v,o)}
- scrollTo(0,0);
+ const y=n.y||0;scrollTo(0,y);if(y)requestAnimationFrame(()=>scrollTo(0,y));
 }
 /* after every script has loaded (later layers wrap render/nav too): a plain refresh puts the saved state back;
    otherwise (hard refresh, first visit, a link) reopen the page the address asks for, fresh */

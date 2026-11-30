@@ -9,7 +9,7 @@ const USERS=[
  ["payroll","Payroll admin","Priya Shah · view-only cycle status and results"]
 ];
 const STATES=[[true,"Empty","Brand-new company, no review cycles yet"],[false,"Filled","Company with running review cycles"]];
-/* feature switches for things that are built but hidden for now. Off by default; kept for the session (a reload resets them, like the rest of the demo) */
+/* feature switches for things that are built but hidden for now. Off by default; Cmd+R keeps them, Cmd+Shift+R turns them off again (layers/28-refresh-keeps-page.js) */
 window.FEATURES=window.FEATURES||{outlier:false,audit:false,starters:false};
 const FLAGS=[["outlier","Outlier check","Review Details page › Outlier check tab (cycles with calibration)"],["audit","Audit Log","Review Details page › Audit Log tab"],["starters","Questionnaire starters","Create Questionnaire › pick a starter first (off: opens a blank questionnaire)"]];
 /* page versions (layers/34-listing-v2.js): V1 = current page, V2 = the redesign in progress. Kept across refreshes. */

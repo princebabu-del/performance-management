@@ -27,7 +27,7 @@
  *        button  fills the track, 0 × 12px, 6px radius, 8px badge gap, 14/600 #344054
  *        badge   the shared count badge (see BADGE)
  *     sm  Figma Exploration – Lumber Web App 892:19935. Used for the questionnaire preview's device + language switchers.
- *        track   28px without badges, 34px with (from content), #F9FAFB fill, 1px #EAECF0, 4px radius, 1px in, no gap, centred
+ *        track   28px without badges, 34px with (from content), #F2F4F7 fill, 1px #EAECF0 (same colours as lg), 4px radius, 1px in, no gap, centred
  *        button  4px × 8px, 2px radius, 4px badge gap, label 12/600 lh 16px -0.24px #344054
  *        badge   2px × 8px, 1px #EAECF0, 16px radius, #F9FAFB, 12/500 lh 16px -0.24px #344054,
  *                max 100px; neutral badge keeps this look on the selected button
@@ -114,7 +114,7 @@ export const SEGMENTED_TOKENS = {
     button: { paddingY: 0, paddingX: 12, radius: 6, badgeGap: 8, font: { size: 14, weight: 600, lineHeight: "normal", letterSpacing: 0 } },
   },
   sm: {
-    track:  { height: "auto", padding: 1, gap: 0, radius: 4, bg: "#F9FAFB", border: "#EAECF0" },
+    track:  { height: "auto", padding: 1, gap: 0, radius: 4, bg: "#F2F4F7", border: "#EAECF0" },
     button: { paddingY: 4, paddingX: 8, radius: 2, badgeGap: 4, font: { size: 12, weight: 600, lineHeight: 16, letterSpacing: -0.24 } },
     badge:  { paddingY: 2, paddingX: 8, radius: 16, maxWidth: 100, bg: "#F9FAFB", border: "#EAECF0", color: "#344054",
               font: { size: 12, weight: 500, lineHeight: 16, letterSpacing: -0.24 } },
