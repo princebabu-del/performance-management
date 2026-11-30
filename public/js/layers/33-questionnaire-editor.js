@@ -50,8 +50,7 @@ function qeSheet(t,n,m){if(S.bld.lang==="BOTH"&&qeV2())S.bld.lang="EN";const liv
  return `<article class="questionnaire-sheet">
   ${qeV2()?qeLangBar(t,pv):""}
   <header class="questionnaire-sheet__header">
-   <h2 class="questionnaire-sheet__title" id="qeSheetTitle">${esc(t.name||"Untitled questionnaire")}</h2>
-   <p class="questionnaire-sheet__description" id="qeSheetDesc">${esc(t.desc||"")}</p>
+   ${qeSheetHead(t,lang)}
    <div class="questionnaire-sheet__meta">${pill(t.status)}${live.length?`<span class="pill a">In use by ${live.length} live cycle${live.length>1?"s":""}</span>`:""}</div>
    ${qeLength(t,n,m)}
    ${ai?banner("warning",`<b>${ai} Spanish text${ai>1?"s were":" was"} translated by AI.</b> Check each one before publishing. Select a question to edit its translation or mark it checked.`):""}
@@ -70,6 +69,15 @@ function qeSheet(t,n,m){if(S.bld.lang==="BOTH"&&qeV2())S.bld.lang="EN";const liv
   ${pv?"":`<div class="divider-action"><button type="button" class="divider-action__button" onclick="qeAddSection()"><img src="/assets/plus-gray-20.svg" width="20" height="20" alt="">Add Module</button></div>
   ${std.length?`<div class="standard-sections"><span class="standard-sections__label">Standard modules</span><div class="chip-buttons">${std.map(x=>`<button type="button" class="button button--small button--with-icon" onclick="qeAddStandard('${x}')"><img src="/assets/plus-gray-20.svg" width="20" height="20" alt="">${x}</button>`).join("")}</div></div>`:""}`}
  </article>`}
+/* sheet title + description in the selected language: Español shows the Spanish (or "Needs Spanish"), Both adds an ES line under each */
+function qeSheetHead(t,lang){const nm=esc(t.name||"Untitled questionnaire"),miss=v=>`<span class="question-card__missing">${v}</span>`;
+ const es=lang==="ES",both=lang==="BOTH";
+ const title=es?(t.nameEs?esc(t.nameEs):miss("Needs Spanish · "+nm)):nm;
+ const desc=es?(t.descEs?esc(t.descEs):t.desc?miss("Needs Spanish · "+esc(t.desc)):""):esc(t.desc||"");
+ return `<h2 class="questionnaire-sheet__title" id="qeSheetTitle">${title}</h2>
+   ${both?`<p class="question-card__translation"><span class="lang-tag">ES</span><span id="qeSheetTitleEs">${t.nameEs?esc(t.nameEs):miss("No Spanish name yet")}</span></p>`:""}
+   <p class="questionnaire-sheet__description" id="qeSheetDesc">${desc}</p>
+   ${both&&t.desc?`<p class="question-card__translation"><span class="lang-tag">ES</span><span id="qeSheetDescEs">${t.descEs?esc(t.descEs):miss("No Spanish description yet")}</span></p>`:""}`}
 /* section name: EN edits s.n, ES edits s.es (typing clears the AI flag); Both shows English here and Spanish on the line below (qeSecNameEs) */
 function qeSecName(s,si,pv,lang){const es=lang==="ES",v=es?s.es||"":s.n,aiTag=es&&s.ai&&s.ai.es?QE_AI_TAG:"";
  if(pv)return `<h3 class="question-section__name question-section__name--static">${es&&!v?`<span class="question-card__missing">Needs Spanish · ${esc(s.n)}</span>`:esc(v)}${aiTag}</h3>`;
@@ -138,8 +146,10 @@ function qePanelHead(title,back){
 function qeTplSettings(t){
  return `${qePanelHead("Questionnaire Settings")}<div class="settings-panel__body">
   ${qeGroup("Questionnaire Details",`
-   ${qeField("Questionnaire Name"+QE_REQ,"qeName",`<input class="input" id="qeName" aria-required="true" maxlength="100" placeholder="e.g. Quarterly field crew check-in" value="${esc(t.name)}" oninput="qeName(this.value)" autocomplete="off">`)}
-   ${qeField("Description","qeDesc",`<textarea class="input input--textarea" id="qeDesc" maxlength="500" placeholder="What this questionnaire covers and who fills it in" oninput="qeDesc(this.value)">${esc(t.desc||"")}</textarea>`)}`)}
+   ${qeField("Questionnaire Name · English"+QE_REQ,"qeName",`<input class="input" id="qeName" aria-required="true" maxlength="100" placeholder="e.g. Quarterly field crew check-in" value="${esc(t.name)}" oninput="qeName(this.value)" autocomplete="off">`)}
+   ${qeTplEsField(t,"Questionnaire Name · Spanish","qeNameEs","nameEs","name",true)}
+   ${qeField("Description · English","qeDesc",`<textarea class="input input--textarea" id="qeDesc" maxlength="500" placeholder="What this questionnaire covers and who fills it in" oninput="qeDesc(this.value)">${esc(t.desc||"")}</textarea>`)}
+   ${qeTplEsField(t,"Description · Spanish","qeDescEs","descEs","desc",false)}`)}
   ${QE_DIVIDER}
   ${qeGroup("Modules",`
    <div class="section-list">${t.sections.map((s,i)=>`<button type="button" class="section-list__item" onclick="qeJump(${i})"><span class="section-list__name" id="qeSecRow${i}">${esc(s.n)}</span><span class="section-list__count">${s.qs.length}</span></button>`).join("")}</div>
@@ -151,6 +161,11 @@ function qeEsField(label,id,k,src,q,si,qi,input){const ai=q.ai&&q.ai[k];
  const ctl=input?`<input class="input" id="${id}" value="${esc(q[k]||"")}" placeholder="Type it in Spanish" oninput="${on}">`:`<textarea class="input input--textarea settings-panel__textarea--short" id="${id}" placeholder="Type it in Spanish" oninput="${on}">${esc(q[k]||"")}</textarea>`;
  return `<div class="field"><div class="field__label-row"><label class="field__label" for="${id}">${label}</label>${src?qeAiButton(`qeAiOne(${si},${qi},'${k}')`):""}</div>${ctl}
   ${ai?`<p class="field__hint field__hint--ai">Translated by AI. Check it before publishing. <button type="button" class="link-button" onclick="qeAiChecked(${si},${qi},'${k}')">Mark as Checked</button></p>`:""}</div>`}
+/* Spanish name / description (Questionnaire Details): typed by hand or Translate with AI — same flagging as the question fields (t.ai) */
+function qeTplEsField(t,label,id,k,src,input){const ai=t.ai&&t.ai[k],on=`qeTplEsInput('${k}',this.value)`;
+ const ctl=input?`<input class="input" id="${id}" maxlength="100" value="${esc(t[k]||"")}" placeholder="Type it in Spanish" oninput="${on}" autocomplete="off">`:`<textarea class="input input--textarea" id="${id}" maxlength="500" placeholder="Type it in Spanish" oninput="${on}">${esc(t[k]||"")}</textarea>`;
+ return `<div class="field"><div class="field__label-row"><label class="field__label" for="${id}">${label}</label>${(t[src]||"").trim()?qeAiButton(`qeTplAi('${k}','${src}')`):""}</div>${ctl}
+  ${ai?`<p class="field__hint field__hint--ai">Translated by AI. Check it before publishing. <button type="button" class="link-button" onclick="qeTplChecked('${k}')">Mark as Checked</button></p>`:""}</div>`}
 function qeQSettings(x){const {si,qi,q}=x,set=(k,v)=>`bT().sections[${si}].qs[${qi}].${k}=${v}`;
  return `${qePanelHead("Question Settings",true)}<div class="settings-panel__body">
   ${qeGroup("Content",`
@@ -211,8 +226,8 @@ var QE_AI_ICON='<span class="lb-btn__icon ai-button__icon" aria-hidden="true"></
 function qeAiButton(onclick){return `<button type="button" class="lb-btn lb-btn--link-blue lb-btn--sm ai-button" onclick="${onclick}">${QE_AI_ICON}<span class="lb-btn__label ai-button__label">Translate with AI</span></button>`}
 var QE_AI_TAG='<span class="tag tag--ai">AI translation · Check</span>';
 /* everything that still needs Spanish: question text, help text, section names */
-function qeMissingEs(t){let n=0;t.sections.forEach(s=>{if(!s.es)n++;s.qs.forEach(q=>{if(!q.es)n++;if(q.help&&!q.hes)n++})});return n}
-function qeAiCount(t){let n=0;t.sections.forEach(s=>{if(s.ai&&s.ai.es)n++;s.qs.forEach(q=>{if(q.ai){if(q.ai.es)n++;if(q.ai.hes)n++}})});return n}
+function qeMissingEs(t){let n=(t.nameEs?0:1)+(t.desc&&!t.descEs?1:0);t.sections.forEach(s=>{if(!s.es)n++;s.qs.forEach(q=>{if(!q.es)n++;if(q.help&&!q.hes)n++})});return n}
+function qeAiCount(t){let n=t.ai?(t.ai.nameEs?1:0)+(t.ai.descEs?1:0):0;t.sections.forEach(s=>{if(s.ai&&s.ai.es)n++;s.qs.forEach(q=>{if(q.ai){if(q.ai.es)n++;if(q.ai.hes)n++}})});return n}
 /* English → Spanish machine translation (MyMemory public API: no key, CORS-enabled; prototype stand-in for the real AI call).
    Rejects on a network error, a non-200 status or a quota warning, so a failed call never leaves fake text in a field. */
 async function qeTranslate(v){if(!v||!v.trim())return "";
@@ -240,6 +255,7 @@ function qeLangBar(t,pv){return `<div class="questionnaire-sheet__toolbar">${qeL
 function qeLang(id){if(id==="BOTH"&&qeV2())id="EN";if(S.bld.lang===id)return;S.bld.lang=id;S.bld.add=null;render()}
 /* Translate Missing with AI: every empty Spanish field, in parallel. Each field is filled only if its own call succeeds. */
 async function qeAiAll(){if(qeAiBusy)return;const t=bT(),jobs=[];
+ if(!t.nameEs&&t.name)jobs.push([t,"nameEs",t.name]);if(t.desc&&!t.descEs)jobs.push([t,"descEs",t.desc]);
  t.sections.forEach(s=>{if(!s.es)jobs.push([s,"es",s.n]);s.qs.forEach(q=>{if(!q.es)jobs.push([q,"es",q.t]);if(q.help&&!q.hes)jobs.push([q,"hes",q.help])})});
  if(!jobs.length)return;qeAiBusy=true;toast("Translating with AI…");
  const res=await Promise.allSettled(jobs.map(([o,k,v])=>qeTranslate(v).then(es=>{if(es&&!o[k]){o[k]=es;o.ai={...o.ai,[k]:true};return 1}return 0})));
@@ -251,6 +267,16 @@ async function qeAiOne(si,qi,k){if(qeAiBusy)return;const q=bT().sections[si].qs[
  try{const es=await qeTranslate(src);q[k]=es;q.ai={...q.ai,[k]:true};render();toast("Translated by AI. Check it before publishing.")}
  catch(e){toast("Couldn't translate right now. Try again or type the Spanish.")}
  finally{qeAiBusy=false}}
+async function qeTplAi(k,src){if(qeAiBusy)return;const t=bT(),v=t[src];if(!v||!v.trim())return;
+ qeAiBusy=true;toast("Translating with AI…");
+ try{const es=await qeTranslate(v);t[k]=es;t.ai={...t.ai,[k]:true};render();toast("Translated by AI. Check it before publishing.")}
+ catch(e){toast("Couldn't translate right now. Try again or type the Spanish.")}
+ finally{qeAiBusy=false}}
+function qeTplChecked(k){const t=bT();if(t.ai)delete t.ai[k];render()}
+/* typing the Spanish name / description: update the sheet when Spanish shows there; clears the AI flag (re-render keeps focus) */
+function qeTplEsInput(k,v){const t=bT(),was=t.ai&&t.ai[k];t[k]=v;
+ if(!was){const el=document.getElementById(k==="nameEs"?(S.bld.lang==="ES"?"qeSheetTitle":"qeSheetTitleEs"):(S.bld.lang==="ES"?"qeSheetDesc":"qeSheetDescEs"));if(el&&S.bld.lang!=="EN")el.textContent=v;return}
+ delete t.ai[k];render();const el=document.getElementById(k==="nameEs"?"qeNameEs":"qeDescEs");if(el){el.focus();el.setSelectionRange(v.length,v.length)}}
 function qeAiChecked(si,qi,k){const q=bT().sections[si].qs[qi];if(q.ai)delete q.ai[k];render()}
 /* typing in a Spanish field counts as checking it: clear the AI flag (re-render only when the flag was on, so focus isn't lost mid-word otherwise) */
 function qeEsInput(si,qi,k,v){const q=bT().sections[si].qs[qi],was=q.ai&&q.ai[k];
@@ -265,7 +291,7 @@ const _bPublishQe=bPublish;bPublish=function(...a){const n=qeAiCount(bT());if(!n
 
 /* ---- Save as Draft → "Saving…" (disabled) for a moment → "Saved" until something changes (same as the New Review Cycle editor) ---- */
 var QE_SAVING=false;
-function qeSnap(t){return JSON.stringify({name:t.name,desc:t.desc||"",sections:t.sections})}
+function qeSnap(t){return JSON.stringify({name:t.name,nameEs:t.nameEs||"",desc:t.desc||"",descEs:t.descEs||"",sections:t.sections})}
 function qeSaveSync(){const b=document.getElementById("qeSaveBtn"),t=S.bld&&bT();if(!b||!t)return;
  if(QE_SAVING){b.textContent="Saving…";b.classList.add("is-saved");b.disabled=true;b.setAttribute("aria-busy","true");return}
  const clean=!!S.bld.snap&&S.bld.snap===qeSnap(t);b.removeAttribute("aria-busy");
@@ -277,7 +303,7 @@ function qeSave(){if(QE_SAVING)return;QE_SAVING=true;qeSaveSync();
 ["input","change","click"].forEach(ev=>document.addEventListener(ev,()=>{if(S.view==="builder")setTimeout(qeSaveSync,0)},true));
 
 /* ---- actions ---- */
-function qeDesc(v){bT().desc=v;const el=document.getElementById("qeSheetDesc");if(el)el.textContent=v}
+function qeDesc(v){bT().desc=v;const el=S.bld.lang!=="ES"&&document.getElementById("qeSheetDesc");if(el)el.textContent=v}
 /* live typing in Question Settings: update the card text for whichever language(s) it shows */
 bTxt=function(si,qi,k,v){const q=bT().sections[si].qs[qi];q[k]=v;const L=S.bld.lang;
  const id=k==="t"&&L!=="ES"?"qt":k==="es"&&L==="ES"?"qt":k==="es"&&L==="BOTH"?"qtes":"";
@@ -292,7 +318,7 @@ function qeClearDrop(){document.querySelectorAll(".question-card.is-drop-before,
 function qeSelect(si,qi){S.bld.add=null;S.bld.sel=si==null?null:[si,qi];if(si!=null)S.bld.panel=true;render()}
 function qeMode(preview){if(!!S.bld.preview===preview)return;S.bld.preview=preview;S.bld.add=null;render();scrollTo(0,0)}
 function qePanel(on){S.bld.panel=on;if(!on)S.bld.sel=null;render()}
-function qeName(v){bT().name=v;["qeTitle","qeSheetTitle"].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=v||"Untitled questionnaire"})}
+function qeName(v){bT().name=v;["qeTitle",...(S.bld.lang!=="ES"?["qeSheetTitle"]:[])].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=v||"Untitled questionnaire"})}
 function qeSecRow(si,v){const el=document.getElementById("qeSecRow"+si);if(el)el.textContent=v}
 function qeJump(si){const el=document.getElementById("qeSec"+si);if(el)el.scrollIntoView({block:"start",behavior:"smooth"})}
 function qeToggleAdd(si){S.bld.add=S.bld.add===si?null:si;render()}

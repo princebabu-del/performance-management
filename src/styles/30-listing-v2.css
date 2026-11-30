@@ -97,11 +97,11 @@ body.perf-head .pagehead{margin-left:-32px;margin-right:-32px;padding-left:32px;
  body.perf-head .pagehead{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}}
 body.perf-head .pagehead .ph{margin:0;align-items:center}
 body.perf-head .ph h1{line-height:1.2;color:#000}
-/* Header tabs: listing-page tab style (14px semibold, 20px line height, 44px tall incl. the 2px stroke (12px top / 10px bottom + 2px stroke), 2px gray stroke on the selected tab;
+/* Header tabs: listing-page tab style (14px semibold, 20px line height, 44px tall incl. the 2px stroke (12px top / 10px bottom + 2px stroke), 2px blue (#2970FF) stroke on the selected tab;
    selected / hover = primary text, unselected = secondary text) on the Overview too */
 body.perf-head .perf-tabs{gap:16px}
 body.perf-head .perf-tabs .lb-tab{gap:8px;height:44px;box-sizing:border-box;padding:12px 4px 10px;border-bottom-width:2px;font-size:14px;font-weight:600;line-height:20px;color:var(--text-secondary)}
-body.perf-head .perf-tabs .lb-tab.is-selected{color:var(--text-primary);border-bottom-color:#344054}
+body.perf-head .perf-tabs .lb-tab.is-selected{color:var(--text-primary);border-bottom-color:#2970FF}
 body.perf-head .perf-tabs .lb-tab:hover:not(.is-selected):not(:disabled){color:var(--text-primary);border-bottom-color:transparent}
 
 /* ---------- Top bar HR menu (V2): the shared dropdown component (28-dropdown-menu.css), opened from topnav.js ----------

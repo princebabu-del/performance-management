@@ -36,10 +36,10 @@ body.listpage .ph .btn.p:hover{background:#155EEF;border-color:#155EEF}
 body.listpage .ph .btn svg{width:20px;height:20px}
 
 /* Tabs (Review Cycles, Questionnaires and the Review Details page .cd-tabs): 14px semibold, 20px line height, 16px gap, 44px tall incl. the 2px stroke (12px top / 10px bottom + 2px stroke / 4px side padding),
-   2px gray stroke on the selected tab. Text: selected / hover = primary, unselected = secondary (see public/components/tabs) */
+   2px blue (#2970FF) stroke on the selected tab. Text: selected / hover = primary, unselected = secondary (see public/components/tabs) */
 body.listpage .lb-tabs,.lb-tabs.cd-tabs{gap:16px}
 :is(body.listpage,.cd-tabs) .lb-tab{gap:8px;height:44px;box-sizing:border-box;padding:12px 4px 10px;border-bottom-width:2px;font-size:14px;font-weight:600;line-height:20px;color:var(--text-secondary)}
-:is(body.listpage,.cd-tabs) .lb-tab.is-selected{color:var(--text-primary);border-bottom-color:#344054}
+:is(body.listpage,.cd-tabs) .lb-tab.is-selected{color:var(--text-primary);border-bottom-color:#2970FF}
 :is(body.listpage,.cd-tabs) .lb-tab:hover:not(.is-selected):not(:disabled){color:var(--text-primary);border-bottom-color:transparent}
 :is(body.listpage,.cd-tabs) .lb-tab__badge{min-width:0;height:19px;padding:1px 7px;border:1px solid #EAECF0;border-radius:16px;
  font-size:12px;font-weight:500;line-height:15px;background:#F9FAFB;color:#344054}

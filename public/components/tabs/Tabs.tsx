@@ -30,8 +30,8 @@
  *   ─────────  ────────  ──────  ─────────────────  ────────────  ─────────────────────────────
  *   Default    #344054   500     transparent        pointer
  *   Hover      #101828   500     #D1D5DB            pointer       Not applied to selected or disabled
- *   Selected   #101828   600     #2F6FDE (blue)     default       aria-selected="true", tabindex 0
- *   Focus      unchanged unch.   unchanged          —             2px #2F6FDE outline, -2px offset,
+ *   Selected   #101828   600     #2970FF (blue)     default       aria-selected="true", tabindex 0
+ *   Focus      unchanged unch.   unchanged          —             2px #2970FF outline, -2px offset,
  *                                                                  4px top radius (keyboard only)
  *   Disabled   #9CA3AF   500     transparent        not-allowed   Badge at 60% opacity, no click
  *
@@ -46,7 +46,7 @@
  *   Tone      Background  Text      Weight  Use for
  *   ────────  ──────────  ────────  ──────  ──────────────────────────────────────────
  *   neutral   #F3F4F6     #6B7280   500     Item counts (default). Same on selected tabs.
- *   info      #EFF4FF     #2F6FDE   500     New or unread items worth noticing
+ *   info      #EFF4FF     #2970FF   500     New or unread items worth noticing
  *   danger    #FEE2E2     #DC2626   600     Items that need action (Issues, Overdue)
  *
  *   Rules
@@ -92,8 +92,8 @@ export const TAB_TOKENS = {
   state: {
     default:  { color: "#344054", weight: 500, underline: "transparent" },
     hover:    { color: "#101828", weight: 500, underline: "#D1D5DB" },
-    selected: { color: "#101828", weight: 600, underline: "#2F6FDE" },
-    focus:    { outline: "2px solid #2F6FDE", outlineOffset: -2 },
+    selected: { color: "#101828", weight: 600, underline: "#2970FF" },
+    focus:    { outline: "2px solid #2970FF", outlineOffset: -2 },
     disabled: { color: "#9CA3AF", weight: 500, underline: "transparent", badgeOpacity: 0.6 },
   },
 } as const;
@@ -105,7 +105,7 @@ export const BADGE_TOKENS = {
   fontSize: 12,
   tone: {
     neutral: { bg: "#F3F4F6", color: "#6B7280", weight: 500 },
-    info:    { bg: "#EFF4FF", color: "#2F6FDE", weight: 500 },
+    info:    { bg: "#EFF4FF", color: "#2970FF", weight: 500 },
     danger:  { bg: "#FEE2E2", color: "#DC2626", weight: 600 },
   },
 } as const;

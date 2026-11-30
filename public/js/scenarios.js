@@ -10,8 +10,8 @@ const USERS=[
 ];
 const STATES=[[true,"Empty","Brand-new company, no review cycles yet"],[false,"Filled","Company with running review cycles"]];
 /* feature switches for things that are built but hidden for now. Off by default; kept for the session (a reload resets them, like the rest of the demo) */
-window.FEATURES=window.FEATURES||{outlier:false,audit:false};
-const FLAGS=[["outlier","Outlier check","Review Details page › Outlier check tab (cycles with calibration)"],["audit","Audit Log","Review Details page › Audit Log tab"]];
+window.FEATURES=window.FEATURES||{outlier:false,audit:false,starters:false};
+const FLAGS=[["outlier","Outlier check","Review Details page › Outlier check tab (cycles with calibration)"],["audit","Audit Log","Review Details page › Audit Log tab"],["starters","Questionnaire starters","Create Questionnaire › pick a starter first (off: opens a blank questionnaire)"]];
 /* page versions (layers/34-listing-v2.js): V1 = current page, V2 = the redesign in progress. Kept across refreshes. */
 const VER_PAGES=[["cycles","Performance page"]];   // one switch: Overview, Review Cycles and Questionnaires together
 const VERS=[["v1","V1","Current page"],["v2","V2","Performance header tabs, status control + toolbar above the table"]];

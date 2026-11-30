@@ -1056,6 +1056,7 @@ function tplDelete(id){const t=T(id);
 function t_set(id,st){const t=T(id),old=t.status;t.status=st;render();toast(`${t.name} ${st==="Archived"?"archived. Cycles using it keep working.":"enabled."}`,()=>{t.status=old;render()})}
 function dupTpl(id){const t=T(id),n={...JSON.parse(JSON.stringify(t)),id:"t"+Date.now(),name:t.name+" (copy)",status:"Draft",fav:false,used:[],ver:0,starter:false,upd:"Today"};D.templates.push(n);S.tplTab="Drafts";openBuilder(n.id)}
 function newTemplate(){
+ if(!(window.FEATURES&&FEATURES.starters)){openBuilder(null,"");return}   // Scenarios › Features › Questionnaire starters (off by default): straight to a blank questionnaire
  openModal(`<h3>Create questionnaire</h3><p class="dim" style="margin:0 0 12px">Starters are built for construction roles. Each comes in English and Spanish.</p>
  <div class="chgrid">${[["t1","Field worker self-evaluation","8 questions · 3 min"],["t2","Foreman crew review","12 questions · 5 min"],["t7","90-day new hire","10 questions · 4 min"],["t4","Peer review","5 questions · 2 min"],["t5","Upward review","6 questions · 3 min"],["t6","Office employee","18 questions · 12 min"],["","Blank questionnaire","Start from nothing"]].map(x=>`<button class="ch" style="text-align:left" onclick="closeModal();openBuilder(null,'${x[0]}')"><div><div class="t">${x[1]}</div><div class="d">${x[2]}</div></div></button>`).join("")}</div>
  <div class="mf"><button class="btn" onclick="closeModal()">Cancel</button></div>`,640)}
