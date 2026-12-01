@@ -7,7 +7,7 @@ function cdMDY(str,c){if(!str)return"";if(/^\d{2}\/\d{2}\/\d{4}$/.test(str))retu
  let t=Date.parse(/\d{4}/.test(str)?str:`${str}, ${y0}`);if(isNaN(t))return str;let d=new Date(t);
  if(!/\d{4}/.test(str)&&d.getMonth()+1<m0)d=new Date(Date.parse(`${str}, ${y0+1}`));
  return `${String(d.getMonth()+1).padStart(2,"0")}/${String(d.getDate()).padStart(2,"0")}/${d.getFullYear()}`}
-/* V2: breadcrumbs (Review Cycles / cycle name) at the top of the header instead of the "Back to Review Cycles" bar.
+/* V2: a gray link button (← Back to Review Cycles, secondary text color) at the top of the header instead of the V1 "Back to Review Cycles" bar.
    perfV2 lives in layer 34 (loaded later), so check it exists — a refresh can render this page before that layer loads */
 function cdBackV2(){return typeof perfV2==="function"&&perfV2()}
 const cdKV=(k,v)=>`<div class="cd-m"><span class="cd-mk">${k}</span><span class="cd-mv">${v}</span></div>`;
@@ -25,7 +25,8 @@ const cdTypeTile=c=>{const t=clType(c),d=CD_TYPE_TILE[t]||CD_TYPE_TILE["General 
 const cdAv=n=>`<span class="cd-av" aria-hidden="true">${initials(n)}</span>`;
 /* header kebab: the existing More menu behind a 44px icon button */
 /* the header shows Reopen as its own button, so the ⋮ menu leaves it out */
-const cycKebab=c=>cycleMenu(c,true,true).replace('class="btn "','class="cd-iconbtn "').replace(/>More (<svg[\s\S]*?<\/svg>)<\/button>/,`>${ic("kebab")}</button>`);
+/* aria-expanded marks the open menu, so the button keeps its focus ring while the menu is showing */
+const cycKebab=c=>cycleMenu(c,true,true).replace('class="btn "',`class="cd-iconbtn " aria-haspopup="menu" aria-expanded="${S.menu==="cm"+c.id+"b"}"`).replace(/>More (<svg[\s\S]*?<\/svg>)<\/button>/,`>${ic("kebab")}</button>`);
 /* old tab keys still used by links elsewhere: settings → overview, employee-list shortcuts → people */
 const CD_TAB_ALIAS={settings:"overview",reviewees:"people",reviewers:"people"};
 V.cycle=()=>{
@@ -44,7 +45,7 @@ V.cycle=()=>{
  return `<div class="cd">
 ${cdBackV2()?"":`<div class="cd-sub"><button type="button" class="cd-back" onclick="nav('cycles')"><img src="/assets/arrow-left-24.svg" width="24" height="24" alt="">Back to Review Cycles</button></div>`}
  <div class="cd-head">
-  ${cdBackV2()?`<nav class="breadcrumb" aria-label="Breadcrumb"><ol class="breadcrumb__list"><li class="breadcrumb__item"><button type="button" class="breadcrumb__link" onclick="nav('cycles')">Review Cycles</button></li><li class="breadcrumb__item" aria-current="page"><span class="breadcrumb__current">${esc(c.name)}</span></li></ol></nav>`:""}
+  ${cdBackV2()?`<button type="button" class="lb-btn lb-btn--link-gray lb-btn--sm cd-head__back" onclick="nav('cycles')"><span class="lb-btn__icon lb-btn__icon--arrow-left" aria-hidden="true"></span><span class="lb-btn__label">Back to Review Cycles</span></button>`:""}
   <div class="cd-top">
    <div class="cd-info cd-info--tile">${cdTypeTile(c)}<div class="cd-title"><div class="cd-name"><h1>${esc(c.name)}</h1>${pill(c.status==="Paused"?"Paused":c.status)}</div>
     <p class="cd-desc">${sub.map(esc).join('<span class="cd-dot" aria-hidden="true"> • </span>')}</p></div></div>
@@ -131,7 +132,7 @@ function cdEmpGroup(c,p){const e=E(p.eid),at=needsAttn(p),open=S.empOpen.has(p.i
  const allDone=R.length&&R.every(r=>r.by&&CD_REV_DONE.has(r.st)),q=s=>esc(s).replace(/'/g,"\\'");
  const head=`<tr class="click cd-grp ${S.sel.has(p.id)?"sel":""}" onclick="cdEmpToggle(${p.id})"><td class="cbx" onclick="event.stopPropagation()"><input type="checkbox" aria-label="Select ${esc(e.name)}" ${S.sel.has(p.id)?"checked":""} onchange="this.checked?S.sel.add(${p.id}):S.sel.delete(${p.id});render()"></td>
   <td class="cd-chev-c"><button type="button" class="cd-chev ${open?"open":""}" aria-expanded="${open}" aria-controls="${gid}" aria-label="${open?"Hide":"Show"} reviewers for ${esc(e.name)}" onclick="event.stopPropagation();cdEmpToggle(${p.id})"><svg class="ph" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/></svg></button></td>
-  <td class="cd-emp-c">${at?'<span class="rdot" title="Needs attention"></span>':""}<div class="cd-who">${cdAv(e.name)}<div style="min-width:0"><button type="button" class="cd-n cd-n-link" title="View employee profile" onclick="event.stopPropagation();openProfile(${e.id},'Performance & Skills','${c.id}')">${esc(e.name)}</button><div class="cd-s">${e.code?esc(e.code):"—"}</div></div></div></td>
+  <td class="cd-emp-c">${at?'<span class="rdot" title="Needs attention"></span>':""}<div class="cd-who">${cdAv(e.name)}<div style="min-width:0"><button type="button" class="cd-n cd-n-link" title="View employee profile" onclick="event.stopPropagation();openProfile(${e.id},'Performance & Skills','${c.id}')"><span class="cd-n-link__name">${esc(e.name)}</span><span class="cd-n-link__icon" aria-hidden="true"></span></button><div class="cd-s">${e.code?esc(e.code):"—"}</div></div></div></td>
   <td><span class="cd-n tab-num" title="${R.length} reviewer${R.length===1?"":"s"}">${R.length}</span></td>
   <td>${(n=>`<span class="cd-n tab-num" title="${n} questionnaire${n===1?"":"s"}">${n}</span>`)(new Set(R.map(r=>r.tpl).filter(Boolean)).size)}</td>
   <td class="tab-num">${cdDueSum(c,p,R)}</td>

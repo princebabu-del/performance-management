@@ -12,9 +12,10 @@
 .lb-btn:disabled,.lb-btn[aria-disabled="true"]{cursor:not-allowed}
 /* 20px icons (svg / img / mask span), always currentColor */
 .lb-btn__icon,.lb-btn>svg,.lb-btn>img{display:block;flex:none;width:20px;height:20px}
-.lb-btn__icon--plus,.lb-btn__icon--close,.lb-icon-btn__icon--close{background:currentColor;-webkit-mask:var(--lb-icon) center/20px 20px no-repeat;mask:var(--lb-icon) center/20px 20px no-repeat}
+.lb-btn__icon--plus,.lb-btn__icon--close,.lb-btn__icon--arrow-left,.lb-icon-btn__icon--close{background:currentColor;-webkit-mask:var(--lb-icon) center/20px 20px no-repeat;mask:var(--lb-icon) center/20px 20px no-repeat}
 .lb-btn__icon--plus{--lb-icon:url(/assets/icons/plus.svg)}
 .lb-btn__icon--close,.lb-icon-btn__icon--close{--lb-icon:url(/assets/x-close-20.svg)}
+.lb-btn__icon--arrow-left{--lb-icon:url(/assets/arrow-left-20.svg)}
 
 /* Primary */
 .lb-btn--primary,.lb-icon-btn--primary{background:#2970FF;border-color:#2970FF;color:#fff;box-shadow:0 1px 2px rgba(16,24,40,.05)}

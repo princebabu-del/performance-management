@@ -1,0 +1,57 @@
+/* My Tasks card: one flat list of tasks (06-admin-dashboard.js › adminTasksCard / mtRow).
+   24px padding inside the card; each row = icon tile · label + subtext · action(s), grouped under a subheader per category. */
+.card.tasks-card{padding:24px}
+.tasks-card__header{display:flex;align-items:center;gap:8px;padding-bottom:8px}
+.tasks-card__header h3{margin:0;font-size:20px;font-weight:600;line-height:30px;color:var(--text-primary,#101828)}
+.tasks-card>.es{padding:24px 0 0}
+
+.task-row{display:flex;align-items:center;gap:16px;padding:16px 0;border-top:1px solid #EAECF0}
+.tasks-card__subheader+.task-row{border-top:0;padding-top:12px}
+.tasks-card__group:last-child>.task-row:last-child{padding-bottom:0}
+/* category subheader: secondary text + count, 24px above each group after the first */
+.tasks-card__group+.tasks-card__group{margin-top:8px;padding-top:24px;border-top:1px solid #EAECF0}
+.tasks-card__subheader{display:flex;align-items:center;gap:8px;padding-top:8px;font-size:14px;font-weight:600;line-height:20px;color:var(--text-secondary,#344054)}
+.tasks-card__subcount{min-width:20px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:#F2F4F7;font-size:12px;font-weight:500;line-height:18px;text-align:center;color:var(--text-secondary,#344054)}
+.task-row__tile{width:40px;height:40px;flex-shrink:0;box-sizing:border-box;border-radius:10px;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center}
+.task-row__tile svg.i{width:20px;height:20px}
+.task-row__tile--review{background:#EFF4FF;border-color:#D1E0FF;color:#2970FF}
+.task-row__tile--assign{background:#FEF3F2;border-color:#FECDCA;color:#D92D20}
+.task-row__tile--nominee{background:#F4F3FF;border-color:#D9D6FE;color:#6938EF}
+.task-row__tile--remind{background:#FFFAEB;border-color:#FEDF89;color:#DC6803}
+.task-row__text{flex:1;min-width:0}
+.task-row__label{font-size:14px;font-weight:600;line-height:20px;color:var(--text-primary,#101828)}
+.task-row__meta{margin-top:2px;font-size:14px;font-weight:400;line-height:20px;color:var(--text-tertiary,#667085)}
+.task-row__actions{display:flex;gap:8px;flex-shrink:0}
+@media (max-width:640px){
+ .task-row{flex-wrap:wrap}
+ .task-row__text{flex-basis:calc(100% - 56px)}
+ .task-row__actions{flex-basis:100%;padding-left:56px}
+}
+
+/* Assign reviewer + Remind dialogs: shared .dialog (16-reviewers-setup.css) with a form body */
+.task-dialog{max-width:calc(100vw - 32px)}
+.task-dialog__icon{display:flex;align-items:center;justify-content:center;color:#344054}
+.task-dialog__icon svg.i{width:24px;height:24px}
+.task-dialog__body{position:relative;display:flex;flex-direction:column;gap:12px;padding:4px 24px 8px}
+.task-dialog .input{height:44px;font-size:14px;font-weight:400}
+.task-dialog .input.input--textarea{height:auto;min-height:216px;padding:12px 14px;line-height:20px;resize:vertical}
+.task-dialog .field__label-row .link-button{margin-left:0}
+
+.assign-list{max-height:288px;overflow-y:auto;border:1px solid #EAECF0;border-radius:8px}
+.assign-list__option{display:flex;align-items:center;gap:12px;padding:10px 14px;cursor:pointer}
+.assign-list__option+.assign-list__option{border-top:1px solid #EAECF0}
+.assign-list__option:hover{background:#F9FAFB}
+.assign-list__option[hidden]{display:none}
+.assign-list__option input{width:16px;height:16px;margin:0;flex-shrink:0;accent-color:#2970FF}
+.assign-list__option:has(input:checked){background:#F5F8FF}
+.assign-list__text{flex:1;min-width:0;display:flex;flex-direction:column}
+.assign-list__name{font-size:14px;font-weight:500;line-height:20px;color:var(--text-primary,#101828)}
+.assign-list__meta{font-size:14px;line-height:20px;color:var(--text-tertiary,#667085)}
+
+/* filter under the My Tasks heading (adminTasksCard): shared small segmented control (public/components/button-group) */
+.task-filter{display:flex;padding:8px 0;max-width:100%;overflow-x:auto}
+
+/* Remind dialog: who gets the bulk reminder, as small name chips (scrolls past ~3 lines) */
+.remind-recipients{display:flex;flex-wrap:wrap;gap:6px;max-height:104px;overflow-y:auto}
+.remind-recipients__item{display:inline-flex;align-items:center;gap:6px;padding:2px 10px 2px 3px;border:1px solid #EAECF0;border-radius:999px;background:#F9FAFB;font-size:14px;font-weight:500;line-height:20px;color:var(--text-secondary,#344054);white-space:nowrap}
+.remind-recipients__item .avatar{font-size:9px}

@@ -59,9 +59,9 @@ body.listpage .tools .cd-bulk{height:44px}
 
 /* ---------- Table: 44px header row, 56px body rows, 24px cell padding left/right ---------- */
 body.listpage .card .tbl th{height:44px;padding:0 24px;box-sizing:border-box;background:#F9FAFB;border-right:0;border-top:1px solid #EAECF0;border-bottom:1px solid #EAECF0;
- font-size:14px;font-weight:500;line-height:1.4;letter-spacing:-0.28px;color:#667085}
+ font-size:14px;font-weight:500;line-height:20px;letter-spacing:-0.28px;color:#667085}
 body.listpage .card .tbl td{height:56px;padding:0 24px;box-sizing:border-box;border-top:0;border-bottom:1px solid #EAECF0;
- font-size:14px;font-weight:500;line-height:1.4;letter-spacing:-0.28px;color:#344054}
+ font-size:14px;font-weight:500;line-height:20px;letter-spacing:-0.28px;color:#344054}
 /* Text color: Gray/700 #344054 in every column, the name column included */
 body.listpage .card .tbl td .link{font-size:14px;font-weight:500;letter-spacing:-0.28px}
 body.listpage .card .tbl th.cbx,body.listpage .card .tbl td.cbx{width:68px;padding:0 24px;line-height:0}

@@ -35,7 +35,7 @@
    Track: 44px, #F2F4F7 fill, 1px #EAECF0 border, 8px corners, 4px in, 2px between buttons.
    Button: fills the track's height, 12px side padding, 6px corners, 8px to the badge, 14/600 #344054, no dividers.
    Selected: white with the sm shadow, text primary #101828. Badge: the shared count badge above. */
-.lb-bgrp--segmented{box-sizing:border-box;height:44px;align-items:center;gap:2px;padding:4px;border:1px solid #EAECF0;border-radius:8px;background:#F2F4F7}
+.lb-bgrp--segmented{box-sizing:border-box;height:44px;align-items:center;gap:2px;padding:4px;border:1px solid #D0D5DD;border-radius:8px;background:#F9FAFB}
 .lb-bgrp--segmented .lb-bgrp__btn{box-sizing:border-box;height:100%;padding:0 12px;gap:8px;border-radius:6px;background:transparent;
  font-size:14px;font-weight:600;line-height:normal;color:#344054}
 .lb-bgrp--segmented .lb-bgrp__btn+.lb-bgrp__btn{border-left:0}
@@ -47,7 +47,7 @@
    Track: #F2F4F7 fill, 1px #EAECF0 border (same colours as the large track, Figma 899:811), 4px corners, 1px in, no gap; height from content (28px without badges, 34px with).
    Button: 4px × 8px, 2px corners, 4px to the badge, label 12/600 lh 16px -0.24px #344054. Selected: white, sm shadow, text primary #101828.
    Badge: 2px × 8px, 1px #EAECF0, 16px corners, #F9FAFB, 12/500 lh 16px -0.24px #344054, max 100px; same on the selected button. */
-.lb-bgrp--segmented.lb-bgrp--sm{height:auto;gap:0;padding:1px;border-radius:4px;background:#F2F4F7;justify-content:center}
+.lb-bgrp--segmented.lb-bgrp--sm{height:auto;gap:0;padding:1px;border-radius:4px;background:#F9FAFB;justify-content:center}
 .lb-bgrp--segmented.lb-bgrp--sm .lb-bgrp__btn{height:auto;padding:4px 8px;gap:4px;border-radius:2px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:-.24px}
 .lb-bgrp--segmented.lb-bgrp--sm .lb-bgrp__btn:hover:not(.is-selected):not(:disabled){background:rgba(255,255,255,.7)}
 .lb-bgrp--segmented.lb-bgrp--sm .lb-bgrp__badge{height:auto;padding:2px 8px;font-size:12px;font-weight:500;line-height:16px;letter-spacing:-.24px}

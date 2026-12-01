@@ -59,9 +59,9 @@ body.listpage-v2 .listing-toolbar{flex-wrap:wrap;gap:12px;padding:0}   /* narrow
 :is(body.listpage-v2 .listing-toolbar,body.perf-head,.cd-tools-l) .lb-bgrp--segmented .lb-bgrp__btn.is-selected{color:var(--text-primary)}
 /* Figma 9768:54864 (updated): no gap between tabs, 8px x 12px tab padding, 8px label to badge; label 14/600 line-height 1.4,
    badge = the shared count badge (tabs.css), label -2% letter-spacing. Track is 44px tall overall (1px border + 4px in + 34px tabs),
-   the same as every other toolbar control. */
-:is(body.listpage-v2 .listing-toolbar,body.perf-head,.cd-tools-l) .lb-bgrp--segmented{box-sizing:border-box;height:44px;gap:0}
-:is(body.listpage-v2 .listing-toolbar,body.perf-head,.cd-tools-l) .lb-bgrp--segmented .lb-bgrp__btn{position:relative;height:100%;padding:0 12px;gap:8px;line-height:1.4;letter-spacing:-.28px}
+   the same as every other toolbar control. The small size (lb-bgrp--sm, e.g. the My Tasks filter) keeps its own component sizing. */
+:is(body.listpage-v2 .listing-toolbar,body.perf-head,.cd-tools-l) .lb-bgrp--segmented:not(.lb-bgrp--sm){box-sizing:border-box;height:44px;gap:0}
+:is(body.listpage-v2 .listing-toolbar,body.perf-head,.cd-tools-l) .lb-bgrp--segmented:not(.lb-bgrp--sm) .lb-bgrp__btn{position:relative;height:100%;padding:0 12px;gap:8px;line-height:1.4;letter-spacing:-.28px}
 /* track colours come from the shared component (#F2F4F7 fill, 1px #EAECF0 border — Figma Exploration – Lumber Web App 899:811); no override */
 body.listpage-v2 .listing-toolbar__end{flex-shrink:0;flex-wrap:nowrap;gap:12px}
 body.listpage-v2 .listing-toolbar .srch{width:320px;flex:none}
@@ -112,7 +112,9 @@ body.perf-head .perf-tabs .lb-tab:hover:not(.is-selected):not(:disabled){color:v
 /* ---------- Review Details page (V2): body.cd-v2 / body.cd-people-v2, set in layers/34-listing-v2.js ---------- */
 /* header: 16px from the title row to the tabs (V1 is 24px) */
 body.cd-v2 .cd-head{gap:16px}
-/* V2 header breadcrumbs: Review Cycles / cycle name, 14/500 secondary text; the link turns blue + underlined on hover */
+/* V2 header back link: shared .lb-btn--link-gray with a leading arrow, in secondary text (#344054), hugging its content (not full width) */
+body.cd-v2 .cd-head__back{align-self:flex-start;margin-bottom:8px;color:var(--text-secondary)}   /* 16px header gap + 8px = 24px to the title row */
+/* breadcrumbs: Review Cycles / cycle name, 14/500 secondary text; the link turns blue + underlined on hover */
 .breadcrumb__list{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
 .breadcrumb__item{display:flex;align-items:center;gap:8px;min-width:0;font-size:14px;font-weight:500;line-height:20px;color:var(--text-secondary)}
 .breadcrumb__item+.breadcrumb__item::before{content:"/";color:var(--text-tertiary)}   /* separator in tertiary (#667085) */
@@ -226,3 +228,6 @@ body.perf-head .dgrid>.my-tasks{width:100%;max-width:900px;justify-self:center}
 .review-panel>.card>.bd{padding-top:12px;padding-bottom:20px}
 .review-panel .ci-list{max-height:none;overflow:visible;padding-right:0}
 @media (max-width:1050px){.review-panel{max-height:none;overflow:visible}}
+
+/* V2 listing empty state: sits on the page under the toolbar, no bordered card (34-listing-v2.js › lsV2Empty) */
+body.listpage-v2 .listing-empty .es{padding:96px 20px}

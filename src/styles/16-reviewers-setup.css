@@ -68,10 +68,10 @@
 .reviewer-table__row--head>:first-child{background:#F9FAFB}
 .reviewer-table__scroll.is-scrolled .reviewer-table__row>:first-child{box-shadow:inset -1px 0 0 #EAECF0}   /* scrolled: 1px right stroke, no shadow */
 .reviewer-table__row .c{text-align:center;justify-self:center}
-.reviewer-table__row--head{height:44px;background:#F9FAFB;border-radius:12px 12px 0 0;font-size:14px;font-weight:600;color:#344054;line-height:1.2;white-space:nowrap}
+.reviewer-table__row--head{height:44px;background:#F9FAFB;border-radius:12px 12px 0 0;font-size:14px;font-weight:600;color:#344054;line-height:20px;white-space:nowrap}
 .reviewer-table__row--head>div{overflow:hidden;text-overflow:ellipsis}
 .reviewer-table__row--body{height:44px}
-.reviewer-table__name{font-weight:600;font-size:14px;color:#101828;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.reviewer-table__name{font-weight:600;font-size:14px;line-height:20px;color:#101828;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .percent-input{display:flex;align-items:center;width:100%;height:36px;border:1px solid var(--fc-line);border-radius:8px;background:#fff;overflow:hidden;box-sizing:border-box}
 .percent-input:focus-within{border-color:var(--fc-blue)}
 .percent-input input{flex:1;min-width:0;height:100%;border:0;outline:none;padding:0 10px;font:inherit;font-size:14px;font-weight:500;color:#101828;background:none}
@@ -107,10 +107,10 @@
 .number-stepper--fluid{display:inline-block;width:88px;flex:0 0 88px}
 .number-stepper--fluid .input--number{width:100%;box-sizing:border-box}
 .due-date.bad .due-date__days{border-color:var(--red)}
-.reviewer-table__check{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;color:#101828}
+.reviewer-table__check{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;line-height:20px;color:#101828}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .reviewer-table__na{color:#98A2B3}
-.reviewer-table__total{display:flex;align-items:center;gap:4px;min-height:44px;padding:0 16px;background:#F9FAFB;border-radius:0 0 12px 12px;font-size:14px;box-sizing:border-box}
+.reviewer-table__total{display:flex;align-items:center;gap:4px;min-height:44px;padding:0 16px;background:#F9FAFB;border-radius:0 0 12px 12px;font-size:14px;line-height:20px;box-sizing:border-box}
 .reviewer-table__total #rxSplitBtn{margin-left:auto}   /* label → value 4px; Split Evenly sits at the right end */
 .reviewer-table__total-label{font-weight:600;color:#101828}
 .reviewer-table__total-value{font-weight:600}
@@ -135,8 +135,8 @@
 .rating-badge{width:32px;height:32px;border-radius:8px;display:inline-grid;place-content:center;font-weight:700;font-size:14px;flex-shrink:0}
 .rating-badge.n1{background:#FEE4E2;color:#B42318}
 .rating-badge.n2{background:#FEF0C7;color:#B54708}
-.rating-badge.n3{background:#F2F4F7;color:#344054}
-.rating-badge.n4{background:#D1FADF;color:#067647}
+.rating-badge.n3{background:#D1E9FF;color:#175CD3}
+.rating-badge.n4{background:#CFF9FE;color:#0E7090}
 .rating-badge.n5{background:#039855;color:#fff}
 
 /* reviewer checkboxes row under "Who should review them?" (Figma LMS 1032:14652) */

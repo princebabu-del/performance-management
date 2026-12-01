@@ -36,3 +36,4 @@
 @import "./32-review-write-editor.css"; /* V2 admin review form: Review Form editor layout (36-review-write-editor.js) */
 @import "./33-cycle-form-preview.css"; /* V2 New Review Cycle › Preview: the Review Form editor preview, full screen (37-cycle-form-preview.js) */
 @import "./34-review-form.css"; /* Review form standard: how a form looks when it's answered or previewed (web + mobile) — public/components/review-form/README.md */
+@import "./35-my-tasks.css"; /* My Tasks card: flat task list + Assign reviewer / Remind dialogs (06-admin-dashboard.js) */

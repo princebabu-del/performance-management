@@ -149,9 +149,9 @@ input[type=radio],input[type=checkbox]{accent-color:var(--blue);width:17px;heigh
 /* ---------- tables ---------- */
 .tw{overflow-x:auto}
 table{width:100%;border-collapse:collapse}
-.tbl th{background:var(--head);color:var(--ink);font-size:14px;font-weight:500;padding:12px 14px;text-align:left;white-space:nowrap;border-right:1px solid #DCDDE1}
+.tbl th{background:var(--head);color:var(--ink);font-size:14px;line-height:20px;font-weight:500;padding:12px 14px;text-align:left;white-space:nowrap;border-right:1px solid #DCDDE1}
 .tbl th:last-child{border-right:0}
-.tbl td{padding:12px 14px;border-top:1px solid var(--line);font-size:14px;vertical-align:middle}
+.tbl td{padding:12px 14px;border-top:1px solid var(--line);font-size:14px;line-height:20px;vertical-align:middle}
 .tbl tr.click{cursor:pointer}
 .tbl tr.click:hover td{background:var(--sub)}
 .tbl tr.sel td{background:#F5F8FF}

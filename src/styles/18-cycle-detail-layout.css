@@ -30,7 +30,9 @@
 .cd-iconbtn{width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--cd-g300);border-radius:8px;background:#fff;box-shadow:var(--cd-xs);color:var(--cd-g700);cursor:pointer}
 .cd-iconbtn:hover{background:#F9FAFB}
 .cd-iconbtn .i{width:20px;height:20px}
-.cd-btn:focus-visible,.cd-iconbtn:focus-visible{outline:2px solid var(--cd-blue);outline-offset:2px}
+.cd-btn:focus-visible{outline:2px solid var(--cd-blue);outline-offset:2px}
+/* kebab focus ring: secondary button ring (4px gray, button.css .lb-btn--secondary), on keyboard focus and while its menu is open */
+.cd-iconbtn:focus-visible,.cd-iconbtn[aria-expanded="true"]{outline:none;box-shadow:var(--cd-xs),0 0 0 4px rgba(152,162,179,.14)}
 @media (max-width:900px){.cd-sub,.cd-head{padding-left:16px;padding-right:16px}.cd-top{flex-direction:column;gap:16px}.cd-div{display:none}}
 
 /* tabs */
@@ -61,8 +63,8 @@
 .cd-srch input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:16px;font-weight:500;color:#000}
 .cd-srch input::placeholder{color:#7D89B0}
 .cd-srch:focus-within{border-color:var(--cd-blue)} /* search bars never get a ring (public/components/search-bar) */
-.cd-tbl th{background:#F9FAFB;border-right:0;border-bottom:1px solid var(--cd-g200);height:44px;padding:0 24px;font-size:14px;font-weight:500;line-height:1.4;letter-spacing:-.28px;color:var(--cd-g600)}
-.cd-tbl td{height:56px;padding:8px 24px;border-top:0;border-bottom:1px solid var(--cd-g200);font-size:14px;font-weight:500;letter-spacing:-.28px;color:#000}
+.cd-tbl th{background:#F9FAFB;border-right:0;border-bottom:1px solid var(--cd-g200);height:44px;padding:0 24px;font-size:14px;font-weight:500;line-height:20px;letter-spacing:-.28px;color:var(--cd-g600)}
+.cd-tbl td{height:56px;padding:8px 24px;border-top:0;border-bottom:1px solid var(--cd-g200);font-size:14px;line-height:20px;font-weight:500;letter-spacing:-.28px;color:#000}
 .cd-tbl td.tab-num{color:#1D2939}
 .cd-tbl th.cbx,.cd-tbl td.cbx{width:44px;padding-left:24px;padding-right:0}
 .cd-who{display:flex;align-items:center;gap:12px;min-width:0}
@@ -207,8 +209,13 @@ td:hover>.cd-tpl .cs-q-tip,.cd-tpl .cs-q-tip:focus-within{opacity:1}
 .cd-act .action-menu.cd-kb-menu{position:fixed;top:0;left:0;right:auto;z-index:44}
 
 /* employee name in a group row: opens the Resources profile; the rest of the row expands the group */
-.cd-n-link{display:block;max-width:100%;padding:0;border:0;background:none;font:inherit;font-size:14px;font-weight:500;color:#000;text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis}
-.cd-n-link:hover{color:var(--blue,#155EEF);text-decoration:underline;text-underline-offset:2px}
+.cd-n-link{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:0;border:0;background:none;font:inherit;font-size:14px;font-weight:500;color:#000;text-align:left;cursor:pointer}
+.cd-n-link__name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* hover / keyboard focus: name turns blue + underlined, and the review screen's reviewee arrow (arrow-up-right, 20px) appears 4px after it */
+.cd-n-link__icon{display:none;flex:none;width:20px;height:20px;background:currentColor;-webkit-mask:url(/assets/icons/arrow-up-right.svg) center/20px 20px no-repeat;mask:url(/assets/icons/arrow-up-right.svg) center/20px 20px no-repeat}
+.cd-n-link:hover,.cd-n-link:focus-visible{color:var(--blue,#155EEF)}
+.cd-n-link:hover .cd-n-link__name,.cd-n-link:focus-visible .cd-n-link__name{text-decoration:underline;text-underline-offset:2px}
+.cd-n-link:hover .cd-n-link__icon,.cd-n-link:focus-visible .cd-n-link__icon{display:block}
 .cd-n-link:focus-visible{outline:2px solid var(--blue,#155EEF);outline-offset:2px;border-radius:2px}
 /* review cycle steps: only two icon states (empty / done), 28×28 */
 .pk-steps .tdot{width:28px;height:28px;font-size:14px;font-weight:600}

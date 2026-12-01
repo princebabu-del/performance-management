@@ -103,6 +103,8 @@
 .es-h{font-size:16px;font-weight:500;color:var(--ink)}
 .es-d{font-size:14px;font-weight:400;color:var(--mute);max-width:360px}
 .es-a{margin-top:12px}
+.es-i{display:inline-flex;margin-bottom:12px;color:#D0D5DD}   /* optional icon above the heading (light gray) */
+.es-i svg{width:48px;height:48px}
 /* Questionnaires table: Actions header lines up with the right-aligned icon buttons */
 .tpltbl th.act{text-align:right}
 .tpltbl td.act{width:1%;white-space:nowrap}

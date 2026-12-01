@@ -10,8 +10,10 @@ function newCycleSplit(){return `<span class="kebab"><span class="splitbtn"><but
 const CHEV=`<svg class="ph hrow-chev" width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/></svg>`;
 /* Metadata separator: one small light-gray dot everywhere in subtext */
 const SEP=`<span class="sep" aria-hidden="true">·</span>`,sepd=t=>t.replace(/ [·•] /g,SEP);
-/* Card empty state: 16px medium heading, 14px gray description, optional action */
-const emptyState=(h,d,act)=>`<div class="es"><div class="es-h">${h}</div><div class="es-d">${d}</div>${act?`<div class="es-a">${act}</div>`:""}</div>`;
+/* Card empty state: optional icon above, 16px medium heading, 14px gray description, optional action */
+const emptyState=(h,d,act,icon)=>`<div class="es">${icon?`<span class="es-i" aria-hidden="true">${icon}</span>`:""}<div class="es-h">${h}</div><div class="es-d">${d}</div>${act?`<div class="es-a">${act}</div>`:""}</div>`;
+/* Phosphor check-square (fill), for the "all caught up" state */
+const ES_CHECK=`<svg width="48" height="48" viewBox="0 0 256 256" fill="currentColor"><path d="M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32Zm-34.34,77.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z"/></svg>`;
 /* Gray tertiary "View All ›" button used in card headers */
 const viewAll=go=>`<button type="button" class="btn s tert" onclick="${go}">View All${CHEV}</button>`;
 /* Summary cards across the top of the HR Admin overview */
@@ -65,20 +67,113 @@ function myAdminTasks(){
  const key=d=>d?d.slice(6)+d.slice(0,2)+d.slice(3,5):"9";
  return [...peer,...mgr].sort((a,b)=>key(a.due).localeCompare(key(b.due)));
 }
+/* ---- My Tasks: one flat list, every task on its own row (no bulk rows, no sub-sections). Four kinds, most urgent first:
+   remind (overdue reviews, one bulk row per cycle) · assign (a reviewee in an active or upcoming cycle missing a reviewer role) ·
+   nominee (a peer nomination waiting for approval) · review (a review the admin owes). Grouped under a subheader per kind; each row: icon tile · label · subtext · action(s). ---- */
+function mtCycOpen(c){return !!c&&["Active","Paused","Scheduled"].includes(c.status)}
+/* a reviewer role still needs filling while the cycle's manager-review phase isn't done */
+function mtCycNeedsReviewers(c){return mtCycOpen(c)&&!(c.phases||[]).some(ph=>/manager/i.test(ph.n)&&ph.st==="done")}
+function mtJs(v){return esc(JSON.stringify(v))}
+function mtDue(d){return mdy(/\d{4}/.test(d||"")?d:(d||"")+", 2026")}   // packet due dates are stored as "Oct 12" (prototype year 2026)
+function mtTasks(){
+ if(S.newCo)return[];
+ const P=D.packets.filter(p=>p.exc!=="Removed"),out=[];
+ /* 1 · overdue reviews → one bulk row per cycle: remind everyone who owes one */
+ const od=P.filter(p=>p.exc==="Overdue"&&mtCycOpen(C(p.cid)));
+ [...new Set(od.map(p=>p.cid))].forEach(cid=>{const ps=od.filter(p=>p.cid===cid);out.push({kind:"remind",p:ps[0],ps})});
+ /* 2 · missing reviewer roles */
+ P.filter(p=>mtCycNeedsReviewers(C(p.cid))).forEach(p=>{const c=C(p.cid);
+  const miss=typeof cdRevs==="function"?cdRevs(c,p).filter(r=>r.missing):(p.noReviewer?[{role:"Manager",mgr:true}]:[]);   // cdRevs lives in layer 17 (load-time renders run before it)
+  miss.forEach(r=>out.push({kind:"assign",p,role:r.role}))});
+ /* 3 · peer nominations waiting for approval */
+ if(typeof cdPeerPending==="function")P.filter(p=>mtCycOpen(C(p.cid))).forEach(p=>{const x=csRx(C(p.cid));
+  (p.peers||[]).filter(r=>cdPeerPending(x,r)).forEach(r=>out.push({kind:"nominee",p,peer:r.by||r.name}))});
+ /* 4 · reviews assigned to the admin */
+ myAdminTasks().forEach(t=>out.push({...t,kind:"review",k:t.kind}));
+ return out}
 /* one source for the My Tasks count: used by the card header and the Overview badge in the top nav */
-function myTaskCount(){return S.newCo?0:attention().length+myAdminTasks().length}
-/* My Tasks card: things that need the admin (issues first) followed by reviews they owe, as one list.
-   Own function so the V2 "My Tasks" tab (layers/34-listing-v2.js) can render it on its own. */
-function adminTasksCard(att=attention()){
- const revItems=myAdminTasks().map(({p,kind,st,due})=>{const e=E(p.eid),pid=typeof p.id==="number"?p.id:"'"+p.id+"'",ip=st==="In progress",selfWait=kind==="mgr"&&!ip&&p.self&&!["Submitted","Off"].includes(p.self.st);
-   const pill=ip?["b","In progress"]:selfWait?["n","Waiting on self-evaluation"]:["a","Not started"];
-   return `<div class="att task">${av(e.name,30)}<div class="grow"><div class="t">Review ${esc(e.name)}</div><div class="d">${esc(e.title)}${SEP}${kind==="peer"?"Peer review":"Manager review"}${due?`${SEP}Due ${due}`:""}</div></div><span class="pill ${pill[0]}">${pill[1]}</span><button class="btn s" onclick="openWrite(${pid},'${kind}')">${ip?"Continue":"Start review"}</button></div>`});
- const attItems=att.map(a=>`<div class="att task"><span class="sev ${a[0]}"></span><div class="grow"><div class="t">${a[1]}</div><div class="d">${sepd(esc(a[2]))}</div></div><button class="btn s" onclick="${a[4]}">${a[3]}</button></div>`);
- const grp=(l,items)=>items.length?`<div class="task-grp">${l}<span class="dim">${items.length}</span></div><div>${items.join("")}</div>`:"";
- const nTask=revItems.length+attItems.length;
- return `<div class="card"><div class="hd"><div class="row" style="gap:8px;flex-wrap:nowrap"><h3>My Tasks</h3><span class="cntpill ${nTask?"r":"g"}">${nTask}</span></div></div>
-  ${nTask?grp("Needs attention",attItems)+grp("Reviews to give",revItems):emptyState("You're all caught up","Reviews you owe and issues that need you will show up here.")}</div>`;
-}
+function myTaskCount(){return mtTasks().length}
+const MT_TILE={review:"edit",assign:"useradd",nominee:"users",remind:"bell"};
+/* the cycle's reviewee role (Worker, Project Manager…), not the person's job title; clReviewee lives in layer 12 (load-time renders run before it) */
+function mtRole(c){const r=typeof clReviewee==="function"?clReviewee(c):"";return r&&r!=="—"?esc(r):""}
+function mtRow(t){const p=t.p,e=E(p.eid),c=C(p.cid),pid=typeof p.id==="number"?p.id:"'"+p.id+"'";
+ let label,meta,acts;
+ if(t.kind==="review"){const ip=t.st==="In progress";
+  label=`Review ${esc(e.name)}`;meta=[mtRole(c),t.k==="peer"?"Peer review":"Manager review",t.due?`Due ${t.due}`:""];
+  acts=[[ip?"Continue":"Start review",`openWrite(${pid},'${t.k}')`]]}
+ else if(t.kind==="remind"){const ps=t.ps,n=ps.length,sent=ps.every(x=>x.remindedAt),due=[...new Set(ps.map(x=>mtDue(x.due)))];
+  label=`${n} self-evaluation${n>1?"s are":" is"} overdue`;meta=[esc(c.name),mtRole(c),due.length===1?`Due ${due[0]}`:"Multiple due dates",sent?"Reminded today":""];
+  acts=[[sent?"Remind again":n>1?"Remind all":"Remind",`mtRemindDlg('${c.id}')`]]}
+ else if(t.kind==="assign"){
+  label=`Assign ${esc(t.role)} reviewer for ${esc(e.name)}`;meta=[esc(c.name),mtRole(c),p.noReviewer?"Their manager left on 10/09/2026":`No ${esc(t.role)} assigned`];
+  acts=[["Assign reviewer",`mtAssignDlg(${pid},${mtJs(t.role)})`]]}
+ else{const u=D.emps.find(x=>x.name===t.peer);
+  label=`Approve ${esc(t.peer)} as a peer reviewer`;meta=[`Nominated by ${esc(e.name)}`,esc(c.name),u&&u.title?esc(u.title):""];
+  acts=[["Reject",`cdPeerReject(${pid},${mtJs(t.peer)})`],["Approve",`cdPeerApprove(${pid},${mtJs(t.peer)})`]]}
+ return `<div class="task-row"><span class="task-row__tile task-row__tile--${t.kind}" aria-hidden="true">${ic(MT_TILE[t.kind])}</span>
+  <div class="task-row__text"><div class="task-row__label">${label}</div><div class="task-row__meta">${meta.filter(Boolean).join(SEP)}</div></div>
+  <div class="task-row__actions">${acts.map(a=>`<button type="button" class="btn s" onclick="${a[1]}">${a[0]}</button>`).join("")}</div></div>`}
+/* My Tasks card: one list of every open task. Own function so the V2 "My Tasks" tab (layers/34-listing-v2.js) can render it on its own. */
+/* filter (small segmented control) under the heading: All + one chip per task kind that has tasks (S.mtFilter; a filter with nothing left falls back to All) */
+const MT_FILTERS=[["remind","Overdue"],["assign","Missing reviewer"],["nominee","Peer nominations"],["review","My reviews"]];
+/* subheader over each category in the list (all categories, or the one picked by a chip) */
+const MT_GROUPS=[["remind","Overdue reviews"],["assign","Missing reviewers"],["nominee","Peer nominations to approve"],["review","Reviews to give"]];
+function mtFilterSet(k){S.mtFilter=k;render(true)}
+function adminTasksCard(){
+ const T=mtTasks(),n=k=>T.filter(t=>t.kind===k).length;
+ if(S.mtFilter&&S.mtFilter!=="all"&&!n(S.mtFilter))S.mtFilter="all";
+ const f=S.mtFilter||"all";
+ const shown=MT_GROUPS.filter(([k])=>(f==="all"||f===k)&&n(k)).map(([k,l])=>`<div class="tasks-card__group"><div class="tasks-card__subheader">${l}<span class="tasks-card__subcount">${n(k)}</span></div>${T.filter(t=>t.kind===k).map(mtRow).join("")}</div>`);
+ /* small segmented control (public/components/button-group, variant segmented · size sm) */
+ const chips=T.length?`<div class="task-filter">${btnGroup([{id:"all",label:"All",count:T.length},...MT_FILTERS.filter(([k])=>n(k)).map(([k,l])=>({id:k,label:l,count:n(k)}))],{active:f,label:"Filter tasks",variant:"segmented",size:"sm",onSelect:k=>`mtFilterSet('${k}')`})}</div>`:"";
+ return `<div class="card tasks-card"><div class="tasks-card__header"><h3>My Tasks</h3></div>${chips}
+  ${T.length?`<div class="tasks-card__list">${shown.join("")}</div>`:emptyState("You're all caught up","Reviews you owe and issues that need you will show up here.")}</div>`}
+
+/* ---- Dialogs (shared .dialog component: public/js/layers/36-review-write-editor.js exit dialog) ---- */
+function mtDialog(id,icon,title,desc,body,actions,w=520){
+ const ex=document.querySelector("#layer .mbg");if(ex)ex.remove();
+ $("#layer").insertAdjacentHTML("beforeend",`<div class="mbg" onclick="if(event.target===this)closeModal()" onkeydown="if(event.key==='Escape')closeModal()"><div class="dialog task-dialog" style="width:${w}px" role="dialog" aria-modal="true" aria-labelledby="${id}T" aria-describedby="${id}D">
+  <div class="dialog__backdrop" aria-hidden="true"><img src="/assets/dlg-pattern.svg" width="336" height="336" alt=""></div>
+  <button type="button" class="lb-icon-btn lb-icon-btn--tertiary dialog__close" aria-label="Close" onclick="closeModal()"><span class="lb-icon-btn__icon lb-icon-btn__icon--close" aria-hidden="true"></span></button>
+  <div class="dialog__header"><span class="dialog__icon task-dialog__icon" aria-hidden="true">${ic(icon)}</span>
+   <div class="dialog__title"><h2 id="${id}T">${title}</h2><p id="${id}D">${desc}</p></div></div>
+  <div class="task-dialog__body">${body}</div>
+  <div class="dialog__actions">${actions}</div></div></div>`)}
+
+/* Assign reviewer: pick the person (one for a manager role, any number otherwise) for the missing role */
+function mtAssignDlg(id,role){const p=PK(id),c=C(p.cid),e=E(p.eid);
+ const r=(typeof cdRevs==="function"?cdRevs(c,p).find(x=>x.role===role):null)||{mgr:/manager/i.test(role)},one=!!r.mgr;
+ const sug=(D.crews.find(x=>x.id===e.crew)||{}).fm,people=D.emps.filter(u=>u.id!==e.id).sort((a,b)=>(b.name===sug)-(a.name===sug)||(!!b.isMgr-!!a.isMgr)||a.name.localeCompare(b.name));
+ const body=`<div class="field"><label class="field__label" for="mtAsgQ">Reviewer</label>
+  <input class="input task-dialog__search" id="mtAsgQ" type="search" placeholder="Search people" autocomplete="off" oninput="const q=this.value.toLowerCase();document.querySelectorAll('.assign-list__option').forEach(o=>o.hidden=!o.dataset.n.includes(q))"></div>
+  <div class="assign-list" role="${one?"radiogroup":"group"}" aria-label="People">${people.map(u=>`<label class="assign-list__option" data-n="${esc(u.name.toLowerCase())}"><input type="${one?"radio":"checkbox"}" name="mtAsg" value="${esc(u.name)}" onchange="document.getElementById('mtAsgOk').disabled=!document.querySelector('.assign-list input:checked')">${av(u.name,32)}<span class="assign-list__text"><span class="assign-list__name">${esc(u.name)}</span><span class="assign-list__meta">${esc([u.title,u.isMgr?"Manager":""].filter(Boolean).join(" · "))}</span></span>${u.name===sug?'<span class="pill b">Suggested</span>':""}</label>`).join("")}</div>`;
+ mtDialog("mtAsg","useradd",`Assign ${esc(role)} reviewer`,`Pick ${one?"the person":"the people"} who will review <b>${esc(e.name)}</b> in ${esc(c.name)}. They're notified right away.`,body,
+  `<button type="button" class="lb-btn lb-btn--secondary" onclick="closeModal()">Cancel</button><button type="button" class="lb-btn lb-btn--primary" id="mtAsgOk" disabled onclick="mtAssign(${typeof id==="number"?id:mtJs(id)},${mtJs(role)})">Assign</button>`,560);
+ const q=document.getElementById("mtAsgQ");if(q)q.focus()}
+function mtAssign(id,role){const names=[...document.querySelectorAll(".assign-list input:checked")].map(i=>i.value);if(!names.length)return;
+ const p=PK(id),c=C(p.cid),r=(typeof cdRevs==="function"?cdRevs(c,p).find(x=>x.role===role):null)||{mgr:/manager/i.test(role)};
+ if(r.mgr){p.mgr={...(p.mgr||{}),by:names[0],st:"Not started"};p.noReviewer=false}
+ else if(r.con)p.contrib=[...(p.contrib||[]),...names.map(n=>({by:n,st:"Not started"}))];
+ else{p.extra=p.extra||{};p.extra[role]=[...(p.extra[role]||[]),...names.map(n=>({by:n,st:"Not started"}))]}
+ log(p,`${role} assigned: ${names.join(", ")}`,"g");closeModal();render(true);toast(`${names.join(", ")} assigned as ${role} reviewer for ${E(p.eid).name}.`)}
+
+/* Remind (bulk, per cycle): one editable message for everyone with an overdue self-evaluation in the cycle.
+   {First name} and {Due date} are filled in for each person when it's sent; SMS and/or email depending on what's on file */
+function mtRemindPs(cid){return D.packets.filter(p=>p.cid===cid&&p.exc==="Overdue")}
+function mtRemindText(cid){return `Hi {First name},\n\nYour self-evaluation for ${C(cid).name} was due on {Due date}. It only takes a few minutes and your manager is waiting on it to finish your review.\n\nOpen it from the link in this message or from the Lumber app.\n\nThanks,\n${ADMIN_ME}`}
+function mtRemindDlg(cid){const ps=mtRemindPs(cid),n=ps.length;if(!n)return;
+ const sms=ps.filter(p=>E(p.eid).phone).length,mail=ps.filter(p=>E(p.eid).email).length;
+ const ch=[sms?`${sms} by SMS`:"",mail?`${mail} by email`:""].filter(Boolean).join(", ");
+ const body=`<div class="field"><span class="field__label">Recipients (${n})</span><div class="remind-recipients">${ps.map(p=>{const e=E(p.eid);return `<span class="remind-recipients__item">${av(e.name,20)}${esc(e.name)}</span>`}).join("")}</div></div>
+  <div class="field"><div class="field__label-row"><label class="field__label" for="mtRemMsg">Message</label><button type="button" class="link-button" onclick="const t=document.getElementById('mtRemMsg');t.value=mtRemindText('${cid}');t.focus();document.getElementById('mtRemOk').disabled=false">Reset to template</button></div>
+  <textarea class="input input--textarea task-dialog__message" id="mtRemMsg" rows="9" oninput="document.getElementById('mtRemOk').disabled=!this.value.trim()">${esc(mtRemindText(cid))}</textarea>
+  <p class="field__hint">{First name} and {Due date} are filled in for each person. Edits apply to this reminder only.</p></div>`;
+ mtDialog("mtRem","bell",`Remind ${n} ${n>1?"people":"person"}`,`Their self-evaluations in ${esc(C(cid).name)} are overdue.${ch?` Sent ${ch}.`:""}`,body,
+  `<button type="button" class="lb-btn lb-btn--secondary" onclick="closeModal()">Cancel</button><button type="button" class="lb-btn lb-btn--primary" id="mtRemOk" onclick="mtRemind('${cid}')">Send Reminder${n>1?"s":""}</button>`,560);
+ const t=document.getElementById("mtRemMsg");if(t){t.focus();t.setSelectionRange(0,0);t.scrollTop=0}}
+function mtRemind(cid){const t=document.getElementById("mtRemMsg");if(!t||!t.value.trim())return;const ps=mtRemindPs(cid),msg=t.value.trim();
+ ps.forEach(p=>{const e=E(p.eid);p.remindedAt="today";log(p,"Reminder sent: “"+msg.replace(/\{First name\}/g,e.name.split(" ")[0]).replace(/\{Due date\}/g,mtDue(p.due)).split("\n")[0]+"…”")});
+ closeModal();render(true);toast(`Reminder sent to ${nm(ps)}.`)}
 V.home=()=>{
  const live=D.cycles.filter(c=>["Active","Paused"].includes(c.status)),done=D.cycles.filter(c=>c.status==="Closed"),att=attention();
  const myCard=adminTasksCard(att);

@@ -46,18 +46,21 @@ V.home=()=>{if(!(perfAdmin()&&overviewTasksOnly()))return _vHomeV2();
 
 /* ---------- Toolbar: [segmented status control][bulk bar] ……… [Search][Filters][Columns][Add] ---------- */
 const lsV2Js=s=>s.replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/"/g,"&quot;");
-function lsV2Tools({seg,bulk="",id,label,add}){const n=fCount();
+function lsV2Tools({seg,bulk="",id,label,add,empty}){const n=fCount();
  return `<div class="tools listing-toolbar"><div class="listing-toolbar__start">${seg}${bulk}</div>
- <div class="row listing-toolbar__end"><div class="srch" role="search"><svg class="ph srch__icon" width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg><input id="${id}" type="search" class="srch__input" placeholder="Search" aria-label="${label}" value="${esc(S.q)}" oninput="S.q=this.value;render();const i=$('#${id}');i.focus();i.setSelectionRange(i.value.length,i.value.length)" onkeydown="if(event.key==='Escape'&&this.value){event.preventDefault();lfdClearSearch()}">${S.q?`<button type="button" class="srch__clear" aria-label="Clear search" data-tip="Clear search" onclick="lfdClearSearch()"><img src="/assets/x-close-20-tertiary.svg" width="20" height="20" alt=""></button>`:""}</div>
+ <div class="row listing-toolbar__end">${empty?"":`<div class="srch" role="search"><svg class="ph srch__icon" width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg><input id="${id}" type="search" class="srch__input" placeholder="Search" aria-label="${label}" value="${esc(S.q)}" oninput="S.q=this.value;render();const i=$('#${id}');i.focus();i.setSelectionRange(i.value.length,i.value.length)" onkeydown="if(event.key==='Escape'&&this.value){event.preventDefault();lfdClearSearch()}">${S.q?`<button type="button" class="srch__clear" aria-label="Clear search" data-tip="Clear search" onclick="lfdClearSearch()"><img src="/assets/x-close-20-tertiary.svg" width="20" height="20" alt=""></button>`:""}</div>
   <button type="button" class="lb-btn lb-btn--secondary" aria-label="Filters${n?`, ${n} applied`:""}" onclick="openFilters()"><img src="/assets/icons/filter-funnel-02.svg" width="20" height="20" alt=""><span class="lb-btn__label">Filters</span>${n?`<span class="listing-toolbar__count">${n}</span>`:""}</button>
-  <button type="button" class="lb-btn lb-btn--secondary" onclick="colMenu(event)"><img src="/assets/icons/columns-02.svg" width="20" height="20" alt=""><span class="lb-btn__label">Columns</span></button>
+  <button type="button" class="lb-btn lb-btn--secondary" onclick="colMenu(event)"><img src="/assets/icons/columns-02.svg" width="20" height="20" alt=""><span class="lb-btn__label">Columns</span></button>`}
   ${add}</div></div>`}
 /* search "x" / Escape: clear the text and keep the cursor in the search (SearchBar spec: public/components/search-bar/SearchBar.tsx) */
 function lfdClearSearch(){S.q="";render();const i=document.querySelector("#main .listing-toolbar .srch input");if(i)i.focus()}
 const lsV2Seg=(tabs,active,label,go)=>btnGroup(tabs.map(t=>({id:t.id,label:t.label,count:t.n})),{active,label,variant:"segmented",onSelect:go});
-const lsV2Empty=(what,tab,base)=>S.q?emptyState(`No ${what} match your search`,`Nothing in ${esc(tab)} matches “${esc(S.q)}”. Try a different name or check the other tabs.`)
- :fltOn(S.view)?emptyState(`No ${what} match your filters`,`Nothing in ${esc(tab)} matches the selected filters. Try clearing a filter or check the other tabs.`)
- :emptyState(...base);
+/* empty table on V2: shown on the page itself, not inside a bordered card. A tab with nothing in it (search, Filters and
+   Columns are hidden) gets the tab's own message; a search or filter with no hits gets its own. */
+const lsV2Empty=(what,tab,base,tabEmpty)=>`<div class="listing-empty">${tabEmpty?emptyState(...base)
+ :S.q?emptyState(`No ${what} match “${esc(S.q)}”`,`Try a different name, or check the other tabs.`)
+ :fltOn(S.view)?emptyState(`No ${what} match your filters`,`Try changing or resetting the filters to see more in ${esc(tab)}.`)
+ :emptyState(...base)}</div>`;
 
 /* ---------- Review Cycles ---------- */
 const CYC_V2_TABS=[
@@ -75,17 +78,22 @@ V.cycles=()=>{if(!listpageV2())return _vCyclesV2();
  const list=lsSorted("cycles",rows,clSortVal),cols=clColsOn();
  const sel=[...S.sel].filter(id=>list.some(c=>c.id===id)),all=list.length&&sel.length===list.length,some=sel.length&&!all;
  const seg=lsV2Seg(CYC_V2_TABS.map(t=>({...t,n:D.cycles.filter(t.f).length})),S.cycTab,"Review cycle status",id=>`nav('cycles',{cycTab:'${id}'})`);
- const pk="cycles-"+S.cycTab;
+ const pk="cycles-"+S.cycTab,tabEmpty=!D.cycles.some(tab.f);
  return `${perfHead()}
- ${lsV2Tools({seg,bulk:sel.length?bulkBar(sel.length,clBulkActs(S.cycTab,sel)):"",id:"cq",label:"Search review cycles",add:`<button type="button" class="lb-btn lb-btn--primary" onclick="startCycle()"><span class="lb-btn__icon lb-btn__icon--plus" aria-hidden="true"></span><span class="lb-btn__label">Add Cycle</span></button>`})}
- <div class="card">${list.length?`<div class="tw"><table class="tbl cyctbl"><thead><tr><th class="cbx"><input type="checkbox" aria-label="Select all cycles" ${all?"checked":""} ${some?'data-indet="1" aria-checked="mixed"':""} onchange="S.sel=new Set(this.checked&&!this.hasAttribute('data-indet')?[${list.map(c=>`'${c.id}'`)}]:[]);S.menu=null;render()"></th>${cols.map(x=>lsTh("cycles",x.k,x.l,x.num?"num":"")).join("")}<th class="act"></th></tr></thead><tbody>${pgRows(list,pk).map(c=>{const n=D.packets.filter(p=>p.cid===c.id&&p.exc!=="Removed").length,draft=c.status==="Draft";
+ ${lsV2Tools({seg,empty:tabEmpty,bulk:sel.length?bulkBar(sel.length,clBulkActs(S.cycTab,sel)):"",id:"cq",label:"Search review cycles",add:S.cycTab==="Closed"?"":`<button type="button" class="lb-btn lb-btn--primary" onclick="startCycle()"><span class="lb-btn__icon lb-btn__icon--plus" aria-hidden="true"></span><span class="lb-btn__label">Add Cycle</span></button>`})}
+ ${list.length?`<div class="card"><div class="tw"><table class="tbl cyctbl"><thead><tr><th class="cbx"><input type="checkbox" aria-label="Select all cycles" ${all?"checked":""} ${some?'data-indet="1" aria-checked="mixed"':""} onchange="S.sel=new Set(this.checked&&!this.hasAttribute('data-indet')?[${list.map(c=>`'${c.id}'`)}]:[]);S.menu=null;render()"></th>${cols.map(x=>lsTh("cycles",x.k,x.l,x.num?"num":"")).join("")}<th class="act"></th></tr></thead><tbody>${pgRows(list,pk).map(c=>{const n=D.packets.filter(p=>p.cid===c.id&&p.exc!=="Removed").length,draft=c.status==="Draft";
   const main=draft?`<button type="button" class="cd-tert" onclick="editDraft('${c.id}')">Continue setup</button>`
    :c.status==="Closed"?(cycCanReopen(c)?`<button type="button" class="cd-tert" onclick="cycReopen('${c.id}')">Reopen</button>`:"")
    :`<button class="btn ghost s" aria-label="Assign review cycle" data-tip="Assign Review Cycle" onclick="assignCycle('${c.id}')">${ic("userplus")}</button>`;
   const on=S.sel.has(c.id);
   return `<tr class="click ${S.hl===c.id?"hl":""} ${on?"sel":""}" onclick="${draft?`editDraft('${c.id}')`:`nav('cycle',{cid:'${c.id}',tab:'overview'})`}"><td class="cbx" onclick="event.stopPropagation()"><input type="checkbox" aria-label="Select ${esc(c.name)}" ${on?"checked":""} onchange="this.checked?S.sel.add('${c.id}'):S.sel.delete('${c.id}');S.menu=null;render()"></td>${cols.map(x=>x.td(c,n,draft)).join("")}
-  <td class="act" onclick="event.stopPropagation()"><div class="cyc-act">${main}${cycleMenu(c,false,true)}</div></td></tr>`}).join("")}</tbody>${clSizer(cols)}</table></div>${pgFoot(list.length,pk)}`
-  :lsV2Empty("cycles",tab.label,CL_EMPTY[S.cycTab]||CL_EMPTY.Active)}</div>`};
+  <td class="act" onclick="event.stopPropagation()"><div class="cyc-act">${main}${cycleMenu(c,false,true)}</div></td></tr>`}).join("")}</tbody>${clSizer(cols)}</table></div>${pgFoot(list.length,pk)}</div>`
+  :lsV2Empty("review cycles",tab.label,CL_V2_EMPTY[S.cycTab]||CL_V2_EMPTY.Active,tabEmpty)}`};
+/* empty tab copy (V2): what lands in the tab and when */
+const CL_V2_EMPTY={Active:["No active review cycles","Cycles in progress show up here, so you can track completion and nudge reviewers. Add a cycle to get started."],
+ Scheduled:["No scheduled review cycles","Cycles with a future start date wait here, then move to Active on the day they start."],
+ Drafts:["No draft review cycles","Cycles you save before launching show up here, so you can pick up setup where you left off."],
+ Closed:["No closed review cycles","When a cycle ends, it moves here with its results and ratings, ready to look back on."]};
 
 /* Cycle Period cell (V2): a secondary line when a date is close (prototype today = TODAY, app.js):
    Scheduled → "Starts in N days" when the start is within the next 15 days; Active / Paused → "Ends in N days" when the end is.
@@ -101,9 +109,14 @@ function clSoon(c){const [s,e]=cycDates(c);
 
 /* ---------- Questionnaires ---------- */
 const TPL_V2_MAP={Active:"Active",Starter:"Starter",Drafts:"Draft",Archive:"Archived"};
-const tplV2Tabs=()=>[S.newCo?"Starter":"Active","Favorites","Drafts","Archive"].map(id=>({id,label:id==="Favorites"?"Favourites":id,
+const tplV2Tabs=()=>[S.newCo&&D.templates.some(t=>t.status==="Starter")?"Starter":"Active","Favorites","Drafts","Archive"].map(id=>({id,label:id==="Favorites"?"Favourites":id,
  f:id==="Favorites"?t=>t.fav&&t.status!=="Draft":t=>t.status===TPL_V2_MAP[id]}));
-const TPL_V2_EMPTY={...TPL_EMPTY,Favorites:["No favourites yet","Star a questionnaire to keep it here for quick access."]};
+/* empty tab copy (V2: "Review Form" naming) */
+const TPL_V2_EMPTY={Active:["No active review forms","Published forms show up here, ready to pick when you set up a review cycle."],
+ Starter:["No starter review forms","Lumber's ready-made forms for crews and office teams show up here."],
+ Favorites:["No favourites yet","Star the forms you use most and they'll show up here for quick access."],
+ Drafts:["No draft review forms","Forms you save before publishing show up here, so you can finish them later."],
+ Archive:["No archived review forms","Forms you archive move here. Past reviews stay intact, and you can enable a form again anytime."]};
 const _vTemplatesV2=V.templates;
 V.templates=()=>{if(!listpageV2())return _vTemplatesV2();
  const tabs=tplV2Tabs();if(!tabs.some(t=>t.id===S.tplTab))S.tplTab=tabs[0].id;
@@ -113,13 +126,13 @@ V.templates=()=>{if(!listpageV2())return _vTemplatesV2();
  if(S.q)list=list.filter(t=>t.name.toLowerCase().includes(S.q.toLowerCase()));
  list=lsSorted("templates",list,tplSortVal);
  const seg=lsV2Seg(tabs.map(t=>({...t,n:D.templates.filter(t.f).length})),S.tplTab,"Questionnaire status",id=>`S.tplTab='${id}';render()`);
+ const tabEmpty=!D.templates.some(tab.f);
  return `${perfHead()}
- ${lsV2Tools({seg,id:"tq",label:"Search questionnaires",add:`<button type="button" class="lb-btn lb-btn--primary" onclick="newTemplate()"><span class="lb-btn__icon lb-btn__icon--plus" aria-hidden="true"></span><span class="lb-btn__label">Add Form</span></button>`})}
- ${S.newCo&&S.tplTab==="Starter"?`<div class="note">Starter questionnaires are built for construction crews and offices, in English and Spanish. Preview one and save it to finish step 3 of setup.</div>`:""}
- <div class="card">${list.length?`<div class="tw"><table class="tbl tpltbl"><thead><tr><th class="cbx"><input type="checkbox" aria-label="Select all"></th>${tplColsOn().map(x=>lsTh("templates",x.k,x.l,x.num?"num":"")).join("")}<th class="act"></th></tr></thead><tbody>${list.map(t=>
+ ${lsV2Tools({seg,empty:tabEmpty,id:"tq",label:"Search questionnaires",add:S.tplTab==="Archive"?"":`<button type="button" class="lb-btn lb-btn--primary" onclick="newTemplate()"><span class="lb-btn__icon lb-btn__icon--plus" aria-hidden="true"></span><span class="lb-btn__label">Add Form</span></button>`})}
+ ${list.length?`<div class="card"><div class="tw"><table class="tbl tpltbl"><thead><tr><th class="cbx"><input type="checkbox" aria-label="Select all"></th>${tplColsOn().map(x=>lsTh("templates",x.k,x.l,x.num?"num":"")).join("")}<th class="act"></th></tr></thead><tbody>${list.map(t=>
   `<tr class="click" onclick="openBuilder('${t.id}')"><td class="cbx" onclick="event.stopPropagation()"><input type="checkbox" aria-label="Select ${esc(t.name)}"></td>${tplColsOn().map(x=>x.td(t)).join("")}
-  <td class="act" onclick="event.stopPropagation()"><div class="tpl-act">${t.status==="Draft"?`<button type="button" class="cd-tert" onclick="openBuilder('${t.id}')">Continue setup</button>`:t.status==="Archived"?`<button type="button" class="cd-tert" onclick="tplEnable('${t.id}')">Enable</button>`:`<button class="btn ghost s ${t.fav?"fav":""}" aria-label="${t.fav?"Remove from favourites":"Add to favourites"}" data-tip="${t.fav?"Remove from Favourites":"Add to Favourites"}" aria-pressed="${!!t.fav}" onclick="T('${t.id}').fav=!T('${t.id}').fav;render()">${ic("star")}</button>`}${tplMenu(t)}</div></td></tr>`).join("")}</tbody>${tplSizer(tplColsOn())}</table></div>${pgFoot(list.length)}`
-  :lsV2Empty("questionnaires",tab.label,TPL_V2_EMPTY[S.tplTab]||TPL_V2_EMPTY.Active)}</div>`};
+  <td class="act" onclick="event.stopPropagation()"><div class="tpl-act">${t.status==="Draft"?`<button type="button" class="cd-tert" onclick="openBuilder('${t.id}')">Continue setup</button>`:t.status==="Archived"?`<button type="button" class="cd-tert" onclick="tplEnable('${t.id}')">Enable</button>`:`<button class="btn ghost s ${t.fav?"fav":""}" aria-label="${t.fav?"Remove from favourites":"Add to favourites"}" data-tip="${t.fav?"Remove from Favourites":"Add to Favourites"}" aria-pressed="${!!t.fav}" onclick="T('${t.id}').fav=!T('${t.id}').fav;render()">${ic("star")}</button>`}${tplMenu(t)}</div></td></tr>`).join("")}</tbody>${tplSizer(tplColsOn())}</table></div>${pgFoot(list.length)}</div>`
+  :lsV2Empty("review forms",tab.label,TPL_V2_EMPTY[S.tplTab]||TPL_V2_EMPTY.Active,tabEmpty)}`};
 
 /* ---------- body classes + the Overview header tabs ---------- */
 const _renderListpageV2=render;
@@ -228,9 +241,15 @@ addEventListener("resize",()=>{if(cdPeopleV2())cdColApply()});
 /* ---- Peer nominations (V2): seed a few nominations still waiting for approval in 2026 Annual Review — Office (c3),
    so the Employees tab shows Approve / Reject. Only read in V2 (cdPeerPending in 17-cycle-detail-layout.js). ---- */
 function peerNomSeed(){if(S.newCo)return;
- D.packets.filter(p=>p.cid==="c3").forEach((p,i)=>{const r=(p.peers||[]).find(x=>x.by==="Peer reviewer 3");if(r&&i%3===0&&r.st==="Not started")r.ap="pending"})}
+ const office=D.emps.filter(e=>e.type==="Office"&&e.name!==ADMIN_ME);
+ D.packets.filter(p=>p.cid==="c3").forEach((p,i)=>{const r=(p.peers||[]).find(x=>x.by==="Peer reviewer 3");if(r&&i%3===0&&r.st==="Not started"){r.ap="pending";
+  /* a real coworker's name, so My Tasks reads "Approve Laura Bennett as a peer reviewer" */
+  const pick=office.filter(e=>e.id!==p.eid&&!(p.peers||[]).some(x=>x.by===e.name));if(pick.length)r.by=pick[i%pick.length].name}})}
 const _initPN=init;init=function(...a){_initPN(...a);peerNomSeed()};
 peerNomSeed();
+/* Scenarios › Empty on V2: a brand-new company has no review forms yet (V1 keeps Lumber's starter questionnaires),
+   so Review Forms opens on its empty state. The V2 cycle editor starts every form picker empty, so nothing needs one. */
+const _initNoForms=init;init=function(newCo,...a){_initNoForms(newCo,...a);if(newCo&&perfV2())D.templates=[]};
 
 /* ---------- Created By (Review Cycles + Questionnaires) on V2: 32px avatar before the name ---------- */
 function lsPerson(n){return `<span class="person-cell">${av(n,32)}<span class="person-cell__name" title="${esc(n)}">${esc(n)}</span></span>`}

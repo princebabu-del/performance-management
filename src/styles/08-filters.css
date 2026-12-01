@@ -2,7 +2,7 @@
 .tag.x{font-size:14px;line-height:1.4;padding:4px 10px;background:var(--sub);border:1px solid var(--line);border-radius:6px;color:var(--ink2)}
 .tag.x b{font-weight:600;color:var(--ink)}
 .asg .hd{flex-wrap:wrap;gap:10px}
-.asg .tbl td,.asg .tbl th{font-size:14px}
+.asg .tbl td,.asg .tbl th{font-size:14px;line-height:20px}
 .asg-g{padding:12px 20px;border-top:1px solid var(--line)}
 .asg-ex{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-top:1px solid var(--line)}
 .asg-list{margin-top:10px;border:1px solid var(--line);border-radius:8px;max-height:280px;overflow:auto;background:#fff}
