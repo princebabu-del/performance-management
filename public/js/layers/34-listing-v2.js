@@ -6,8 +6,9 @@
    the table card: segmented status control on the left; Search · Filters · Columns · Add on the right.
    The choice is kept in localStorage so a refresh stays on the same version. HR admin only (payroll keeps V1). */
 window.PAGE_VER=window.PAGE_VER||(()=>{try{return JSON.parse(localStorage.getItem("pmPageVer"))||{}}catch(e){return {}}})();
-/* cycles and templates always share one version (older saved choices could differ: either on V2 → both V2) */
-(()=>{const v=PAGE_VER.cycles==="v2"||PAGE_VER.templates==="v2"?"v2":"v1";PAGE_VER.cycles=PAGE_VER.templates=v})();
+/* cycles and templates always share one version. V2 is the default: only a saved V1 choice (Scenarios › version) keeps V1,
+   and older saved choices that differ (either on V2) → both V2 */
+(()=>{const v1=[PAGE_VER.cycles,PAGE_VER.templates].includes("v1")&&![PAGE_VER.cycles,PAGE_VER.templates].includes("v2");PAGE_VER.cycles=PAGE_VER.templates=v1?"v1":"v2"})();
 function setPageVer(v){PAGE_VER.cycles=PAGE_VER.templates=v;try{localStorage.setItem("pmPageVer",JSON.stringify(PAGE_VER))}catch(e){}render()}
 const perfAdmin=()=>(S.role||"admin")==="admin";
 /* Performance page on V2 (HR admin): the Overview gets the V2 header and the top bar lists Performance under HR */
