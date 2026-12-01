@@ -116,7 +116,7 @@ function lfCalSet(part,n){const c=S.fCal;if(part==="m")c.m=n;else c.y=n;c.mode="
    and a red Delete button. desc (the question) and note (what happens, its own paragraph) are HTML, names already escaped; onOk runs on Delete. Cancel / X / Escape / backdrop close it. */
 /* confirmDialog: the shared shell. icon = Figma icon file in /assets/icons, tone "danger" (red icon + red button, Delete)
    or "primary" (gray icon + blue button, Archive — Figma 2641:33910). deleteDialog = the delete preset. */
-function deleteDialog(o){confirmDialog({icon:"trash-01",tone:"danger",confirm:"Delete",...o})}
+function deleteDialog(o){confirmDialog({icon:"trash-04-danger",tone:"danger",confirm:"Delete",...o})}
 function confirmDialog({title,desc,note="",confirm="Confirm",icon="",tone="primary",onOk}){
  window._delOk=onOk;
  $("#layer").insertAdjacentHTML("beforeend",`<div class="mbg" onclick="if(event.target===this)closeModal()"><div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="delDlgT" aria-describedby="delDlgD">

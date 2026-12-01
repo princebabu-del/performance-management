@@ -6,7 +6,7 @@
   padding:16px 32px;background:#fff;box-shadow:inset 0 -1px 0 #EAECF0}
 .editor__heading{display:flex;align-items:center;gap:16px;min-width:0}
 /* Exit: shared link-gray button with a 20px x (.lb-btn--link-gray, public/components/button) */
-.editor__exit{flex:none}
+.editor__exit,.editor__exit:hover:not(:disabled){flex:none;color:var(--text-secondary)}   /* icon + label in secondary text (#344054) */
 .editor__divider{flex:none;width:1px;height:28px;background:#EAECF0}
 .editor__title{min-width:0;margin:0;font-family:var(--f);font-size:20px;font-weight:600;line-height:1.2;color:#101828;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

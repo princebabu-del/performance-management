@@ -16,6 +16,10 @@ const perfV2=()=>perfAdmin()&&PAGE_VER.cycles==="v2";
    "cards" = the grey canvas with one card per section. Styles: src/styles/30-listing-v2.css (body.editor-white) */
 function editorWhite(){return perfV2()&&PAGE_VER.editor!=="cards"}
 function setEditorVer(v){PAGE_VER.editor=v;try{localStorage.setItem("pmPageVer",JSON.stringify(PAGE_VER))}catch(e){}render()}
+/* Review Form editor › Edit and Preview › Web on V2 (Scenarios › Review Form editor): "cards" (default) = one card per module, module actions outside the card on hover;
+   "sheet" = the single white sheet (layers/33-questionnaire-editor.js › qeCards) */
+function formCards(){return perfV2()&&PAGE_VER.form!=="sheet"}
+function setFormVer(v){PAGE_VER.form=v;try{localStorage.setItem("pmPageVer",JSON.stringify(PAGE_VER))}catch(e){}render()}
 /* Overview tab on V2 (Scenarios › Overview tab): "tasks" (default) = the tab is named My Tasks and shows only the My Tasks card;
    "full" = the current Overview (stats, My Tasks, Cycles, Recent Questionnaires) */
 function overviewTasksOnly(){return perfV2()&&PAGE_VER.overview!=="full"}

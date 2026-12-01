@@ -25,6 +25,7 @@ svg.i{width:18px;height:18px;fill:currentColor;stroke:none;vertical-align:middle
 svg.i.i--kebab{fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
 /* assign (useradd / userplus) = Figma users-plus, same as the listing table: 1.67px outline on a 20 grid */
 svg.i.i--users-plus{fill:none;stroke:currentColor;stroke-width:1.67;stroke-linecap:round;stroke-linejoin:round}
+svg.i.i--trash{fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}   /* trash-04 (the New Review Cycle delete icon) is a stroke icon */
 /* inline Phosphor icons outside ic() (svg.ph): beat older outline rules (fill:none / stroke) on their containers.
    An explicit fill colour on the svg (fill="#fff") is kept. */
 svg.ph{stroke:none!important}

@@ -1,0 +1,93 @@
+/* ===== Review form — the standard look of a form being answered (V2). Spec: public/components/review-form/README.md
+   One look everywhere a form is read or filled in on the web: Review Form editor › Preview › Web (qeWebPreview), New Review Cycle › Preview
+   (37-cycle-form-preview.js, same function) and the review-taking screen (36-review-write-editor.js › rwForm). Mobile: the .wa-form rules at the end
+   (worker app 08-worker-app.js, and Preview › Mobile App).
+   Loaded after 29-questionnaire-editor.css / 32-review-write-editor.css, so these rules win over their older per-screen versions.
+
+   Sheet      white, 1px #EAECF0, 12px corners, up to 1200px; no side padding — header and modules carry their own 40px (24px × 16px small)
+   Header     40px in · name 32/600 #000 · description 14/400 #344054, 4px under · banners after
+   Dividers   1px #EAECF0, the sheet's full width: under the header, and between modules
+   Module     40px in · name 20/600 #000 + optional description 14/400 #344054 · "answered/total questions" 14/400 #344054 on the right
+   Question   no card: "1. Question text *" 16/500 #101828, * in the same colour (numbers run 1…N through the form), then answers, help 14/400 #667085; 24px apart, 24px under the module header
+   Answers    flush left; option boxes / fields per 29-questionnaire-editor.css (.answer-boxes) and 32-review-write-editor.css (.answer-box--choice)
+   ===== */
+
+/* sheet: no gap / side padding of its own — the padded blocks below meet on full-width rules */
+.perf-v2 .questionnaire-sheet.review-sheet{gap:0;padding:0 0 40px}
+.perf-v2 .questionnaire-sheet.review-sheet>.questionnaire-sheet__header{gap:4px;padding:40px;box-sizing:border-box}
+.perf-v2 .review-sheet .questionnaire-sheet__title{margin:0;padding:0;font-size:32px;font-weight:600;line-height:1.2;letter-spacing:-.64px;color:#000;overflow-wrap:anywhere}
+.perf-v2 .review-sheet .questionnaire-sheet__description{margin:0;padding:0;font-size:14px;font-weight:400;line-height:1.4;letter-spacing:0;color:#344054;overflow-wrap:anywhere}
+.perf-v2 .review-sheet>.questionnaire-sheet__divider{width:100%;max-width:none;margin:0}
+
+/* modules: 40px in, a full-width rule between modules */
+.perf-v2 .questionnaire-sheet.review-sheet>.review-sheet__form{width:100%;max-width:none;margin:0;padding:0;gap:0;counter-reset:review-question}
+.perf-v2 .review-sheet .review-sheet__form>.question-section{padding:40px;box-sizing:border-box;gap:16px}
+.perf-v2 .review-sheet .review-sheet__form>.question-section+.question-section{border-top:1px solid #EAECF0}
+.perf-v2 .review-sheet .review-sheet__form>.review-ack{padding:0 40px}
+.perf-v2 .review-sheet .question-section__header--v2{align-items:baseline;gap:8px}
+.perf-v2 .review-sheet .question-section__titles{gap:4px}
+.perf-v2 .review-sheet .question-section__titles>.question-section__name--preview{margin:0;padding:0;border:0;font-size:20px;font-weight:600;line-height:1.2;color:#000;overflow-wrap:anywhere}
+.perf-v2 .review-sheet .question-section__titles>.question-section__description{margin:0;padding:0;font-size:14px;font-weight:400;line-height:1.4;color:#344054;overflow-wrap:anywhere}
+.perf-v2 .review-sheet .question-section__header--v2 .question-section__count{height:auto;font-size:14px;font-weight:400;line-height:1.4;color:#344054;white-space:nowrap}
+
+/* questions: no card, no "QUESTION n" bar — the number leads the question (spacing: 24px, set at the end) */
+.perf-v2 .review-sheet .question-card.question-card--v2{counter-increment:review-question;padding:0;border:0;border-radius:0;background:none;box-shadow:none;cursor:default}
+.perf-v2 .review-sheet .question-card--v2 .question-card__bar{display:none}
+.perf-v2 .review-sheet .question-card--v2 .question-card__block{gap:12px;padding:0;border:0;border-radius:0;background:none}
+.perf-v2 .review-sheet .question-card__question{margin:0;padding:0;font-size:16px;font-weight:500;line-height:1.4;color:#101828;overflow-wrap:anywhere}
+.perf-v2 .review-sheet .question-card__question::before{content:counter(review-question) ". "}
+.perf-v2 .review-sheet .question-card__question .required-mark{margin-left:2px;color:inherit}   /* same colour as the question text, not red */
+.perf-v2 .review-sheet :is(.answer-boxes,.answer-preview,.answer-field,.question-card__note,.question-card__block>.question-card__help,.review-question__error){padding-left:0}
+.perf-v2 .review-sheet .question-card__help{margin:0;font-size:14px;font-weight:400;line-height:1.4;color:#667085;overflow-wrap:anywhere}
+/* needs attention (review screen, Submit): no card to colour, so the question and its message turn red */
+.perf-v2 .review-sheet .question-card--v2.qerr .question-card__question{color:#B42318}
+.review-sheet__empty{margin:0;padding:40px;font-size:14px;line-height:1.4;color:#667085}
+
+@media (max-width:700px){
+ .perf-v2 .questionnaire-sheet.review-sheet>.questionnaire-sheet__header,
+ .perf-v2 .review-sheet .review-sheet__form>.question-section{padding:24px 16px}
+ .perf-v2 .review-sheet .review-sheet__form>.review-ack{padding:0 16px}
+ .perf-v2 .questionnaire-sheet.review-sheet{padding-bottom:24px}
+}
+
+/* ===== Mobile (worker app + Preview › Mobile App): answer options stack vertically, full-width rows.
+   Scale rows: number then label on one line (12px apart), 12px × 14px in; single / multi-select rows the same; the picked row turns blue ===== */
+.wa-form .wscale{display:flex;flex-direction:column;gap:8px}
+.wa-form .wscale label{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;padding:12px 14px;text-align:left}
+.wa-form .wscale label b{min-width:16px;font-size:16px}
+.wa-form .wscale label span{display:block;font-size:14px;line-height:1.4;color:#344054}
+.wa-form .wscale label:has(input:checked){border-color:var(--blue);background:var(--blue-t)}
+.wa-form .mrad,.wa-form .mrad.row3{display:flex;flex-direction:column;gap:8px}
+.wa-form .mrad label{border:1px solid #E3E5E8;border-radius:10px;padding:12px 14px}
+.wa-form .mrad label:has(input:checked){border-color:var(--blue);background:var(--blue-t)}
+.wa-form .wq .lbl .req{color:inherit}   /* required * in the same colour as the question (worker app + Preview › Mobile App) */
+/* single / multi-select options (answering + preview): radio / checkbox marker before the text, no number; picked = blue marker */
+.review-sheet .answer-box--option{flex-direction:row;align-items:center;gap:8px}
+.review-sheet .answer-box--option:has(.answer-box__control:checked) .answer-box__marker{border-color:#2970FF;background-color:#2970FF}
+.review-sheet .answer-box--option:has(.answer-box__control:checked) .answer-box__marker--radio{background:radial-gradient(circle,#fff 0 3px,#2970FF 3.5px)}
+.review-sheet .answer-box--option:has(.answer-box__control:checked) .answer-box__marker--checkbox{background:#2970FF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M10 3 4.5 8.5 2 6' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
+/* 12px between answer options everywhere: option boxes on the edit card, in previews and on the review screen (side by side or stacked),
+   and the stacked rows in the app */
+.answer-boxes,.answer-boxes.answer-boxes--vertical{gap:12px}
+.wa-form .wscale,.wa-form .mrad,.wa-form .mrad.row3{gap:12px}
+/* module count ("0/2 completed" in preview / answering, "n questions" in Edit): tertiary text #667085 */
+.perf-v2 .review-sheet .question-section__header--v2 .question-section__count,
+.perf-v2 .question-section__header--v2 .question-section__count{color:#667085}
+/* option labels: 20px line height — answer boxes on the edit card (typed labels), in previews and on the review screen, and the app's option rows */
+.answer-box__label,.answer-box__input,.wa-form .wscale label span,.wa-form .mrad label{line-height:20px}
+.answer-box__number,.wa-form .wscale label b{line-height:20px}   /* scale level numbers: 20px line height, same as the labels */
+/* spacing: 24px between the module header and its first question, and 24px between questions */
+.perf-v2 .review-sheet .review-sheet__form>.question-section{gap:24px}
+.perf-v2 .review-sheet .question-section__list{gap:24px}
+
+/* ===== Cards (Scenarios › Review Form editor › Cards, default) — Preview › Web, in the Review Form editor and New Review Cycle › Preview.
+   Same cards as Edit (29-questionnaire-editor.css › V2 Edit › Cards): no white sheet; the header and each module are white cards
+   (1px #EAECF0, 12px corners, 40px in) 4px apart on the grey canvas, no rules between them. Inside a module nothing changes ===== */
+.perf-v2 .questionnaire-sheet.review-sheet.review-sheet--cards{gap:4px;padding:0;border:0;border-radius:0;background:none}
+.perf-v2 .questionnaire-sheet.review-sheet.review-sheet--cards>.review-sheet__form{display:flex;flex-direction:column;gap:4px}   /* beats the sheet's gap:0 (.questionnaire-sheet.review-sheet>.review-sheet__form) */
+.perf-v2 .review-sheet--cards>:is(.questionnaire-sheet__header,.review-sheet__empty),
+.perf-v2 .review-sheet--cards>.review-sheet__form>.question-section{border:1px solid #EAECF0;border-radius:12px;background:#fff;box-sizing:border-box}
+.perf-v2 .review-sheet--cards>.review-sheet__form>.question-section+.question-section{border-top:1px solid #EAECF0}
+.perf-v2 .review-sheet--cards>.review-sheet__empty{width:100%;max-width:none}
+.perf-v2 .questionnaire-sheet.review-sheet.review-sheet--cards{width:min(1200px,calc(100% - 88px));max-width:none}   /* same width as the Edit cards, so switching Edit ↔ Preview doesn't move them */
+.perf-v2 .form-preview .questionnaire-sheet.review-sheet.review-sheet--cards{width:100%}   /* cycle preview panel (37-cycle-form-preview.js): no Edit actions to make room for, so the cards fill the panel */

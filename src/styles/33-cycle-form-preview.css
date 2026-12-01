@@ -1,14 +1,32 @@
-/* V2 New Review Cycle › Preview (37-cycle-form-preview.js): full-screen layer over the cycle page with the Review Form editor's
-   preview inside — same gray canvas, toolbar (English · Español | Web · Mobile App), web sheet and phone mockup (29-questionnaire-editor.css) */
-#formPreview .form-preview{position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;background:#F2F4F7}
-.form-preview__header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;height:72px;padding:0 32px;box-sizing:border-box;
+/* V2 New Review Cycle › Preview (37-cycle-form-preview.js): a right side panel over the dimmed cycle page, sliding in from the right
+   (same motion as the employee profile panel, 19-profile-panel.css). Inside: the Review Form editor's preview — gray canvas,
+   toolbar (English · Español | Web · Mobile App), web sheet or phone mockup (29-questionnaire-editor.css) */
+.form-preview{position:fixed;inset:0;z-index:45;display:flex;justify-content:flex-end}
+.form-preview__backdrop{position:absolute;inset:0;background:rgba(17,24,39,.45)}
+.form-preview__panel{position:relative;display:flex;flex-direction:column;width:100%;max-width:1200px;height:100%;background:#F2F4F7;
+ box-shadow:0 20px 24px -4px rgba(16,24,40,.08),0 8px 8px -4px rgba(16,24,40,.03)}
+.form-preview__header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 16px 16px 24px;box-sizing:border-box;
  background:#FFFFFF;border-bottom:1px solid #EAECF0}
 .form-preview__title-group{display:flex;flex-direction:column;gap:2px;min-width:0}
-.form-preview__title{margin:0;font-size:18px;font-weight:600;line-height:1.4;color:var(--text-primary,#101828)}
-.form-preview__subtitle{font-size:14px;line-height:1.4;color:var(--text-tertiary,#667085);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.form-preview__close{flex:none;display:flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;border-radius:8px;background:none;cursor:pointer}
+.form-preview__title{margin:0;font-size:20px;font-weight:600;line-height:1.4;color:var(--text-primary,#101828)}
+.form-preview__subtitle{font-size:14px;font-weight:500;line-height:20px;color:var(--text-tertiary,#667085);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.form-preview__close{flex:none;display:flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:0;border-radius:8px;background:none;cursor:pointer}
 .form-preview__close:hover{background:#F2F4F7}
 .form-preview__close:focus-visible{outline:2px solid #2970FF;outline-offset:0}
-.form-preview__body{flex:1 1 auto;overflow-y:auto}
+.form-preview__body.editor__canvas{flex:1 1 auto;overflow-y:auto;padding:24px}
 body.form-preview-open{overflow:hidden}
-@media (max-width:900px){.form-preview__header{padding:0 16px}}
+/* open: page dims in, panel slides in from the right · close: the reverse */
+.form-preview--enter .form-preview__backdrop{animation:form-preview-fade .24s ease-out both}
+.form-preview--enter .form-preview__panel{animation:form-preview-slide .32s cubic-bezier(.22,1,.36,1) both}
+.form-preview--leave .form-preview__backdrop{animation:form-preview-fade .2s ease-in reverse both}
+.form-preview--leave .form-preview__panel{animation:form-preview-slide .22s ease-in reverse both}
+@keyframes form-preview-fade{from{opacity:0}to{opacity:1}}
+@keyframes form-preview-slide{from{transform:translateX(100%)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.form-preview__backdrop,.form-preview__panel{animation:none!important}}
+@media (max-width:900px){.form-preview__header{padding:16px}.form-preview__body.editor__canvas{padding:16px}}
+/* the Preview bar (English · Español | Web · Mobile App) is position:fixed, centred at the bottom of the screen (29-questionnaire-editor.css).
+   contain:layout makes the panel its containing block, so in this drawer it sits centred at the bottom of the panel, not the window */
+.form-preview__panel{contain:layout}
+/* the drawer lives on <body>, outside .editor, so it carries the editor's field tokens itself — without them .input (short text, paragraph)
+   had no border colour and showed borderless. Same values as .editor (15-focused-editor.css), per InputField.tsx (#D0D5DD resting border) */
+.form-preview{--fc-line:#D0D5DD;--fc-card-line:#EAECF0;--fc-ink:#344054;--fc-ph:#98A2B3;--fc-blue:#2970FF;--fc-shadow:0 1px 2px rgba(16,24,40,.05)}

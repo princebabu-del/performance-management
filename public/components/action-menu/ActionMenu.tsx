@@ -240,7 +240,7 @@ export function ActionMenuStates() {
           { label: "Move Up", icon: <Icon d="M10 15.8V4.2M4.2 10L10 4.2l5.8 5.8" />, onSelect: noop },
           { label: "Move Down", icon: <Icon d="M10 4.2v11.6M15.8 10L10 15.8 4.2 10" />, onSelect: noop },
           { label: "Duplicate", icon: <img src="/assets/icons/copy-03.svg" width={20} height={20} alt="" />, onSelect: noop },
-          { label: "Delete", icon: <img src="/assets/icons/trash-01.svg" width={20} height={20} alt="" />, danger: true, onSelect: noop },
+          { label: "Delete", icon: <img src="/assets/icons/trash-04.svg" width={20} height={20} alt="" />, danger: true, onSelect: noop },
         ]} />
       </div>
       <div style={box}>

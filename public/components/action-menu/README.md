@@ -45,6 +45,6 @@ Items are **icon + label** or **label only**. There are no dividers, and danger 
 | `.action-menu__item--danger` | Destructive action |
 | `.action-menu__icon` | 20px icon: an `ic()` svg, or a `span.action-menu__icon--mask` with `style="--icon:url(/assets/icons/….svg)"` |
 
-The `ic()` icons `edit`, `copy`, `archive` and `trash` are drawn from the Untitled UI files (`edit-05`, `copy-03`, `box`, `trash-01`), so they look the same in every menu.
+The `ic()` icons `edit`, `copy`, `archive` and `trash` are drawn from the Untitled UI files (`edit-05`, `copy-03`, `box`, `trash-04` — the New Review Cycle trash, used for every delete in the app), so they look the same in every menu.
 
 Open and close go through the shared `S.menu` / `toggleMenu(id, event)`. A click outside or Escape closes the menu (`app.js`). Table menus are set to `position: fixed` and placed by JS so the scroller can't clip them (layers 17 and 22).

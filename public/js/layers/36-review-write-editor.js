@@ -9,7 +9,7 @@
 function rwOn(){return S.view==="write"&&S.role==="admin"&&typeof perfV2==="function"&&perfV2()}
 /* remember the page the review was opened from, so Exit goes back there */
 const _openWriteRw=openWrite;
-openWrite=function(...a){if(S.view!=="write")S.wrFrom=S.view;const r=_openWriteRw(...a);rwSnap();return r};
+openWrite=function(...a){if(S.view!=="write")S.wrFrom=S.view;S.rwSaved=false;const r=_openWriteRw(...a);rwSnap();return r};
 /* ---- Exit: answers are kept as you type, so remember them as they were when the review was opened or last saved as a draft (S.rwSnap).
    Nothing changed → leave. Otherwise the New Review Cycle exit dialog (fcExit, 14-reviewee-reviewers.js · Figma LMS 1:20632):
    Exit Without Saving puts the answers back; Save & Exit saves the draft (Draft badge) and leaves. ---- */
@@ -84,7 +84,7 @@ function rwSelfTpl(c){return (c.tpls||[]).find(id=>/Self/.test((T(id)||{}).type|
 /* inline self-evaluation (Submitted state): numbered question ("1. …") over the selected answer, first 5 shown, "Show More" reveals the rest in place (no re-render) */
 const RW_SELF_MAX=5;
 function rwSelfAnswer(q,v,e){if(v===undefined||v===""||v===false||(Array.isArray(v)&&!v.length))return "";
- if(/scale|rating/i.test(q.type)){const l=qeLevels(q)[+v-1];return `${esc(v)} · ${esc(l?l[0]:"")}`}
+ if(/scale|rating/i.test(q.type)){const l=qeLevels(q)[+v-1];return `${esc(v)} — ${esc(l?l[0]:"")}`}
  if(q.type==="Single select")return esc(((q.o||[])[+v]||[v])[0]);
  if(q.type==="Multi-select")return v.map(i=>esc(((q.o||[])[+i]||[i])[0])).join(", ");
  if(q.type==="Checkbox")return "Yes";
@@ -94,7 +94,7 @@ function rwSelfList(p,e,c){const t=T(rwSelfTpl(c));if(!t||!t.sections)return {ht
  const rows=t.sections.flatMap((s,si)=>s.qs.map((q,qi)=>({q:qText(q,"EN",e),v:rwSelfAnswer(q,a[si+"_"+qi],e)}))).filter(r=>r.v);
  if(!rows.length)return {html:"",n:0,more:false};
  const more=rows.length>RW_SELF_MAX;
- return {n:rows.length,more,html:`${rows.map((r,i)=>`<div class="self-answer${i>=RW_SELF_MAX?" self-answer--extra":""}"><span class="self-answer__number">${i+1}.</span><span class="self-answer__question">${esc(r.q)}</span><span class="self-answer__value">${r.v}</span></div>`).join("")}${more?`<button type="button" class="lb-btn lb-btn--link-blue lb-btn--sm review-details__more" aria-expanded="false" onclick="rwMore(this)"><span class="lb-btn__label">Show More</span></button>`:""}`}}
+ return {n:rows.length,more,html:`${rows.map((r,i)=>`<div class="self-answer${i>=RW_SELF_MAX?" self-answer--extra":""}"><span class="self-answer__number">${i+1}.</span><span class="self-answer__question">${esc(r.q)}</span><span class="self-answer__value">${r.v}</span></div>`).join("")}${more?`<button type="button" class="lb-btn lb-btn--link-blue lb-btn--sm review-details__more" aria-expanded="false" onclick="rwMore(this)"><span class="lb-btn__label">Show More</span><span class="lb-btn__icon review-details__more-icon" aria-hidden="true"></span></button>`:""}`}}
 /* Show More / Show Less (Self-evaluation answers, Credentials): toggles .is-collapsed on the button's container, in place (no re-render) */
 function rwMore(btn){const body=btn.parentElement,open=body.classList.toggle("is-collapsed")===false;
  btn.setAttribute("aria-expanded",String(open));btn.querySelector(".lb-btn__label").textContent=open?"Show Less":"Show More"}
@@ -108,7 +108,8 @@ function rwSelfCard(html,p,e,c,submitted){const a=html.indexOf('<div class="card
   :state==="submitted"?`Submitted on ${on}.`
   :`Submitted on ${on}. You can view it ${sv==="Hidden until cycle end"?"when the cycle closes":"after you submit your review"}.`;
  const list=state==="submitted"?rwSelfList(p,e,c):{html:"",n:0,more:false};
- const card=`<div class="card"><div class="hd"><h3>Self-evaluation</h3></div><div class="bd review-details__self${list.more?" is-collapsed":""}"><p class="review-details__self-text">${txt}</p>${list.html}</div></div>`;
+ /* status line = the section's description, 4px under the heading; the body (answers) only when submitted and viewable */
+ const card=`<div class="card"><div class="hd review-details__hd--described"><h3>Self-evaluation</h3><p class="review-details__description">${txt}</p></div>${list.html?`<div class="bd review-details__self${list.more?" is-collapsed":""}">${list.html}</div>`:""}</div>`;
  return html.slice(0,a)+card+html.slice(b)}
 /* ---- Credentials section: Figma Exploration – Lumber Web App 916:885 (card) · 912:21891 (credential types) ----
    Verified check shows unless x.verified === false (Figma shows it on expired / expiring credentials too).
@@ -163,30 +164,34 @@ function rwCredsCard(html,e){const a=html.indexOf('<div class="card"><div class=
  const RW_CRED_TARGET=20;
  if(certs.length<RW_CRED_TARGET)certs=[...certs,...RW_MORE_CREDS.filter(x=>!certs.some(c=>c.n===x.n))].slice(0,Math.max(certs.length,RW_CRED_TARGET));
  const more=certs.length>RW_SELF_MAX;   // more than 5 → first 5, then Show More
- const list=certs.length?`<div class="credential-list">${certs.map((x,i)=>rwCred(x,i>=RW_SELF_MAX)).join("")}</div>${more?`<button type="button" class="lb-btn lb-btn--link-blue lb-btn--sm review-details__more" aria-expanded="false" onclick="rwMore(this)"><span class="lb-btn__label">Show More</span></button>`:""}`:`<p class="review-details__self-text">No credentials on file.</p>`;
+ const list=certs.length?`<div class="credential-list">${certs.map((x,i)=>rwCred(x,i>=RW_SELF_MAX)).join("")}</div>${more?`<button type="button" class="lb-btn lb-btn--link-blue lb-btn--sm review-details__more" aria-expanded="false" onclick="rwMore(this)"><span class="lb-btn__label">Show More</span><span class="lb-btn__icon review-details__more-icon" aria-hidden="true"></span></button>`:""}`:`<p class="review-details__self-text">No credentials on file.</p>`;
  /* heading + count: the shared neutral count badge (tabs.css .lb-tab__badge), 8px after the title */
  return html.slice(0,a)+`<div class="card"><div class="hd review-details__hd--count"><h3>Credentials</h3><span class="lb-tab__badge" aria-label="${certs.length} credential${certs.length===1?"":"s"}">${certs.length}</span></div><div class="bd credentials-body${more?" is-collapsed":""}">${list}</div></div>`+html.slice(b)}
 function rwCredsLast(html){const t=html.indexOf('<h3>Credentials</h3>'),a=t<0?-1:html.lastIndexOf('<div class="card"',t);if(a<0)return html;
  const b=html.indexOf('<div class="card"',a+1);if(b<0)return html;
  return html.slice(0,a)+html.slice(b)+html.slice(a,b)}
-/* panel header, pinned while the panel scrolls: 48px gray avatar · name (16/600) over employee code (14/400 tertiary) · View Profile link (blue, sm) at the right.
-   24px padding; once scrolled (rwPanelScroll → .is-scrolled) 16px top and bottom plus a #EAECF0 bottom rule */
-function rwPerson(e){return `<div class="review-person">${av(e.name,48)}<div class="review-person__text"><span class="review-person__name">${esc(e.name)}</span>${e.code?`<span class="review-person__code">${esc(e.code)}</span>`:""}</div><button type="button" class="lb-btn lb-btn--link-blue lb-btn--sm review-person__link" onclick="openProfile(${e.id},'Performance')"><span class="lb-btn__label">View Profile</span></button></div>`}
-function rwPanelScroll(el){el.classList.toggle("is-scrolled",el.scrollTop>0)}
 /* Last Review: the most recent closed cycle this person was reviewed in — its name, then the rating (e.g. "Q2 2026 Field Crew Check-in · 4 · Exceeds expectations");
    none → "First review" */
 function rwLastReview(e){if(!e)return "First review";
  const last=D.packets.filter(x=>x.eid===e.id&&C(x.cid)&&C(x.cid).status==="Closed"&&x.rating).pop();if(!last)return "First review";
  return `${esc(C(last.cid).name)} · ${last.rating} · ${esc(D.settings.levels[last.rating-1]||"")}`}
+/* reviewee link (At a glance › Name, and the sticky bar): 24px gray avatar · name · arrow-up-right; opens the profile */
+function rwPersonLink(e,tab){return `<button type="button" class="glance-person"${tab!=null?` tabindex="${tab}"`:""} onclick="openProfile(${e.id},'Performance')">${av(e.name,24)}<span class="glance-person__name">${esc(e.name)}<span class="glance-person__icon" aria-hidden="true"></span></span></button>`}
+/* sticky bar: shows once the At a glance name row has scrolled under the top of the panel */
+function rwPanelScroll(el){const row=el.querySelector(".review-details__body .glance-person");if(!row)return;
+ const on=row.getBoundingClientRect().bottom<el.getBoundingClientRect().top+16,bar=el.querySelector(".review-details__sticky");
+ el.classList.toggle("is-stuck",on);if(bar){bar.setAttribute("aria-hidden",String(!on));bar.querySelector(".glance-person").tabIndex=on?0:-1}}
 function rwRows(h,e,cyc){const a=h.indexOf('<aside class="stack ctxp'),b=h.lastIndexOf("</aside>");
  if(a<0||b<0)return "";
  /* "At a glance" card (no "From Lumber" note). Rows: Job Title · Review Cycle · Due Date (or Status) · then the Lumber rows
-    (Hire Date, Start Date, Last Review). The reviewee's name and code sit in the pinned panel header (rwPerson) */
+    (Hire Date, Start Date, Last Review). Name (24px avatar · name · arrow-up-right, opens the profile; name and arrow turn blue on hover) and
+    Employee Code lead the card */
+ const personRows=e?`<div><span>Reviewee</span><b>${rwPersonLink(e)}</b></div>${e.code?`<div><span>Employee Code</span><b>${esc(e.code)}</b></div>`:""}`:"";
  const titleRow=e&&e.title?`<div><span>Job Title</span><b>${esc(e.title)}</b></div>`:"";
  const cycRows=cyc?`<div><span>Review Cycle</span><b>${esc(cyc.c.name)}</b></div><div><span>${cyc.submitted?"Status":"Due Date"}</span><b>${cyc.submitted?"Submitted":rwDueNum(cyc.due,cyc.c)}</b></div>`:"";
  return h.slice(h.indexOf(">",a)+1,b).replace('<span class="dim sm">From Lumber</span>',"")
   .replace(/<div><span>Title<\/span><b>[^<]*<\/b><\/div>/,"")
-  .replace('<div class="bd kv">',`<div class="bd kv">${titleRow}${cycRows}`)
+  .replace('<div class="bd kv">',`<div class="bd kv">${personRows}${titleRow}${cycRows}`)
 .replace(/<div><span>Last review<\/span><b>[^<]*<\/b><\/div>/,()=>`<div><span>Last Review</span><b>${rwLastReview(e)}</b></div>`).replace(/<div><span>Attendance<\/span><b>[^<]*<\/b><\/div>/,"")
   .replace('<h3>Additional notes</h3><span class="dim sm">From HR</span></div><div class="bd sm"','<h3>Additional notes</h3></div><div class="bd sm review-details__notes"')   // no "From HR" source note
   .replace('<h3>Certifications</h3>','<h3>Credentials</h3>').replace('No certifications on file.','No credentials on file.')
@@ -198,13 +203,14 @@ function rwRows(h,e,cyc){const a=h.indexOf('<aside class="stack ctxp'),b=h.lastI
    turns blue), other types as fields, "Why this rating?" for low scores, and the error line. Numbers run 1…N through the whole form.
    Field names match formBody(), so readForm(), wrCollect() and wrSubmit() keep working unchanged.
    o = {e, ro, err, L ("EN" | "ES"), desc(si) → module description or ""} */
-function rwBox(type,name,value,checked,ro,n,label,onchange){
- return `<label class="answer-box answer-box--choice"><input class="answer-box__control" type="${type}" name="${name}" value="${value}" ${checked?"checked":""} ${ro?"disabled":""}${onchange?` onchange="${onchange}"`:""}><span class="answer-box__number">${n}</span><span class="answer-box__label">${esc(label)}</span></label>`}
+/* n = the scale level shown above the label; n == null (single / multi-select options) shows a radio / checkbox marker instead — no numbering */
+function rwBox(type,name,value,checked,ro,n,label,onchange){const opt=n==null;
+ return `<label class="answer-box answer-box--choice${opt?" answer-box--option":""}"><input class="answer-box__control" type="${type}" name="${name}" value="${value}" ${checked?"checked":""} ${ro?"disabled":""}${onchange?` onchange="${onchange}"`:""}>${opt?`<span class="answer-box__marker answer-box__marker--${type}" aria-hidden="true"></span>`:`<span class="answer-box__number">${n}</span>`}<span class="answer-box__label">${esc(label)}</span></label>`}
 function rwAnswer(q,k,v,{ro,e,L}){const nm="q"+k,es=L==="ES",tx=x=>(es&&x[1])||x[0]||"";
  if(/scale|rating/i.test(q.type))return `<div class="${qeBoxesCls(q)}" role="radiogroup">${qeLevels(q).map((l,i)=>rwBox("radio",nm,i+1,v==String(i+1),ro,i+1,tx(l),"wrChange()")).join("")}</div>`;
- if(q.type==="Single select")return `<div class="${qeBoxesCls(q)}" role="radiogroup">${(q.o||[]).map((o,i)=>rwBox("radio",nm,i,v==String(i),ro,i+1,tx(o))).join("")}</div>`;
+ if(q.type==="Single select")return `<div class="${qeBoxesCls(q)}" role="radiogroup">${(q.o||[]).map((o,i)=>rwBox("radio",nm,i,v==String(i),ro,null,tx(o))).join("")}</div>`;
  if(q.type==="Multi-select"){const pre=v||(q.data==="Job sites worked"&&e?e.sites.map(s=>String((q.o||[]).findIndex(o=>o[0]===s))):[]);
-  return `<div class="${qeBoxesCls(q)}">${(q.o||[]).map((o,i)=>rwBox("checkbox",nm,i,pre.includes(String(i)),ro,i+1,tx(o))).join("")}</div>`}
+  return `<div class="${qeBoxesCls(q)}">${(q.o||[]).map((o,i)=>rwBox("checkbox",nm,i,pre.includes(String(i)),ro,null,tx(o))).join("")}</div>`}
  if(q.type==="Checkbox")return `<label class="check-option answer-field"><input class="checkbox" type="checkbox" name="${nm}" ${v?"checked":""} ${ro?"disabled":""}><span class="check-option__title">${es?"Sí":"Yes"}</span></label>`;
  const ph=esc(qeHasPh(q)?qePh(q,es):"");
  if(q.type==="Paragraph")return `<div class="answer-field"><textarea class="input input--textarea" name="${nm}" ${ro?"disabled":""} placeholder="${ph||(es?"Escriba su respuesta":"Type your answer")}">${esc(v||"")}</textarea></div>`;
@@ -215,17 +221,16 @@ function rwCard(q,k,num,a,{ro,e,err,L}){const v=a[k],low=q.low&&v&&+v<=2,bad=err
   <div class="question-card__bar question-card__bar--static"><div class="question-card__bar-start"><span class="question-card__label">${es?"Pregunta":"Question"} ${num}</span>${q.cond!=="Everyone"?`<span class="tag">${es?"Solo":"Only"}: ${esc(q.cond)}</span>`:""}</div></div>
   <div class="question-card__block">
    <p class="question-card__question">${esc(qText(q,L||"EN",e))}${q.req?`<span class="required-mark" aria-label="${es?"Obligatorio":"Required"}">*</span>`:""}</p>
-   ${help?`<p class="question-card__help">${esc(help)}</p>`:""}
-   ${e&&q.data?`<div class="question-card__note">${dataNote(q,e)}</div>`:""}
    ${rwAnswer(q,k,v,{ro,e,L})}
+   ${help?`<p class="question-card__help">${esc(help)}</p>`:""}
    ${low?`<div class="answer-field review-question__why"><label class="field__label">${es?"¿Por qué esta calificación?":"Why this rating?"} <span class="required-mark">*</span></label><textarea class="input input--textarea" name="c${k}" ${ro?"disabled":""} placeholder="${es?"Obligatorio para calificaciones de 2 o menos.":"Required for ratings of 2 or lower. The employee sees this."}">${esc(a["c"+k]||"")}</textarea></div>`:""}
    ${bad?`<p class="error-text review-question__error" role="alert">${low&&!a["c"+k]?(es?"Agregue el motivo de esta calificación.":"Add a reason for this rating."):(es?"Responda esta pregunta para enviar.":"Answer this question to submit.")}</p>`:""}
   </div>
  </div>`}
-/* module count: "answered/total questions" (same rule as the Review Form Preview: an empty text, unticked box or no pick isn't answered) */
+/* module count: "answered/total completed" (same rule as the Review Form Preview: an empty text, unticked box or no pick isn't answered) */
 const rwHas=v=>v!==undefined&&v!==null&&v!==""&&v!==false&&!(Array.isArray(v)&&!v.length);
 function rwCountText(s,si,a,L){const n=s.qs.length,d=s.qs.filter((q,qi)=>rwHas(a[si+"_"+qi])).length;
- return `${d}/${n} ${L==="ES"?"pregunta":"question"}${n===1?"":"s"}`}
+ return `${d}/${n} ${L==="ES"?"completadas":"completed"}`}   // "0/2 completed"
 function rwForm(t,a,o){let n=0;const first=o.e?o.e.name.split(" ")[0]:"",es=o.L==="ES";
  return t.sections.map((s,si)=>{const d=o.desc?o.desc(si):"";
   return `<section class="question-section" id="rwSec${si}">
@@ -239,6 +244,16 @@ function rwLive(){wrCollect();const w=S.wr,p=w&&PK(w.pid);if(p)rwCounts(document
 /* Save as Draft marks this review (packet + kind) as a saved draft, which shows the Draft badge in the top bar */
 const _wrSaveRw=wrSave;
 wrSave=function(...a){const w=S.wr,p=w&&PK(w.pid);if(p){p.draftSaved=p.draftSaved||{};p.draftSaved[w.kind]=true}const r=_wrSaveRw(...a);rwSnap();if(rwOn()){S.wrSkip=true;const y=window.scrollY;render();window.scrollTo(0,y)}return r};
+/* ---- Save as Draft → "Saving…" (disabled) for a moment → "Saved" until an answer changes (same as the New Review Cycle and Review Form editors).
+   The button says it, so no "Draft saved" toast. ---- */
+var RW_SAVING=false;
+function rwSaveSync(){const b=document.getElementById("rwSaveBtn");if(!b||!rwOn())return;
+ if(RW_SAVING){b.textContent="Saving…";b.classList.add("is-saved");b.disabled=true;b.setAttribute("aria-busy","true");return}
+ wrCollect();const w=S.wr,sn=S.rwSnap,clean=!!S.rwSaved&&!!w&&!!sn&&sn.pid===w.pid&&sn.kind===w.kind&&sn.ans===rwAns();b.removeAttribute("aria-busy");
+ b.textContent=clean?"Saved":"Save as Draft";b.classList.toggle("is-saved",clean);b.disabled=clean}
+function rwSave(){if(RW_SAVING)return;RW_SAVING=true;rwSaveSync();
+ setTimeout(()=>{RW_SAVING=false;if(!rwOn())return;const t=toast;toast=()=>{};try{wrSave()}finally{toast=t}S.rwSaved=true;rwSaveSync()},1200)}
+["input","change","click"].forEach(ev=>document.addEventListener(ev,()=>{if(rwOn()&&!RW_SAVING)setTimeout(rwSaveSync,0)},true));
 /* Submit Review (admin V2): when it goes through, go back to where the review was opened from (rwLeave) and show the New Review Cycle
    success dialog (successDialog, 12-create-then-assign.js) with Done only and the overall rating. Validation errors keep the page as before.
    Overall rating: the manager review's saved rating (p.rating), else the rounded average of this review's scale answers. */
@@ -277,7 +292,7 @@ V.write=(...a)=>{const h=_vWriteRw(...a);if(!rwOn())return h;
  <header class="editor__header">
   <div class="editor__heading"><button type="button" class="lb-btn lb-btn--link-gray editor__exit" onclick="rwExit()"><span class="lb-btn__icon lb-btn__icon--close" aria-hidden="true"></span><span class="lb-btn__label">Exit</span></button><span class="editor__divider" aria-hidden="true"></span>
    <div class="review-heading"><div class="editor__title-group"><h1 class="editor__title">${esc(c.name)} <span class="review-heading__dot" aria-hidden="true">•</span><span class="sr-only">,</span> ${esc(e.name)}</h1>${status}</div></div></div>
-  <div class="editor__actions">${ro?"":`<button type="button" class="lb-btn lb-btn--secondary" onclick="wrSave()">Save as Draft</button><button type="button" class="lb-btn lb-btn--primary" onclick="wrSubmit()">${submitted?"Save Changes":"Submit Review"}</button>`}</div>
+  <div class="editor__actions">${ro?"":`<button type="button" class="lb-btn lb-btn--secondary editor__save" id="rwSaveBtn" onclick="rwSave()">Save as Draft</button><button type="button" class="lb-btn lb-btn--primary" onclick="wrSubmit()">${submitted?"Save Changes":"Submit Review"}</button>`}</div>
  </header>
  <div class="editor__body">
   <div class="editor__canvas">
@@ -290,16 +305,16 @@ V.write=(...a)=>{const h=_vWriteRw(...a);if(!rwOn())return h;
     </header>
     <hr class="questionnaire-sheet__divider">
     <form id="rvForm" class="review-sheet__form" onsubmit="event.preventDefault()" oninput="rwLive()" onchange="rwLive()">${rwForm(t,ans,{e,ro,err:S.wrErr})}
-     ${expired.length?`<div class="review-ack${S.wrErr.has("cert")?" qerr":""}"><label class="check-option"><input class="checkbox" type="checkbox" id="certack" ${ans.certack?"checked":""} ${ro?"disabled":""}><span class="check-option__text"><span class="check-option__title">I've reviewed ${first}'s credentials.</span><span class="check-option__description">${expired.length} expired: ${expired.map(x=>esc(x.n)).join(", ")}</span></span></label>
+     ${expired.length?`<div class="review-ack${S.wrErr.has("cert")?" qerr":""}"><label class="check-option"><input class="checkbox" type="checkbox" id="certack" ${ans.certack?"checked":""} ${ro?"disabled":""}><span class="check-option__text"><span class="check-option__title">I've reviewed ${first}'s credentials.</span></span></label>
       ${S.wrErr.has("cert")?`<p class="error-text review-question__error" role="alert">Confirm you've reviewed their credentials to submit.</p>`:""}</div>`:""}
     </form>
    </article>
   </div>
   <aside class="settings-panel review-details" aria-label="Review Details" onscroll="rwPanelScroll(this)">
-   <div class="review-details__head">${rwPerson(e)}</div>
+   <div class="review-details__sticky" aria-hidden="true">${rwPersonLink(e,-1)}</div>
    <div class="review-details__body">${rwCredsLast(rwCredsCard(rwSelfCard(rwRows(h,e,{c,due,submitted}),p,e,c,submitted),e))}</div>
   </aside>
  </div>
 </div>`};
 /* full-page mode (hides the Lumber top nav), like the cycle and review form editors */
-const _renderRw=render;render=function(...a){const r=_renderRw(...a);if(rwOn())document.body.classList.add("focusmode");return r};
+const _renderRw=render;render=function(...a){const r=_renderRw(...a);if(rwOn()){document.body.classList.add("focusmode");rwSaveSync()}return r};   // keep Saving… / Saved across re-renders

@@ -59,8 +59,11 @@
 
 /* credentials confirmation: a plain checkbox row under the last module (no card); 20px box beside a 16/500 title + 14/400 tertiary line */
 .review-sheet .review-ack{display:flex;flex-direction:column;gap:6px;scroll-margin-top:107px}
-.review-sheet .review-ack .check-option .checkbox{flex:none;margin-top:1px}
-.review-sheet .review-ack .check-option__title{font-size:16px;font-weight:500}
+/* label only (no description): 14/500 primary on a 20px line, centred on the 16px checkbox */
+.review-sheet .review-ack .check-option{align-items:center}
+.review-sheet .review-ack .check-option .checkbox{flex:none;margin-top:0;width:16px;height:16px;border-radius:4px}
+.review-sheet .review-ack .check-option .checkbox:checked{background-size:12px}   /* 16px box: 4px corners, 12px tick */
+.review-sheet .review-ack .check-option__title{font-size:14px;font-weight:500;line-height:20px}
 .review-sheet .review-ack .review-question__error{margin:0;padding-left:28px}
 /* Review Form editor › Preview › Web reuses this form (qeWebPreview → rwForm); its sheet already has the 40px padding */
 .perf-v2 .questionnaire-sheet.review-sheet--preview>.review-sheet__form{padding:0}
@@ -112,16 +115,21 @@
 /* Self-evaluation: one line, 14/400 secondary (#344054), 20px lines; View button (when it can be opened) 12px under it */
 .review-details__self{display:flex;flex-direction:column;align-items:flex-start;gap:16px}   /* one body: status line, each question + answer, Show More — 16px apart */
 .review-details__self-text{margin:0;font-size:14px;font-weight:400;line-height:20px;color:var(--text-secondary)}
+/* section description under the heading, 4px apart (Self-evaluation status: Not submitted · Submitted, viewable later · Submitted on <date>): 12/500 tertiary #667085, 16px lines */
+.review-details__body>.card>.hd.review-details__hd--described{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.review-details__description{margin:0;font-size:12px;font-weight:500;line-height:16px;color:var(--text-tertiary)}
 
 /* ---- Credentials (Figma Exploration – Lumber Web App 916:885 card · 912:21891 types). Markup: rwCred() in 36-review-write-editor.js ---- */
 .credential-list{display:flex;flex-direction:column;gap:16px}
 .credential+.credential{padding-top:16px;border-top:1px solid #EAECF0}   /* 16px · 1px #EAECF0 rule · 16px between cards */
 .credential{display:flex;align-items:flex-start;gap:16px}   /* no corner radius: it bent the rule between cards */
 /* type tile: 56px — Figma's 64px tile scaled by 7/8 (6.087px padding around a 43.826px icon, 4.058px corners), type colour (Moss · Teal · Cyan · Blue dark · Violet · Rosé 400) */
-.credential__tile{flex:none;display:flex;align-items:center;padding:6.087px;border-radius:4.058px;overflow:hidden}
-.credential__icon{position:relative;display:block;width:43.826px;height:43.826px;overflow:hidden}
-.credential__icon>img{position:absolute;inset:0;display:block;width:100%;height:100%}
-.credential__tile--certificate .credential__icon>img{inset:8.46% 16.81% 9.31% 16.74%;width:auto;height:auto}   /* the certificate glyph sits inset in its frame */
+.credential__tile{flex:none;box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:56px;height:56px;padding:6.087px;border-radius:4.058px;overflow:hidden}
+/* 43.826px icon box; every glyph is centred in it at its own aspect ratio (never stretched or clipped) */
+.credential__icon{display:flex;align-items:center;justify-content:center;width:43.826px;height:43.826px}
+.credential__icon>img{display:block;width:100%;height:100%;object-fit:contain}
+/* the certificate SVG is the bare glyph (33.28 × 41.19 of Figma's 50.09 frame): same share of the box, centred */
+.credential__tile--certificate .credential__icon>img{width:66.45%;height:82.23%}
 /* text: issuer · name · category and dates, 4px apart */
 .credential__text{flex:1;min-width:0;align-self:stretch;display:flex;flex-direction:column;gap:4px}
 .credential__issuer{display:flex;align-items:center;gap:4px;min-width:0}
@@ -136,19 +144,6 @@
 /* At a glance: every key and value on 20px lines (14px text) */
 .review-details__body .kv>div>span,.review-details__body .kv b{line-height:20px}
 
-/* ---- pinned panel header (rwPerson): 48px gray avatar · name 20/600 primary over employee code 14/400 tertiary · View Profile (link-blue sm) ----
-   24px padding; once the panel scrolls: 16px top and bottom, the 16px given up becomes a bottom margin (no jump), #EAECF0 bottom rule */
-.review-details__head{position:sticky;top:0;z-index:3;padding:24px;background:#fff;box-shadow:inset 0 -1px 0 transparent;transition:box-shadow .12s}
-.review-details.is-scrolled .review-details__head{padding-top:16px;padding-bottom:16px;margin-bottom:16px;box-shadow:inset 0 -1px 0 #EAECF0}
-.review-details__head+.review-details__body{padding-top:8px}   /* 8px under the pinned header (its own 24px bottom padding above that) */
-.review-person{display:flex;align-items:center;gap:12px;min-width:0}
-.review-person>.avatar{width:48px;height:48px;flex:none;background:#F2F4F7!important;color:#475467;font-size:16px;font-weight:600;line-height:1}
-.review-person__text{flex:1;min-width:0;display:flex;flex-direction:column}
-.review-person__name{font-size:20px;font-weight:600;line-height:28px;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.review-person__code{font-size:14px;font-weight:400;line-height:20px;color:var(--text-tertiary);font-variant-numeric:tabular-nums}
-.review-person__link{flex:none;margin-left:auto}
-/* ≤1100px the panel drops under the canvas and scrolls with the page: the header stays in place */
-@media (max-width:1100px){.review-details__head{position:static}}
 /* section heading with a count (Credentials): title · 8px · gray count badge, left-aligned */
 .review-details__body>.card>.hd.review-details__hd--count{display:flex;align-items:center;justify-content:flex-start;gap:8px}
 
@@ -164,6 +159,10 @@
 .self-answer__value{font-size:14px;font-weight:500;line-height:20px;color:var(--text-primary);white-space:pre-line;overflow-wrap:anywhere}
 .review-details__self.is-collapsed>.self-answer--extra{display:none}
 .review-details__more{align-self:flex-start}
+/* Show More / Show Less: Phosphor caret after the label — down while collapsed, up once expanded (follows the label colour) */
+.review-details__more .review-details__more-icon{width:20px;height:20px;background:currentColor;-webkit-mask:url(/assets/chevron-down.svg) center/20px 20px no-repeat;mask:url(/assets/chevron-down.svg) center/20px 20px no-repeat;transition:transform .12s}
+.review-details__more .lb-btn__label{line-height:20px}
+.review-details__more[aria-expanded="true"] .review-details__more-icon{transform:rotate(180deg)}
 /* expanded (Show Less): tertiary #667085, secondary #344054 on hover; Show More stays link-blue */
 .review-details__more[aria-expanded="true"]{color:var(--text-tertiary)}
 .review-details__more[aria-expanded="true"]:hover:not(:disabled){color:var(--text-secondary)}
@@ -171,8 +170,8 @@
 .self-answer{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:4px;row-gap:4px;align-self:stretch}
 .self-answer__number{font-size:14px;font-weight:400;line-height:20px;color:var(--text-tertiary);font-variant-numeric:tabular-nums}
 .self-answer__value{grid-column:2}
-/* self-evaluation question (and its "1." number): 12px medium, tertiary #667085, 16px lines */
-.self-answer__question,.self-answer__number{font-size:12px;font-weight:500;line-height:16px;color:var(--text-tertiary)}
+/* self-evaluation question (and its "1." number): 14px regular, tertiary #667085, 20px lines */
+.self-answer__question,.self-answer__number{font-size:14px;font-weight:400;line-height:20px;color:var(--text-tertiary)}
 /* Credentials body: the cards, then Show More (more than 5) 16px below; extra cards hidden while collapsed */
 .credentials-body{display:flex;flex-direction:column;align-items:stretch;gap:16px}
 .credentials-body.is-collapsed .credential--extra{display:none}
@@ -180,3 +179,19 @@
 /* Review Submitted dialog (successDialog): the overall rating on its own line under the message */
 .success-dialog__rating{display:block;margin-top:8px}
 .success-dialog__rating b{color:var(--text-primary)}
+
+/* At a glance › Name: 24px gray avatar · 8px · name · 8px · arrow-up-right (20px, attached to the last word), both in the value colour (primary #101828); they turn blue (#2970FF) on hover; opens the profile */
+.glance-person{display:inline-flex;align-items:center;gap:8px;max-width:100%;margin:0;padding:0;border:0;background:none;font:inherit;color:var(--text-primary);text-align:left;cursor:pointer}
+.glance-person>.avatar{flex:none;width:24px;height:24px;background:#F2F4F7!important;color:#475467;font-size:10px;font-weight:600;line-height:1}
+.glance-person .glance-person__name{min-width:0;overflow-wrap:anywhere;font-size:14px;font-weight:500;line-height:20px;letter-spacing:-.28px;color:inherit}   /* value text: 14/500 primary (beats .kv span gray) */
+.glance-person .glance-person__icon{color:inherit;display:inline-block;width:20px;height:20px;margin-left:8px;vertical-align:-5px;background:currentColor;-webkit-mask:url(/assets/icons/arrow-up-right.svg) center/20px 20px no-repeat;mask:url(/assets/icons/arrow-up-right.svg) center/20px 20px no-repeat}
+.glance-person:hover,.glance-person:focus-visible{color:#2970FF}
+.glance-person:hover .glance-person__name,.glance-person:focus-visible .glance-person__name{text-decoration:underline;text-underline-offset:2px}   /* text only, like the link buttons: the arrow (inline-block) gets no line */
+.review-details__body .kv>div:has(.glance-person){align-items:center}
+
+/* sticky profile bar: pinned at the top of the panel once the At a glance name row scrolls away (rwPanelScroll → .is-stuck).
+   Takes no room (negative margin = its 56px height): 16px 24px padding, white, #EAECF0 bottom rule; fades in */
+.review-details__sticky{position:sticky;top:0;z-index:3;height:56px;margin-bottom:-56px;box-sizing:border-box;display:flex;align-items:center;padding:16px 24px;background:#fff;box-shadow:inset 0 -1px 0 #EAECF0;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .12s,visibility .12s}
+.review-details.is-stuck .review-details__sticky{opacity:1;visibility:visible;pointer-events:auto}
+/* ≤1100px the panel scrolls with the page, not on its own: no sticky bar */
+@media (max-width:1100px){.review-details__sticky{display:none}}
