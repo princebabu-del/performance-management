@@ -2,7 +2,7 @@
    (33-questionnaire-editor.js). Styles: src/styles/32-review-write-editor.css
    Top bar: Exit | employee name (+ Draft / Submitted) · Save as Draft · Submit Review (the profile opens from the link after the name in Reviewee at a glance).
    Left: grey canvas with one white sheet (review type, cycle + due date, progress, then each module's questions as cards).
-   Right: 480px "Review Details" panel, always open and without a header (Reviewee at a glance · Credentials · Self-evaluation · Additional notes,
+   Right: 440px "Review Details" panel, always open and without a header (Reviewee at a glance · Credentials · Self-evaluation · Additional notes,
    same cards as V.write's aside),
    The canvas toolbar only appears for the "n of N to do ‹ ›" pager. The fixed bottom bar (.wrfoot) is gone: its actions live in the top bar.
    Only for S.role==="admin" on V2; foremen, supers and V1 keep the regular page. ===== */
@@ -48,31 +48,146 @@ function rwDueNum(d,c){const t=rwDueDate(d,c),m=t.match(/^([A-Za-z]{3}) (\d{2}),
 function rwStartDate(e){if(e.startDate)return esc(e.startDate);const m=rwHireDate(e).match(/^(\d\d)\/(\d\d)\/(\d{4})$/);if(!m)return "-";
  const d=new Date(+m[3],+m[1]-1,+m[2]+7*(e.id%3+1)),pad=n=>String(n).padStart(2,"0");return `${pad(d.getMonth()+1)}/${pad(d.getDate())}/${d.getFullYear()}`}
 /* Credentials goes last in the panel: cut its card out and append it (its markup holds no nested ".card") */
-/* Self-evaluation section: Submitted badge + one line, 14/400 tertiary — when it was submitted and when it can be opened (View button once it can).
+/* Self-evaluation section: no badge, one line, 14/400 tertiary — when it was submitted and when it can be opened (View button once it can).
    Same visibility rule as V.write (cycle selfVis: During review · After reviewer submits · Hidden until cycle end). The seed date is "Oct 9". */
+/* Scenarios › Self-evaluation (scenarios.js), three states (S.rwSelf; unset = what the data says):
+   "empty"     = not submitted yet            → "Not submitted. You can view it once <First> submits it (and you submit your review / when the cycle closes)."
+   "hidden"    = submitted, not viewable yet  → "Submitted on <date>. You can view it after you submit your review." (or "when the cycle closes")
+   "submitted" = submitted and viewable       → "Submitted on <date>." + the questions and selected answers (first 5, then Show More) */
+function rwSelfData(p,c,submitted){const st=p.self.st,sv=(typeof csRx==="function"&&csRx(c).selfVis)||D.settings.selfVis;
+ if(st!=="Submitted")return "empty";
+ return sv==="During review"||(sv==="After reviewer submits"&&submitted)||c.status==="Closed"?"submitted":"hidden"}
+function rwSelfState(){const w=S.wr,p=w&&PK(w.pid);if(["empty","hidden","submitted"].includes(S.rwSelf))return S.rwSelf;if(!p)return "empty";
+ const c=cycOf(p),it=myItems().find(i=>i.p.id===p.id&&i.kind===w.kind);return rwSelfData(p,c,!!(it&&it.st==="Submitted"))}
+/* Submitted self-evaluation, shown inside the Self-evaluation section: the cycle's self-evaluation form (rwSelfTpl), question + selected answer.
+   Answers: the saved ones when they fit this form, else rwSampleSelf (built from this form's own questions). */
+/* sample self-evaluation answers for the form shown: one per question, keyed like readForm ("module_question"), so every pick lines up with its box */
+/* saved answers only count when they fit this form (seed data stores field-form answers even on office cycles) */
+function rwAnsFits(t,a){if(!a||!Object.keys(a).length)return false;
+ return t.sections.every((s,si)=>s.qs.every((q,qi)=>{const v=a[si+"_"+qi];if(v===undefined||v==="")return true;
+  if(/scale|rating/i.test(q.type))return /^\d+$/.test(v)&&+v>=1&&+v<=qeLevels(q).length;
+  if(q.type==="Single select")return /^\d+$/.test(v)&&+v<(q.o||[]).length;
+  if(q.type==="Multi-select")return Array.isArray(v)&&v.every(x=>+x<(q.o||[]).length);
+  if(q.type==="Paragraph"||q.type==="Short text")return typeof v==="string"&&!/^\d+$/.test(v);
+  return true}))}
+function rwSampleSelf(t,p){const a={},e=E(p.eid),txt=["Delivered the Riverside estimate two weeks early and kept the bid within 2% of actuals.","Took over vendor follow-ups when the team was short and cleared the backlog by month end.","I'd like to lead a bid from start to finish next year."];let n=0;
+ t.sections.forEach((s,si)=>s.qs.forEach((q,qi)=>{const k=si+"_"+qi,i=n++;
+  if(/scale|rating/i.test(q.type)){const max=qeLevels(q).length;a[k]=String(Math.min(max,Math.max(1,max-1-((p.id+i)%3===0?1:0))))}
+  else if(q.type==="Single select")a[k]=String((p.id+i)%Math.max(1,(q.o||[]).length));
+  else if(q.type==="Multi-select")a[k]=(q.o||[]).slice(0,2).map((o,j)=>String(j));
+  else if(q.type==="Paragraph"||q.type==="Short text")a[k]=txt[i%txt.length];
+  else if(q.type==="Checkbox")a[k]=true;
+  else if(q.type==="Number")a[k]="40";
+  else if(q.type==="Date")a[k]="10/09/2026";
+  else if(q.type==="E-signature")a[k]=e.name}));return a}
+function rwSelfTpl(c){return (c.tpls||[]).find(id=>/Self/.test((T(id)||{}).type||""))||"t1"}
+/* inline self-evaluation (Submitted state): numbered question ("1. …") over the selected answer, first 5 shown, "Show More" reveals the rest in place (no re-render) */
+const RW_SELF_MAX=5;
+function rwSelfAnswer(q,v,e){if(v===undefined||v===""||v===false||(Array.isArray(v)&&!v.length))return "";
+ if(/scale|rating/i.test(q.type)){const l=qeLevels(q)[+v-1];return `${esc(v)} · ${esc(l?l[0]:"")}`}
+ if(q.type==="Single select")return esc(((q.o||[])[+v]||[v])[0]);
+ if(q.type==="Multi-select")return v.map(i=>esc(((q.o||[])[+i]||[i])[0])).join(", ");
+ if(q.type==="Checkbox")return "Yes";
+ return esc(v)}
+function rwSelfList(p,e,c){const t=T(rwSelfTpl(c));if(!t||!t.sections)return {html:"",n:0,more:false};
+ let a=(p.ans||{}).self;if(!rwAnsFits(t,a))a=rwSampleSelf(t,p);
+ const rows=t.sections.flatMap((s,si)=>s.qs.map((q,qi)=>({q:qText(q,"EN",e),v:rwSelfAnswer(q,a[si+"_"+qi],e)}))).filter(r=>r.v);
+ if(!rows.length)return {html:"",n:0,more:false};
+ const more=rows.length>RW_SELF_MAX;
+ return {n:rows.length,more,html:`${rows.map((r,i)=>`<div class="self-answer${i>=RW_SELF_MAX?" self-answer--extra":""}"><span class="self-answer__number">${i+1}.</span><span class="self-answer__question">${esc(r.q)}</span><span class="self-answer__value">${r.v}</span></div>`).join("")}${more?`<button type="button" class="lb-btn lb-btn--link-blue lb-btn--sm review-details__more" aria-expanded="false" onclick="rwMore(this)"><span class="lb-btn__label">Show More</span></button>`:""}`}}
+/* Show More / Show Less (Self-evaluation answers, Credentials): toggles .is-collapsed on the button's container, in place (no re-render) */
+function rwMore(btn){const body=btn.parentElement,open=body.classList.toggle("is-collapsed")===false;
+ btn.setAttribute("aria-expanded",String(open));btn.querySelector(".lb-btn__label").textContent=open?"Show Less":"Show More"}
 function rwSelfCard(html,p,e,c,submitted){const a=html.indexOf('<div class="card"><div class="hd"><h3>Self-evaluation</h3>');if(a<0)return html;
  let b=html.indexOf('<div class="card"',a+1);if(b<0)b=html.length;
- const sv=(typeof csRx==="function"&&csRx(c).selfVis)||D.settings.selfVis,st=p.self.st,on=rwDueNum("Oct 9",c);
- const open=st==="Submitted"&&(sv==="During review"||(sv==="After reviewer submits"&&submitted)||c.status==="Closed");
- const txt=st==="Off"?"Not part of this review cycle."
-  :st!=="Submitted"?`${esc(e.name.split(" ")[0])} hasn't submitted it yet.`
-  :open?`Submitted on ${on}.`
+ const sv=(typeof csRx==="function"&&csRx(c).selfVis)||D.settings.selfVis,on=rwDueNum("Oct 9",c),state=rwSelfState();
+ const first=esc(e.name.split(" ")[0]);
+ /* not submitted: say so, then when the reviewer can open it (same visibility rule) */
+ const txt=state==="empty"?(p.self.st==="Off"&&!S.rwSelf?"Not part of this review cycle."
+   :`Not submitted. You can view it ${sv==="Hidden until cycle end"?"when the cycle closes":sv==="During review"?`once ${first} submits it`:`once ${first} submits it and you submit your review`}.`)
+  :state==="submitted"?`Submitted on ${on}.`
   :`Submitted on ${on}. You can view it ${sv==="Hidden until cycle end"?"when the cycle closes":"after you submit your review"}.`;
- const card=`<div class="card"><div class="hd"><h3>Self-evaluation</h3>${st==="Submitted"?pill("Submitted"):""}</div><div class="bd review-details__self"><p class="review-details__self-text">${txt}</p>${open?`<button type="button" class="lb-btn lb-btn--secondary lb-btn--sm" onclick="viewForm(${p.id},'self')">View Self-evaluation</button>`:""}</div></div>`;
+ const list=state==="submitted"?rwSelfList(p,e,c):{html:"",n:0,more:false};
+ const card=`<div class="card"><div class="hd"><h3>Self-evaluation</h3></div><div class="bd review-details__self${list.more?" is-collapsed":""}"><p class="review-details__self-text">${txt}</p>${list.html}</div></div>`;
  return html.slice(0,a)+card+html.slice(b)}
-function rwCredsLast(html){const a=html.indexOf('<div class="card"><div class="hd"><h3>Credentials</h3>');if(a<0)return html;
+/* ---- Credentials section: Figma Exploration – Lumber Web App 916:885 (card) · 912:21891 (credential types) ----
+   Verified check shows unless x.verified === false (Figma shows it on expired / expiring credentials too).
+   Card: 56px type tile (colour + 44px white icon, 4px corners; Figma 64px scaled 7/8) · 16px · issuer 12/500 #344054, 16px lines (+ 16px green check when verified)
+   · name 16/600 #101828 (two lines max) · "Category • issued – expires" 14/400 #667085 (bullet #D0D5DD; expired → red alert-circle,
+   expiring soon → orange alert-triangle, 4px after). Text rows 4px apart; cards 16px apart with a #EAECF0 rule between.
+   Icons: public/assets/credentials. Types: Certificate · Trainings · Membership · Licenses · Others · Education. */
+const RW_CRED_TYPES={certificate:["Certificates","#86CB3C"],training:["Trainings","#2ED3B7"],membership:["Memberships","#22CCEE"],
+ license:["Licenses","#528BFF"],other:["Others","#A48AFB"],education:["Education","#FD6F8E"]};
+/* seed credentials → type (real data would carry its own type) */
+const RW_CRED_OF={"OSHA 10":"training","OSHA 30":"training","Fall Protection":"training","Confined Space Awareness":"training","Fire Extinguisher Training":"training",
+ "First Aid / CPR":"certificate","Forklift Operator":"license"};
+function rwCredType(x){return x.type&&RW_CRED_TYPES[x.type]?x.type:RW_CRED_OF[x.n]||"other"}
+function rwCred(x,extra){const m=(typeof CERT_META!=="undefined"&&CERT_META[x.n])||{},t=rwCredType(x),[cat,col]=RW_CRED_TYPES[t];
+ const d=/^\d\d\/\d\d\/\d{4}$/.test(x.d||"")?x.d:"",iss=x.iss||(d&&m.yrs?d.slice(0,6)+(+d.slice(6)-m.yrs):"");
+ const ok=x.s==="active",ex=x.s==="expired",icon=f=>`<img src="/assets/credentials/${f}" width="16" height="16" alt="">`;
+ const flag=ok?"":`<span class="credential__flag" role="img" aria-label="${ex?"Expired":"Expiring soon"}" data-tip="${ex?"Expired":"Expiring soon"}">${icon(ex?"alert-circle.svg":"alert-triangle.svg")}</span>`;
+ const dates=iss&&x.d?`${esc(iss)} – ${esc(x.d)}`:x.d?`Expires ${esc(x.d)}`:iss?`Issued ${esc(iss)}`:"";
+ return `<article class="credential${extra?" credential--extra":""}">
+  <span class="credential__tile credential__tile--${t}" style="background:${col}" aria-hidden="true"><span class="credential__icon"><img src="/assets/credentials/type-${t}.svg" alt=""></span></span>
+  <div class="credential__text">
+   <span class="credential__issuer"><span class="credential__issuer-name">${esc(x.by||m.by||"-")}</span>${x.verified!==false?`<span class="credential__verified" role="img" aria-label="Verified" data-tip="Verified">${icon("check-circle.svg")}</span>`:""}</span>
+   <h4 class="credential__name">${esc(x.n)}</h4>
+   <span class="credential__meta"><span class="credential__meta-text">${esc(cat)}${dates?` <span class="credential__dot" aria-hidden="true">•</span> ${dates}`:""}</span>${flag}</span>
+  </div>
+ </article>`}
+/* also the "expiring soon" example: expires 12/24/2026 → orange alert-triangle after the dates */
+const RW_LONG_CRED={n:"GMAW and FCAW – Equipment and Filler Metals",by:"American Welding Society",type:"certificate",s:"expiring",iss:"12/24/2023",d:"12/24/2026"};
+const RW_MORE_CREDS=[
+ {n:"Forklift Operator",by:"Lumber Training",type:"license",s:"active",iss:"06/12/2024",d:"06/12/2027"},
+ {n:"Associated General Contractors",by:"AGC of America",type:"membership",s:"active",iss:"01/01/2026",d:"12/31/2026"},
+ {n:"B.S. Construction Management",by:"Purdue University",type:"education",s:"active",iss:"05/14/2016",d:""},
+ {n:"Notary Public",by:"State of California",type:"other",s:"active",iss:"08/01/2023",d:"08/01/2027"},
+ {n:"OSHA 30",by:"OSHA Outreach Training",type:"training",s:"active",iss:"02/10/2025",d:"02/10/2030"},
+ {n:"Project Management Professional (PMP)",by:"Project Management Institute",type:"certificate",s:"active",iss:"09/18/2024",d:"09/18/2027"},
+ {n:"LEED Green Associate",by:"U.S. Green Building Council",type:"certificate",s:"expiring",iss:"12/20/2024",d:"12/20/2026"},
+ {n:"General Contractor License – Class B",by:"Contractors State License Board",type:"license",s:"active",iss:"03/02/2022",d:"03/31/2028"},
+ {n:"Commercial Driver's License – Class A",by:"California DMV",type:"license",s:"expired",iss:"10/05/2021",d:"10/05/2025"},
+ {n:"Scaffold Competent Person",by:"Scaffold & Access Industry Association",type:"training",s:"active",iss:"04/22/2025",d:"04/22/2028"},
+ {n:"Excavation and Trenching Safety",by:"National Safety Council",type:"training",s:"active",iss:"07/08/2025",d:"07/08/2028"},
+ {n:"National Association of Women in Construction",by:"NAWIC",type:"membership",s:"active",iss:"02/01/2026",d:"01/31/2027"},
+ {n:"Certified Estimating Professional",by:"AACE International",type:"certificate",s:"active",iss:"11/03/2023",d:"11/03/2026"},
+ {n:"Advanced Blueprint Reading",by:"Construction Industry Training Council",type:"education",s:"active",iss:"06/30/2019",d:""},
+ {n:"First Responder Volunteer",by:"County Fire Department",type:"other",s:"active",iss:"05/05/2024",d:"05/05/2027"},
+ {n:"Aerial Lift Operator",by:"Lumber Training",type:"license",s:"active",iss:"01/12/2026",d:"01/12/2029"},
+ {n:"Hazard Communication (HazCom)",by:"OSHA Outreach Training",type:"training",s:"active",iss:"03/15/2026",d:"03/15/2027"}];
+function rwCredsCard(html,e){const a=html.indexOf('<div class="card"><div class="hd"><h3>Credentials</h3>');if(a<0)return html;
+ let b=html.indexOf('<div class="card"',a+1);if(b<0)b=html.length;
+ /* prototype: one long-named example so the two-line name shows (added here, not to the seed data, so a refresh never hides it) */
+ let certs=e.certs.some(x=>x.n.length>32)?e.certs:[...e.certs,RW_LONG_CRED];
+ /* prototype: top up to 20 with samples of every type (one expired, one expiring soon), so Show More (more than 5) and every tile colour show */
+ const RW_CRED_TARGET=20;
+ if(certs.length<RW_CRED_TARGET)certs=[...certs,...RW_MORE_CREDS.filter(x=>!certs.some(c=>c.n===x.n))].slice(0,Math.max(certs.length,RW_CRED_TARGET));
+ const more=certs.length>RW_SELF_MAX;   // more than 5 → first 5, then Show More
+ const list=certs.length?`<div class="credential-list">${certs.map((x,i)=>rwCred(x,i>=RW_SELF_MAX)).join("")}</div>${more?`<button type="button" class="lb-btn lb-btn--link-blue lb-btn--sm review-details__more" aria-expanded="false" onclick="rwMore(this)"><span class="lb-btn__label">Show More</span></button>`:""}`:`<p class="review-details__self-text">No credentials on file.</p>`;
+ /* heading + count: the shared neutral count badge (tabs.css .lb-tab__badge), 8px after the title */
+ return html.slice(0,a)+`<div class="card"><div class="hd review-details__hd--count"><h3>Credentials</h3><span class="lb-tab__badge" aria-label="${certs.length} credential${certs.length===1?"":"s"}">${certs.length}</span></div><div class="bd credentials-body${more?" is-collapsed":""}">${list}</div></div>`+html.slice(b)}
+function rwCredsLast(html){const t=html.indexOf('<h3>Credentials</h3>'),a=t<0?-1:html.lastIndexOf('<div class="card"',t);if(a<0)return html;
  const b=html.indexOf('<div class="card"',a+1);if(b<0)return html;
  return html.slice(0,a)+html.slice(b)+html.slice(a,b)}
-/* reviewee row (48px avatar · name over employee code · View Profile): pinned at the top of the panel; its bottom rule shows once the panel scrolls */
+/* panel header, pinned while the panel scrolls: 48px gray avatar · name (16/600) over employee code (14/400 tertiary) · View Profile link (blue, sm) at the right.
+   24px padding; once scrolled (rwPanelScroll → .is-scrolled) 16px top and bottom plus a #EAECF0 bottom rule */
 function rwPerson(e){return `<div class="review-person">${av(e.name,48)}<div class="review-person__text"><span class="review-person__name">${esc(e.name)}</span>${e.code?`<span class="review-person__code">${esc(e.code)}</span>`:""}</div><button type="button" class="lb-btn lb-btn--link-blue lb-btn--sm review-person__link" onclick="openProfile(${e.id},'Performance')"><span class="lb-btn__label">View Profile</span></button></div>`}
 function rwPanelScroll(el){el.classList.toggle("is-scrolled",el.scrollTop>0)}
+/* Last Review: the most recent closed cycle this person was reviewed in — its name, then the rating (e.g. "Q2 2026 Field Crew Check-in · 4 · Exceeds expectations");
+   none → "First review" */
+function rwLastReview(e){if(!e)return "First review";
+ const last=D.packets.filter(x=>x.eid===e.id&&C(x.cid)&&C(x.cid).status==="Closed"&&x.rating).pop();if(!last)return "First review";
+ return `${esc(C(last.cid).name)} · ${last.rating} · ${esc(D.settings.levels[last.rating-1]||"")}`}
 function rwRows(h,e,cyc){const a=h.indexOf('<aside class="stack ctxp'),b=h.lastIndexOf("</aside>");
  if(a<0||b<0)return "";
- /* "At a glance" card: no heading; it opens with the reviewee (40px avatar · name over employee code · View Profile link on the right),
-    then Review Cycle · Due Date (or Status) and the Lumber rows */
- return h.slice(h.indexOf(">",a)+1,b).replace('<div class="hd"><h3>At a glance</h3><span class="dim sm">From Lumber</span></div>',"")
-  .replace('<div class="bd kv">',`<div class="bd kv">${cyc?`<div><span>Review Cycle</span><b>${esc(cyc.c.name)}</b></div><div><span>${cyc.submitted?"Status":"Due Date"}</span><b>${cyc.submitted?"Submitted":rwDueNum(cyc.due,cyc.c)}</b></div>`:""}`)
-  .replace('<div><span>Title</span>','<div><span>Job Title</span>').replace('<div><span>Last review</span>','<div><span>Last Review</span>')
+ /* "At a glance" card (no "From Lumber" note). Rows: Job Title · Review Cycle · Due Date (or Status) · then the Lumber rows
+    (Hire Date, Start Date, Last Review). The reviewee's name and code sit in the pinned panel header (rwPerson) */
+ const titleRow=e&&e.title?`<div><span>Job Title</span><b>${esc(e.title)}</b></div>`:"";
+ const cycRows=cyc?`<div><span>Review Cycle</span><b>${esc(cyc.c.name)}</b></div><div><span>${cyc.submitted?"Status":"Due Date"}</span><b>${cyc.submitted?"Submitted":rwDueNum(cyc.due,cyc.c)}</b></div>`:"";
+ return h.slice(h.indexOf(">",a)+1,b).replace('<span class="dim sm">From Lumber</span>',"")
+  .replace(/<div><span>Title<\/span><b>[^<]*<\/b><\/div>/,"")
+  .replace('<div class="bd kv">',`<div class="bd kv">${titleRow}${cycRows}`)
+.replace(/<div><span>Last review<\/span><b>[^<]*<\/b><\/div>/,()=>`<div><span>Last Review</span><b>${rwLastReview(e)}</b></div>`).replace(/<div><span>Attendance<\/span><b>[^<]*<\/b><\/div>/,"")
   .replace('<h3>Additional notes</h3><span class="dim sm">From HR</span></div><div class="bd sm"','<h3>Additional notes</h3></div><div class="bd sm review-details__notes"')   // no "From HR" source note
   .replace('<h3>Certifications</h3>','<h3>Credentials</h3>').replace('No certifications on file.','No credentials on file.')
   .replace(/<div><span>Hired<\/span><b>[^<]*<\/b><\/div>/,()=>e&&e.hire?`<div><span>Hire Date</span><b>${rwHireDate(e)}</b></div><div><span>Start Date</span><b>${rwStartDate(e)}</b></div>`:"")}   // reviewee's name as the first row; "Title" reads "Job Title"
@@ -124,6 +239,24 @@ function rwLive(){wrCollect();const w=S.wr,p=w&&PK(w.pid);if(p)rwCounts(document
 /* Save as Draft marks this review (packet + kind) as a saved draft, which shows the Draft badge in the top bar */
 const _wrSaveRw=wrSave;
 wrSave=function(...a){const w=S.wr,p=w&&PK(w.pid);if(p){p.draftSaved=p.draftSaved||{};p.draftSaved[w.kind]=true}const r=_wrSaveRw(...a);rwSnap();if(rwOn()){S.wrSkip=true;const y=window.scrollY;render();window.scrollTo(0,y)}return r};
+/* Submit Review (admin V2): when it goes through, go back to where the review was opened from (rwLeave) and show the New Review Cycle
+   success dialog (successDialog, 12-create-then-assign.js) with Done only and the overall rating. Validation errors keep the page as before.
+   Overall rating: the manager review's saved rating (p.rating), else the rounded average of this review's scale answers. */
+function rwOverall(p,kind){const t=T(tplOf(p,kind)),a=(p.ans||{})[kind]||{};
+ let r=kind==="mgr"&&p.rating?+p.rating:0;
+ if(!r){const v=[];t.sections.forEach((s,si)=>s.qs.forEach((q,qi)=>{const x=a[si+"_"+qi];if(/scale|rating/i.test(q.type)&&x)v.push(+x)}));
+  if(v.length)r=Math.round(v.reduce((x,y)=>x+y,0)/v.length)}
+ return r?`${r} · ${esc(D.settings.levels[r-1]||"")}`:""}
+const _wrSubmitRw=wrSubmit;
+wrSubmit=function(...args){if(!rwOn())return _wrSubmitRw(...args);
+ const w={...S.wr},p=PK(w.pid),e=E(p.eid),from=S.wrFrom,t0=window.toast;let ok=false;
+ window.toast=function(m,...r){if(S.wrErr&&S.wrErr.size)return t0(m,...r)};   // the "Submitted … Next: …" toast is replaced by the dialog
+ try{_wrSubmitRw(...args)}finally{window.toast=t0}
+ const it=myItems().find(i=>i.p.id===w.pid&&i.kind===w.kind);ok=!!(it&&it.st==="Submitted")&&!(S.wrErr&&S.wrErr.size);
+ if(!ok)return;
+ S.wrFrom=from;S.wr=w;rwLeave();
+ const r=rwOverall(p,w.kind),label=(it&&it.label)||"Review";
+ successDialog({title:"Review Submitted",text:`<b>${esc(e.name)}</b>'s ${esc(label.toLowerCase())} has been submitted successfully.${r?`<span class="success-dialog__rating">Overall rating <b>${r}</b></span>`:""}`})};
 const _vWriteRw=V.write;
 V.write=(...a)=>{const h=_vWriteRw(...a);if(!rwOn())return h;
  const w=S.wr,p=PK(w.pid),e=E(p.eid),c=cycOf(p),t=T(tplOf(p,w.kind)),ans=(p.ans||{})[w.kind]||{};
@@ -164,7 +297,7 @@ V.write=(...a)=>{const h=_vWriteRw(...a);if(!rwOn())return h;
   </div>
   <aside class="settings-panel review-details" aria-label="Review Details" onscroll="rwPanelScroll(this)">
    <div class="review-details__head">${rwPerson(e)}</div>
-   <div class="review-details__body">${rwCredsLast(rwSelfCard(rwRows(h,e,{c,due,submitted}),p,e,c,submitted))}</div>
+   <div class="review-details__body">${rwCredsLast(rwCredsCard(rwSelfCard(rwRows(h,e,{c,due,submitted}),p,e,c,submitted),e))}</div>
   </aside>
  </div>
 </div>`};

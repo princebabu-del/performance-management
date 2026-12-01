@@ -61,8 +61,10 @@
 /* Tertiary and link focus: 2px blue outline, 2px offset (keyboard only) */
 :is(.lb-btn,.lb-icon-btn):is([class*="--tertiary"],[class*="--link-"]):focus-visible{outline:2px solid #2970FF;outline-offset:2px}
 
-/* ---------- Icon-only button: square, label in aria-label + data-tip ---------- */
-.lb-icon-btn{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;margin:0;padding:0;
+/* ---------- Icon-only button: square, label in aria-label + data-tip ----------
+   Base box at zero specificity (:where) — it comes after the variant colours above, and as a plain class it was resetting their
+   fill and border (secondary icon buttons lost their white background and #D0D5DD stroke) */
+:where(.lb-icon-btn){box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;margin:0;padding:0;
  border:1px solid transparent;border-radius:8px;background:transparent;cursor:pointer;transition:background .12s,border-color .12s,color .12s,box-shadow .12s}
 .lb-icon-btn--sm{width:36px;height:36px}
 .lb-icon-btn:disabled{cursor:not-allowed}

@@ -19,6 +19,9 @@ const VERS=[["v1","V1","Current page"],["v2","V2","Performance header tabs, stat
 const ED_VERS=[["white","White","White page, sections split by dividers"],["cards","Cards","Grey page, one card per section"]];
 /* Overview tab on V2 (layers/34-listing-v2.js): My Tasks (default, tasks only) or the current Overview. Shown only while the Performance page is on V2 */
 const OV_VERS=[["tasks","My Tasks","Tab named My Tasks, only the Tasks section"],["full","Overview","Current Overview: stats, My Tasks, Cycles, Recent Questionnaires"]];
+/* review-taking screen (layers/36-review-write-editor.js): the reviewee's self-evaluation as Empty · Submitted, hidden · Submitted.
+   Shown only while that screen is open; S.rwSelf (unset = what the seed data says) */
+const SELF_STATES=[["empty","Empty","Not submitted yet"],["hidden","Submitted, hidden","Submitted, opens after the review is submitted"],["submitted","Submitted","Submitted and ready to view"]];
 const isMac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent);
 const KEY=(isMac?"⌘":"Ctrl")+" /";
 let open=false;
@@ -53,6 +56,7 @@ function draw(){
   ${VER_PAGES.map(([p,l])=>`<section><h3 id="scnV-${p}">${l}</h3><div role="radiogroup" aria-labelledby="scnV-${p}">${VERS.map(([v,vl,s])=>opt(PAGE_VER[p]===v,vl,s,`ver:${p}:${v}`)).join("")}</div></section>`).join("")}
   ${PAGE_VER.cycles==="v2"?`<section><h3 id="scnE">New Review Cycle page</h3><div role="radiogroup" aria-labelledby="scnE">${ED_VERS.map(([v,vl,s])=>opt((PAGE_VER.editor||"white")===v,vl,s,`edver:${v}`)).join("")}</div></section>`:""}
   ${PAGE_VER.cycles==="v2"?`<section><h3 id="scnO">Overview tab</h3><div role="radiogroup" aria-labelledby="scnO">${OV_VERS.map(([v,vl,s])=>opt((PAGE_VER.overview||"tasks")===v,vl,s,`ovver:${v}`)).join("")}</div></section>`:""}
+  ${typeof rwOn==="function"&&rwOn()?`<section><h3 id="scnSE">Self-evaluation</h3><div role="radiogroup" aria-labelledby="scnSE">${SELF_STATES.map(([v,vl,sb])=>opt(rwSelfState()===v,vl,sb,"self:"+v)).join("")}</div></section>`:""}
   <section><h3 id="scnF">Features</h3><div role="group" aria-labelledby="scnF">${FLAGS.map(([k,l,s])=>chk(!!FEATURES[k],l,s,"flag:"+k)).join("")}</div></section>
  </div>
  <div class="scn-ft"><button type="button" class="btn scn-reset" data-act="reset">Reset demo</button></div>`;
@@ -74,6 +78,7 @@ panel.addEventListener("click",e=>{
  else if(a==="ver"){if(v2!==PAGE_VER[v]){setPageVer(v2);toast(`${VER_PAGES.find(p=>p[0]===v)[1]}: ${v2.toUpperCase()}.`)}}
  else if(a==="ovver"){if(v!==(PAGE_VER.overview||"tasks")){setOverviewVer(v);toast(`Overview tab: ${OV_VERS.find(o=>o[0]===v)[1]}.`)}}
  else if(a==="edver"){if(v!==(PAGE_VER.editor||"white")){setEditorVer(v);toast(`New Review Cycle page: ${ED_VERS.find(o=>o[0]===v)[1]}.`)}}
+ else if(a==="self"){if(v!==rwSelfState()){S.rwSelf=v;render();toast(`Self-evaluation: ${SELF_STATES.find(x=>x[0]===v)[1]}.`)}}
  else if(a==="reset")resetDemo();
  if(open)draw();
 });

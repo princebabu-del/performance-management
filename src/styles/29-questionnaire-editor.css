@@ -1,7 +1,7 @@
 /* Add / Edit Questionnaire — LMS course-creation layout (Figma LMS 1:17984 page, 1:19383 settings panel).
    Markup: public/js/layers/33-questionnaire-editor.js. Reuses the New Review Cycle top bar (.editor__header, 23-cycle-header.css),
    .input / .button / .checkbox / single-select (fcSel) and the shared button group, tooltip and banner components.
-   Page: 75px top bar · grey canvas (32px in) with a 1044px white sheet · 560px white settings panel on the right (#D0D5DD rule on its left). */
+   Page: 75px top bar · grey canvas (32px in) with a white sheet up to 1200px wide · 560px white settings panel on the right (#D0D5DD rule on its left). */
 
 /* ---- page grid: canvas + panel (overrides the cycle editor's 3-column .editor__body) ---- */
 .editor--questionnaire .editor__body{display:flex;align-items:stretch;justify-content:flex-start;gap:0;padding:0;column-gap:0;row-gap:0;grid-template-columns:none}
@@ -11,7 +11,7 @@
 .editor--questionnaire .editor__title{color:var(--text-primary)}
 /* Edit | Preview: the shared segmented control (button-group component, 44px) — no overrides */
 /* canvas toolbar above the sheet (sheet width): English · Español · Both left; Translate Missing with AI + Questionnaire Settings right */
-.canvas-toolbar{width:100%;max-width:1044px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.canvas-toolbar{width:100%;max-width:1200px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .canvas-toolbar__actions{display:flex;align-items:center;gap:12px;margin-left:auto}
 /* V2: language switcher + Translate Missing with AI inside the sheet, above the title (sheet content width) */
 .questionnaire-sheet__toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -23,7 +23,7 @@
 .ai-button:disabled{opacity:.5}
 
 /* ---- the sheet (Figma "Course" card without the cover banner): 12px corners, 40px in, 80px at the bottom, content 900px ---- */
-.questionnaire-sheet{width:100%;max-width:1044px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:40px;padding:40px 40px 80px;background:#fff;border-radius:12px}
+.questionnaire-sheet{width:100%;max-width:1200px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:40px;padding:40px 40px 80px;background:#fff;border-radius:12px}
 .questionnaire-sheet>*{width:100%;max-width:900px}
 .questionnaire-sheet__header{display:flex;flex-direction:column;gap:12px}
 .questionnaire-sheet__title{margin:0;font-size:32px;font-weight:600;line-height:1.2;letter-spacing:-.64px;color:var(--text-primary);overflow-wrap:anywhere}
@@ -456,3 +456,69 @@
 .perf-v2 .questionnaire-sheet>.standard-sections{align-self:stretch;width:auto;margin:24px 40px 0;padding:20px 24px;border:1px solid #D1E0FF;border-radius:12px;background:#F5F8FF}
 .perf-v2 .questionnaire-sheet>.standard-sections .standard-sections__label{color:#344054}
 @media (max-width:700px){.perf-v2 .questionnaire-sheet>.standard-sections{margin:24px 16px 0;padding:16px}}
+/* long names and descriptions wrap instead of running off the sheet — Edit (form / module name are one-line textareas that grow) and Preview */
+.perf-v2 textarea.questionnaire-sheet__title.inline-field,.perf-v2 textarea.question-section__name.inline-field{overflow-wrap:anywhere;word-break:break-word}
+.questionnaire-sheet__title,.questionnaire-sheet__description,.question-section__name--preview,.question-section__description,.question-card__question,.question-card__help{overflow-wrap:anywhere}
+/* Preview › Web: the form description matches Edit (14/400 #344054, same 5px inset) */
+.perf-v2 .review-sheet--preview .questionnaire-sheet__header{gap:4px}
+.perf-v2 .review-sheet--preview .questionnaire-sheet__title{padding:5px;color:#000}
+.perf-v2 .review-sheet--preview .questionnaire-sheet__description{margin:0;padding:5px;font-size:14px;font-weight:400;line-height:1.4;letter-spacing:0;color:#344054}
+/* Preview › Web: questions aren't cards — no box, no bar fill; "QUESTION n" is a small caps subtitle above the question, questions 32px apart */
+.perf-v2 .review-sheet--preview .question-section__list{gap:32px}
+.perf-v2 .review-sheet--preview .question-card.question-card--v2{padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+.perf-v2 .review-sheet--preview .question-card__bar{min-height:0;padding:0 0 4px;background:none}
+.perf-v2 .review-sheet--preview .question-card__bar--static .question-card__label{padding-left:5px;color:#667085}
+.perf-v2 .review-sheet--preview .question-card--v2 .question-card__block{gap:12px;padding:0;border:0;border-radius:0;background:none}
+.perf-v2 .review-sheet--preview .question-card__question{padding:0 5px;font-weight:500}
+.perf-v2 .review-sheet--preview :is(.answer-boxes,.question-card__block>.question-card__help,.question-card__note,.answer-preview){padding-left:5px}
+/* Preview › Web: no inset padding on the text — name, description, module name / description, "QUESTION n", question, answers and help all start flush left */
+.perf-v2 .review-sheet--preview :is(.questionnaire-sheet__title,.questionnaire-sheet__description,.question-section__name--preview,.question-section__titles>.question-section__description,.question-card__question){padding:0}
+.perf-v2 .review-sheet--preview .question-card__bar--static .question-card__label{padding-left:0}
+.perf-v2 .review-sheet--preview :is(.answer-boxes,.question-card__block>.question-card__help,.question-card__note,.answer-preview){padding-left:0}
+/* Preview › Web: with the name's padding gone, the count lines up with the module name's text line (not a 36px Edit row) */
+.perf-v2 .review-sheet--preview .question-section__header--v2{align-items:baseline}
+.perf-v2 .review-sheet--preview .question-section__header--v2 .question-section__count{height:auto}
+/* read-only module name (Preview, review-taking screen): it shares .question-section__name with the editable field, so the field's
+   V2 rule (-5px margin, transparent border, width + 10px) was pulling the text 5px up and left out of its row. Reset those for the heading */
+.perf-v2 .question-section__titles>.question-section__name--preview{margin:0;border:0;border-radius:0;width:auto;height:auto;background:none;box-shadow:none}
+/* Preview › Web: no "QUESTION n" subtitle — the number leads the question itself ("1. New question *"), counting 1…N through the whole form */
+.perf-v2 .review-sheet--preview .question-card__bar{display:none}
+.perf-v2 .review-sheet--preview .review-sheet__form{counter-reset:pv-question}
+.perf-v2 .review-sheet--preview .question-card--v2{counter-increment:pv-question}
+.perf-v2 .review-sheet--preview .question-card__question::before{content:counter(pv-question) ". "}
+/* V2: Review Form Settings (panel closed) = 44px secondary icon button with a gear, pinned to the canvas's top-right corner (32px in) —
+   out of the flow, so opening / closing the panel never moves the sheet */
+.perf-v2 .editor__canvas{position:relative}
+.canvas-settings-button{position:absolute;top:32px;right:32px;z-index:5}
+@media (max-width:700px){.canvas-settings-button{top:16px;right:16px}}
+/* V2 canvas: 24px around the sheet (as on the admin review page, .editor--review), and the settings icon button 24px in to match */
+.perf-v2 .editor--questionnaire .editor__canvas{padding:24px}
+.canvas-settings-button{top:24px;right:24px}
+@media (max-width:700px){.perf-v2 .editor--questionnaire .editor__canvas{padding:16px}.canvas-settings-button{top:16px;right:16px}}
+/* settings icon button on narrower canvases: once there's no room beside the sheet for it (36px + an 8px gap each side of a 1200px sheet),
+   it drops into the flow above the sheet, right-aligned with the sheet's right edge, 16px above it */
+.perf-v2 .editor--questionnaire .editor__canvas{container-type:inline-size}
+@container (max-width:1287px){
+ .canvas-settings-button{position:static;align-self:flex-end;margin:0 max(0px,calc((100% - 1200px) / 2)) 16px 0}
+}
+/* Preview › Mobile App: answer options stack vertically — scale levels and single / multi-select choices are full-width rows, one under another.
+   Scale rows: number then label on one line (12px apart), 12px × 14px in; the picked row turns blue */
+.preview-phone .wa-form .wscale{display:flex;flex-direction:column;gap:8px}
+.preview-phone .wa-form .wscale label{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;padding:12px 14px;text-align:left}
+.preview-phone .wa-form .wscale label b{min-width:16px;font-size:16px}
+.preview-phone .wa-form .wscale label span{display:block;font-size:14px;line-height:1.4;color:#344054}
+.preview-phone .wa-form .wscale label:has(input:checked){border-color:var(--blue);background:var(--blue-t)}
+.preview-phone .wa-form .mrad,.preview-phone .wa-form .mrad.row3{display:flex;flex-direction:column;gap:8px}
+.preview-phone .wa-form .mrad label{border:1px solid #E3E5E8;border-radius:10px;padding:12px 14px}
+.preview-phone .wa-form .mrad label:has(input:checked){border-color:var(--blue);background:var(--blue-t)}
+/* settings panel › Modules rows: kebab at the right end (24×24, like the module kebab on the sheet), shown on row hover / focus / while open.
+   The list no longer clips (the menu opens over the rows below), so the rows round their own outer corners */
+.section-list{overflow:visible}
+.section-list__item:first-child{border-radius:7px 7px 0 0}
+.section-list__item:last-child{border-radius:0 0 7px 7px}
+.section-list__item:only-child{border-radius:7px}
+.section-list__item .question-card__menu{margin:-4px -6px -4px 0;opacity:0;transition:opacity .12s}
+.section-list__item:is(:hover,:focus-within) .question-card__menu,.section-list__item .question-card__menu:has(.action-menu){opacity:1}
+.section-list__item .question-card__menu>.lb-icon-btn{width:24px;height:24px;border-radius:6px}
+.section-list__item .question-card__menu .question-menu{top:28px;right:0;z-index:50}
+.section-list__item:has(.action-menu){z-index:2}
