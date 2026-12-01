@@ -24,7 +24,8 @@ function createCycle(){const iss=wzIssuesCreate().filter(x=>x.b);if(iss.length){
  S.hl=c.id;S.createdNav={tab:fut?"Scheduled":"Active"};
  successDialog({title:"Review Cycle Created",text:`<b>${esc(c.name)}</b> has been created successfully. Feel free to assign employees to it.`,
   action:"Assign Employees",onAction:`assignCycle('${c.id}')`})}
-function createdLeave(){const p=S.createdNav;if(!p)return;S.createdNav=null;S.wz=null;nav("cycles",{cycTab:p.tab})}
+/* S.createdNav: where closing the success dialog goes. Cycles: {tab} → the Review Cycles list. Review forms: {view, opts} (33-questionnaire-editor.js) */
+function createdLeave(){const p=S.createdNav;if(!p)return;S.createdNav=null;if(p.view)return nav(p.view,p.opts||{});S.wz=null;nav("cycles",{cycTab:p.tab})}
 var _createdCloseModal=closeModal;closeModal=function(){const r=_createdCloseModal.apply(this,arguments);if(S.createdNav&&!$("#layer .mbg"))createdLeave();return r};
 /* Success dialog — Figma LMS 1:20615 "Success Modal Dialog". Styles: src/styles/31-success-dialog.css.
    400px white card, 12px corners, xl shadow; decorative circles top-left; 48px green featured icon (check-circle);
@@ -39,7 +40,7 @@ function successDialog({title,text,action,onAction}){
   <div class="success-dialog__actions">
    ${action?`<button type="button" class="lb-btn lb-btn--secondary" onclick="closeModal();${onAction}">${action}</button>`:""}
    <button type="button" class="lb-btn lb-btn--primary" onclick="closeModal()">Done</button>
-  </div>`,400);
+  </div>`,480);
  const m=document.querySelector("#layer .mbg .modal");if(m){m.classList.add("success-dialog");m.setAttribute("aria-labelledby","successTitle")}}
 /* date helpers for the list */
 const isoMDY=i=>{if(!i)return"—";const[y,m,d]=i.split("-");return `${m}/${d}/${y}`};

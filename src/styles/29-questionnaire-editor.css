@@ -175,7 +175,8 @@
 
 /* section list: name + question count, click to scroll the canvas to it */
 .section-list{display:flex;flex-direction:column;border:1px solid #D0D5DD;border-radius:8px;overflow:hidden}
-.section-list__item{display:flex;align-items:center;gap:12px;padding:12px 14px;border:0;background:#fff;cursor:pointer;text-align:left;font-family:var(--f)}
+/* panel list row: 10px × 12px in, 8px gaps; the 24px grip and kebab sit inside that padding (no negative margins), so the row is 44px tall */
+.section-list__item{display:flex;align-items:center;gap:8px;padding:10px 12px;border:0;background:#fff;cursor:pointer;text-align:left;font-family:var(--f)}
 .section-list__item+.section-list__item{border-top:1px solid #D0D5DD}
 .section-list__item:hover{background:#F9FAFB}
 .section-list__item:focus-visible{outline:2px solid #2970FF;outline-offset:-2px}
@@ -279,8 +280,8 @@
 .question-section__header--v2 .question-section__count{display:flex;align-items:center;height:36px;font-size:14px;font-weight:400;line-height:1.4;color:#344054}
 .question-section__header .question-menu,.question-card__menu .question-menu{top:40px;right:0;z-index:40}
 .question-card__menu{position:relative;flex:none}
-/* question card: #F9FAFB shell, 1px #EAECF0, 12px corners, 2px in */
-.perf-v2 .question-card--v2{gap:0;padding:2px;background:#F9FAFB}
+/* question card: #F2F4F7 shell (the grey part around the white block), 1px #EAECF0, 12px corners, 2px in */
+.perf-v2 .question-card--v2{gap:0;padding:2px;background:#F2F4F7}
 .perf-v2 .question-card.question-card--v2>:is(.question-card__bar,.question-card__block){margin-left:0}   /* beats the classic card's 40px indent (.question-card>:not(…):not(…)) */
 /* top bar: 4px in, 16px gaps — [grip + "QUESTION n" + tags] · answer type · Required · kebab */
 .question-card__bar{display:flex;align-items:center;gap:16px;padding:4px}
@@ -318,7 +319,7 @@
 @media (max-width:720px){.question-card__bar{flex-wrap:wrap}.answer-boxes{flex-wrap:wrap}.answer-box{flex:1 1 120px}}
 /* layout fixes to match Figma 904:1006 */
 /* module: header, cards and the gaps between cards are all 16px apart */
-.perf-v2 .question-section .question-section__list{gap:16px}
+.perf-v2 .question-section .question-section__list{gap:24px}   /* 24px between question cards */
 /* Add Question: a plain button on the left under the last card, no divider rule; its type menu opens from the button's left edge */
 .perf-v2 .question-section>.divider-action{margin-top:0;justify-content:flex-start;min-height:0}
 .perf-v2 .question-section>.divider-action::before{content:none}
@@ -395,7 +396,7 @@
 }
 
 /* side panel › Modules: 20px reorder grip before each name (only when there are 2+ modules); drag it to reorder, same drop line as the sheet */
-.section-list__handle{flex:none;display:flex;align-items:center;justify-content:center;width:24px;height:24px;margin:-2px -4px -2px -6px;border-radius:6px;cursor:grab}
+.section-list__handle{flex:none;display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;cursor:grab}
 .section-list__handle:hover{background:#F2F4F7}
 .section-list__handle img{display:block}
 /* panel list rows: grip and kebab icons in tertiary text (#667085) */
@@ -439,7 +440,6 @@
 .perf-v2 .question-card--v2.is-drop-after::after{bottom:-10px}
 /* V2 drag: the copy under the cursor is fully opaque with a lifted shadow; the original leaves the list while it's carried (no empty slot) */
 .drag-ghost{position:fixed;z-index:2000;margin:0;pointer-events:none;opacity:1;box-shadow:0 20px 24px -4px rgba(16,24,40,.12),0 8px 8px -4px rgba(16,24,40,.06);background:#fff}
-.drag-ghost.question-card--v2{background:#F9FAFB}
 .drag-ghost.question-section{border:1px solid #EAECF0;border-radius:12px}
 .perf-v2 .question-card--v2.is-lifted,.perf-v2 .question-section.is-lifted{display:none}
 .drag-ghost.question-section{padding:40px 56px;box-sizing:border-box}   /* the module copy keeps the padding it has inside the sheet */
@@ -478,7 +478,7 @@
 .section-list__item:first-child{border-radius:7px 7px 0 0}
 .section-list__item:last-child{border-radius:0 0 7px 7px}
 .section-list__item:only-child{border-radius:7px}
-.section-list__item .question-card__menu{margin:-4px -6px -4px 0;opacity:0;transition:opacity .12s}
+.section-list__item .question-card__menu{opacity:0;transition:opacity .12s}
 .section-list__item:is(:hover,:focus-within) .question-card__menu,.section-list__item .question-card__menu:has(.action-menu){opacity:1}
 .section-list__item .question-card__menu>.lb-icon-btn{width:24px;height:24px;border-radius:6px}
 .section-list__item .question-card__menu .question-menu{top:28px;right:0;z-index:50}
@@ -487,15 +487,15 @@
 .perf-v2 .questionnaire-sheet>.divider-action:not(.divider-action--insert)::before{left:0;right:0}
 
 /* ===== V2 Edit question card = Figma Exploration – Lumber Web App 923:1593 =====
-   Shell: #F2F4F7, no border, 12px corners, no inset. Top bar as before (4px in, 16px gaps); the answer-type field keeps a #F2F4F7 1px border.
-   Block: white, 1px #EAECF0 on all sides, 10px corners, 16px in, 12px gaps — it meets the shell's left, right and bottom edges.
+   Shell: #F2F4F7, no border, 8px corners, no inset. Top bar as before (4px in, 16px gaps); the answer-type field keeps a #F2F4F7 1px border.
+   Block: white, 1px #EAECF0 on all sides, 8px corners, 16px in, 12px gaps — it meets the shell's left, right and bottom edges.
    Answer boxes start at the block's padding (no extra 8px indent). Selected: a 1px #2970FF ring outside the shell (no layout shift). */
-.perf-v2 .question-card.question-card--v2{padding:0;border:0;border-radius:12px;background:#F2F4F7}
+.perf-v2 .question-card.question-card--v2{padding:0;border:0;border-radius:8px;background:#F2F4F7}
 .perf-v2 .question-card.question-card--v2:hover{border:0}
 .perf-v2 .question-card.question-card--v2.is-selected{box-shadow:0 0 0 1px #2970FF}
 .perf-v2 .question-card--v2 .question-card__type-button{border-color:#F2F4F7}
 .perf-v2 .question-card--v2 .question-card__type-button:hover{background:#EAECF0}
-.perf-v2 .question-card--v2 .question-card__block{border:1px solid #EAECF0;border-radius:10px;background:#fff}
+.perf-v2 .question-card--v2 .question-card__block{border:1px solid #EAECF0;border-radius:8px;background:#fff}
 .perf-v2 .question-card--v2 .answer-boxes{padding-left:0}
 .perf-v2 .question-card--v2 :is(.question-card__block>.question-card__help,.question-card__note,.answer-preview){padding-left:0}
 .drag-ghost.question-card--v2{background:#F2F4F7}
@@ -506,7 +506,7 @@
 .perf-v2 .question-card.question-card--v2.is-selected{background:#EFF4FF}
 .perf-v2 .question-card--v2.is-selected .question-card__type-button:not([aria-expanded="true"]){border-color:#EFF4FF}
 .perf-v2 .question-card--v2.is-selected .question-card__type-button:not([aria-expanded="true"]):hover{background:#D1E0FF}
-.perf-v2 .question-card--v2 .question-card__block{border-radius:10px 10px 12px 12px}   /* bottom corners sit on the shell's 12px corners, so they share its radius (10px only up top, inside the shell) */
+.perf-v2 .question-card--v2 .question-card__block{border-radius:8px}   /* same 8px as the shell: the bottom corners sit on the shell's corners */
 /* module grip and kebab: 4px from the module's content (40px side padding − 24px box − 4px = 12px in from the module edge), level with the name */
 .perf-v2 .questionnaire-sheet>.question-section .question-section__handle{left:12px}
 @media (max-width:700px){
@@ -514,7 +514,7 @@
 }
 /* module grip and kebab = 36px tertiary icon buttons (IconButton.tsx: transparent, #F2F4F7 on hover / while open, 8px corners, 20px icon),
    4px from the module's content: 40px side padding − 36px − 4px = 0 from the module edge; centred on the module name (top 39px) */
-.perf-v2 .question-section__handle{width:36px;height:36px;border-radius:8px}
+.perf-v2 .question-section__handle{width:36px;height:36px;border-radius:8px;color:var(--text-tertiary)}   /* grip icon is a mask (QE_LIST_GRIP) in tertiary, like the question grip */
 .perf-v2 .question-section__handle:hover{background:#F2F4F7}
 .perf-v2 .questionnaire-sheet>.question-section .question-section__handle{left:0;top:39px}
 @media (max-width:700px){
@@ -632,8 +632,9 @@
 .canvas-toolbar--ghost{z-index:10}   /* lifting bar slides under the sticky top bar (.editor__header, z-index 20), not over it */
 .preview-phone{flex:none;align-items:flex-start;padding:0 0 24px}   /* Mobile App (iPhone mockup) sits right under the bar like the web sheet (12px gap), not centred in the canvas */
 .preview-phone{padding-top:20px}   /* Mobile App: 32px below the bar (12px bar margin + 20px), room for the phone frame and its side keys */
-/* canvas background: a light dot grid on the grey (1px #D0D5DD dots every 16px), behind the sheet / preview */
-.perf-v2 .editor--questionnaire:not(.editor--review) .editor__canvas,.perf-v2 .form-preview__body.editor__canvas{background-color:#F2F4F7;background-image:radial-gradient(circle,#D0D5DD 1px,transparent 1.2px);background-size:16px 16px;background-position:8px 8px}
+/* canvas background: a light dot grid on the grey (1px #D0D5DD dots every 16px) — only while editing a form (Edit);
+   Preview (.editor--preview) and the cycle-setup form preview keep the plain #F2F4F7 canvas */
+.perf-v2 .editor--questionnaire:not(.editor--review):not(.editor--preview) .editor__canvas{background-color:#F2F4F7;background-image:radial-gradient(circle,#D0D5DD 1px,transparent 1.2px);background-size:16px 16px;background-position:8px 8px}
 /* ===== V2 Preview bar = a floating bar fixed at the bottom of the screen, centred, hugging its content
    (English · Español | Web · Mobile App, 16px apart); white, 1px #EAECF0, 12px corners, 8px in, lifted with a soft shadow.
    It's out of the flow, so the sheet / phone no longer move down for it; the canvas keeps 104px of bottom room so nothing hides behind it ===== */
@@ -649,11 +650,15 @@
 /* phone mockup: the app footer clears the home indicator (iPhone bottom safe area, 34px) — the Submit button sits above it */
 .pm-device .phone2 .wa-foot{padding-bottom:34px}
 
+/* Module / Question Settings in the body (qeSubHead): one blue link button (Button.tsx link-blue: no padding, fill or fixed height; underline on hover) —
+   20px ← + the page title at the sm button's 14/600; it sits on the left, hugging its content */
+.settings-panel__subheader{display:flex;align-items:center}
+.settings-panel__back-button.lb-btn{gap:4px}   /* chevron → title: 4px */
 /* settings panel page switch (qePanelPage in 33-questionnaire-editor.js): the old page is a white overlay copy, clipped to the panel;
    the new page's header and body are opaque so the old one never shows through them */
 .settings-panel.is-paging{overflow:hidden}
 .settings-panel.is-paging>.settings-panel__body{position:relative;z-index:1;background:#fff}
-.settings-panel__page-ghost{position:absolute;left:0;width:100%;height:100%;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;background:#fff;pointer-events:none}
+.settings-panel__page-ghost{position:absolute;left:0;width:100%;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;background:#fff;pointer-events:none}
 /* review form editor ⋮ menus (question card, panel rows): Delete looks like the other items (#101828 text, #344054 icon) and turns red only on hover / keyboard focus */
 .question-menu .action-menu__item--danger{color:#101828}
 .question-menu .action-menu__item--danger .action-menu__icon{color:#344054}
@@ -661,13 +666,13 @@
 
 /* ===== V2 Edit › Cards (Scenarios › Review Form editor › Cards, default) = Figma Exploration – Lumber Web App 927:2072 =====
    No white sheet: the form header and each module are their own white cards on the grey canvas — 1px #EAECF0, 12px corners, 40px in, 4px apart.
-   Module card: [name + description · "n questions"] → question cards → Add Question on a centred rule (always shown); 32px between them.
+   Module card: [name + description · "n questions"] → question cards → Add Question on a centred rule (always shown); 24px between them and between cards.
    Add Module sits under the last card, on the left, no rule (12px top / bottom). The module grip and actions hang outside the card's left edge
    (36px column, 8px from the card), shown while the module is hovered — the canvas keeps a 44px gutter on each side for them.
    The single-sheet layout (Scenarios › Sheet) and Preview are unchanged. Markup: qeSheet / qeCards in 33-questionnaire-editor.js */
 .perf-v2 .questionnaire-sheet.questionnaire-sheet--cards{width:min(1200px,calc(100% - 88px));max-width:none;padding:0;gap:4px;border:0;border-radius:0;background:none}
 .perf-v2 .questionnaire-sheet--cards>:is(.questionnaire-sheet__header,.question-section){padding:40px;border:1px solid #EAECF0;border-radius:12px;background:#fff}
-.perf-v2 .questionnaire-sheet--cards>.question-section{gap:32px}
+.perf-v2 .questionnaire-sheet--cards>.question-section{gap:24px}   /* module header → questions → Add Question: 24px apart */
 /* header card: name (32/600, 4px in) over description (14/400 #344054) */
 .perf-v2 .questionnaire-sheet--cards>.questionnaire-sheet__header{gap:0}
 /* module header: name 20/600 #000 on a 24px line (32px field, 4px in) · description · "n questions" (14/400 #344054) top-aligned, no kebab inside */
@@ -678,14 +683,16 @@
 .perf-v2 .questionnaire-sheet--cards>.question-section>.divider-action{justify-content:center;min-height:36px}
 .perf-v2 .questionnaire-sheet--cards>.question-section>.divider-action::before{content:"";left:0;right:0}
 .perf-v2 .questionnaire-sheet--cards>.question-section>.divider-action>.type-menu{left:50%;transform:translateX(-50%)}
-/* Add Question between two question cards (qeInsertQ): a hover zone that fills the 16px gap (16px tall, pulled back by −16px so the cards stay
-   16px apart). Hovering it (or tabbing to its button, or with its menu open) shows a 1px #EAECF0 rule across the gap and the Add Question
+/* Add Question between two question cards (qeInsertQ): a hover zone that fills the 24px gap (24px tall, pulled back by −24px so the cards stay
+   24px apart). Hovering it (or tabbing to its button, or with its menu open) shows a 1px #EAECF0 rule across the gap and the Add Question
    button centred on it, over the cards' edges; its answer-type menu opens centred under the button. Off while a card is being dragged */
-.question-insert{position:relative;z-index:3;flex:none;height:16px;margin:-16px 0;display:flex;align-items:center;justify-content:center}
+.question-insert{position:relative;z-index:3;flex:none;height:24px;margin:-24px 0;display:flex;align-items:center;justify-content:center}
 .question-insert::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#EAECF0;opacity:0;transition:opacity .12s ease}
-.question-insert>.divider-action__button{position:relative;opacity:0;pointer-events:none;transition:opacity .12s ease}
+/* the button: 36×36 secondary icon button (plus), tooltip "Add Question" */
+.question-insert>.question-insert__button{position:relative;width:36px;height:36px;opacity:0;pointer-events:none;transition:opacity .12s ease}
+.question-insert__button[aria-expanded="true"]{box-shadow:0 1px 2px rgba(16,24,40,.05),0 0 0 4px rgba(152,162,179,.14)}
 .question-insert:is(:hover,:focus-within,.is-open)::before,
-.question-insert:is(:hover,:focus-within,.is-open)>.divider-action__button{opacity:1;pointer-events:auto}
+.question-insert:is(:hover,:focus-within,.is-open)>.question-insert__button{opacity:1;pointer-events:auto}
 .question-insert.is-open{z-index:40}
 .question-insert>.type-menu{top:calc(50% + 22px)}
 body:has(.drag-ghost) .question-insert{pointer-events:none}
@@ -706,13 +713,41 @@ body:has(.drag-ghost) .question-insert{pointer-events:none}
 .perf-v2 .questionnaire-sheet--cards>.question-section .question-section__handle{left:-45px;top:39px;z-index:6}
 .perf-v2 .questionnaire-sheet--cards>.question-section .item-actions--module{left:-45px;top:79px}
 /* drop spot while reordering modules: 2px blue line at the edge of the 4px gap above / below the card (outside it, so the rounded border stays clean) */
-.perf-v2 .questionnaire-sheet--cards>.question-section.is-drop-before{box-shadow:0 -3px 0 -1px #2970FF}
-.perf-v2 .questionnaire-sheet--cards>.question-section.is-drop-after{box-shadow:0 3px 0 -1px #2970FF}
+/* module reorder: a 2px blue divider in the 4px gap between two module cards (above the card it lands before, or below the last one) */
+.perf-v2 .questionnaire-sheet--cards>.question-section:is(.is-drop-before,.is-drop-after){box-shadow:none}
+.perf-v2 .questionnaire-sheet--cards>.question-section:is(.is-drop-before,.is-drop-after)::before{content:"";position:absolute;left:0;right:0;height:2px;border-radius:1px;background:#2970FF;pointer-events:none;z-index:7}
+.perf-v2 .questionnaire-sheet--cards>.question-section.is-drop-before::before{top:-4px}
+.perf-v2 .questionnaire-sheet--cards>.question-section.is-drop-after::before{bottom:-4px}
 .perf-v2 .questionnaire-sheet--cards>.question-section.is-flash{box-shadow:0 0 0 1px #2970FF}
 .drag-ghost.question-section--card{padding:40px}
+/* the module copy on the cursor must stay position:fixed — .perf-v2 .question-section{position:relative} outranked .drag-ghost, so the copy
+   dropped to the bottom of the page instead of following the pointer */
+.perf-v2 .question-section.drag-ghost{position:fixed;z-index:2000;margin:0;background:#fff}
 @media (max-width:700px){
  .perf-v2 .questionnaire-sheet--cards>:is(.questionnaire-sheet__header,.question-section){padding:24px 16px}
- .perf-v2 .questionnaire-sheet--cards>.question-section{gap:24px}
  .perf-v2 .questionnaire-sheet--cards>.question-section .question-section__handle{top:23px}
  .perf-v2 .questionnaire-sheet--cards>.question-section .item-actions--module{top:63px}
 }
+/* low-rating comment note on question cards (qeLowNote): chat icon + plain sentence, tertiary text, 14/400 on a 20px line */
+.low-rating-note{display:flex;align-items:center;gap:6px;margin:0;font-size:14px;font-weight:400;line-height:20px;color:var(--text-tertiary)}
+.low-rating-note__icon.i{flex:none;width:16px;height:16px;color:var(--text-tertiary)}
+/* settings panel checkboxes (Require a comment on low ratings, Required, …): title 14/500 primary, description 14/400 tertiary */
+.perf-v2 .settings-panel .check-option__title{font-size:14px;font-weight:500;color:var(--text-primary)}
+.perf-v2 .settings-panel .check-option__description{font-size:14px;font-weight:400;letter-spacing:0;color:var(--text-tertiary)}
+.perf-v2 .settings-panel .check-option .checkbox.sm{margin-top:2px}   /* 16px box centred on the 14px title's 20px line */
+
+/* ===== V2 Preview footer bar, dark (Figma BuilderFax by Lumber 21940:181624 "Text Property Bar") — Review Form editor › Preview and the
+   review cycle preview drawer. Gray/800 #1D2939, 2px in, 8px corners, 2px between items, 1px Gray/700 divider (36px) between the
+   language and device groups. Segments are the small 36px items: 8px × 12px, 8px corners, 14/600 white; selected = Blue #2970FF fill;
+   hover = Gray/700 #344054. The Español "missing" count badge keeps its warning colours ===== */
+.perf-v2 .canvas-toolbar.canvas-toolbar--card{padding:2px;gap:2px;border:0;border-radius:8px;background:#1D2939;
+  box-shadow:0 12px 16px -4px rgba(16,24,40,.16),0 4px 6px -2px rgba(16,24,40,.08)}
+.perf-v2 .canvas-toolbar--card .canvas-toolbar__actions{gap:2px}
+.perf-v2 .canvas-toolbar--card .canvas-toolbar__actions::before{content:"";flex:none;width:1px;height:36px;background:#344054}
+.perf-v2 .canvas-toolbar--card .lb-bgrp--segmented{height:auto;gap:2px;padding:0;border:0;border-radius:8px;background:none}
+.perf-v2 .canvas-toolbar--card .lb-bgrp--segmented .lb-bgrp__btn{height:36px;padding:0 12px;gap:8px;border-radius:8px;background:transparent;box-shadow:none;
+  font-size:14px;font-weight:600;line-height:20px;letter-spacing:0;color:#FFFFFF}
+.perf-v2 .canvas-toolbar--card .lb-bgrp--segmented .lb-bgrp__btn:hover:not(.is-selected):not(:disabled){background:#344054;color:#FFFFFF}
+.perf-v2 .canvas-toolbar--card .lb-bgrp--segmented .lb-bgrp__btn.is-selected{background:#2970FF;color:#FFFFFF;box-shadow:none}
+.perf-v2 .canvas-toolbar--card .lb-bgrp--segmented .lb-bgrp__btn:focus-visible{outline:2px solid #FFFFFF;outline-offset:-2px}
+.perf-v2 .canvas-toolbar--card .lb-bgrp__badge{height:20px;padding:0 6px;line-height:18px}

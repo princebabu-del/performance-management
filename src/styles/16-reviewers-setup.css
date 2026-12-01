@@ -158,16 +158,18 @@
 .choice-group>.sub-settings{margin:0 0 0 7px;padding:4px 0 4px 15px;border-left:2px solid #EAECF0}
 
 /* exit confirmation (Figma LMS 1:20632) */
-.dialog{--fc-line:#D0D5DD;--fc-ink:#344054;--fc-blue:#2970FF;--fc-shadow:0 1px 2px rgba(16,24,40,.05);position:relative;width:450px;max-width:100%;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 20px 24px -4px rgba(16,24,40,.08),0 8px 8px -4px rgba(16,24,40,.03);font-family:var(--f)}
+.dialog{--fc-line:#D0D5DD;--fc-ink:#344054;--fc-blue:#2970FF;--fc-shadow:0 1px 2px rgba(16,24,40,.05);position:relative;width:480px;max-width:100%;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 20px 24px -4px rgba(16,24,40,.08),0 8px 8px -4px rgba(16,24,40,.03);font-family:var(--f)}
 .dialog__backdrop{position:absolute;left:-120px;top:-120px;width:336px;height:336px;pointer-events:none;-webkit-mask:url(/assets/dlg-pattern-mask.svg) center/336px 336px no-repeat;mask:url(/assets/dlg-pattern-mask.svg) center/336px 336px no-repeat}
 .dialog__backdrop img{display:block}
 .dialog__close{position:absolute;top:16px;right:16px;z-index:1;display:flex;padding:10px;border:0;background:none;border-radius:8px;cursor:pointer}
+.dialog__close:not(.lb-icon-btn){box-sizing:border-box;width:36px;height:36px;padding:0;align-items:center;justify-content:center}   /* confirmation dialog: 36×36 close button */
 .dialog__close.lb-icon-btn{padding:0}   /* exit dialog: shared tertiary icon button (44px box, 20px x) */
 .dialog__close:hover{background:#F2F4F7}
 .dialog__close:focus-visible{outline:2px solid var(--fc-blue);outline-offset:0}
 .dialog__close img{display:block}
 .dialog__header{position:relative;display:flex;flex-direction:column;gap:16px;padding:24px 24px 16px}
-.dialog__icon{width:48px;height:48px;box-sizing:border-box;border-radius:28px;background:#EAECF0;border:8px solid #F9FAFB;display:flex;align-items:center;justify-content:center}
+.dialog__icon{width:48px;height:48px;box-sizing:border-box;border-radius:28px;background:#EAECF0;box-shadow:0 0 0 8px #F9FAFB;   /* Figma outside stroke: the 8px ring sits outside the 48px circle */
+ display:flex;align-items:center;justify-content:center}
 .dialog__icon img{display:block}
 .dialog__title{display:flex;flex-direction:column;gap:4px}
 .dialog__title h2{margin:0;font-size:18px;line-height:28px;font-weight:600;color:#101828}

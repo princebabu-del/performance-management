@@ -112,6 +112,14 @@ body.perf-head .perf-tabs .lb-tab:hover:not(.is-selected):not(:disabled){color:v
 /* ---------- Review Details page (V2): body.cd-v2 / body.cd-people-v2, set in layers/34-listing-v2.js ---------- */
 /* header: 16px from the title row to the tabs (V1 is 24px) */
 body.cd-v2 .cd-head{gap:16px}
+/* V2 header breadcrumbs: Review Cycles / cycle name, 14/500 secondary text; the link turns blue + underlined on hover */
+.breadcrumb__list{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.breadcrumb__item{display:flex;align-items:center;gap:8px;min-width:0;font-size:14px;font-weight:500;line-height:20px;color:var(--text-secondary)}
+.breadcrumb__item+.breadcrumb__item::before{content:"/";color:var(--text-tertiary)}   /* separator in tertiary (#667085) */
+.breadcrumb__link{padding:0;border:0;background:none;cursor:pointer;font:inherit;font-weight:600;color:inherit;border-radius:2px}   /* link in semibold */
+.breadcrumb__link:hover{color:#155EEF;text-decoration:underline;text-underline-offset:2px}
+.breadcrumb__link:focus-visible{outline:2px solid #2970FF;outline-offset:2px}
+.breadcrumb__current{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-tertiary)}   /* current page in tertiary (#667085), like the separator */
 
 /* Employees tab: the Review Cycles tab body — white page, toolbar above the card, 24px top, 16px apart */
 html:has(body.cd-people-v2),body.cd-people-v2{background:#fff}

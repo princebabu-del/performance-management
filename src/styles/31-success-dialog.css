@@ -1,6 +1,6 @@
 /* Success dialog — Figma LMS 1:20615 "Success Modal Dialog". Markup: successDialog in public/js/layers/12-create-then-assign.js
    (rendered into the shared .modal, which this block overrides).
-   Card: 400px, white, 12px radius, shadow xl, clips the decorative circles (336px, #EAECF0 rings, faded to the edge) at -120/-120.
+   Card: 480px, white, 12px radius, shadow xl, clips the decorative circles (336px, #EAECF0 rings, faded to the edge) at -120/-120.
    Header: 24px top/sides, 16px bottom, 16px gap · featured icon 48px #DCFAE6 with 8px #ECFDF3 ring, 24px check-circle (#079455)
    · title 18/28 semibold #101828 · 4px · text 14/20 #475467 (name semibold) · close 44px (10px pad, 24px x #667085) 16px from top/right.
    Actions: 16px above, 24px sides/bottom, 12px gap, two equal 44px buttons (Done secondary, action primary). */
@@ -16,7 +16,7 @@
 .success-dialog__title{margin:0;font-family:var(--f);font-size:18px;font-weight:600;line-height:28px;color:#101828}
 .success-dialog__description{margin:0;font-family:var(--f);font-size:14px;font-weight:400;line-height:20px;color:#475467}
 .success-dialog__description b{font-weight:600}
-.success-dialog__close{position:absolute;top:16px;right:16px;display:flex;align-items:center;justify-content:center;padding:10px;border:0;border-radius:8px;background:none;cursor:pointer}
+.success-dialog__close{position:absolute;top:16px;right:16px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:0;border-radius:8px;background:none;cursor:pointer}
 .success-dialog__close img{display:block}
 .success-dialog__close:hover{background:#F9FAFB}
 .success-dialog__close:focus-visible{outline:2px solid #2970FF;outline-offset:-2px}

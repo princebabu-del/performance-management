@@ -4,9 +4,16 @@
    Left: grey canvas with one white sheet (review type, cycle + due date, progress, then each module's questions as cards).
    Right: 440px "Review Details" panel, always open and without a header (Reviewee at a glance · Credentials · Self-evaluation · Additional notes,
    same cards as V.write's aside),
-   The canvas toolbar only appears for the "n of N to do ‹ ›" pager. The fixed bottom bar (.wrfoot) is gone: its actions live in the top bar.
+   No canvas toolbar or "n of N to do" pager: one form, its modules stacked. The fixed bottom bar (.wrfoot) is gone: its actions live in the top bar.
    Only for S.role==="admin" on V2; foremen, supers and V1 keep the regular page. ===== */
 function rwOn(){return S.view==="write"&&S.role==="admin"&&typeof perfV2==="function"&&perfV2()}
+/* this review's own status, whoever writes it: the HR admin's My Tasks (manager reviews they own, peer reviews by ADMIN_ME) as well as the
+   foreman's My Reviews (myItems, by ME). Returns {st, label} or null. */
+function rwItem(p,kind){if(!p)return null;
+ if(kind==="mgr")return {st:p.mgr.st,label:"Manager review"};
+ if(kind==="peer"){const x=(p.peers||[]).find(x=>x.by===(typeof ADMIN_ME!=="undefined"?ADMIN_ME:ME))||(p.peers||[]).find(x=>x.by===ME);return x?{st:x.st,label:"Peer review",x}:null}
+ if(kind==="c"){const x=(p.contrib||[]).find(x=>x.by===ME);return x?{st:x.st,label:"Other foreman's notes",x}:null}
+ return null}
 /* remember the page the review was opened from, so Exit goes back there */
 const _openWriteRw=openWrite;
 openWrite=function(...a){if(S.view!=="write")S.wrFrom=S.view;S.rwSaved=false;const r=_openWriteRw(...a);rwSnap();return r};
@@ -58,7 +65,7 @@ function rwSelfData(p,c,submitted){const st=p.self.st,sv=(typeof csRx==="functio
  if(st!=="Submitted")return "empty";
  return sv==="During review"||(sv==="After reviewer submits"&&submitted)||c.status==="Closed"?"submitted":"hidden"}
 function rwSelfState(){const w=S.wr,p=w&&PK(w.pid);if(["empty","hidden","submitted"].includes(S.rwSelf))return S.rwSelf;if(!p)return "empty";
- const c=cycOf(p),it=myItems().find(i=>i.p.id===p.id&&i.kind===w.kind);return rwSelfData(p,c,!!(it&&it.st==="Submitted"))}
+ const c=cycOf(p),it=rwItem(p,w.kind);return rwSelfData(p,c,!!(it&&it.st==="Submitted"))}
 /* Submitted self-evaluation, shown inside the Self-evaluation section: the cycle's self-evaluation form (rwSelfTpl), question + selected answer.
    Answers: the saved ones when they fit this form, else rwSampleSelf (built from this form's own questions). */
 /* sample self-evaluation answers for the form shown: one per question, keyed like readForm ("module_question"), so every pick lines up with its box */
@@ -183,19 +190,19 @@ function rwPanelScroll(el){const row=el.querySelector(".review-details__body .gl
  el.classList.toggle("is-stuck",on);if(bar){bar.setAttribute("aria-hidden",String(!on));bar.querySelector(".glance-person").tabIndex=on?0:-1}}
 function rwRows(h,e,cyc){const a=h.indexOf('<aside class="stack ctxp'),b=h.lastIndexOf("</aside>");
  if(a<0||b<0)return "";
- /* "At a glance" card (no "From Lumber" note). Rows: Job Title · Review Cycle · Due Date (or Status) · then the Lumber rows
-    (Hire Date, Start Date, Last Review). Name (24px avatar · name · arrow-up-right, opens the profile; name and arrow turn blue on hover) and
-    Employee Code lead the card */
- const personRows=e?`<div><span>Reviewee</span><b>${rwPersonLink(e)}</b></div>${e.code?`<div><span>Employee Code</span><b>${esc(e.code)}</b></div>`:""}`:"";
- const titleRow=e&&e.title?`<div><span>Job Title</span><b>${esc(e.title)}</b></div>`:"";
- const cycRows=cyc?`<div><span>Review Cycle</span><b>${esc(cyc.c.name)}</b></div><div><span>${cyc.submitted?"Status":"Due Date"}</span><b>${cyc.submitted?"Submitted":rwDueNum(cyc.due,cyc.c)}</b></div>`:"";
+ /* "At a glance" card (no "From Lumber" note), the same rows on every review, in this order:
+    Reviewee (24px avatar · name · arrow-up-right, opens the profile; blue on hover) · Employee Code · Job Title · Crew · Hire Date · Start Date ·
+    Last Review · Review Cycle · Due Date. Anything missing shows an em dash. */
+ const dash="—",val=v=>v==null||v===""||v==="-"?dash:v,hire=e&&e.hire?rwHireDate(e):"";
+ const rows=[["Reviewee",e?rwPersonLink(e):""],["Employee Code",e&&e.code?esc(e.code):""],["Job Title",e&&e.title?esc(e.title):""],
+  ["Crew",e&&e.crew&&typeof crewName==="function"?esc(crewName(e.crew)):""],["Hire Date",hire],["Start Date",hire?rwStartDate(e):""],
+  ["Last Review",e?rwLastReview(e):""],["Review Cycle",cyc?esc(cyc.c.name):""],["Due Date",cyc&&cyc.due?rwDueNum(cyc.due,cyc.c):""]]
+  .map(([k,v])=>`<div><span>${k}</span><b>${val(v)}</b></div>`).join("");
  return h.slice(h.indexOf(">",a)+1,b).replace('<span class="dim sm">From Lumber</span>',"")
-  .replace(/<div><span>Title<\/span><b>[^<]*<\/b><\/div>/,"")
-  .replace('<div class="bd kv">',`<div class="bd kv">${personRows}${titleRow}${cycRows}`)
-.replace(/<div><span>Last review<\/span><b>[^<]*<\/b><\/div>/,()=>`<div><span>Last Review</span><b>${rwLastReview(e)}</b></div>`).replace(/<div><span>Attendance<\/span><b>[^<]*<\/b><\/div>/,"")
+  .replace(/<div class="bd kv">[\s\S]*?<\/div><\/div>(?=\s*<div class="card">)/,`<div class="bd kv">${rows}</div></div>`)
   .replace('<h3>Additional notes</h3><span class="dim sm">From HR</span></div><div class="bd sm"','<h3>Additional notes</h3></div><div class="bd sm review-details__notes"')   // no "From HR" source note
   .replace('<h3>Certifications</h3>','<h3>Credentials</h3>').replace('No certifications on file.','No credentials on file.')
-  .replace(/<div><span>Hired<\/span><b>[^<]*<\/b><\/div>/,()=>e&&e.hire?`<div><span>Hire Date</span><b>${rwHireDate(e)}</b></div><div><span>Start Date</span><b>${rwStartDate(e)}</b></div>`:"")}   // reviewee's name as the first row; "Title" reads "Job Title"
+  }
 /* ---- the form, drawn like the Review Form editor's V2 Preview (qeSecHeadV2Static / qeCardV2Static in 33-questionnaire-editor.js) but answerable ----
    Shared by this screen and the Review Form editor's Preview › Web (qeWebPreview), so both look and count the same.
    Module: name (20/600) + description (when written) · "answered/total questions" (live: rwCounts). Card: "QUESTION n" bar (+ "Only: …" tag),
@@ -254,40 +261,80 @@ function rwSaveSync(){const b=document.getElementById("rwSaveBtn");if(!b||!rwOn(
 function rwSave(){if(RW_SAVING)return;RW_SAVING=true;rwSaveSync();
  setTimeout(()=>{RW_SAVING=false;if(!rwOn())return;const t=toast;toast=()=>{};try{wrSave()}finally{toast=t}S.rwSaved=true;rwSaveSync()},1200)}
 ["input","change","click"].forEach(ev=>document.addEventListener(ev,()=>{if(rwOn()&&!RW_SAVING)setTimeout(rwSaveSync,0)},true));
-/* Submit Review (admin V2): when it goes through, go back to where the review was opened from (rwLeave) and show the New Review Cycle
-   success dialog (successDialog, 12-create-then-assign.js) with Done only and the overall rating. Validation errors keep the page as before.
+/* Submit Review (admin V2): when it goes through, stay on the review and show the New Review Cycle
+   Review Submitted dialog (rwSubmittedDialog, below); Close (or closing it any way) goes back to where the review was opened from (rwLeave).
+   Validation errors keep the page as before.
    Overall rating: the manager review's saved rating (p.rating), else the rounded average of this review's scale answers. */
-function rwOverall(p,kind){const t=T(tplOf(p,kind)),a=(p.ans||{})[kind]||{};
+function rwRating(p,kind){const t=T(tplOf(p,kind)),a=(p.ans||{})[kind]||{};
  let r=kind==="mgr"&&p.rating?+p.rating:0;
  if(!r){const v=[];t.sections.forEach((s,si)=>s.qs.forEach((q,qi)=>{const x=a[si+"_"+qi];if(/scale|rating/i.test(q.type)&&x)v.push(+x)}));
   if(v.length)r=Math.round(v.reduce((x,y)=>x+y,0)/v.length)}
- return r?`${r} · ${esc(D.settings.levels[r-1]||"")}`:""}
+ return r>=1&&r<=5?r:0}
+/* the cycle's Reviewers › Allow edits after submission (x.revEdit, 14-reviewee-reviewers.js; it covers the self-evaluation too).
+   Seeded cycles have no setting saved, so edits aren't allowed there. */
+/* FOR NOW: every review shows the edit note (RW_EDIT_ALWAYS). Set it to false to go back to following the cycle's setting. */
+var RW_EDIT_ALWAYS=true;
+function rwCanEdit(p){if(RW_EDIT_ALWAYS)return true;const c=cycOf(p),x=c&&(c.rx||(c.wz||{}).rx);return !!(x&&x.revEdit&&x.revEdit.on)}
+/* edit note: "until the due date" when this review has one, else "until the cycle end date".
+   Due date = the reviewer row's Due Date in the cycle (rx.rows[key].dueN, 14-reviewee-reviewers.js): Peers for a peer review, Self for the
+   self-evaluation, the reviewer roles for a manager review. Seeded cycles have no saved setup; their phases carry the due dates. */
+function rwHasDue(p,kind){const c=cycOf(p),x=c&&(c.rx||(c.wz||{}).rx);if(!x||!x.rows)return true;
+ const keys=kind==="peer"?["Peers"]:kind==="self"?["Self"]:(x.revs||[]).filter(k=>k!=="Peers");
+ return keys.some(k=>{const r=x.rows[k];return !!r&&r.dueN!==""&&r.dueN!=null})}
+function rwEditNote(p,kind){return ` You can still edit it until the ${rwHasDue(p,kind)?"due date":"cycle end date"}.`}
+/* Review Submitted dialog (Figma Exploration 942:5138, styles: 32-review-write-editor.css): rating hero (tone per rating 1–5,
+   a check when there's no rating), centered title + description, one Close button. Closing it any way leaves the page (rwLeave). */
+function rwSubmittedDialog({name,label,r,note}){
+ const lvl=r?D.settings.levels[r-1]||"":"";
+ const text=r?`<b>${esc(name)}</b>'s ${esc(label)} has been submitted with an overall rating of <b>${r}${lvl?` · ${esc(lvl)}`:""}</b>.`
+  :`<b>${esc(name)}</b>'s ${esc(label)} has been submitted successfully.`;
+ openModal(`<div class="submitted-dialog__hero${r&&r<5?` submitted-dialog__hero--r${r}`:""}" aria-hidden="true"><span class="submitted-dialog__rays"></span>
+   <span class="submitted-dialog__badge">${r||`<img src="/assets/icons/check-white.svg" width="40" height="40" alt="">`}</span></div>
+  <div class="submitted-dialog__body"><div class="submitted-dialog__text"><h2 class="submitted-dialog__title" id="submittedTitle">Review Submitted</h2><p class="submitted-dialog__description">${text}${note}</p></div>
+  <div class="submitted-dialog__actions"><button type="button" class="lb-btn lb-btn--secondary" onclick="closeModal()">Close</button></div></div>`,480);
+ const m=document.querySelector("#layer .mbg .modal");if(m){m.classList.add("submitted-dialog");m.setAttribute("aria-labelledby","submittedTitle");const b=m.querySelector(".lb-btn");if(b)b.focus()}}
 const _wrSubmitRw=wrSubmit;
+/* Submit Review asks first (confirmDialog, 31-listing-filters.js — same as Create on New Review Cycle / New Review Form), once nothing is
+   missing; missing answers go straight to the error state. Save Changes on a submitted review doesn't ask. */
+function rwMissing(){wrCollect();const w=S.wr,p=PK(w.pid),e=E(p.eid),t=T(tplOf(p,w.kind)),a=(p.ans||{})[w.kind]||{};let n=0;
+ t.sections.forEach((s,si)=>s.qs.forEach((q,qi)=>{const k=si+"_"+qi,v=a[k];if(q.cond!=="Everyone"&&!e.title.match(/Lead|Foreman/))return;
+  if(q.req&&(v===undefined||v===""||v===false||(Array.isArray(v)&&!v.length)))n++;else if(q.low&&v&&+v<=2&&!(a["c"+k]||"").trim())n++}));
+ if(e.certs.some(x=>x.s==="expired")&&!a.certack)n++;return n}
 wrSubmit=function(...args){if(!rwOn())return _wrSubmitRw(...args);
+ const w=S.wr,p=PK(w.pid),it=rwItem(p,w.kind);
+ if((it&&it.st==="Submitted")||rwMissing())return rwSubmitNow(...args);
+ const label=((it&&it.label)||"Review").toLowerCase();
+ confirmDialog({icon:"check",tone:"primary",title:"Are you sure you want to submit?",
+  desc:`Once submitted, <b>${esc(E(p.eid).name)}</b>'s ${esc(label)} is shared with the review cycle.${rwCanEdit(p)?rwEditNote(p,w.kind):" You won't be able to edit it afterwards."}`,
+  cancel:"Keep Reviewing",confirm:"Submit",onOk:()=>{closeModal();rwSubmitNow(...args)}})};
+function rwSubmitNow(...args){
  const w={...S.wr},p=PK(w.pid),e=E(p.eid),from=S.wrFrom,t0=window.toast;let ok=false;
  window.toast=function(m,...r){if(S.wrErr&&S.wrErr.size)return t0(m,...r)};   // the "Submitted … Next: …" toast is replaced by the dialog
- try{_wrSubmitRw(...args)}finally{window.toast=t0}
- const it=myItems().find(i=>i.p.id===w.pid&&i.kind===w.kind);ok=!!(it&&it.st==="Submitted")&&!(S.wrErr&&S.wrErr.size);
+ /* wrSubmit (app.js) moves on to the next review (openWrite) or My Reviews (nav) — here you stay on this one, so both are held off */
+ const ow=openWrite,nv=nav;openWrite=()=>{};nav=()=>{};
+ try{_wrSubmitRw(...args)}finally{window.toast=t0;openWrite=ow;nav=nv}
+ ok=!(S.wrErr&&S.wrErr.size);
+ /* wrSubmit only marks manager reviews and the foreman's notes; a peer review (HR admin's My Tasks) is marked here */
+ const it=rwItem(p,w.kind);if(ok&&it&&it.x&&w.kind==="peer"&&it.x.st!=="Submitted"){it.x.st="Submitted";log(p,"Peer review submitted","g",it.x.by)}
  if(!ok)return;
- S.wrFrom=from;S.wr=w;rwLeave();
- const r=rwOverall(p,w.kind),label=(it&&it.label)||"Review";
- successDialog({title:"Review Submitted",text:`<b>${esc(e.name)}</b>'s ${esc(label.toLowerCase())} has been submitted successfully.${r?`<span class="success-dialog__rating">Overall rating <b>${r}</b></span>`:""}`})};
+ /* stay on this review (now Submitted) under the success dialog; closing it any way (Done, ×, Escape, backdrop) leaves the page (rwLeave) */
+ const y=window.scrollY;S.wr=w;S.wrFrom=from;S.wrErr=new Set();render();rwSnap();window.scrollTo(0,y);
+ const label=(it&&it.label)||"Review";S.rwDoneLeave=true;
+ rwSubmittedDialog({name:e.name,label:label.toLowerCase(),r:rwRating(p,w.kind),note:rwCanEdit(p)?rwEditNote(p,w.kind):""})}
+var _rwCloseModal=closeModal;closeModal=function(){const r=_rwCloseModal.apply(this,arguments);if(S.rwDoneLeave&&!$("#layer .mbg")){S.rwDoneLeave=false;rwLeave()}return r};
 const _vWriteRw=V.write;
 V.write=(...a)=>{const h=_vWriteRw(...a);if(!rwOn())return h;
  const w=S.wr,p=PK(w.pid),e=E(p.eid),c=cycOf(p),t=T(tplOf(p,w.kind)),ans=(p.ans||{})[w.kind]||{};
- const it=myItems().find(i=>i.p.id===p.id&&i.kind===w.kind),submitted=it&&it.st==="Submitted";
+ const it=rwItem(p,w.kind),submitted=it&&it.st==="Submitted";
  const ro=submitted&&(c.status==="Closed"||DONE.includes(p.st)||["In calibration","Disputed","Recalled"].includes(p.st));
  const due=(((c.phases||[]).find(ph=>/manager/i.test(ph.n))||{}).e||"Oct 30");
- const an=answered(p,w.kind),expired=e.certs.filter(x=>x.s==="expired"),q=myTodos(),ix=q.findIndex(i=>i.p.id===p.id&&i.kind===w.kind);
+ const an=answered(p,w.kind),expired=e.certs.filter(x=>x.s==="expired");
  const first=esc(e.name.split(" ")[0]);
  const status=submitted?pill("Submitted"):(p.draftSaved||{})[w.kind]?pill("Draft"):"";   // gray Draft badge (same as cycle / form editors) only after Save as Draft
  const notes=[
   ro?banner("warning",`Submitted. Ratings were calibrated and shared, so changes go through HR.`,{action:`<button type="button" class="lb-btn lb-btn--secondary lb-btn--sm lb-banner__action" onclick="reqReopen(${p.id})">Request Reopen</button>`})
    :submitted?banner("info",`Submitted. You can still edit until the phase closes on ${due}.`):"",
-  S.wrErr.size?banner("error",`<b>${S.wrErr.size} item${S.wrErr.size>1?"s need":" needs"} attention before you can submit.</b> They're marked in red below.`,{live:true}):""].join("");
- const pager=ix>=0&&q.length>1?`<div class="review-pager"><span class="review-pager__label">${ix+1} of ${q.length} to do</span>
-   <button type="button" class="${qeIconBtnCls()}" aria-label="Previous review" data-tip="Previous" ${ix>0?"":"disabled"} onclick="wrGo(${ix-1})">${qeAssetIcon("/assets/icons/chevron-left.svg")}</button>
-   <button type="button" class="${qeIconBtnCls()}" aria-label="Next review" data-tip="Next" ${ix<q.length-1?"":"disabled"} onclick="wrGo(${ix+1})">${qeAssetIcon("/assets/icons/chevron-right.svg")}</button></div>`:"";
+  S.wrErr.size?banner("error",`<b>${S.wrErr.size} item${S.wrErr.size>1?"s":""}</b> need${S.wrErr.size>1?"":"s"} attention before you can submit. They're marked in red below.`,{live:true,icon:"alert-error-fill.svg"}):""].join("");
  return `<div class="editor editor--questionnaire editor--review">
  <header class="editor__header">
   <div class="editor__heading"><button type="button" class="lb-btn lb-btn--link-gray editor__exit" onclick="rwExit()"><span class="lb-btn__icon lb-btn__icon--close" aria-hidden="true"></span><span class="lb-btn__label">Exit</span></button><span class="editor__divider" aria-hidden="true"></span>
@@ -296,7 +343,6 @@ V.write=(...a)=>{const h=_vWriteRw(...a);if(!rwOn())return h;
  </header>
  <div class="editor__body">
   <div class="editor__canvas">
-   ${pager?`<div class="canvas-toolbar">${pager}</div>`:""}
    <article class="questionnaire-sheet review-sheet">
     <header class="questionnaire-sheet__header">
      <h2 class="questionnaire-sheet__title">${esc(t.name)}</h2>

@@ -7,6 +7,9 @@ function cdMDY(str,c){if(!str)return"";if(/^\d{2}\/\d{2}\/\d{4}$/.test(str))retu
  let t=Date.parse(/\d{4}/.test(str)?str:`${str}, ${y0}`);if(isNaN(t))return str;let d=new Date(t);
  if(!/\d{4}/.test(str)&&d.getMonth()+1<m0)d=new Date(Date.parse(`${str}, ${y0+1}`));
  return `${String(d.getMonth()+1).padStart(2,"0")}/${String(d.getDate()).padStart(2,"0")}/${d.getFullYear()}`}
+/* V2: breadcrumbs (Review Cycles / cycle name) at the top of the header instead of the "Back to Review Cycles" bar.
+   perfV2 lives in layer 34 (loaded later), so check it exists — a refresh can render this page before that layer loads */
+function cdBackV2(){return typeof perfV2==="function"&&perfV2()}
 const cdKV=(k,v)=>`<div class="cd-m"><span class="cd-mk">${k}</span><span class="cd-mv">${v}</span></div>`;
 const cdStrip=items=>`<div class="cd-meta">${items.join('<span class="cd-div" aria-hidden="true"></span>')}</div>`;
 /* ISO → "Sep 15, 2026" */
@@ -39,8 +42,9 @@ V.cycle=()=>{
  const canAssign=!["Closed","Archived","Draft"].includes(c.status);
  const body=S.tab==="people"?cycPeople(c,ps,attn):S.tab==="calibration"?cycCalibration(c,ps):S.tab==="audit"?cycAudit(c):cycSettings(c,ps);
  return `<div class="cd">
- <div class="cd-sub"><button type="button" class="cd-back" onclick="nav('cycles')"><img src="/assets/arrow-left-24.svg" width="24" height="24" alt="">Back to Review Cycles</button></div>
+${cdBackV2()?"":`<div class="cd-sub"><button type="button" class="cd-back" onclick="nav('cycles')"><img src="/assets/arrow-left-24.svg" width="24" height="24" alt="">Back to Review Cycles</button></div>`}
  <div class="cd-head">
+  ${cdBackV2()?`<nav class="breadcrumb" aria-label="Breadcrumb"><ol class="breadcrumb__list"><li class="breadcrumb__item"><button type="button" class="breadcrumb__link" onclick="nav('cycles')">Review Cycles</button></li><li class="breadcrumb__item" aria-current="page"><span class="breadcrumb__current">${esc(c.name)}</span></li></ol></nav>`:""}
   <div class="cd-top">
    <div class="cd-info cd-info--tile">${cdTypeTile(c)}<div class="cd-title"><div class="cd-name"><h1>${esc(c.name)}</h1>${pill(c.status==="Paused"?"Paused":c.status)}</div>
     <p class="cd-desc">${sub.map(esc).join('<span class="cd-dot" aria-hidden="true"> • </span>')}</p></div></div>

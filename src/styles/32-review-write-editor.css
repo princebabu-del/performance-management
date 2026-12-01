@@ -2,9 +2,6 @@
    Markup: public/js/layers/36-review-write-editor.js. Page grid, top bar, canvas, sheet and settings panel come from .editor--questionnaire;
    this file only restyles the form's modules / questions as the editor's module headers and question cards, and the panel's context cards. */
 
-/* canvas toolbar: "2 of 5 to do ‹ ›" left, Review Details (panel closed) right */
-.review-pager{display:flex;align-items:center;gap:8px}
-.review-pager__label{margin-right:4px;font-size:14px;font-weight:500;color:var(--text-tertiary);font-variant-numeric:tabular-nums;white-space:nowrap}
 
 /* top bar heading: reviewee name (20/600) + badge, then review cycle · due (14/400 secondary #344054, one line, ellipsis).
    The sheet itself only shows the review form's name and description. */
@@ -176,9 +173,33 @@
 .credentials-body{display:flex;flex-direction:column;align-items:stretch;gap:16px}
 .credentials-body.is-collapsed .credential--extra{display:none}
 
-/* Review Submitted dialog (successDialog): the overall rating on its own line under the message */
-.success-dialog__rating{display:block;margin-top:8px}
-.success-dialog__rating b{color:var(--text-primary)}
+/* Review Submitted dialog — Figma Exploration 942:5138 "Success Modal Dialog". Markup: rwSubmittedDialog (36-review-write-editor.js), in the shared .modal.
+   480px card (width from openModal), 12px radius, shadow xl. Hero 8px from the top and sides; body below it: 32px top, 24px sides and bottom,
+   32px between text and button.
+   Hero: 200px tall, 8px radius, light tone fill · 320px rays (submitted-rays.svg as a mask: tone at 30% in the middle fading out at 90%)
+   · 80px rating badge, 12px radius, 16px/8px padding, tone fill, 40px semibold white number (or a white check when there's no rating).
+   Tone by rating: 1 red · 2 orange · 3 gray · 4 light green · 5 green (Figma); no rating = green.
+   Text centered: title 20px semibold lh 1.2 #101828 · 4px · description 14/20 #667085, names #344054 semibold.
+   One full-width secondary Close button (the Figma close × is hidden). */
+.modal.submitted-dialog{position:relative;box-sizing:border-box;display:flex;flex-direction:column;padding:8px 8px 0;overflow:hidden;border-radius:12px;background:#fff;
+  box-shadow:0 20px 24px -4px rgba(16,24,40,.08),0 8px 8px -4px rgba(16,24,40,.03)}
+.submitted-dialog__hero{--tone:#079455;--tone-bg:#DCFAE6;position:relative;display:flex;align-items:center;justify-content:center;height:200px;flex:none;border-radius:8px;background:var(--tone-bg);overflow:hidden}
+.submitted-dialog__hero--r1{--tone:#D92D20;--tone-bg:#FEE4E2}
+.submitted-dialog__hero--r2{--tone:#DC6803;--tone-bg:#FEF0C7}
+.submitted-dialog__hero--r3{--tone:#475467;--tone-bg:#F2F4F7}
+.submitted-dialog__hero--r4{--tone:#17B26A;--tone-bg:#ECFDF3}
+.submitted-dialog__rays{position:absolute;left:50%;top:50%;width:320px;height:320px;transform:translate(-50%,-50%);background:var(--tone);pointer-events:none;
+  -webkit-mask:url(/assets/submitted-rays.svg) center/320px 320px no-repeat;mask:url(/assets/submitted-rays.svg) center/320px 320px no-repeat}
+.submitted-dialog__badge{position:relative;box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:80px;min-height:80px;padding:16px 8px;border-radius:12px;background:var(--tone);
+  font-family:var(--f);font-size:40px;font-weight:600;line-height:1.2;color:#fff;text-align:center}
+.submitted-dialog__badge img{display:block}
+.submitted-dialog__body{display:flex;flex-direction:column;gap:32px;margin:0 -8px;padding:32px 24px 24px}
+.submitted-dialog__text{display:flex;flex-direction:column;gap:4px;text-align:center;overflow-wrap:anywhere}
+.submitted-dialog__title{margin:0;font-family:var(--f);font-size:20px;font-weight:600;line-height:1.2;color:#101828}
+.submitted-dialog__description{margin:0;font-family:var(--f);font-size:14px;font-weight:400;line-height:20px;color:#667085}
+.submitted-dialog__description b{font-weight:600;color:#344054}
+.submitted-dialog__actions{display:flex}
+.submitted-dialog__actions .lb-btn{flex:1 0 0;min-width:0}
 
 /* At a glance › Name: 24px gray avatar · 8px · name · 8px · arrow-up-right (20px, attached to the last word), both in the value colour (primary #101828); they turn blue (#2970FF) on hover; opens the profile */
 .glance-person{display:inline-flex;align-items:center;gap:8px;max-width:100%;margin:0;padding:0;border:0;background:none;font:inherit;color:var(--text-primary);text-align:left;cursor:pointer}

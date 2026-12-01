@@ -117,15 +117,22 @@ function lfCalSet(part,n){const c=S.fCal;if(part==="m")c.m=n;else c.y=n;c.mode="
 /* confirmDialog: the shared shell. icon = Figma icon file in /assets/icons, tone "danger" (red icon + red button, Delete)
    or "primary" (gray icon + blue button, Archive — Figma 2641:33910). deleteDialog = the delete preset. */
 function deleteDialog(o){confirmDialog({icon:"trash-04-danger",tone:"danger",confirm:"Delete",...o})}
-function confirmDialog({title,desc,note="",confirm="Confirm",icon="",tone="primary",onOk}){
+function confirmDialog({title,desc,note="",confirm="Confirm",cancel="Cancel",icon="",tone="primary",onOk}){
  window._delOk=onOk;
  $("#layer").insertAdjacentHTML("beforeend",`<div class="mbg" onclick="if(event.target===this)closeModal()"><div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="delDlgT" aria-describedby="delDlgD">
   <div class="dialog__backdrop" aria-hidden="true"><img src="/assets/dlg-pattern.svg" width="336" height="336" alt=""></div>
   <button type="button" class="dialog__close" aria-label="Close" onclick="closeModal()"><img src="/assets/x-close-24-gray.svg" width="24" height="24" alt=""></button>
   <div class="dialog__header"><span class="dialog__icon${tone==="danger"?" del":""}" aria-hidden="true"><img src="/assets/icons/${icon}.svg" width="24" height="24" alt=""></span>
    <div class="dialog__title"><h2 id="delDlgT">${title}</h2><div class="del-dlg-d" id="delDlgD"><p>${desc}</p>${note?`<p>${note}</p>`:""}</div></div></div>
-  <div class="dialog__actions"><button type="button" class="button" onclick="closeModal()">Cancel</button><button type="button" class="button ${tone==="danger"?"button--danger":"button--primary"}" onclick="window._delOk&&window._delOk()">${confirm}</button></div></div></div>`);
+  <div class="dialog__actions"><button type="button" class="button" onclick="closeModal()">${cancel}</button><button type="button" class="button ${tone==="danger"?"button--danger":"button--primary"}" onclick="window._delOk&&window._delOk()">${confirm}</button></div></div></div>`);
  const c=$("#layer .dialog .button");if(c)c.focus()}
+
+/* Create confirmation (Figma LMS 1161:13618): Create on a new review cycle asks first, then createCycle() runs and shows the
+   success dialog. Editing a live cycle (w.live) keeps its own "Save changes" path (16-edit-cycle.js), no confirmation. */
+var _createConfirm=createCycle;createCycle=function(...a){const w=W();if(!w||w.live)return _createConfirm(...a);
+ confirmDialog({icon:"check",tone:"primary",title:"Are you sure you want to create?",
+  desc:"Once created, this review cycle shows up in Review Cycles and you can start assigning employees to it.",
+  cancel:"Keep Editing",confirm:"Create",onOk:()=>{closeModal();_createConfirm(...a)}})};
 
 /* Review Cycles: delete a draft (row menu). There's no archive for review cycles — a deleted draft is gone for good
    (the toast's Undo puts it back while it's showing). */
