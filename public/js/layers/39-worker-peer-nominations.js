@@ -47,7 +47,7 @@ function wNominate(){const a=WA(),es=a.lang==="ES",it=wItems().find(x=>x.id==="n
  const find=sent?sel:`<label class="nominate__search">${wnGlass}<input id="wnQ" type="search" placeholder="${L("nomSearch")}" value="${esc(s.q)}" oninput="wnSearch(this.value)" autocomplete="off"></label>
   ${full?`<div class="nominate__note">${L("nomFull")}</div>`:""}
   ${sel}
-  ${pool.length?pool.map(e=>`<div class="nominee">${who(e)}<button type="button" class="lb-icon-btn lb-icon-btn--tertiary" ${full?"disabled":""} aria-label="${L("nomAdd")} ${esc(e.name)}" data-tip="${L("nomAdd")}" onclick="wnAdd('${esc(e.name).replace(/'/g,"\\'")}')"><span class="lb-btn__icon lb-btn__icon--plus" aria-hidden="true"></span></button></div>`).join(""):`<div class="wa-empty">${L("nomEmpty")}</div>`}`;
+  ${pool.length?pool.map(e=>`<div class="nominee">${who(e)}<button type="button" class="lb-btn lb-btn--tertiary lb-btn--sm" ${full?"disabled":""} aria-label="${L("nomAdd")} ${esc(e.name)}" onclick="wnAdd('${esc(e.name).replace(/'/g,"\\'")}')"><span class="lb-btn__icon lb-btn__icon--plus" aria-hidden="true"></span><span class="lb-btn__label">${L("nomAdd")}</span></button></div>`).join(""):`<div class="wa-empty">${L("nomEmpty")}</div>`}`;
  const prog=`<span>${L("nomAdded")(picks.length,max)}</span><div class="wa-bar"><i style="width:${pct(picks.length,max)}%"></i></div>`;
  return `<div class="wa-page"><div class="wa-scroll wa-body nominate" onscroll="wnScroll(this)">
   <div class="nominate__bar"><button class="wa-back" aria-label="Back" onclick="wGo('list')">${back}</button><div class="wa-prog nominate__mini" aria-hidden="true">${prog}</div></div>

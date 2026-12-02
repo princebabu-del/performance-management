@@ -10,7 +10,7 @@
 .nominee{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #E5E7EB}
 .nominee__text{min-width:0}.nominee__text b{display:block;font-size:14px;line-height:20px;font-weight:600;color:#101828;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nominee .wa-chip{margin-top:0;flex:none}
-.nominee .lb-icon-btn{flex:none}
+.nominee .lb-icon-btn,.nominee .lb-btn{flex:none}
 .wa-body.nominate{padding:0}
 .nominate__bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:16px;min-height:48px;box-sizing:border-box;padding:6px 16px;background:#fff}
 .nominate__bar .wa-back{flex:none}
