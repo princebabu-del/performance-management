@@ -1,0 +1,26 @@
+/* Confirm dialog — Figma Exploration 966:6002 "dialog box". Markup: cycleActionDialog (public/js/app.js), rendered into the shared .mbg overlay.
+   Used by cycle actions: Close cycle, Cancel cycle (red confirm), Send reminders, Reopen (blue confirm).
+   Card: 480px, white, 12px radius, 24px padding, no icon / pattern / close button.
+   Header: title 20px/1.2 semibold #101828 · 8px · description 14px/1.4 #667085.
+   Body: 24px below the header (fields, banners, choices). Actions: 24px below the body, right-aligned, 12px gap, 40px buttons
+   — tertiary Cancel, then the confirm (lb-btn--primary, or lb-btn--danger for destructive actions). */
+.confirm-dialog{--fc-line:#D0D5DD;--fc-ink:#344054;--fc-ph:#98A2B3;--fc-blue:#2970FF;--fc-shadow:0 1px 2px rgba(16,24,40,.05);
+  box-sizing:border-box;display:flex;flex-direction:column;gap:24px;width:480px;max-width:100%;max-height:90vh;overflow:auto;padding:24px;
+  border-radius:12px;background:#fff;box-shadow:0 20px 24px -4px rgba(16,24,40,.08),0 8px 8px -4px rgba(16,24,40,.03)}
+.confirm-dialog__header{display:flex;flex-direction:column;gap:8px;word-break:break-word}
+.confirm-dialog__title{margin:0;font-size:20px;line-height:1.2;font-weight:600;color:var(--text-primary,#101828)}
+.confirm-dialog__description{margin:0;font-size:14px;line-height:1.4;font-weight:400;color:var(--text-tertiary,#667085)}
+.confirm-dialog__description b{font-weight:600;color:var(--text-secondary,#344054)}
+.confirm-dialog__body{display:flex;flex-direction:column;gap:16px}
+.confirm-dialog__body .input{height:40px;font-size:14px;font-weight:400}
+.confirm-dialog__body .input.input--textarea{height:auto;min-height:104px;padding:12px 14px;line-height:20px;resize:vertical}
+.confirm-dialog__body .input.input--textarea.confirm-dialog__reason{height:80px;min-height:80px}   /* Close / Cancel / Reopen cycle reason: 80px */
+.confirm-dialog__body .input.input--error{border-color:#FDA29B}
+.confirm-dialog__body .field__label .required-mark{margin-left:2px;color:inherit}   /* same colour as the label, not red */
+.confirm-dialog__error{margin:0;font-size:14px;line-height:20px;color:#D92D20}
+.confirm-dialog__body .lb-banner .link{cursor:pointer}
+/* Send reminders: who gets it, one radio row each with the head count after the label */
+.confirm-dialog__body .choice-list{margin-top:0}
+.confirm-dialog__body .choice-item{font-size:14px;line-height:20px;color:var(--text-primary,#101828)}
+.confirm-dialog__count{color:var(--text-tertiary,#667085);font-weight:400}
+.confirm-dialog__actions{display:flex;align-items:center;justify-content:flex-end;gap:12px}

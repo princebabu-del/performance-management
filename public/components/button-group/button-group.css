@@ -7,8 +7,8 @@
  font-family:'Inter',-apple-system,'Segoe UI',Roboto,sans-serif;font-size:14px;font-weight:500;line-height:20px;color:#374151;
  cursor:pointer;white-space:nowrap;transition:background .12s,color .12s}
 .lb-bgrp__btn+.lb-bgrp__btn{border-left:1px solid #D1D5DB}
-/* 44px variant (38 + 2 border = 40; 42 + 2 = 44) */
-.lb-bgrp--lg .lb-bgrp__btn{height:42px}
+/* lg: same 40px as the default (38 + 2 border); every button and field is 40px tall */
+.lb-bgrp--lg .lb-bgrp__btn{height:38px}
 
 /* Hover */
 .lb-bgrp__btn:hover:not(.is-selected):not(:disabled){background:#F9FAFB;color:#111827}
@@ -20,35 +20,36 @@
 .lb-bgrp__btn:disabled{color:#9CA3AF;cursor:not-allowed}
 .lb-bgrp__btn:disabled .lb-bgrp__badge{opacity:.6}
 
-/* Count badge — same as the tab badge (tabs.css): 19px, 1px × 7px, 1px border, 16px radius, 12/500 lh 15px */
-.lb-bgrp__badge{display:inline-block;min-width:0;max-width:100px;height:19px;padding:1px 7px;border:1px solid #EAECF0;border-radius:16px;box-sizing:border-box;
+/* Count badge — same as the tab badge (tabs.css): 20px, 1px × 8px, 1px border, 16px radius, 12/500 lh 16px */
+.lb-bgrp__badge{display:inline-block;min-width:0;max-width:100px;height:20px;padding:1px 8px;border:1px solid #EAECF0;border-radius:16px;box-sizing:border-box;
  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
- font-size:12px;font-weight:500;line-height:15px;text-align:center;font-variant-numeric:tabular-nums;
+ font-size:12px;font-weight:500;line-height:16px;text-align:center;font-variant-numeric:tabular-nums;
  background:#F9FAFB;color:#344054}
-.lb-bgrp__btn.is-selected .lb-bgrp__badge:not([class*="--"]){background:#F6F6F6;border-color:#E6E6E6;color:#555555}
+.lb-bgrp__btn.is-selected .lb-bgrp__badge:not([class*="--"]){background:#EFF4FF;border-color:#D1E0FF;color:#155EEF}   /* selected button: subtle blue badge */
 .lb-bgrp__badge--info{background:#EFF4FF;border-color:#D1E0FF;color:#155EEF}
 .lb-bgrp__badge--warning{background:#FFFAEB;border-color:#FEDF89;color:#B54708}
 .lb-bgrp__badge--danger{background:#FEF3F2;border-color:#FECDCA;color:#B42318}
 
 /* ---- Large segmented (opts.variant "segmented", size "lg" — default; "md" renders the same): Figma Employee-Onboarding 9768:54864 "Horizontal tabs".
    Track colours: Figma Exploration – Lumber Web App 899:811 (used on every page, no overrides).
-   Track: 44px, #F2F4F7 fill, 1px #EAECF0 border, 8px corners, 4px in, 2px between buttons.
-   Button: fills the track's height, 12px side padding, 6px corners, 8px to the badge, 14/600 #344054, no dividers.
+   Track: 40px, #F9FAFB fill, 1px #D0D5DD inside stroke (inset shadow, so it takes no layout space, like a Figma inside stroke),
+   8px corners, 2px in, 2px between buttons.
+   Button: fills the track's height (40 − 2 − 2 = 36px), 12px side padding, 6px corners, 8px to the badge, 14/600 #344054, no dividers.
    Selected: white with the sm shadow, text primary #101828. Badge: the shared count badge above. */
-.lb-bgrp--segmented{box-sizing:border-box;height:44px;align-items:center;gap:2px;padding:4px;border:1px solid #D0D5DD;border-radius:8px;background:#F9FAFB}
+.lb-bgrp--segmented{box-sizing:border-box;height:40px;align-items:center;gap:2px;padding:2px;border:0;box-shadow:inset 0 0 0 1px #D0D5DD;border-radius:8px;background:#F9FAFB}
 .lb-bgrp--segmented .lb-bgrp__btn{box-sizing:border-box;height:100%;padding:0 12px;gap:8px;border-radius:6px;background:transparent;
- font-size:14px;font-weight:600;line-height:normal;color:#344054}
+ font-size:14px;font-weight:600;line-height:20px;color:#344054}
 .lb-bgrp--segmented .lb-bgrp__btn+.lb-bgrp__btn{border-left:0}
 .lb-bgrp--segmented .lb-bgrp__btn:hover:not(.is-selected):not(:disabled){background:rgba(255,255,255,.6);color:#344054}
-.lb-bgrp--segmented .lb-bgrp__btn.is-selected{background:#FFFFFF;color:#101828;box-shadow:0 1px 3px rgba(16,24,40,.1),0 1px 2px rgba(16,24,40,.06)}
+.lb-bgrp--segmented .lb-bgrp__btn.is-selected{background:#FFFFFF;color:var(--text-primary);box-shadow:0 1px 3px rgba(16,24,40,.1),0 1px 2px rgba(16,24,40,.06)}
 .lb-bgrp--segmented .lb-bgrp__btn:focus-visible{outline:2px solid #2970FF;outline-offset:0}
 
 /* ---- Small segmented (variant "segmented" + size "sm"): Figma Exploration – Lumber Web App 892:19935 "Horizontal tabs".
-   Track: #F2F4F7 fill, 1px #EAECF0 border (same colours as the large track, Figma 899:811), 4px corners, 1px in, no gap; height from content (28px without badges, 34px with).
-   Button: 4px × 8px, 2px corners, 4px to the badge, label 12/600 lh 16px -0.24px #344054. Selected: white, sm shadow, text primary #101828.
+   Track: #F2F4F7 fill, 1px #EAECF0 border (same colours as the large track, Figma 899:811), 4px corners, 1px in, no gap; height from content (28px without badges, 32px with).
+   Button: 4px × 12px, 2px corners, 4px to the badge, label 12/600 lh 16px -0.24px #344054. Selected: white, sm shadow, text primary #101828.
    Badge: 2px × 8px, 1px #EAECF0, 16px corners, #F9FAFB, 12/500 lh 16px -0.24px #344054, max 100px; same on the selected button. */
-.lb-bgrp--segmented.lb-bgrp--sm{height:auto;gap:0;padding:1px;border-radius:4px;background:#F9FAFB;justify-content:center}
-.lb-bgrp--segmented.lb-bgrp--sm .lb-bgrp__btn{height:auto;padding:4px 8px;gap:4px;border-radius:2px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:-.24px}
+.lb-bgrp--segmented.lb-bgrp--sm{height:auto;gap:0;padding:1px;border:1px solid #D0D5DD;box-shadow:none;border-radius:4px;background:#F9FAFB;justify-content:center}
+.lb-bgrp--segmented.lb-bgrp--sm .lb-bgrp__btn{height:auto;padding:4px 12px;gap:4px;border-radius:2px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:-.24px}
 .lb-bgrp--segmented.lb-bgrp--sm .lb-bgrp__btn:hover:not(.is-selected):not(:disabled){background:rgba(255,255,255,.7)}
-.lb-bgrp--segmented.lb-bgrp--sm .lb-bgrp__badge{height:auto;padding:2px 8px;font-size:12px;font-weight:500;line-height:16px;letter-spacing:-.24px}
-.lb-bgrp--segmented.lb-bgrp--sm .lb-bgrp__btn.is-selected .lb-bgrp__badge:not([class*="--"]){background:#F9FAFB;border-color:#EAECF0;color:#344054}
+.lb-bgrp--segmented.lb-bgrp--sm .lb-bgrp__badge{height:20px;padding:1px 8px;font-size:12px;font-weight:500;line-height:16px;letter-spacing:-.24px}
+.lb-bgrp--segmented.lb-bgrp--sm .lb-bgrp__btn.is-selected .lb-bgrp__badge:not([class*="--"]){background:#EFF4FF;border-color:#D1E0FF;color:#155EEF}

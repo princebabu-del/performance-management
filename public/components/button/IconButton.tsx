@@ -22,7 +22,7 @@
  *   Variant      Use for
  *   ───────────  ──────────────────────────────────────────────────────────────────────────
  *   primary      Rare. A main action in a tight space where the icon is unambiguous (Add)
- *   secondary    Toolbar actions next to secondary buttons / 44px fields (Filters, Columns)
+ *   secondary    Toolbar actions next to secondary buttons / 40px fields (Filters, Columns)
  *   secondary-   Toolbar actions that should stand out from gray neighbours (Assign)
  *     blue
  *   tertiary     Row and card actions: kebab menu, edit, delete, close panel, collapse
@@ -39,7 +39,7 @@
  *   .lb-icon-btn                    <button type="button" aria-label="…" data-tip="…">
  *   │  .lb-icon-btn--primary | --secondary | --secondary-blue | --tertiary | --tertiary-blue
  *   │    | --link-gray | --link-blue
- *   │  .lb-icon-btn--sm                 (36px; 44px is the default and isn't written out)
+ *   │  .lb-icon-btn--sm                 (36px; 40px is the default and isn't written out)
  *   └ svg (20px, currentColor, aria-hidden)
  *
  * ─────────────────────────────────────────────────────────────────────────────
@@ -48,7 +48,7 @@
  *   Size   Box (primary / secondary / tertiary)   Padding   Icon   Radius   Matches text button
  *   ─────  ─────────────────────────────────────  ────────  ─────  ───────  ───────────────────
  *   sm     36 × 36                                 8px      20px   8px      sm (36px)
- *   lg     44 × 44                                12px      20px   8px      lg (44px, default)
+ *   lg     40 × 40                                10px      20px   8px      lg (40px, default)
  *
  *   Sizes include the 1px border. Use the same size as the text buttons and fields in the row.
  *   Link icon buttons have no box: the button is exactly the icon (16px for sm, 20px for lg),
@@ -106,7 +106,7 @@ export const ICON_BUTTON_TOKENS = {
   iconSize: 20,
   size: {
     sm: { box: 36, padding: 8, linkIcon: 16 },
-    lg: { box: 44, padding: 12, linkIcon: 20 },
+    lg: { box: 40, padding: 10, linkIcon: 20 },
   },
   /** Colours, borders, shadows and focus rings are shared with Button. */
   variant: BUTTON_TOKENS.variant,
@@ -129,7 +129,7 @@ export interface IconButtonProps extends Omit<React.ButtonHTMLAttributes<HTMLBut
   label: string;
   /** Default "tertiary". */
   variant?: ButtonVariant;
-  /** Default "lg" (44px). */
+  /** Default "lg" (40px). */
   size?: ButtonSize;
   /** Show the tooltip. Default true; turn off only when the label is visible nearby. */
   tooltip?: boolean;

@@ -18,11 +18,14 @@ const csRx=c=>clRx(c)||csSeedRx(c);
 const CS_ROLE_NAME={admin:"Admin",hr:"HR Manager"};
 function cycReopenUntil(c){const x=csRx(c),e=cycDates(c)[1];if(!x.reopen||!e)return null;if(x.reopenWin==="any")return"any";
  const d=new Date(e+"T12:00:00");d.setMonth(d.getMonth()+(+x.reopenMonths||0));return d.toISOString().slice(0,10)}
-function cycCanReopen(c){if(!c||c.status!=="Closed")return false;const x=csRx(c),until=cycReopenUntil(c);
+/* a cancelled cycle is stored as status "Closed" with closed = "Cancelled…" (cancel launch, cancel cycle) */
+function cycCancelled(c){return !!c&&c.status==="Closed"&&/^Cancelled/.test(c.closed||"")}
+function cycArchStatus(c){return cycCancelled(c)?"Cancelled":"Closed"}
+function cycCanReopen(c){if(!c||c.status!=="Closed"||cycCancelled(c))return false;const x=csRx(c),until=cycReopenUntil(c);
  if(!until||!(x.reopenBy||[]).includes(CS_ROLE_NAME[S.role||"admin"]))return false;
  return until==="any"||toISO(TODAY)<=until}
 function cycReopen(cid){const c=C(cid);if(!cycCanReopen(c))return;const until=cycReopenUntil(c);
- reasonModal({title:`Reopen ${c.name}`,desc:`Reviewers can open and edit their reviews again. Employees aren't notified until results are re-shared.${until==="any"?"":` You can reopen this cycle until ${isoMDY(until)}.`}`,confirm:"Reopen cycle",
+ cycleActionDialog({reason:true,title:`Reopen ${c.name}?`,desc:`Reviewers can open and edit their reviews again. Employees aren't notified until results are re-shared.${until==="any"?"":` You can reopen this cycle until ${isoMDY(until)}.`}`,confirm:"Reopen cycle",
   onOk:r=>{c.status="Active";c.reopened={on:TODAY,reason:r};closeModal();render(true);toast(`${c.name} reopened.`,()=>{c.status="Closed";delete c.reopened;render(true)})}})}
 /* Notes reused from the editor so Overview says exactly what the person saw while creating the cycle:
    Repeats → fcRepeatInfo (13-focused-cycle-editor.js) · Rating System → the "What employees see" scale from rxRating (14-reviewee-reviewers.js). */
@@ -59,25 +62,40 @@ function rxFmtPick(v){if(v){W().rating=v;render()}}
 /* a row is {k, v} (plain text, escaped here) or {k, html}; note = HTML shown under the value */
 const csRow=(k,v,note)=>({k,v,note});
 /* V2 › Overview › Evaluation & Scoring › Rating Format: the scale and how the cycle's ratings are spread across it, as one
-   vertical bar chart (1 on the left … 5 on the right). Each column = one rating level: count above the bar, badge + level name
-   underneath (that's the scale). Counts the overall rating of every submitted review (calibrated rating when there is one).
-   Single series → one color, no legend; hover / focus a column for count and share; a screen-reader table carries the numbers. */
+   vertical bar chart (1 on the left … 5 on the right). Each column = one rating level: count above the bar, then underneath
+   the score range it covers in the level's color (no badge box; stars first for the Stars format) + level name (that's the scale). Scores can be decimals (final / calibrated rating, else the average
+   of the employee's submitted reviews, e.g. 3.7), so each level counts the scores from its whole number up to the next one:
+   4.0 – 4.9 → 4 (rounded down, so nobody lands in a level they didn't fully reach); 5 is 5.0 only. Bars take their level's color (same as the range label under them), so no legend; hover / focus a bar for count and share (no bar, no tooltip);
+   a screen-reader table carries the numbers. */
+/* one employee's score in this cycle, unrounded (0 = not rated yet) */
+function csPkScore(c,p){const fin=+(p.adj||p.rating||0);if(fin)return fin;if(typeof wzPvScore!=="function"||typeof cdRevs!=="function")return 0;
+ const v=cdRevs(c,p).filter(rv=>rv.by&&CD_REV_DONE.has(rv.st)).map(rv=>{const sc=wzPvScore(p,rv.role==="Reviewee"?"self":rv.mgr?"mgr":"c",rv.by,rv.tpl);return sc?sc.r:0}).filter(r=>r>=1&&r<=5);
+ return v.length?v.reduce((a,b)=>a+b,0)/v.length:0}
+/* score range each level covers (scores shown to one decimal, rounded down to the level) */
+const CS_LVL_RANGE=["1.0 – 1.9","2.0 – 2.9","3.0 – 3.9","4.0 – 4.9","5.0"];
+/* each level's color (rating-badge text colors; 5 = its green fill): bars, range labels and the tooltip dot. Keep in sync with .rating-dist__bar.n* / .rating-dist__range.n* */
+const CS_LVL_COLOR=["#B42318","#B54708","#175CD3","#0E7090","#039855"];
 function csRatingDist(c,key){
  const star=key==="Stars",names=(star&&D.settings.starLevels)||D.settings.levels;
- const live=D.packets.filter(p=>p.cid===c.id&&p.exc!=="Removed"),rated=live.map(p=>p.adj||p.rating).filter(r=>r>=1&&r<=5);
- const n=[0,0,0,0,0];rated.forEach(r=>n[r-1]++);
+ const live=D.packets.filter(p=>p.cid===c.id&&p.exc!=="Removed"),rated=live.map(p=>Math.round(csPkScore(c,p)*10)/10).filter(r=>r>=1&&r<=5);
+ const n=[0,0,0,0,0];rated.forEach(r=>n[Math.min(5,Math.floor(r))-1]++);
  const tot=rated.length,max=Math.max(...n,1),pending=live.length-tot,pct=v=>tot?Math.round(v/tot*100):0;
- const badge=i=>star?`<span class="cs-stars" aria-hidden="true">${[0,1,2,3,4].map(j=>`<span class="${j<=i?"on":""}">${j<=i?"★":"☆"}</span>`).join("")}</span>`:`<span class="rating-badge n${i+1}" aria-hidden="true">${i+1}</span>`;
+ const badge=i=>star?`<span class="cs-stars" aria-hidden="true">${[0,1,2,3,4].map(j=>`<span class="${j<=i?"on":""}">${j<=i?"★":"☆"}</span>`).join("")}</span>`:"";
  const unit=v=>`${v} review${v===1?"":"s"}`;
- const cols=n.map((v,i)=>`<div class="rating-dist__col" tabindex="0" aria-label="${esc(`${i+1} · ${names[i]}: ${unit(v)}, ${pct(v)}%`)}" data-tip="${esc(`${names[i]}: ${unit(v)} (${pct(v)}%)`)}">
-   <span class="rating-dist__count">${v}</span><span class="rating-dist__bar${v?"":" is-empty"}" style="height:${v?Math.max(4,Math.round(v/max*100)):0}px"></span></div>`).join("");
- const axis=n.map((v,i)=>`<li class="rating-dist__lvl">${badge(i)}<span class="rating-dist__name">${esc(names[i])}</span></li>`).join("");
+ /* count axis: a "nice" step (1, 2, 5, 10, 20…) giving ~4 gridlines; the top gridline = the 100px bar height */
+ const raw=max/4,mag=Math.pow(10,Math.floor(Math.log10(Math.max(raw,1)))),step=[1,2,5,10].map(m=>m*mag).find(x=>x>=raw)||mag*10;
+ const top=Math.max(4,Math.ceil(max/step)*step),hPx=v=>Math.round(v/top*100);
+ const grid=Array.from({length:Math.floor(top/step)+1},(_,k)=>k*step).map(v=>`<span class="rating-dist__grid${v?"":" rating-dist__grid--zero"}" style="bottom:${hPx(v)}px"><span class="rating-dist__tick">${v}</span></span>`).join("");
+ /* tooltip sits on the bar itself; a level with no reviews has no bar, so no tooltip (its 0 is read from the screen-reader table) */
+ const cols=n.map((v,i)=>`<div class="rating-dist__col">
+   <span class="rating-dist__count">${v}</span>${v?`<span class="rating-dist__bar n${i+1}" tabindex="0" style="height:${Math.max(4,hPx(v))}px" aria-label="${esc(`${i+1} · ${names[i]} (${CS_LVL_RANGE[i]}): ${unit(v)}, ${pct(v)}%`)}" data-tip="${esc(`${unit(v)} (${pct(v)}%)`)}" data-tip-sub="${esc(`${names[i]} (${CS_LVL_RANGE[i]})`)}" data-tip-dot="${CS_LVL_COLOR[i]}"></span>`:""}</div>`).join("");
+ const axis=n.map((v,i)=>`<li class="rating-dist__lvl">${badge(i)}<span class="rating-dist__range n${i+1}">${CS_LVL_RANGE[i]}</span><span class="rating-dist__name">${esc(names[i])}</span></li>`).join("");
  return `<figure class="rating-dist">
   <figcaption class="rating-dist__summary">${tot?`${unit(tot)} rated`:"No ratings yet. The chart fills in as reviews are submitted."}${pending&&tot?` · ${pending} not submitted yet`:""}</figcaption>
-  <div class="rating-dist__plot">${cols}</div>
+  <div class="rating-dist__plot"><div class="rating-dist__grids" aria-hidden="true">${grid}</div>${cols}</div>
   <ul class="rating-dist__axis" aria-hidden="true">${axis}</ul>
   <table class="sr-only"><caption>Ratings received, by level</caption><thead><tr><th scope="col">Rating</th><th scope="col">Reviews</th><th scope="col">Share</th></tr></thead>
-   <tbody>${n.map((v,i)=>`<tr><th scope="row">${i+1} · ${esc(names[i])}</th><td>${v}</td><td>${pct(v)}%</td></tr>`).join("")}</tbody></table>
+   <tbody>${n.map((v,i)=>`<tr><th scope="row">${i+1} · ${esc(names[i])} (${CS_LVL_RANGE[i]})</th><td>${v}</td><td>${pct(v)}%</td></tr>`).join("")}</tbody></table>
  </figure>`}
 /* Sections, their order and their rows follow the New / Edit Review Cycle editor (V.wizard in 14-reviewee-reviewers.js):
    Cycle Details (name · type · review schedule, or period + repeats · cycle reopening)
@@ -127,7 +145,8 @@ function csReviewerRows(c,x){const K=rxKeys(x);if(!K.length)return[];
  return rows}
 /* key info icon: outline 16px info circle (tertiary) beside the key, 4px gap; hover/focus shows the same tooltip as the
    matching reviewer-table column header (shared data-tip tooltip) */
-const CS_INFO=t=>`<span class="cs-kv-info" tabindex="0" role="img" aria-label="${esc(t)}" data-tip="${esc(t)}"><svg class="ph" width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"/></svg></span>`;
+/* label info icon: Phosphor info (fill), 16×16, tertiary */
+const CS_INFO=t=>`<span class="cs-kv-info" tabindex="0" role="img" aria-label="${esc(t)}" data-tip="${esc(t)}"><svg class="ph" width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm-4,48a12,12,0,1,1-12,12A12,12,0,0,1,124,72Zm12,112a16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40a8,8,0,0,1,0,16Z"/></svg></span>`;
 /* anything not configured shows an em dash */
 const CS_EMPTY=`<span class="cs-empty" aria-label="Not set">—</span>`;
 /* Auto Assign: "—" when off; otherwise who's added — all of the reviewed role, or each category with its values, one per line — then exclusions */
@@ -135,7 +154,7 @@ function csAutoAssign(x,rev){const a=x.auto;if(!a||!a.on)return"";const role=rev
  const groups=a.mode==="groups"?(a.groups||[]).filter(g=>g.by&&g.vals&&g.vals.length):[];
  const ex=(a.excl||[]).map(id=>(E(id)||{}).name).filter(Boolean);
  const line=(k,v)=>`<div class="cs-aa"><span class="cs-aa-k">${esc(k)}:</span> <span>${esc(v)}</span></div>`;
- return `<div class="cs-aa-list">${a.mode==="groups"?(groups.length?groups.map(g=>line((AA_CAT[g.by]||{one:g.by}).one,g.vals.join(", "))).join(""):CS_EMPTY):`<div>All ${esc(role)}</div>`}
+ return `<div class="cs-aa-list">${a.mode==="groups"?(groups.length?groups.map(g=>line((AA_CAT[g.by]||{one:g.by}).one,g.vals.join(", "))).join("")+(groups.length>1?line("Match",a.join==="or"?"Any criteria (OR)":"All criteria (AND)"):""):CS_EMPTY):`<div>All ${esc(role)}</div>`}
   ${ex.length?line("Excluded",ex.join(", ")):""}</div>`}
 /* Bento layout: two independent columns with a 16px gap both ways, so cards never leave holes whatever their height.
    The four sections alternate left/right in editor order (Cycle Details | Participants, Evaluation & Scoring | Review Guidance).

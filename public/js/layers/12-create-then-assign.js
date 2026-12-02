@@ -54,11 +54,11 @@ const clRepeats=c=>{const v=(c.wz||{}).recur||c.recurring||"",m={"Every quarter"
 const clProbSched=c=>{const g=k=>c[k]!=null?c[k]:(c.wz||{})[k],nh=clType(c)==="New Hire Review",n=g("probEvery"),t=g("probTillN");
  if(g("probSched")!=="interval"||!(n>=1))return nh?"At the end of probation":"At project completion";
  const every=`Every ${n} month${n>1?"s":""}`;
- return !nh?(g("projTillN")>=1?`${every} till ${g("projTillN")} month${g("projTillN")>1?"s":""} after the completion date`:`${every} till project completion`):g("probTill")==="period"&&t>=1?`${every} till ${t} month${t>1?"s":""} after the start date`:`${every} till the end of probation`};
+ return !nh?(g("projTillN")>=1?`${every} till ${g("projTillN")} month${g("projTillN")>1?"s":""} after the completion date`:`${every} till project completion`):g("probTill")==="none"?`${every}, no end date`:g("probTill")==="period"&&t>=1?`${every} till ${t} month${t>1?"s":""} after the start date`:`${every} till the end of probation`};
 /* List columns for New Hire / Project Completion, split like General Review:
    Cycle Period = the window reviews run in · Repeats = "Every N months", or "One-time" */
 const clSchedWindow=c=>{const g=k=>c[k]!=null?c[k]:(c.wz||{})[k],iv=g("probSched")==="interval";
- if(clType(c)==="New Hire Review"){const t=g("probTillN");return iv&&g("probTill")==="period"&&t>=1?`Start date – ${t} month${t>1?"s":""} after`:"Start date – end of probation"}
+ if(clType(c)==="New Hire Review"){const t=g("probTillN");if(iv&&g("probTill")==="none")return "Start date – no end date";return iv&&g("probTill")==="period"&&t>=1?`Start date – ${t} month${t>1?"s":""} after`:"Start date – end of probation"}
  const t=g("projTillN");return iv&&t>=1?`Project start – ${t} month${t>1?"s":""} after completion`:"Project start – completion"};
 const clSchedEvery=c=>{const g=k=>c[k]!=null?c[k]:(c.wz||{})[k],n=g("probEvery");return g("probSched")==="interval"&&n>=1?`Every ${n} month${n>1?"s":""}`:"One-time"};
 /* Project Completion: all projects, or the picked list */
@@ -74,7 +74,7 @@ const clReviewers=c=>{const x=clRx(c);if(x&&(x.revs.length||x.self||x.peers))ret
 const clRating=c=>{const r=c.rating||(c.wz||{}).rating||"";return r==="Stars"?"Stars (1–5)":/^(No rating|Written answers only)$/.test(r)?"No rating":"Numbers (1–5)"};
 /* Created Date / Created By: seeded cycles carry fixed values; any other cycle is stamped the first time it's listed
    (it was just created, duplicated or saved as a draft by the signed-in admin). */
-const CL_SEED_CREATED={c1:["2026-09-15","Rachel Kim"],c2:["2026-06-16","Rachel Kim"],c3:["2025-12-10","Dana Whitfield"],c4:["2026-03-02","Rachel Kim"],c6:["2026-03-17","Rachel Kim"],c7:["2026-11-02","Rachel Kim"],c9:["2026-10-20","Rachel Kim"],c10:["2026-10-28","Dana Whitfield"],c5:["2026-08-14","Rachel Kim"],c8:["2025-12-16","Rachel Kim"]};
+const CL_SEED_CREATED={c1:["2026-09-15","Rachel Kim"],c2:["2026-06-16","Rachel Kim"],c3:["2025-12-10","Dana Whitfield"],c4:["2026-03-02","Rachel Kim"],c6:["2026-03-17","Rachel Kim"],c11:["2026-06-22","Rachel Kim"],c7:["2026-11-02","Rachel Kim"],c9:["2026-10-20","Rachel Kim"],c10:["2026-10-28","Dana Whitfield"],c5:["2026-08-14","Rachel Kim"],c8:["2025-12-16","Rachel Kim"]};
 function clStamp(c){if(c.createdISO)return c;const seed=CL_SEED_CREATED[c.id],d=new Date();
  [c.createdISO,c.createdBy]=seed||[`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`,"Rachel Kim"];return c}
 /* Review Cycles table columns. Created By and Created Date show by default (same as Questionnaires); turn any off from Columns.
@@ -91,6 +91,7 @@ const clSortVal=(c,k)=>{const x=clCols().find(x=>x.k===k);return x&&x.sv?x.sv(c)
 const clT=t=>`<span class="cl-t" title="${t}">${t}</span>`;
 const CL_COLS=[
  {k:"name",l:"Cycle Name",lock:true,sv:c=>c.name,td:c=>`<td>${clT(esc(c.name))}</td>`},
+ {k:"status",l:"Status",archive:true,sv:c=>cycArchStatus(c),td:c=>`<td><span class="pill n cl-status">${cycArchStatus(c)}</span></td>`},
  {k:"type",l:"Review Type",sv:c=>clType(c),td:c=>`<td>${clT(esc(clType(c)))}</td>`},
  {k:"period",l:"Cycle Period",sv:c=>clType(c)!=="General Review"?clSchedWindow(c):clPeriod(c),td:c=>`<td>${clT(esc(clType(c)!=="General Review"?clSchedWindow(c):clPeriod(c)))}</td>`},
  {k:"repeats",l:"Repeats",off:true,sv:c=>clType(c)!=="General Review"?clSchedEvery(c):clRepeats(c),td:c=>`<td>${clT(esc(clType(c)!=="General Review"?clSchedEvery(c):clRepeats(c)))}</td>`},
@@ -106,12 +107,16 @@ const CL_DRAFT_COLS=[CL_COLS[0],CL_COLS[1],
  {k:"modBy",l:"Last Modified By",sv:c=>clMod(c).by,td:c=>`<td>${clT(esc(clMod(c).by))}</td>`},
  {k:"modified",l:"Last Modified Date",sv:c=>clMod(c).iso,td:c=>`<td class="nw">${isoMDY(clMod(c).iso)}</td>`}];
 const clDraftTab=()=>S.view==="cycles"&&S.cycTab==="Drafts"&&!(typeof PR==="function"&&PR());
-const clCols=()=>clDraftTab()?CL_DRAFT_COLS:CL_COLS;
+/* Status (Closed / Cancelled) only shows on the Archive tab (V2); the other tabs already say the status. It stays in the
+   saved column choices / order everywhere, so it's on by default and keeps its place when you come back to Archive. */
+const clArchiveTab=()=>S.view==="cycles"&&S.cycTab==="Archive"&&!(typeof PR==="function"&&PR());
+const clCols=()=>clDraftTab()?CL_DRAFT_COLS:clArchiveTab()?CL_COLS:CL_COLS.filter(x=>!x.archive);
 /* visible columns, in the user's order (set by dragging in the Columns dropdown — layer 21). Locked columns stay first.
    The Drafts tab keeps its own choices (S.cycColsD / S.cycOrderD) apart from the other tabs (S.cycCols / S.cycOrder). */
 const clOrder=()=>{const C_=clCols(),so=S[clDraftTab()?"cycOrderD":"cycOrder"],all=C_.map(x=>x.k),o=Array.isArray(so)?so.filter(k=>all.includes(k)):[];
- const rest=[...o,...all.filter(k=>!o.includes(k))],lock=C_.filter(x=>x.lock).map(x=>x.k);return [...lock,...rest.filter(k=>!lock.includes(k))]};
-const clColsOn=()=>{const C_=clCols(),key=clDraftTab()?"cycColsD":"cycCols";if(!Array.isArray(S[key]))S[key]=C_.filter(x=>!x.off).map(x=>x.k);
+ const rest=[...o];all.forEach((k,i)=>{if(!rest.includes(k))rest.splice(Math.min(i,rest.length),0,k)});   // a column missing from the saved order goes back to its default place
+ const lock=C_.filter(x=>x.lock).map(x=>x.k);return [...lock,...rest.filter(k=>!lock.includes(k))]};
+const clColsOn=()=>{const C_=clCols(),key=clDraftTab()?"cycColsD":"cycCols";if(!Array.isArray(S[key]))S[key]=(clDraftTab()?C_:CL_COLS).filter(x=>!x.off).map(x=>x.k);
  return clOrder().map(k=>C_.find(x=>x.k===k)).filter(x=>x.lock||S[key].includes(x.k))};
 V.cycles=()=>{
  const tabs=[["Active",c=>["Active","Paused"].includes(c.status)],["Scheduled",c=>c.status==="Scheduled"],["Drafts",c=>c.status==="Draft"],["Closed",c=>c.status==="Closed"]];
@@ -123,7 +128,7 @@ V.cycles=()=>{
  const sel=[...S.sel].filter(id=>list.some(c=>c.id===id)),all=list.length&&sel.length===list.length,some=sel.length&&!all;
  return `<div class="ph"><div><h1>Review Cycles</h1></div><button class="btn p" onclick="startCycle()">${ic("plus")} Add Review Cycle</button></div>
  ${tabBar(tabs.map(t=>({id:t[0],label:t[0],count:D.cycles.filter(t[1]).length})),{active:S.cycTab,label:"Review cycle status",onSelect:id=>`nav('cycles',{cycTab:'${id}'})`})}
- <div class="card">${list.length||S.q||fltOn("cycles")?toolbar(`<div class="cl-tools-l"><label class="srch">${ic("search")}<input id="cq" placeholder="Search review cycles" value="${esc(S.q)}" oninput="S.q=this.value;render();const i=$('#cq');i.focus();i.setSelectionRange(i.value.length,i.value.length)"></label>${sel.length?bulkBar(sel.length,clBulkActs(S.cycTab,sel)):""}</div>`):""}
+ <div class="card">${list.length||S.q||fltOn("cycles")?toolbar(`<div class="cl-tools-l"><label class="srch">${ic("search")}<input id="cq" placeholder="Search cycle" value="${esc(S.q)}" oninput="S.q=this.value;render();const i=$('#cq');i.focus();i.setSelectionRange(i.value.length,i.value.length)"></label>${sel.length?bulkBar(sel.length,clBulkActs(S.cycTab,sel)):""}</div>`):""}
  ${list.length?`<div class="tw"><table class="tbl cyctbl"><thead><tr><th class="cbx"><input type="checkbox" aria-label="Select all cycles" ${all?"checked":""} ${some?'data-indet="1" aria-checked="mixed"':""} onchange="S.sel=new Set(this.checked&&!this.hasAttribute('data-indet')?[${list.map(c=>`'${c.id}'`)}]:[]);S.menu=null;render()"></th>${cols.map(x=>lsTh("cycles",x.k,x.l,x.num?"num":"")).join("")}<th class="act"></th></tr></thead><tbody>${pgRows(list,"cycles-"+S.cycTab).map(c=>{const n=D.packets.filter(p=>p.cid===c.id&&p.exc!=="Removed").length,draft=c.status==="Draft";
   const act=draft?`<button type="button" class="cd-tert" onclick="editDraft('${c.id}')">Continue setup</button>`:c.status==="Closed"?(cycCanReopen(c)?`<button type="button" class="cd-tert" onclick="cycReopen('${c.id}')">Reopen</button>`:""):`<button class="btn ghost s" aria-label="Assign review cycle" data-tip="Assign Review Cycle" onclick="assignCycle('${c.id}')">${ic("userplus")}</button>`;
   const on=S.sel.has(c.id);

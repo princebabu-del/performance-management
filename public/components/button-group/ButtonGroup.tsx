@@ -19,20 +19,20 @@
  * ANATOMY
  * ─────────────────────────────────────────────────────────────────────────────
  *   .lb-bgrp              role="group"   inline-flex, 1px border, 8px radius, clips children
- *   └ .lb-bgrp__btn       <button>       40px tall (44px with size "lg"), 0 × 16px padding, 8px gap to badge
+ *   └ .lb-bgrp__btn       <button>       40px tall (size "lg" is 40px too), 0 × 16px padding, 8px gap to badge
  *
  *   Segmented variant (variant="segmented"): gray track, selected button raised in white. Two sizes:
  *     lg (default; "md" renders the same)  Figma Employee-Onboarding 9768:54864 · track colours: Exploration – Lumber Web App 899:811
- *        track   44px, #F9FAFB fill (Gray/50), 1px #D0D5DD border (Gray/300, same as input/select fields), 8px radius, 4px in, 2px gap (every page, no overrides)
- *        button  fills the track, 0 × 12px, 6px radius, 8px badge gap, 14/600 #344054
+ *        track   40px, #F9FAFB fill (Gray/50), 1px #D0D5DD inside stroke (Gray/300, inset shadow: takes no space), 8px radius, 2px in, 2px gap (every page, no overrides)
+ *        button  36px (fills the track), 0 × 12px, 6px radius, 8px badge gap, 14/600 #344054
  *        badge   the shared count badge (see BADGE)
  *     sm  Figma Exploration – Lumber Web App 892:19935. Used for the questionnaire preview's device + language switchers.
- *        track   28px without badges, 34px with (from content), #F9FAFB fill, 1px #D0D5DD (same colours as lg), 4px radius, 1px in, no gap, centred
- *        button  4px × 8px, 2px radius, 4px badge gap, label 12/600 lh 16px -0.24px #344054
- *        badge   2px × 8px, 1px #EAECF0, 16px radius, #F9FAFB, 12/500 lh 16px -0.24px #344054,
- *                max 100px; neutral badge keeps this look on the selected button
+ *        track   28px without badges, 32px with (from content), #F9FAFB fill, 1px #D0D5DD (same colours as lg), 4px radius, 1px in, no gap, centred
+ *        button  4px × 12px, 2px radius, 4px badge gap, label 12/600 lh 16px -0.24px #344054
+ *        badge   20px tall, 1px × 8px, 1px #EAECF0, 16px radius, #F9FAFB, 12/500 lh 16px -0.24px #344054,
+ *                max 100px; on the selected button the neutral badge turns subtle blue (#EFF4FF, #D1E0FF border, #155EEF text)
  *     Selected (both): #FFFFFF with shadow sm (0 1px 3px rgba(16,24,40,.1), 0 1px 2px rgba(16,24,40,.06)),
- *              label in text primary #101828 (badge colours unchanged).
+ *              label in primary text #101828; neutral badge subtle blue.
  *     ├ .lb-bgrp__label                  Inter 14/20, weight 500
  *     └ .lb-bgrp__badge                  optional count pill
  *
@@ -52,13 +52,13 @@
  * ─────────────────────────────────────────────────────────────────────────────
  *   Same badge as Tabs (tab count badge): same size, tones and selected look, in the bordered and large segmented
  *   controls. Small segmented uses its own badge size (see ANATOMY › sm).
- *   19px tall (1px border + 1px × 7px padding + 15px line), 16px radius, 12/500 Inter, line height 15px, tabular figures,
+ *   20px tall (1px border + 1px × 8px padding + 16px line), 16px radius, 12/500 Inter, line height 16px, tabular figures,
  *   max 100px wide (longer text ends in …).
  *
  *   Tone                Background  Border    Text      Use for
  *   ──────────────────  ──────────  ────────  ────────  ──────────────────────────────────────────
  *   neutral             #F9FAFB     #EAECF0   #344054   Item counts (default)
- *   neutral, selected   #F6F6F6     #E6E6E6   #555555   Count on the selected button
+ *   neutral, selected   #EFF4FF     #D1E0FF   #155EEF   Count on the selected button (subtle blue)
  *   info                #EFF4FF     #D1E0FF   #155EEF   New or unread items worth noticing
  *   warning             #FFFAEB     #FEDF89   #B54708   Needs attention: items someone should look at
  *   danger              #FEF3F2     #FECDCA   #B42318   Errors / blocked items
@@ -92,7 +92,7 @@ import * as React from "react";
 /* ───────────── Tokens (keep in sync with button-group.css) ───────────── */
 
 export const BUTTON_GROUP_TOKENS = {
-  height: { md: 40, lg: 44 },
+  height: { md: 40, lg: 40 },
   paddingX: 16,
   labelBadgeGap: 8,
   radius: 8,
@@ -110,13 +110,13 @@ export const BUTTON_GROUP_TOKENS = {
 /** Segmented variant, per size. */
 export const SEGMENTED_TOKENS = {
   lg: {
-    track:  { height: 44, padding: 4, gap: 2, radius: 8, bg: "#F9FAFB", border: "#D0D5DD" },
-    button: { paddingY: 0, paddingX: 12, radius: 6, badgeGap: 8, font: { size: 14, weight: 600, lineHeight: "normal", letterSpacing: 0 } },
+    track:  { height: 40, padding: 2, gap: 2, radius: 8, bg: "#F9FAFB", border: "#D0D5DD", borderInset: true },   // inside stroke → buttons 36px
+    button: { paddingY: 0, paddingX: 12, radius: 6, badgeGap: 8, font: { size: 14, weight: 600, lineHeight: 20, letterSpacing: 0 } },
   },
   sm: {
     track:  { height: "auto", padding: 1, gap: 0, radius: 4, bg: "#F9FAFB", border: "#D0D5DD" },
-    button: { paddingY: 4, paddingX: 8, radius: 2, badgeGap: 4, font: { size: 12, weight: 600, lineHeight: 16, letterSpacing: -0.24 } },
-    badge:  { paddingY: 2, paddingX: 8, radius: 16, maxWidth: 100, bg: "#F9FAFB", border: "#EAECF0", color: "#344054",
+    button: { paddingY: 4, paddingX: 12, radius: 2, badgeGap: 4, font: { size: 12, weight: 600, lineHeight: 16, letterSpacing: -0.24 } },
+    badge:  { height: 20, paddingY: 1, paddingX: 8, radius: 16, maxWidth: 100, bg: "#F9FAFB", border: "#EAECF0", color: "#344054",
               font: { size: 12, weight: 500, lineHeight: 16, letterSpacing: -0.24 } },
   },
   color: "#344054",
@@ -124,17 +124,17 @@ export const SEGMENTED_TOKENS = {
 } as const;
 
 export const BUTTON_GROUP_BADGE_TOKENS = {
-  height: 19,
+  height: 20,
   paddingY: 1,
-  paddingX: 7,
+  paddingX: 8,
   borderWidth: 1,
   radius: 16,
   maxWidth: 100,
   fontSize: 12,
   fontWeight: 500,
-  lineHeight: 15,
+  lineHeight: 16,
   tone: {
-    neutral: { bg: "#F9FAFB", border: "#EAECF0", color: "#344054", selected: { bg: "#F6F6F6", border: "#E6E6E6", color: "#555555" } },
+    neutral: { bg: "#F9FAFB", border: "#EAECF0", color: "#344054", selected: { bg: "#EFF4FF", border: "#D1E0FF", color: "#155EEF" } },
     info:    { bg: "#EFF4FF", border: "#D1E0FF", color: "#155EEF" },
     warning: { bg: "#FFFAEB", border: "#FEDF89", color: "#B54708" },
     danger:  { bg: "#FEF3F2", border: "#FECDCA", color: "#B42318" },
@@ -169,8 +169,8 @@ export interface ButtonGroupProps<Id extends string = string> {
   onSelect: (id: Id) => void;
   /** aria-label for the group. */
   label: string;
-  /** Bordered: "md" = 40px (default), "lg" = 44px to line up with 44px search fields / buttons.
-   *  Segmented: "lg" = 44px track (default; "md" renders the same), "sm" = 28px track (34px with badges) with 12px text on a 16px line height. */
+  /** Bordered: "md" = 40px (default), "lg" = 40px (same as md; every button and field is 40px).
+   *  Segmented: "lg" = 40px track (default; "md" renders the same), "sm" = 28px track (32px with badges) with 12px text on a 16px line height. */
   size?: ButtonGroupSize;
   /** "bordered" (default) or "segmented" (gray track, white raised selected button). */
   variant?: "bordered" | "segmented";
@@ -274,7 +274,7 @@ export function ButtonGroupStates() {
       </section>
 
       <section>
-        <h4>3 · Segmented sizes: lg (default, 44px) · sm (28px, 34px with badges)</h4>
+        <h4>3 · Segmented sizes: lg (default, 40px) · sm (28px, 32px with badges)</h4>
         <div style={{ display: "grid", gap: 16, justifyItems: "start" }}>
           {(["lg", "sm"] as const).map((sz) => (
             <ButtonGroup

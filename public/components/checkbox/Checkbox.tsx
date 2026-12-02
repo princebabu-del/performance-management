@@ -6,7 +6,7 @@
  * that takes effect when the form is saved. For a setting that applies right away, use
  * ../toggle/Toggle.tsx. For one choice out of several, use ../radio/Radio.tsx.
  *
- *   ☐ Allow self-evaluation                        ← with label: 20px box, 8px gap, 16/500 #101828
+ *   ☐ Allow self-evaluation                        ← with label: 20px box, 8px gap, 14/20 or 16/500 #101828
  *   ☑ Anonymous peer feedback
  *     Reviewees won't see who wrote it.            ← optional description 14/400 #667085
  *   ☐                                              ← without label (table rows, select-all):
@@ -34,8 +34,11 @@
  * ─────────────────────────────────────────────────────────────────────────────
  *   Size   Box    Border  Radius  Check icon  Label     Description  Use for
  *   ─────  ─────  ──────  ──────  ──────────  ────────  ───────────  ──────────────────────────
- *   sm     16px   1px     4px     12px        14 / 500  12 / 400     Tables, dropdown options, dense lists
+ *   sm     16px   1px     4px     12px        —         —            No visible label: table cells
+ *   sm     20px   1.5px   6px     14px        14 / 500  12 / 400     With a label: dropdown options, dense lists, panels
  *   md     20px   1.5px   6px     14px        16 / 500  14 / 400     Forms and settings (default)
+ *
+ *   Rule: a checkbox next to a 14px label is always 20 × 20. The 16px box is only used without a visible label.
  *
  *   Label line height 1.4, colour #101828. Description colour #667085.
  *   Lists of checkboxes stack with 12px between items (.choice-list).
@@ -78,7 +81,8 @@ export const CHECKBOX_TOKENS = {
   bodyGap: 2,
   listGap: 12,
   size: {
-    sm: { box: 16, border: 1, radius: 4, check: 12, label: 14, description: 12 },
+    /* sm: 16px box only without a label; with its 14px label the box is 20px (withLabel) */
+    sm: { box: 16, border: 1, radius: 4, check: 12, label: 14, description: 12, withLabel: { box: 20, border: 1.5, radius: 6, check: 14 } },
     md: { box: 20, border: 1.5, radius: 6, check: 14, label: 16, description: 14 },
   },
   label: { weight: 500, lineHeight: 1.4, color: "#101828", disabledColor: "#98A2B3" },
@@ -136,7 +140,7 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(functi
     <input
       ref={inner}
       type="checkbox"
-      className={["checkbox", size === "sm" && "sm", invalid && "is-invalid", !label && className].filter(Boolean).join(" ")}
+      className={["checkbox", size === "sm" && !label && "sm", invalid && "is-invalid", !label && className].filter(Boolean).join(" ")}
       disabled={disabled}
       aria-checked={indeterminate ? "mixed" : undefined}
       aria-invalid={invalid || undefined}

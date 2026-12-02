@@ -32,9 +32,9 @@
  * ─────────────────────────────────────────────────────────────────────────────
  *   Size   Height  Each button  Text      Width
  *   ─────  ──────  ───────────  ────────  ──────────────────────────────
- *   sm     36px    26 × 13px    14 / 400  72px  (reviewer table cells)
- *   md     40px    26 × 15px    15 / 400  80px
- *   lg     44px    26 × 17px    16 / 400  88px  (page forms, default)
+ *   sm     36px    26 × 13px    14/20 400  72px  (reviewer table cells)
+ *   md     40px    26 × 14px    14/20 400  80px
+ *   lg     40px    26 × 14px    14/20 400  88px  (page forms, default)
  *
  *   Button height = (field height − 8px inset − 2px gap) ÷ 2. Widen the field for values with
  *   more than 3 digits or a suffix.
@@ -87,8 +87,9 @@ import { FormField, type InputSize } from "../input-field/InputField";
 
 export const NUMBER_STEPPER_TOKENS = {
   width: { sm: 72, md: 80, lg: 88 },
-  height: { sm: 36, md: 40, lg: 44 },
-  fontSize: { sm: 14, md: 15, lg: 16 },
+  height: { sm: 36, md: 40, lg: 40 },
+  fontSize: { sm: 14, md: 14, lg: 14 },
+  lineHeight: 20,
   inputPaddingRight: 36,
   buttons: {
     inset: 4,

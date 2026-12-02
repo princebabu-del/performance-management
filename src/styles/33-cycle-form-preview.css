@@ -9,7 +9,8 @@
  background:#FFFFFF;border-bottom:1px solid #EAECF0}
 .form-preview__title-group{display:flex;flex-direction:column;gap:2px;min-width:0}
 .form-preview__title{margin:0;font-size:20px;font-weight:600;line-height:1.4;color:var(--text-primary,#101828)}
-.form-preview__subtitle{font-size:14px;font-weight:500;line-height:20px;color:var(--text-tertiary,#667085);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.form-preview__subtitle{font-size:14px;font-weight:400;line-height:20px;color:var(--text-tertiary,#667085);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.form-preview__actions{flex:none;display:flex;align-items:center;gap:12px}   /* [Use This Form] [×] */
 .form-preview__close{flex:none;display:flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:0;border-radius:8px;background:none;cursor:pointer}
 .form-preview__close:hover{background:#F2F4F7}
 .form-preview__close:focus-visible{outline:2px solid #2970FF;outline-offset:0}
@@ -30,3 +31,26 @@ body.form-preview-open{overflow:hidden}
 /* the drawer lives on <body>, outside .editor, so it carries the editor's field tokens itself — without them .input (short text, paragraph)
    had no border colour and showed borderless. Same values as .editor (15-focused-editor.css), per InputField.tsx (#D0D5DD resting border) */
 .form-preview{--fc-line:#D0D5DD;--fc-card-line:#EAECF0;--fc-ink:#344054;--fc-ph:#98A2B3;--fc-blue:#2970FF;--fc-shadow:0 1px 2px rgba(16,24,40,.05)}
+
+/* Employee profile › View Review (wzPvView): the drawer opens over the profile panel (.dbg is z-index 50) */
+.form-preview.form-preview--view{z-index:55}
+/* Rating card (wzPvRating): its own 48px-tall card above the form (1px #EAECF0, 12px corners, 40px sides), filled with the tone tint.
+   Left: 32px-tall tone box (min 32px wide, 6px sides) with the score to one decimal (16/600 white, 6px radius) over 160px rays in the tone at 50% opacity (the Review Submitted hero, smaller and softer) · 24px · level 16/500 primary; box + level centered in the card */
+.review-rating{--tone:#079455;--tone-bg:#DCFAE6;position:relative;display:flex;align-items:center;justify-content:center;gap:24px;height:48px;padding:0 40px;box-sizing:border-box;overflow:hidden;
+ border:1px solid #EAECF0;border-radius:12px;background:var(--tone-bg)}
+.review-rating--r1{--tone:#D92D20;--tone-bg:#FEE4E2}
+.review-rating--r2{--tone:#DC6803;--tone-bg:#FEF0C7}
+.review-rating--r3{--tone:#1570EF;--tone-bg:#D1E9FF}
+.review-rating--r4{--tone:#088AB2;--tone-bg:#CFF9FE}
+.review-rating__hero{position:relative;flex:none;display:flex;align-items:center;justify-content:center;min-width:32px;height:32px}   /* grows with the score ("3.6") */
+.review-rating__rays{position:absolute;left:50%;top:50%;width:160px;height:160px;transform:translate(-50%,-50%);background:var(--tone);opacity:.5;pointer-events:none;
+ -webkit-mask:url(/assets/submitted-rays.svg) center/160px 160px no-repeat;mask:url(/assets/submitted-rays.svg) center/160px 160px no-repeat}
+.review-rating__badge{position:relative;display:flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 6px;box-sizing:border-box;border-radius:6px;background:var(--tone);
+ font-size:16px;font-weight:600;line-height:1;color:#fff;font-variant-numeric:tabular-nums}
+.review-rating__level{position:relative;font-size:16px;font-weight:500;line-height:24px;color:var(--text-primary,#101828)}
+.review-sheet:not(.review-sheet--cards)>.review-rating{margin-bottom:24px}   /* sheet layout (no cards): space before the header */
+@media (max-width:900px){.review-rating{padding:0 16px}}
+/* the previewed form is look-only (37-cycle-form-preview.js › wzPvLocked): no hover, no picking, no typing; the page still scrolls.
+   Toolbar (language, Web · Mobile App) and the phone's EN/ES switch stay clickable. */
+.form-preview__body>:not(.canvas-toolbar) :is(input,textarea,select,button,label,a,[onclick],[role="radio"],[role="checkbox"],[role="slider"],[tabindex]):not(.wa-lang,.wa-lang *){pointer-events:none}
+.form-preview__body>:not(.canvas-toolbar) :is(input,textarea){caret-color:transparent}

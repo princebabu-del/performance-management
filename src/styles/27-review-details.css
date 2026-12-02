@@ -3,7 +3,7 @@
 /* header sub-line (Reviewee • Cycle type • Period / schedule • Created by … on …): secondary text */
 .cd-desc{color:var(--text-secondary)}
 
-/* header kebab (⋮): its menu opens 4px under the 44px button */
+/* header kebab (⋮): its menu opens 4px under the 40px button */
 .cd-acts .kebab>.action-menu{top:calc(100% + 4px)}
 
 /* section cards: one block, no rule under the header — 24px in all round, 24px from the header to the rows, rows 12px apart
@@ -31,10 +31,10 @@
    padding, full-width rule under the tabs. Sticky: its top is set by cdHeadStick() (17-cycle-detail-layout.js) so only the tab row stays pinned under the main nav. */
 .cd-head{padding-bottom:0;border-bottom:1px solid #EAECF0;position:sticky;top:0;z-index:15}
 
-/* Back to Review Cycles: tertiary gray button — no border, transparent, 40px tall, 14px side padding, 8px corners, 16/600 secondary text,
+/* Back to Review Cycles: tertiary gray button — no border, transparent, 36px tall, 16px side padding, 8px corners, 14/20 semibold secondary text,
    20px arrow; light gray fill on hover. Pulled left by its padding so the arrow lines up with the header content below. */
 .cd-back{box-sizing:border-box;height:36px;margin-left:-16px;padding:0 16px;gap:8px;border-radius:8px;
-  font-size:14px;font-weight:600;line-height:normal;letter-spacing:0;color:var(--text-secondary)}
+  font-size:14px;font-weight:600;line-height:20px;letter-spacing:0;color:var(--text-secondary)}
 .cd-back img{display:block;width:20px;height:20px;flex:none}
 .cd-back:hover{background:#F9FAFB;text-decoration:none}
 .cd-back:active{background:#F2F4F7}
@@ -42,13 +42,13 @@
 
 /* ---------- Employees tab: search, Filters and table match the Review Cycles landing page (25-listing-pages.css) ---------- */
 .cd-card{border:1px solid #EAECF0;border-radius:20px}
-/* search: 44px, 320px, 14px in, 8px to the 20px icon, #D0D5DD border; 16/500 #101828 text */
-.cd-tools .cd-srch{width:320px;height:44px;box-sizing:border-box;padding:0 14px;gap:8px;border:1px solid #D0D5DD;border-radius:8px;background:#fff;color:#667085}
+/* search: 40px, 320px, 14px in, 8px to the 20px icon, #D0D5DD border; 14/20 medium #101828 text */
+.cd-tools .cd-srch{width:320px;height:40px;box-sizing:border-box;padding:0 14px;gap:8px;border:1px solid #D0D5DD;border-radius:8px;background:#fff;color:#667085}
 .cd-tools .cd-srch .i{width:20px;height:20px}
-.cd-tools .cd-srch input{height:20px;font-size:16px;font-weight:500;color:#101828}
+.cd-tools .cd-srch input{height:20px;font-size:14px;line-height:20px;font-weight:500;color:#101828}
 .cd-tools .cd-srch input::placeholder{color:#7D89B0;opacity:1}
-/* Filters: 44px secondary button, 20px in, 16/600 #344054, xs shadow */
-.cd-tools .cd-btn{height:44px;box-sizing:border-box;padding:0 20px;gap:8px;border:1px solid #D0D5DD;border-radius:8px;background:#fff;
+/* Filters: 40px secondary button, 20px in, 14/20 semibold #344054, xs shadow */
+.cd-tools .cd-btn{height:40px;box-sizing:border-box;padding:0 20px;gap:8px;border:1px solid #D0D5DD;border-radius:8px;background:#fff;
   font-size:16px;font-weight:600;line-height:normal;color:#344054;box-shadow:0 1px 2px rgba(16,24,40,.05)}
 .cd-tools .cd-btn:hover{background:#F9FAFB}
 .cd-tools .cd-btn .i{width:20px;height:20px}
@@ -69,9 +69,9 @@
 .cd-card>.tw:last-child tbody tr:last-child td:first-child{border-bottom-left-radius:19px}
 .cd-card>.tw:last-child tbody tr:last-child td:last-child{border-bottom-right-radius:19px}
 
-/* checkbox (Figma Checkbox md): 20px, 6px corners, #D0D5DD border; checked / indeterminate blue */
-.cd-card .cd-tbl input[type=checkbox]{appearance:none;-webkit-appearance:none;width:20px;height:20px;margin:0;vertical-align:middle;
-  border:1px solid #D0D5DD;border-radius:6px;background:#fff center/14px no-repeat;cursor:pointer;transition:background-color .12s,border-color .12s}
+/* checkbox (Figma Checkbox sm): 16px, 4px corners, 12px check, #D0D5DD border; checked / indeterminate blue */
+.cd-card .cd-tbl input[type=checkbox]{appearance:none;-webkit-appearance:none;width:16px;height:16px;margin:0;vertical-align:middle;
+  border:1px solid #D0D5DD;border-radius:4px;background:#fff center/12px no-repeat;cursor:pointer;transition:background-color .12s,border-color .12s}
 .cd-card .cd-tbl input[type=checkbox]:hover{border-color:#98A2B3}
 .cd-card .cd-tbl input[type=checkbox]:checked{background-color:#2970FF;border-color:#2970FF;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M11.7 3.5 5.5 9.8 2.3 6.6' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
@@ -108,7 +108,7 @@
 /* pagination: 16px × 24px, 32px controls */
 .cd-card .pgfoot{padding:16px 24px;border-top:1px solid #EAECF0}
 .cd-card .pgfoot .pp{gap:8px;font-size:14px;font-weight:500;letter-spacing:-.28px;color:#344054}
-.cd-card .pgfoot .pp select{height:32px;min-width:74px;padding:0 8px 0 12px;border:1px solid #D0D5DD;border-radius:4px;font-size:16px;font-weight:500;color:rgba(0,0,0,.87)}
+.cd-card .pgfoot .pp select{height:32px;min-width:74px;padding:0 8px 0 12px;border:1px solid #D0D5DD;border-radius:4px;font-size:14px;line-height:20px;font-weight:500;color:rgba(0,0,0,.87)}
 .cd-card .pgfoot .pg{gap:4px}
 .cd-card .pgfoot .pg button,.cd-card .pgfoot .pg span{min-width:32px;height:32px;border-radius:4px;font-size:14px;font-weight:400;color:rgba(0,0,0,.87)}
 .cd-card .pgfoot .pg button.on{background:#F2F4F7;font-weight:400}

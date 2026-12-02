@@ -6,9 +6,9 @@
  * Also exports `FormField`, the label / hint / error wrapper reused by SelectField,
  * NumberStepper and any other control that sits under a question.
  *
- *   Cycle name *                                 ← label 14/600 #101828, 8px above the control
+ *   Cycle name *                                 ← label 14/500 #101828, 8px above the control
  *   ┌──────────────────────────────────────────┐
- *   │ Q4 2026 performance review               │ ← 44px, 1px #D0D5DD, 8px radius, 12px sides
+ *   │ Q4 2026 performance review               │ ← 40px, 1px #D0D5DD, 8px radius, 12px sides
  *   └──────────────────────────────────────────┘
  *   Shown to reviewers in emails.                ← hint 14/400 #667085, 6px below
  *
@@ -20,12 +20,12 @@
  * ANATOMY
  * ─────────────────────────────────────────────────────────────────────────────
  *   .field                      flex column, 8px gap, full width
- *   ├ label.field__label        Inter 14/600, line height 1.4, -0.28px tracking, #101828
+ *   ├ label.field__label        Inter 14/500, line height 1.4, -0.28px tracking, #101828
  *   │ └ .required-mark          "*" 2px after the text, same colour (required fields only)
  *   ├ .input-wrap               the control box (only needed with a leading / trailing icon)
  *   │ ├ .input__icon            optional 20px icon, #667085, 12px in, 8px before the text
  *   │ ├ input.input             the text
- *   │ └ .input__suffix          optional unit ("%", "days"), 16/400 #667085, 12px in
+ *   │ └ .input__suffix          optional unit ("%", "days"), 14/20 regular #667085, 12px in
  *   ├ p.field__hint             optional help text: Inter 14/400, line height 1.4, #667085
  *   └ p.field__error            error text (replaces the hint): Inter 14/400, #DC2626, role="alert"
  *   .field__count               optional character count "n/max" at the right end of the label row
@@ -36,9 +36,9 @@
  * ─────────────────────────────────────────────────────────────────────────────
  *   Size   Height  Padding (sides)  Text      Use for
  *   ─────  ──────  ───────────────  ────────  ─────────────────────────────────────────────
- *   sm     36px    12px             14 / 400  Table cells (reviewer table, inline edits)
- *   md     40px    12px             14 / 400  Panels, dialogs, filters
- *   lg     44px    12px             16 / 400  Page forms, editor fields (default)
+ *   sm     36px    12px             14/20 400  Table cells (reviewer table, inline edits)
+ *   md     40px    12px             14/20 400  Panels, dialogs, filters
+ *   lg     40px    12px             14/20 400  Page forms, editor fields (default)
  *
  *   Heights include the 1px border. Radius 8px in every size. Width fills the container unless
  *   the value is short (numbers, dates): then size it to the content (80–160px).
@@ -69,7 +69,7 @@
  *
  *   - The ring shows for as long as the field is active, however focus arrived: clicked, tapped,
  *     typed in, tabbed to, or open (select, multi-select, date range). It goes on blur / close.
- *   - Search bars are the exception: blue border only, never a ring (../search-bar).
+ *   - Search bars get the same blue border + ring (../search-bar).
  *   - Prototype (V2): src/styles/30-listing-v2.css ("every field … shows the 4px focus ring").
  *     V1 still shows the ring from the keyboard only (22-section-rows.css, html.is-keyboard).
  *
@@ -144,9 +144,9 @@ export const INPUT_TOKENS = {
   iconSize: 20,
   iconGap: 8,
   size: {
-    sm: { height: 36, paddingX: 12, fontSize: 14 },
-    md: { height: 40, paddingX: 12, fontSize: 14 },
-    lg: { height: 44, paddingX: 12, fontSize: 16 },
+    sm: { height: 36, paddingX: 12, fontSize: 14, lineHeight: 20 },
+    md: { height: 40, paddingX: 12, fontSize: 14, lineHeight: 20 },
+    lg: { height: 40, paddingX: 12, fontSize: 14, lineHeight: 20 },
   },
   font: { family: "Inter", weight: 400 },
   state: {
@@ -203,7 +203,7 @@ export interface InputFieldProps extends Omit<React.InputHTMLAttributes<HTMLInpu
   label?: React.ReactNode;
   hint?: React.ReactNode;
   error?: React.ReactNode;
-  /** Default "lg" (44px). */
+  /** Default "lg" (40px). */
   size?: InputSize;
   /** 20px icon before the text (mail, link, user). */
   iconLeading?: React.ReactNode;

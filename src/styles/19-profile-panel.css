@@ -10,28 +10,29 @@
 @media (prefers-reduced-motion:reduce){.dbg.ep-enter,.dbg.ep-enter .ep{animation:none}}
 
 /* header */
-.ep-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:24px;border-bottom:1px solid var(--ep-g200);flex-shrink:0}
+.ep-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 24px;border-bottom:1px solid var(--ep-g200);flex-shrink:0}
 .ep-who{display:flex;align-items:center;gap:12px;min-width:0}
 .ep-photo{display:block;flex-shrink:0}
 .ep-who__txt{display:grid;gap:2px;min-width:0}
 .ep-sub{font-size:14px;font-weight:500;line-height:20px;color:var(--text-tertiary,#667085)}
+.ep-sub__dot,.ep .pk-cyc .pk-dot{color:#D0D5DD}   /* big dots in the header and cycle card secondary lines: gray 300 */
 .ep-name{margin:0;font-size:24px;font-weight:700;color:var(--ep-ink);line-height:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ep-hd-acts{display:flex;align-items:center;gap:12px;flex-shrink:0}
 .ep-hd-acts .ep-hist__icon{width:20px;height:20px;fill:currentColor}
-/* status field: Select field spec, lg (44px · 1px #D0D5DD · 8px radius · 12px left padding · 20px chevron 12px from the right), with a status dot before the value */
-.ep-status{position:relative;display:flex;align-items:center;min-width:150px;height:44px;background:#fff;border:1px solid #D0D5DD;border-radius:8px;box-shadow:0 1px 2px rgba(16,24,40,.05);cursor:pointer}
+/* status field: Select field spec, lg (40px · 1px #D0D5DD · 8px radius · 12px left padding · 20px chevron 12px from the right), with a status dot before the value */
+.ep-status{position:relative;display:flex;align-items:center;min-width:150px;height:40px;background:#fff;border:1px solid #D0D5DD;border-radius:8px;box-shadow:0 1px 2px rgba(16,24,40,.05);cursor:pointer}
 .ep-status:hover{border-color:#98A2B3}
 .ep-status:focus-within{border-color:#2970FF;box-shadow:0 1px 2px rgba(16,24,40,.05),0 0 0 4px rgba(41,112,255,.16)}
 .ep-status .ep-dot{position:absolute;left:12px;top:50%;width:8px;height:8px;border-radius:50%;background:#17B26A;transform:translateY(-50%);pointer-events:none}
 .ep-status.off .ep-dot{background:#98A2B3}
-.ep-status select{appearance:none;-webkit-appearance:none;width:100%;height:100%;padding:0 40px 0 28px;border:0;background:none;font:inherit;font-size:16px;font-weight:500;line-height:24px;color:#101828;cursor:pointer;outline:none}
+.ep-status select{appearance:none;-webkit-appearance:none;width:100%;height:100%;padding:0 40px 0 28px;border:0;background:none;font:inherit;font-size:14px;font-weight:500;line-height:20px;color:#101828;cursor:pointer;outline:none}
 .ep-status .ep-car{position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none}
 
 /* nav + content */
 .ep-wrap{flex:1;display:flex;min-height:0}
 .ep-nav{width:280px;flex-shrink:0;display:flex;flex-direction:column;padding:12px 8px;border-right:1px solid var(--ep-g200);overflow-y:auto}
 /* items match the New Review Cycle section nav (.editor__nav-item): 8px 12px, 14px / 20px, #344054, 36px tall; semibold here */
-.ep-nav-i{display:block;width:100%;padding:8px 12px;border:0;border-radius:8px;background:transparent;font:inherit;font-size:14px;font-weight:600;line-height:20px;letter-spacing:.07px;color:var(--text-secondary,#344054);text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ep-nav-i{display:block;width:100%;padding:8px 12px;border:0;border-radius:8px;background:transparent;font:inherit;font-size:14px;font-weight:500;line-height:20px;letter-spacing:.07px;color:var(--text-secondary,#344054);text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ep-nav-i:hover{background:var(--ep-g50)}
 .ep-nav-i.on{background:var(--ep-g100)}
 .ep-nav-i:focus-visible{outline:2px solid var(--ep-blue);outline-offset:-2px}
@@ -60,7 +61,7 @@
 .ep-radios{display:flex;flex-wrap:wrap;gap:8px 32px}
 .ep-radio,.ep-check{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:rgba(0,0,0,.87);cursor:pointer}
 .ep-radio input{width:18px;height:18px;margin:0;accent-color:var(--ep-blue)}
-.ep-check input{width:16px;height:16px;margin:0;accent-color:var(--ep-blue)}
+.ep-check input{width:20px;height:20px;margin:0;accent-color:var(--ep-blue)}
 .ep-hr{border:0;border-top:1px solid var(--ep-g200);margin:16px 0}
 .ep-line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--ep-g200);font-size:14px}
 .ep-line:last-child{border-bottom:0}
@@ -68,13 +69,35 @@
 .ep-empty b{display:block;color:var(--ep-ink);margin-bottom:4px}
 
 /* Performance tab: cycle cards get a full-width divider under the header, like the Reviews/Overall rating cards */
-.ep .pk-cyc{padding:0 20px 8px}
-.ep .pk-cyc-hd{margin:0 -20px 4px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.ep .pk-stack{gap:12px}   /* 12px between cycle cards */
+.ep .pk-cyc,.ep .pk-cyc.is-cur{padding:0;border-color:#EAECF0}   /* gray border on every card, the current cycle too (the drawer marks it blue) */
+.ep .pk-cyc .pk-steps{padding:24px}   /* the card has no side padding, so the header runs edge to edge without negative margins */
+.ep .pk-cyc-hd{align-items:center;margin:0;padding:24px;border-bottom:1px solid var(--line)}
+/* cycle card header: name 16/600 primary, lh 1.2 · 2px · period 14/400 tertiary, 20px line · status badge centered vertically */
+/* review-type icon tile (cdTypeTile, as on the cycle detail header, at 40×40) 16px before the cycle name, centered with it */
+.pk-cyc-hd__main{display:flex;align-items:center;gap:16px;min-width:0}
+.pk-cyc-hd__main .cd-tile{box-sizing:border-box;width:40px;height:40px;border-radius:8px}   /* 40×40 here, 20px icon */
+.pk-cyc-hd__main .cd-tile svg{width:20px;height:20px}
+.ep .pk-cyc-hd h3{font-size:16px;font-weight:600;line-height:1.2;color:var(--text-primary,#101828)}
+.ep .pk-cyc-hd .dim.sm{margin-top:2px;font-size:14px;font-weight:400;line-height:20px;color:var(--text-tertiary,#667085)}
+/* review items, left content (Figma Exploration 947:5939): 32px status icon (2px top/bottom padding) · 12px · title 14/600 primary (lh 20px, -0.28px)
+   over 14/400 tertiary (lh 20px). Done = green check-circle; not done = empty 32px ring (#D0D5DD) in the same box */
+.ep .pk-cyc .pk-steps{display:flex;flex-direction:column;gap:20px}   /* items and dividers (hr.pk-steps__divider) are siblings: 20px gap between each */
+.ep .pk-steps .tk{gap:12px;padding:0;border-top:0}
+.ep .pk-steps__divider{flex:none;width:100%;height:1px;margin:0;border:0;background:var(--line)}
+/* status badges in the cycle cards (header + items): 20px text line */
+.ep .pk-cyc .pill{line-height:20px}
+/* the drawn circle is 32×32 and the box hugs it, so the tooltip's 4px gap is measured from the circle itself. The SVGs leave a 1.33px
+   transparent edge around the circle, so they're scaled to 34.9px and centered (that edge falls outside the box) */
+.ep .pk-steps .tdot{box-sizing:content-box;width:32px;height:32px;padding:0 4px;margin:2px 0;border:0;border-radius:0;background:url(/assets/icons/circle-empty-32.svg) center/34.909px 34.909px no-repeat;font-size:0;color:transparent}
+.ep .pk-steps .tk.done .tdot{background:url(/assets/icons/check-circle-32.svg) center/34.909px 34.909px no-repeat;border:0}
+.ep .pk-steps .tk .grow>.b{font-size:14px;font-weight:600!important;line-height:20px;letter-spacing:-.28px;color:var(--text-primary,#101828)}
+.ep .pk-steps .tk .grow>.dim.sm{font-size:14px;font-weight:400;line-height:20px;letter-spacing:0;color:var(--text-tertiary,#667085)}
 
 /* footer */
 .ep-ft[hidden]{display:none}
 .ep-ft{display:flex;justify-content:flex-end;gap:12px;padding:16px 24px calc(16px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--ep-g200);background:#fff;flex-shrink:0}
-.ep-btn{padding:12px 20px;border:1px solid var(--ep-g300);border-radius:8px;background:#fff;box-shadow:var(--ep-xs);font:inherit;font-size:16px;font-weight:600;line-height:normal;color:var(--ep-g700);cursor:pointer}
+.ep-btn{padding:9px 20px;border:1px solid var(--ep-g300);border-radius:8px;background:#fff;box-shadow:var(--ep-xs);font:inherit;font-size:14px;font-weight:600;line-height:20px;color:var(--ep-g700);cursor:pointer}
 .ep-btn:hover{background:var(--ep-g50)}
 .ep-btn.p{background:var(--ep-blue);border-color:var(--ep-blue);color:#fff}
 .ep-btn.p:hover{background:#155EEF;border-color:#155EEF}
@@ -95,32 +118,32 @@
 /* Performance tab: segmented control (All · Active · Past), left, search right, above the cycle list */
 .ep-cyc-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
 .ep-cyc-tools__l{display:flex;flex-wrap:wrap;align-items:center;gap:12px;min-width:0}
-/* status filter: secondary button (44px, public/components/button) with a 20px chevron (flips while open); menu = shared dropdown menu, right-aligned,
-   options "All cycles" · "Active cycles" · "Past cycles", blue check on the chosen one */
+/* status filter: secondary button (40px, public/components/button) with a 20px chevron (flips while open); menu = shared dropdown menu, right-aligned,
+   options "All cycles" · "Active" · "Past", blue check on the chosen one */
 .ep-cyc-dd{flex:none}
+.ep .ep-cyc-dd__btn{width:136px;justify-content:space-between}   /* fixed 136px field: label left, chevron right */
 .ep-cyc-dd__chev{display:block;flex:none;transition:transform .12s}
 .ep-cyc-dd__btn.is-open .ep-cyc-dd__chev{transform:rotate(180deg)}
 .ep .ep-cyc-dd__menu{--fc-card-line:#EAECF0;left:auto;right:0;top:calc(100% + 4px);width:max-content;min-width:200px}
 .ep .ep-cyc-dd__menu[hidden]{display:none}
 .ep-cyc-dd__opt{font-size:14px;font-weight:500;line-height:20px;color:var(--text-primary,#101828)}
-/* cycle search: SearchBar spec, lg (public/components/search-bar/SearchBar.tsx): 44px tall, 280px wide here, 1px #D0D5DD, 8px radius, 12px sides, 8px gap,
+/* cycle search: SearchBar spec, lg (public/components/search-bar/SearchBar.tsx): 40px tall, 280px wide here, 1px #D0D5DD, 8px radius, 12px sides, 8px gap,
    20px icon #667085, 16/400 text #101828, placeholder #7D89B0; hover #667085, focus #2970FF (no ring), 120ms border; × only while there's text */
-.ep .ep-cyc-q{box-sizing:border-box;flex:0 1 280px;width:280px;height:44px;padding:0 12px;gap:8px;border:1px solid #D0D5DD;border-radius:8px;background:#fff;color:#667085;transition:border-color .12s}
+.ep .ep-cyc-q{box-sizing:border-box;flex:0 1 280px;width:280px;height:40px;padding:0 12px;gap:8px;border:1px solid #D0D5DD;border-radius:8px;background:#fff;color:#667085;transition:border-color .12s,box-shadow .12s}
 .ep .ep-cyc-q:hover{border-color:#667085}
-.ep .ep-cyc-q:focus-within{border-color:#2970FF;box-shadow:none}
+.ep .ep-cyc-q:focus-within{border-color:#2970FF;box-shadow:0 0 0 4px rgba(41,112,255,.16)}
 .ep .ep-cyc-q .srch__icon{flex:none;width:20px;height:20px;margin:0}
-.ep .ep-cyc-q .srch__input{flex:1 1 auto;min-width:0;height:24px;-webkit-appearance:none;appearance:none;font-family:inherit;font-size:16px;font-weight:400;line-height:24px;color:#101828}
+.ep .ep-cyc-q .srch__input{flex:1 1 auto;min-width:0;height:20px;-webkit-appearance:none;appearance:none;font-family:inherit;font-size:14px;font-weight:400;line-height:20px;color:#101828}
 .ep .ep-cyc-q .srch__input::placeholder{color:#7D89B0;opacity:1}
 .ep .ep-cyc-q .srch__input::-webkit-search-cancel-button,.ep .ep-cyc-q .srch__input::-webkit-search-decoration{-webkit-appearance:none;display:none}
 .ep .ep-cyc-q .srch__clear{display:none}
 .ep .ep-cyc-q.has-v .srch__clear{display:flex}
 @media (max-width:900px){.ep .ep-cyc-q{flex:1 1 100%;width:100%}}
 
-.ep-rate--none{--tone:#98A2B3;--tone-bg:#F2F4F7}
-/* Performance tab: overall rating card. Left: heading 16/600 · level 16/600 · description 12/500 tertiary.
+/* Performance tab: overall rating card. Left: heading 16/600 · level 16/600 · description 14/400 tertiary.
    Right end: the Review Submitted dialog's hero (32-review-write-editor.css), bled to the card's top/right/bottom edges and faded in from the left:
    tone-tint background, 320px rays in the tone, 80px badge (12px radius, tone fill, 40px semibold white average). */
-.ep-rate{--tone:#079455;--tone-bg:#DCFAE6;display:flex;align-items:stretch;gap:16px;height:136px;box-sizing:border-box;padding:24px;overflow:hidden}
+.ep-rate{--tone:#079455;--tone-bg:#DCFAE6;display:flex;align-items:stretch;gap:16px;height:128px;box-sizing:border-box;padding:24px;overflow:hidden}
 .ep-rate--r1{--tone:#D92D20;--tone-bg:#FEE4E2}
 .ep-rate--r2{--tone:#DC6803;--tone-bg:#FEF0C7}
 .ep-rate--r3{--tone:#1570EF;--tone-bg:#D1E9FF}
@@ -128,7 +151,7 @@
 .ep-rate__txt{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}   /* heading pinned to the top, level + description to the bottom */
 .ep-rate__title{margin:0 0 auto;padding-bottom:4px;font-size:12px;font-weight:600;line-height:1.35;letter-spacing:.08em;text-transform:uppercase;color:var(--text-secondary,#344054)}   /* same as the New Review Cycle Policy Summary header (.summary__header h2) */
 .ep-rate__level{font-size:16px;font-weight:600;line-height:22px;color:var(--text-primary,#101828)}
-.ep-rate__desc{font-size:12px;font-weight:500;line-height:18px;color:var(--text-tertiary,#667085)}
+.ep-rate__desc{font-size:14px;font-weight:400;line-height:20px;color:var(--text-tertiary,#667085)}   /* same as the cycle card secondary text */
 .ep-rate__hero{position:relative;flex:none;align-self:stretch;display:flex;align-items:center;justify-content:center;width:360px;margin:-24px -24px -24px 0;padding-left:72px;box-sizing:border-box;background:var(--tone-bg);overflow:hidden;
  -webkit-mask:linear-gradient(to right,transparent,#000 40%);mask:linear-gradient(to right,transparent,#000 40%)}
 .ep-rate__rays{position:absolute;left:50%;top:50%;width:320px;height:320px;transform:translate(calc(-50% + 36px),-50%);background:var(--tone);pointer-events:none;
@@ -137,5 +160,40 @@
  font-size:40px;font-weight:600;line-height:1.2;color:#fff;font-variant-numeric:tabular-nums;text-align:center}
 @media (max-width:640px){.ep-rate__hero{width:200px;padding-left:40px}.ep-rate__rays{transform:translate(calc(-50% + 20px),-50%)}}
 /* "Showing N cycles": its own row in .ep-stack between the toolbar and the cycle list; 14/20 medium secondary text */
+/* role hint under the toolbar (epRoleHint): 14/20 regular tertiary, 8px in like the count */
+.ep-cyc-hint{margin:0 0 0 8px;font-size:14px;font-weight:400;line-height:20px;color:var(--text-tertiary,#667085)}
 .ep-cyc-count[hidden]{display:none}
 .ep-cyc-count{margin:0 0 0 8px;font-size:14px;font-weight:500;line-height:20px;color:var(--text-secondary,#344054)}
+/* review item status icon: hover / keyboard focus shows its status tooltip (data-tip) */
+.ep .pk-steps .tdot[data-tip]{cursor:default}
+.ep .pk-steps .tdot:focus-visible{outline:2px solid #2970FF;outline-offset:2px;border-radius:50%}
+/* in-progress review (Figma LMS 1169:14387): white 32px circle with a 1px #D0D5DD border; the progress is a 2.4px green (#16B364) arc
+   on its outer edge (outer radius 16, inner 13.6), flat ends, clockwise from 12 o'clock */
+.ep .pk-steps .tdot.tdot--progress{background:none;font-size:0}
+.tdot__ring{display:block;width:32px;height:32px}
+.tdot__track{fill:#fff;stroke:#D0D5DD;stroke-width:1}
+.tdot__arc{fill:none;stroke:#16B364;stroke-width:2.4;stroke-linecap:butt}
+
+/* Remind cooldown badge (cdCooldownBadge, 17-cycle-detail-layout.js): the shared .pill n — only the leading icon is added here */
+.ep .pk-steps .pill--icon{flex:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;cursor:default}
+.ep .pk-steps .pill__icon{width:14px;height:14px;flex:none}
+.ep .pk-steps .pill--icon:focus-visible{outline:2px solid #2970FF;outline-offset:2px}
+
+/* a submitted review's rating on its row (cdScoreText): just the value, 14/600 primary, no box; hover shows the level */
+.ep .pk-steps .review-score-text{flex:none;font-size:14px;font-weight:600;line-height:20px;color:var(--text-primary,#101828);font-variant-numeric:tabular-nums;cursor:default}
+/* the cycle's rating in place of the type tile (cdCycScore → cdScoreBadge "cd-tile-rating"): the shared .rating-badge at the tile's 40×40, 8px corners */
+.pk-cyc-hd__main .cd-tile-rating{flex:none;box-sizing:border-box;width:40px;height:40px;border-radius:8px;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;cursor:default}
+.pk-cyc-hd__main .cd-tile-rating:focus-visible{outline:2px solid #2970FF;outline-offset:2px}
+
+/* Performance tab sticky rating bar (epRateSticky / epRateScroll): pinned flush to the top of .ep-main (top = minus its padding: sticky stops at the padding edge), edge to edge (cancels its 24px padding), 48px tall,
+   white with a bottom rule. Takes no space in the flow; slides down (push-down) once the Overall Rating card has scrolled under it.
+   32×32 level-colored rating badge (6px corners, 12/600) · level 14/600 primary • (gray 300 dot) description 14/400 tertiary */
+.ep-rate-sticky{position:sticky;top:-24px;z-index:3;display:flex;align-items:center;gap:8px;height:48px;margin:-24px -24px -24px;padding:0 24px;box-sizing:border-box;
+ background:#fff;box-shadow:inset 0 -1px 0 var(--ep-g200,#EAECF0),0 1px 2px rgba(16,24,40,.05);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-100%);
+ transition:transform .24s cubic-bezier(.22,1,.36,1),opacity .16s ease-out,visibility 0s linear .24s}
+.ep-main.is-stuck .ep-rate-sticky{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:transform .24s cubic-bezier(.22,1,.36,1),opacity .16s ease-out,visibility 0s}   /* slides down from above the top edge; slides back up when it hides */
+.ep-rate-sticky__badge{flex:none;width:32px;height:32px;padding:0;box-sizing:border-box;border-radius:6px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.ep-rate-sticky__level{flex:none;white-space:nowrap;font-size:14px;font-weight:600;line-height:20px;color:var(--text-primary,#101828)}   /* the rating itself is the emphasis */
+.ep-rate-sticky__desc{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:400;line-height:20px;color:var(--text-tertiary,#667085)}
+@media (max-width:760px){.ep-rate-sticky{top:-16px;margin:-16px -16px -16px;padding:0 16px}}   /* .ep-main padding is 16px here */
+@media (prefers-reduced-motion:reduce){.ep-rate-sticky,.ep-main.is-stuck .ep-rate-sticky{transition:none;transform:none}}

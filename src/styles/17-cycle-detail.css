@@ -88,20 +88,36 @@
 .cs-aa-k{font-weight:400;color:#667085}
 
 /* V2 › Overview › Rating Format: rating distribution, vertical bars (csRatingDist in layers/15-cycle-settings-kv.js).
-   5 equal columns; 120px plot on a 1px #EAECF0 baseline; bars #2970FF, max 40px wide, 4px rounded tops, darker on hover/focus;
-   count above each bar (12/500 secondary); badge + level name under each column (12/400 tertiary). */
+   5 equal columns; 120px plot on a 1px #EAECF0 baseline; bars in their level's color (same as the range label), max 80px wide, 4px rounded tops, darker on hover/focus;
+   count above each bar (14/500 secondary); under each column the score range the level covers ("4.0 – 4.9", 12/600 in the
+   level's rating-badge color, no box), then the level name (12/400 tertiary).
+   Count axis on the left: 0 + ~4 "nice" steps (12/400 tertiary, right-aligned in a 28px gutter), each with a 1px gridline behind the bars
+   (2px dashes, 2px gaps, Gray/200 #EAECF0, same as the baseline); the 0 line is the solid 1px Gray/200 #EAECF0 baseline. */
 .rating-dist{margin:4px 0 0;padding:0}
 .rating-dist__summary{margin:0 0 12px;font-size:14px;font-weight:400;line-height:1.4;color:var(--text-tertiary)}
-.rating-dist__plot,.rating-dist__axis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
-.rating-dist__plot{grid-template-rows:140px;align-items:end;border-bottom:1px solid #EAECF0}   /* tallest bar 100px + count above */
-.rating-dist__col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%;min-width:0;border-radius:4px 4px 0 0;cursor:default;outline:none}
-.rating-dist__col:focus-visible{box-shadow:0 0 0 2px #2970FF}
-.rating-dist__count{font-size:12px;font-weight:500;line-height:16px;color:var(--text-secondary);font-variant-numeric:tabular-nums}
-.rating-dist__bar{display:block;width:100%;max-width:40px;border-radius:4px 4px 0 0;background:#2970FF;transition:background .12s}
-.rating-dist__bar.is-empty{display:none}
-.rating-dist__col:hover .rating-dist__bar,.rating-dist__col:focus-visible .rating-dist__bar{background:#155EEF}
-.rating-dist__axis{margin:8px 0 0;padding:0;list-style:none}
-.rating-dist__lvl{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;text-align:center}
-.rating-dist__lvl .rating-badge{width:24px;height:24px;border-radius:6px;font-size:12px}
+.rating-dist__plot,.rating-dist__axis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin-left:28px}
+.rating-dist__plot{position:relative;grid-template-rows:140px;align-items:end;border-bottom:1px solid #EAECF0}   /* tallest bar 100px + count above */
+.rating-dist__grids{position:absolute;inset:0;pointer-events:none}
+.rating-dist__grid{position:absolute;left:0;right:0;height:1px;background:linear-gradient(to right,#EAECF0 2px,transparent 2px) 0 0/4px 1px repeat-x}
+.rating-dist__grid--zero{background:none}
+.rating-dist__tick{position:absolute;right:100%;bottom:-8px;width:28px;padding-right:8px;text-align:right;font-size:12px;font-weight:400;line-height:16px;color:var(--text-tertiary);font-variant-numeric:tabular-nums}
+.rating-dist__col{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%;min-width:0}
+.rating-dist__count{font-size:14px;font-weight:500;line-height:20px;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.rating-dist__bar{display:block;width:100%;max-width:80px;border-radius:4px 4px 0 0;background:var(--bar);cursor:default;outline:none;transition:filter .12s}
+.rating-dist__bar.n1{--bar:#B42318}
+.rating-dist__bar.n2{--bar:#B54708}
+.rating-dist__bar.n3{--bar:#175CD3}
+.rating-dist__bar.n4{--bar:#0E7090}
+.rating-dist__bar.n5{--bar:#039855}
+.rating-dist__bar:hover,.rating-dist__bar:focus-visible{filter:brightness(.85)}
+.rating-dist__bar:focus-visible{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--bar)}
+.rating-dist__axis{margin-top:8px;margin-bottom:0;padding:0;list-style:none}
+.rating-dist__lvl{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;text-align:center}
 .rating-dist__lvl .cs-stars{font-size:11px}
 .rating-dist__name{font-size:12px;font-weight:400;line-height:1.3;color:var(--text-tertiary);overflow-wrap:break-word}
+.rating-dist__range{font-size:12px;font-weight:600;line-height:18px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rating-dist__range.n1{color:#B42318}
+.rating-dist__range.n2{color:#B54708}
+.rating-dist__range.n3{color:#175CD3}
+.rating-dist__range.n4{color:#0E7090}
+.rating-dist__range.n5{color:#039855}

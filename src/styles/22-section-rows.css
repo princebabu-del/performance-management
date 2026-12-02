@@ -3,7 +3,7 @@
    32px under the 20px #101828 heading; question column 240px: question 14/600 lh 1.4 -0.28px #101828,
    description 12/500 lh 1.2 -0.24px #667085, 2px apart.
    Row rhythm from the PTO prototype (PTO Policy Config › leave-policy-prototype.html, V5): answer 32px right of the
-   question, 32px between rows, inputs 44px. No required marks or character counts. Option rows: 27-section-rows.js */
+   question, 32px between rows, inputs 40px. No required marks or character counts. Option rows: 27-section-rows.js */
 /* text renders as in Figma and the PTO prototype: grayscale smoothing (macOS otherwise draws Inter noticeably heavier).
    Set on body while this screen is open (body.focusmode, 13-focused-cycle-editor.js), so it reaches everything the screen shows:
    top bar, section nav, cards, and what renders outside .editor — dialogs and drawers in #layer, toasts in #toastHost, fixed popovers. */
@@ -30,7 +30,7 @@ body.focusmode{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:graysc
 .editor__main .setting-list>.setting>.setting-label{grid-column:1;grid-row:1}
 /* the answer column (.setting__control, 27-section-rows.js): its parts stack 8px apart, independent of the question's height */
 .editor__main .setting-list>.setting>.setting__control{grid-column:2;grid-row:1;display:flex;flex-direction:column;align-items:stretch;gap:8px;min-width:0}
-/* a question alone sits level with the middle of its 44px field; one with a description, or answered with radios, starts at the top */
+/* a question alone sits level with the middle of its 40px field; one with a description, or answered with radios, starts at the top */
 .editor__main .setting-list>.setting>.setting-label:not(:has(.setting-desc)){padding-top:12px}
 /* V2 visibility questions (no description, can wrap to two lines): label top flush with the field's top */
 .editor__main .setting-list>.setting>.setting-label:not(:has(.setting-desc)):is(:has(#rxResultsQ),:has(#rxSelfVisQ),#rxResultsQ,#rxSelfVisQ){padding-top:0}
@@ -52,15 +52,15 @@ body.focusmode{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:graysc
 .setting__options>.sub-settings--column,.setting__options>.sub-settings,.setting__options>.auto-assign{align-self:stretch;margin:0 0 0 7px;padding:4px 0 4px 15px;border-left:2px solid #EAECF0}
 .setting__options>.sub-settings--column{gap:16px}
 
-/* answers: 14px option labels, 44px inputs with regular-weight values (the reviewer table keeps its 36px inputs) */
+/* answers: 14px option labels, 40px inputs with regular-weight values (the reviewer table keeps its 36px inputs) */
 .editor__main .choice-item,.editor__main .choice-item__text{font-size:14px;color:#101828}
-.editor__main .input{height:44px;font-weight:400}
+.editor__main .input{height:40px;font-weight:400}
 .editor__main .input.input--textarea{height:auto}
-.editor__main .reviewer-table__row .input{height:36px}
+.editor__main .reviewer-table__row .input{height:40px}
 /* reviewer table body rows: 56px (incl. the 1px row line); the 36px fields sit centred, 10px above and below */
 .editor__main .reviewer-table__row--body{height:56px}
 .editor__main .reviewer-table__row--body>:first-child{line-height:55px}   /* reviewer name centred in the row */
-.editor__main .multiselect{height:44px}
+.editor__main .multiselect{height:40px}
 /* Fields follow the shared specs (public/components/input-field, select-field, number-stepper):
    12px side padding, chevron 12px from the right (40px right padding on selects), focus as below,
    #F9FAFB / #98A2B3 when disabled. Field-specific paddings further down still win (stepper, questionnaire, due date). */
@@ -148,18 +148,19 @@ html.is-keyboard .input.bad:is(:focus,:focus-visible,.open){border-color:#DC2626
 .editor__main .questionnaire-picker__trigger,.editor__main .due-date__from .select__trigger{padding-left:12px;padding-right:36px;background-position:right 12px center;background-size:16px 16px}
 
 /* Questionnaire dropdown in the reviewer table: rows follow the standard single-select (.select__option / .dropdown__option) — 8px 12px padding (28-dropdown-menu.css),
-   14/500 #101828 one-line name (… when long), #F9FAFB hover / keyboard focus, no blue fill on the chosen row, which ends in the
+   14/500 #101828 one-line name (… when long), #F9FAFB hover / keyboard focus, #EFF4FF fill + #0040C1 name on the chosen row, which ends in the
    standard 16px #2970FF check. Details line: 12px tertiary "Type · N questions · Preview" (medium), where Preview (blue semibold link) opens the
    questionnaire preview. Clicking anywhere else on the row picks it. */
 .questionnaire-picker__menu .questionnaire-picker__option{flex-shrink:0;gap:0;padding:8px 10px;cursor:pointer}   /* flex-shrink:0 — the list is a fixed-height scroller; without it rows get squashed below their padding */
 .questionnaire-picker__menu .questionnaire-picker__option:hover,.questionnaire-picker__menu .questionnaire-picker__option:has(.questionnaire-picker__name-button:focus-visible){background:#F9FAFB}
 .questionnaire-picker__menu .questionnaire-picker__option:has(.questionnaire-picker__name-button:focus-visible){box-shadow:inset 0 0 0 2px rgba(41,112,255,.4)}
-/* the chosen questionnaire keeps a #F2F4F7 fill, also on hover and keyboard focus (same as the other dropdowns) */
-.questionnaire-picker__menu .questionnaire-picker__option.on,.questionnaire-picker__menu .questionnaire-picker__option.on:hover,.questionnaire-picker__menu .questionnaire-picker__option.on:has(.questionnaire-picker__name-button:focus-visible){background:#F2F4F7}
+/* the chosen questionnaire: #EFF4FF fill (also on hover and keyboard focus) and #0040C1 name, same as the other single-selects */
+.questionnaire-picker__menu .questionnaire-picker__option.on,.questionnaire-picker__menu .questionnaire-picker__option.on:hover,.questionnaire-picker__menu .questionnaire-picker__option.on:has(.questionnaire-picker__name-button:focus-visible){background:#EFF4FF}
 .questionnaire-picker__menu .questionnaire-picker__text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .questionnaire-picker__menu .questionnaire-picker__name-button,.questionnaire-picker__menu .questionnaire-picker__name-button.on{display:block;width:100%;min-width:0;padding:0;border-radius:0;background:none;text-align:left}
 .questionnaire-picker__menu .questionnaire-picker__name-button:focus-visible{outline:none}
 .questionnaire-picker__menu .questionnaire-picker__name,.questionnaire-picker__menu .questionnaire-picker__name-button.on .questionnaire-picker__name{display:block;font-size:14px;font-weight:500;line-height:20px;color:#101828;overflow-wrap:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.questionnaire-picker__menu .questionnaire-picker__option.on .questionnaire-picker__name{color:#0040C1}   /* chosen row: selected text color */
 .questionnaire-picker__menu .questionnaire-picker__meta{font-size:14px;font-weight:400;line-height:20px;color:var(--text-tertiary);white-space:nowrap}
 .questionnaire-picker__preview{border:0;background:none;padding:0;margin:0;font-family:var(--f);font-size:14px;font-weight:600;line-height:20px;color:var(--text-secondary);cursor:pointer}
 .questionnaire-picker__preview:hover{text-decoration:underline}
@@ -204,7 +205,7 @@ html.is-keyboard .input.bad:is(:focus,:focus-visible,.open){border-color:#DC2626
    the words between the fields use the radio / checkbox label style (14px medium #101828, like "peers" and "months" elsewhere);
    the number boxes use the same value style as every other field on the page (16px regular #101828). */
 .editor__main .review-schedule .sub-settings{font-size:14px;font-weight:500;line-height:1.4;color:#101828}
-.editor__main .review-schedule .sub-settings .input,.editor__main .review-schedule .sub-settings .input--number{font-size:16px;font-weight:400;color:#101828}
+.editor__main .review-schedule .sub-settings .input,.editor__main .review-schedule .sub-settings .input--number{font-size:14px;font-weight:400;color:#101828}
 
 /* Projects multi-select: "Select all" first, with a divider under it */
 .dropdown__option--all{border-bottom:1px solid var(--fc-card-line);border-radius:8px 8px 0 0;margin-bottom:2px}
@@ -212,7 +213,8 @@ html.is-keyboard .input.bad:is(:focus,:focus-visible,.open){border-color:#DC2626
 /* Repeats: the select, then "[N] occurrences" beside it once an option is picked */
 .inline-fields{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .inline-fields__text{font-size:14px;font-weight:400;color:#101828}   /* "occurrences": same 14px regular as the other rule-based setting text */
-.editor__main .inline-fields .input--number{font-size:16px;font-weight:400;color:#101828}
+.inline-fields__optional{color:var(--text-tertiary)}   /* "(optional)" after occurrences: tertiary #667085 */
+.editor__main .inline-fields .input--number{font-size:14px;font-weight:400;color:#101828}
 /* mandatory questions: "*" right after the text, same color as the question (PTO prototype .req) */
 .required-mark{color:inherit;margin-left:2px}
 
@@ -245,15 +247,15 @@ html.is-keyboard .input.bad:is(:focus,:focus-visible,.open){border-color:#DC2626
 .more-options__wrap .more-options[aria-expanded="true"]:hover{color:var(--text-secondary)}   /* open + hover: secondary text, keeps the link underline */
 .more-options__menu{width:max-content;min-width:240px;top:calc(100% + 4px)}
 .more-options__menu .dropdown__option{white-space:nowrap}
-/* added settings (Peer nomination, Eligibility criteria): no checkbox, no wrapper — the 44px trash sits inside the fields' own
+/* added settings (Peer nomination, Eligibility criteria): no checkbox, no wrapper — the 40px trash sits inside the fields' own
    container, 12px after the last field (Peer nomination / Repeats / reopening: end of the inline-fields row; Eligibility: right end, out of the radio flow).
    Trash: tertiary #667085; hover = red #D92D20 on #FEF3F2 + "Remove" tooltip (data-tip). Icon: trash-04 (Figma 822:780). */
 .setting__options--added>:is(.sub-settings,.sub-settings--column,.auto-assign){margin:0;padding:0;border-left:0}   /* no checkbox to hang under: no indent or vertical line */
 .setting__options--added{position:relative}
 /* Eligibility criteria: the trash sits at the right end of the fields column, centred on the first radio's line;
    taken out of the flow so the radio group keeps its own spacing */
-.setting__options--added .choice-list>.setting__remove{position:absolute;top:-11px;right:0}   /* 22px first line (16px × 1.4) − 44px button, halved */
-.setting__remove{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:8px;background:none;color:var(--text-tertiary);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:background-color .12s,color .12s}
+.setting__options--added .choice-list>.setting__remove{position:absolute;top:-9px;right:0}   /* 22px first line (16px × 1.4) − 40px button, halved */
+.setting__remove{flex:none;width:40px;height:40px;padding:0;border:0;border-radius:8px;background:none;color:var(--text-tertiary);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:background-color .12s,color .12s}
 .setting__remove:hover{background:#FEF3F2;color:#D92D20}
 .setting__remove:focus-visible{outline:2px solid #2970FF;outline-offset:2px}
 .setting__remove-icon{width:20px;height:20px;background:currentColor;-webkit-mask:url(/assets/icons/trash-04.svg) center/20px 20px no-repeat;mask:url(/assets/icons/trash-04.svg) center/20px 20px no-repeat}

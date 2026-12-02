@@ -8,7 +8,7 @@
      opts.onSelect     id => JS string run on click, e.g. id=>`S.quick='${id}';render()`
      opts.label        aria-label for the group
      opts.size         bordered: "md" (40px, default) | "lg" (44px)
-                       segmented: "lg" (44px track, default) | "sm" (28px track (34px with badges), 12px text on a 16px line height — Figma Exploration – Lumber Web App 892:19935)
+                       segmented: "lg" (44px track, default) | "sm" (28px track (32px with badges), 12px text on a 16px line height — Figma Exploration – Lumber Web App 892:19935)
      opts.max          counts above this show as "max+" (default 99)
      opts.variant      "bordered" (default) | "segmented" (gray track, white raised selected button — Figma Employee-Onboarding 9768:54864)
      opts.cls, opts.id extra class names / element id

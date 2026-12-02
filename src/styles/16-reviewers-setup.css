@@ -11,7 +11,7 @@
 .dropdown{position:relative;min-width:0}
 .dropdown__menu{position:absolute;top:calc(100% + 6px);left:0;z-index:45;width:max(100%,280px);max-width:calc(100vw - 32px);background:#fff;border:1px solid var(--fc-card-line);border-radius:8px;box-shadow:0 12px 16px -4px rgba(16,24,40,.08),0 4px 6px -2px rgba(16,24,40,.03);padding:6px;display:flex;flex-direction:column}
 /* reviewer multi-select */
-.multiselect{height:46px;min-height:0;box-sizing:border-box;overflow:hidden;display:flex;flex-wrap:nowrap;align-items:center;gap:6px;padding:6px 40px 6px 8px;cursor:pointer;position:relative;background:#fff url(/assets/chevron-down.svg) right 12px center/20px 20px no-repeat}
+.multiselect{height:40px;min-height:0;box-sizing:border-box;overflow:hidden;display:flex;flex-wrap:nowrap;align-items:center;gap:6px;padding:4px 40px 4px 8px;cursor:pointer;position:relative;background:#fff url(/assets/chevron-down.svg) right 12px center/20px 20px no-repeat}
 /* chevron always visible: the 40px right padding keeps chips and "+N" clear of it (rxFitChips measures up to that padding) */
 .multiselect.open{border-color:var(--fc-blue)}
 .multiselect__placeholder{padding:0 6px;color:var(--fc-ph)}
@@ -72,11 +72,11 @@
 .reviewer-table__row--head>div{overflow:hidden;text-overflow:ellipsis}
 .reviewer-table__row--body{height:44px}
 .reviewer-table__name{font-weight:600;font-size:14px;line-height:20px;color:#101828;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.percent-input{display:flex;align-items:center;width:100%;height:36px;border:1px solid var(--fc-line);border-radius:8px;background:#fff;overflow:hidden;box-sizing:border-box}
+.percent-input{display:flex;align-items:center;width:100%;height:40px;border:1px solid var(--fc-line);border-radius:8px;background:#fff;overflow:hidden;box-sizing:border-box}
 .percent-input:focus-within{border-color:var(--fc-blue)}
-.percent-input input{flex:1;min-width:0;height:100%;border:0;outline:none;padding:0 10px;font:inherit;font-size:14px;font-weight:500;color:#101828;background:none}
+.percent-input input{flex:1;min-width:0;height:100%;border:0;outline:none;padding:0 10px;font:inherit;font-size:14px;line-height:20px;font-weight:500;color:#101828;background:none}
 .percent-input span{padding:0 10px 0 2px;color:#667085;font-size:14px}
-.reviewer-table__row .input{height:36px;font-size:14px}
+.reviewer-table__row .input{height:40px;font-size:14px}
 .questionnaire-picker__trigger{text-align:left;display:block;padding-right:36px;background-position:right 10px center;background-size:18px 18px}
 .questionnaire-picker__trigger span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .questionnaire-picker__trigger[aria-expanded="true"]{border-color:var(--fc-blue)}
@@ -84,7 +84,7 @@
 .due-date{display:flex;align-items:center;gap:8px;min-width:0}
 .due-date__unit{font-size:14px;font-weight:500;color:#344054;flex-shrink:0}
 .number-stepper:not(.number-stepper--fluid){flex:0 0 72px}
-.due-date__days{height:36px;width:100%;font-size:14px;padding:0 36px 0 10px;-moz-appearance:textfield}
+.due-date__days{height:40px;width:100%;font-size:14px;padding:0 36px 0 10px;-moz-appearance:textfield}
 .due-date__days::-webkit-inner-spin-button,.due-date__days::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 /* stepper (Figma): two small grey rounded chevron buttons stacked inside the right edge — shown on hover / focus.
    Used by every number field: due date, weightage, peer limit. */
@@ -120,7 +120,7 @@
 .link-button:hover{text-decoration:underline}
 /* self-evaluation / peers / additional settings: checkbox + label + description */
 .sub-settings{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:14px;color:var(--fc-ink)}
-.input--number{width:80px;height:40px;font-size:15px}
+.input--number{width:80px;height:40px;font-size:14px}
 .input--number:disabled{background:#F9FAFB;color:#98A2B3;cursor:not-allowed}
 .sub-settings .error-text{flex-basis:100%;padding:0}
 
@@ -142,6 +142,7 @@
 /* reviewer checkboxes row under "Who should review them?" (Figma LMS 1032:14652) */
 .choice-list{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin-top:4px}
 .choice-item{display:inline-flex;align-items:center;gap:8px;font-size:16px;font-weight:500;line-height:1.4;color:#000;cursor:pointer}
+/* sm (16px): only for checkboxes with no visible label (reviewer table cells). Any checkbox with a 14px label uses the 20px box. */
 .checkbox.sm{width:16px;height:16px;border-width:1px;border-radius:4px}
 .checkbox.sm:checked{background-size:12px}
 /* info tooltip: dark bubble above the icon, pointer at bottom centre; shows on hover and keyboard focus */
@@ -163,7 +164,7 @@
 .dialog__backdrop img{display:block}
 .dialog__close{position:absolute;top:16px;right:16px;z-index:1;display:flex;padding:10px;border:0;background:none;border-radius:8px;cursor:pointer}
 .dialog__close:not(.lb-icon-btn){box-sizing:border-box;width:36px;height:36px;padding:0;align-items:center;justify-content:center}   /* confirmation dialog: 36×36 close button */
-.dialog__close.lb-icon-btn{padding:0}   /* exit dialog: shared tertiary icon button (44px box, 20px x) */
+.dialog__close.lb-icon-btn{padding:0}   /* exit dialog: shared tertiary icon button (40px box, 20px x) */
 .dialog__close:hover{background:#F2F4F7}
 .dialog__close:focus-visible{outline:2px solid var(--fc-blue);outline-offset:0}
 .dialog__close img{display:block}
@@ -176,7 +177,7 @@
 .dialog__title p{margin:0;font-size:14px;line-height:20px;color:#475467}
 .dialog__title b{font-weight:600}
 .dialog__actions{position:relative;display:flex;gap:12px;padding:16px 24px 24px}
-.dialog__actions .button{flex:1;padding:10px 18px;line-height:24px}
+.dialog__actions .button{flex:1;padding:9px 18px;line-height:20px}
 .dialog__actions .lb-btn{flex:1}
 
 /* Which employees should be included? — radios + category/value group rows */
@@ -189,23 +190,24 @@ input.radio:focus-visible{outline:2px solid var(--fc-blue);outline-offset:2px}
 /* category groups hang off the "Only … from selected groups" radio on a 2px #EAECF0 line, centred under the 16px radio
    (same nested-line style as the Review schedule interval row) */
 .auto-assign__groups{display:flex;flex-direction:column;gap:8px;margin:-8px 0 0 7px;padding:12px 0 0 15px;border-left:2px solid #EAECF0}
-.auto-assign__group{display:grid;grid-template-columns:200px minmax(0,1fr) 44px;gap:12px;align-items:center}   /* category 200px, values fill the rest, 44px remove; all share one centre line */
-.auto-assign__group .input--select{min-height:44px}
-.auto-assign__group .multiselect{height:44px}
-.auto-assign__and{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#667085;padding-left:2px}   /* 8% tracking */
-/* Add criteria: no top margin · 20px plus icon · 14px semibold label; hover underlines the label only */
-/* Add criteria: shared tertiary blue button, sm (.lb-btn--tertiary-blue, public/components/button); only its place in the column here */
+.auto-assign__group{display:grid;grid-template-columns:200px minmax(0,1fr) 40px;gap:12px;align-items:center}   /* category 200px, values fill the rest, 40px trash flush with the right end (same edge as Exclude); all share one centre line */
+.auto-assign__group .input--select{min-height:40px}
+.auto-assign__group .multiselect{height:40px}
+.auto-assign__join{align-self:flex-start}   /* AND / OR between criteria: tertiary gray button, sm, trailing chevron (public/components/button); one choice for all rows */
+.auto-assign__join .dropdown__menu{width:120px}   /* list wider than the short button */
+/* Add criteria: shared tertiary blue button, sm (.lb-btn--tertiary-blue; public/components/button); only its place in the column here */
 .auto-assign__add{align-self:flex-start}
+.lb-icon-btn.auto-assign__remove:hover:not(:disabled){background:#FEF3F2;color:#D92D20}   /* remove criteria: red on hover, same as the other trash buttons (.setting__remove) */
 .multiselect.is-dis{background:#F9FAFB;cursor:not-allowed}
 .multiselect.is-dis .multiselect__placeholder{color:#98A2B3}
-@media (max-width:700px){.auto-assign__group{grid-template-columns:minmax(0,1fr) 44px}.auto-assign__group .dropdown{grid-column:1}}
+@media (max-width:700px){.auto-assign__group{grid-template-columns:minmax(0,1fr) 40px}.auto-assign__group .dropdown{grid-column:1}}
 
-/* nested option stack (allow edits after submission · reopen details). Checkboxes reuse .choice-item + .checkbox.sm,
+/* nested option stack (allow edits after submission · reopen details). Checkboxes reuse .choice-item + .checkbox (20px box next to the 14px label),
    the same as "Allow self-evaluation"; text next to a number field matches that label. */
 .sub-settings--column{flex-direction:column;align-items:flex-start;gap:12px}
 .sub-settings--column>.sub-settings{margin-top:0}
 .choice-item__text{font-size:16px;font-weight:500;line-height:1.4;color:#000}
-.field__label{font-size:14px;font-weight:600;line-height:1.4;letter-spacing:-.28px;color:#101828}   /* same as a setting title (.setting-title) */
+.field__label{font-size:14px;font-weight:500;line-height:1.4;letter-spacing:-.28px;color:#101828}   /* field header label: medium weight in every field */
 /* Additional Settings → reopen window + who can reopen */
 .reopen-settings{width:100%}
 /* field: a small label above its control, inside a setting's control column (Exclude, Who can reopen it?, peer limit) */
@@ -215,10 +217,10 @@ input.radio:focus-visible{outline:2px solid var(--fc-blue);outline-offset:2px}
 .reopen-settings__select{width:200px;flex:0 0 200px}
 /* New Hire Review › At regular intervals: "till [End of probation | Specific period]" select */
 .till-select{width:300px;flex:0 0 300px;max-width:100%}
-/* Review Schedule › At regular intervals: number boxes and the "till" select share one 44px height */
-.review-schedule .sub-settings .input:not(.multiselect){height:44px;box-sizing:border-box}
+/* Review Schedule › At regular intervals: number boxes and the "till" select share one 40px height */
+.review-schedule .sub-settings .input:not(.multiselect){height:40px;box-sizing:border-box}
 /* …and the words between the fields use the same type as the text inside them */
-.review-schedule .sub-settings,.review-schedule .sub-settings .input--number{font-size:16px;font-weight:500;color:#101828}
+.review-schedule .sub-settings,.review-schedule .sub-settings .input--number{font-size:14px;font-weight:500;color:#101828}
 .review-schedule .sub-settings .error-text{font-weight:400}
 
 /* Projects sits on its own row, under "Who is going to be reviewed?" (same column and width) */

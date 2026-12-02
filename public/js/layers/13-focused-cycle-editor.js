@@ -44,7 +44,7 @@ document.addEventListener("keydown",e=>{if(FCP.open&&e.key==="Escape"){fcPeriodC
 const FC_TYPES=["General Review","New Hire Review","Project Completion Review"];
 /* one-time option per type; "At regular intervals" is shared. New Hire adds "till [end of probation | N months after the start date]" */
 const FC_SCHED_END={"New Hire Review":"At the end of probation","Project Completion Review":"One-time review at project completion"};
-const FC_TILL={probation:"end of probation period",period:"specific period from start date"};   // lowercase: reads on from "months till …"
+const FC_TILL={probation:"end of probation period",period:"specific period from start date",none:"no end date"};   // lowercase: reads on from "months till …"; none = keep reviewing at that interval until the cycle is closed
 function fcTypeInit(w){if(w.ctype==="Probation period")w.ctype="New Hire Review";if(!FC_TYPES.includes(w.ctype))w.ctype="General Review";
  if(!["end","interval"].includes(w.probSched))w.probSched="end";if(w.probEvery==null)w.probEvery=1;
  if(!FC_TILL[w.probTill])w.probTill="probation";if(w.probTillN==null)w.probTillN=12;if(w.projTillN==null)w.projTillN=3;
@@ -101,9 +101,9 @@ function fcDetails(w){
 function fcRepeatsRow(w,rm=""){
  return `  <div class="setting">${fcQ("Repeats",{id:"fcRepeatsQ"})}
    <div class="inline-fields">${fcSel({id:"fcRepeats",value:w.recur||"",options:FC_REPEATS.map(o=>({v:o,t:o})),ph:"Select",pick:"fcRepeatPick",clear:"Clear repeats"})}
-    ${w.recur?`${fcNumIn("fcRecurN",w.recurN,fcErr(w,"recurN"),"Number of occurrences, including this cycle","fcRecurNIn(this)",FC_RECUR_MAX).replace('<input ','<input onkeydown="if([\'-\',\'+\',\'e\',\'E\',\'.\',\',\'].includes(event.key))event.preventDefault()" ')}<span class="inline-fields__text">occurrences</span>`:""}${rm}</div>
+    ${w.recur?`${fcNumIn("fcRecurN",w.recurN,fcErr(w,"recurN"),"Number of occurrences, including this cycle","fcRecurNIn(this)",FC_RECUR_MAX).replace('<input ','<input onkeydown="if([\'-\',\'+\',\'e\',\'E\',\'.\',\',\'].includes(event.key))event.preventDefault()" ')}<span class="inline-fields__text">occurrences <span class="inline-fields__optional">(optional)</span></span>`:""}${rm}</div>
    ${fcMsg(w,"recurN")}
-   <div class="repeat-note" id="fcRepeatInfo" ${w.recur&&fcRecurOk(w.recurN)?"":"hidden"}>${fcRepeatInfo(w)}</div></div>`}
+   <div class="repeat-note" id="fcRepeatInfo" ${fcRepeatNoteOn(w)?"":"hidden"}>${fcRepeatInfo(w)}</div></div>`}
 /* ---- Repeats: explain what happens after this cycle, using the chosen period ---- */
 const FC_STEP={"Every month":1,"Every 3 months":3,"Every 6 months":6,"Every year":12};
 const FC_EVERY={"Every month":"every month","Every 3 months":"every 3 months","Every 6 months":"every 6 months","Every year":"every year"};
@@ -114,19 +114,27 @@ function fcAddMonths(iso,n){const d=fcD(iso),y=d.getFullYear(),m=d.getMonth()+n,
 function fcRange(s,e){const a=fcD(s),b=fcD(e),o={month:"short",day:"numeric"};
  return a.getFullYear()===b.getFullYear()?`${a.toLocaleDateString("en-US",o)} – ${b.toLocaleDateString("en-US",{...o,year:"numeric"})}`
   :`${a.toLocaleDateString("en-US",{...o,year:"numeric"})} – ${b.toLocaleDateString("en-US",{...o,year:"numeric"})}`}
-/* Occurrences: how many cycles run in total, this one included (1 to FC_RECUR_MAX). Starts empty;
-   0 or a negative number turns into 1 as it's typed. */
+/* Occurrences (optional): how many cycles run in total, this one included (1 to FC_RECUR_MAX). Starts empty;
+   left empty, the cycle keeps repeating until Repeats is turned off. 0 or a negative number turns into 1 as it's typed. */
 const FC_RECUR_MAX=24;
 const fcRecurOk=v=>v>=1&&v<=FC_RECUR_MAX;
+function fcRecurEmpty(v){return v===""||v==null}
+/* the note shows once Repeats is picked, with Occurrences empty (open-ended) or valid */
+function fcRepeatNoteOn(w){return !!w.recur&&(fcRecurEmpty(w.recurN)||fcRecurOk(w.recurN))}   // function declarations: safe if a render runs before this line (layer TDZ)
 function fcRecurNIn(el){const w=W();let v=parseInt(el.value,10);if(!isNaN(v)&&v<1){v=1;el.value="1"}w.recurN=isNaN(v)?"":v;
  if(w.errs&&w.errs.recurN&&fcRecurOk(w.recurN)){delete w.errs.recurN;el.classList.remove("bad");const m=el.closest(".setting").querySelector(".error-text");if(m)m.remove()}
  fcRepeatDraw()}
+/* New Review Cycle info notes: info banner with the filled info icon (16px reads better filled). Also used by 14-reviewee-reviewers.js */
+function fcInfo(content,opts={}){return banner("info",content,{icon:"info-blue-fill.svg",...opts})}
 function fcRepeatInfo(w){
  const n=FC_STEP[w.recur];if(!n)return"";
  const every=FC_EVERY[w.recur],s=toISO(w.start),e=toISO(w.end),N=fcRecurOk(w.recurN)?w.recurN:0;
- if(!N)return"";   // no note until Occurrences is filled in
- if(!s||!e)return banner("info",N===1?`Runs once: with 1 occurrence, this cycle doesn't repeat. Pick a cycle period to see the dates.`:`${N} cycles with the same setup, one starting ${every}. Pick a cycle period to see the dates.`);
- if(N===1)return banner("info",`This cycle runs <b>${fcRange(s,e)}</b>. With <b>1 occurrence</b>, it doesn't repeat.`);
+ if(!N){   // Occurrences empty: open-ended, repeats until Repeats is turned off
+  if(!s||!e)return fcInfo(`Cycles with the same setup start ${every}, until you turn off Repeats. Pick a cycle period to see the dates.`);
+  const next=[1,2,3].map(k=>`<b>${fcRange(fcAddMonths(s,n*k),fcAddMonths(e,n*k))}</b>`);
+  return fcInfo(`This cycle runs <b>${fcRange(s,e)}</b>. Repeating ${every}, the next cycles run ${next.join(", ")}, and so on, until you turn off Repeats.`)}
+ if(!s||!e)return fcInfo(N===1?`Runs once: with 1 occurrence, this cycle doesn't repeat. Pick a cycle period to see the dates.`:`${N} cycles with the same setup, one starting ${every}. Pick a cycle period to see the dates.`);
+ if(N===1)return fcInfo(`This cycle runs <b>${fcRange(s,e)}</b>. With <b>1 occurrence</b>, it doesn't repeat.`);
  const runs=Array.from({length:N},(_,k)=>[fcAddMonths(s,n*k),fcAddMonths(e,n*k)]),R=r=>`<b>${fcRange(...r)}</b>`;
  const next=runs.slice(1),overlap=next[0][0]<=e;
 /* up to 5 occurrences: every period after this one; more than 5: the first 4 after this one, then "and so on" */
@@ -134,10 +142,10 @@ function fcRepeatInfo(w){
  const list=more?`${shown.join(", ")}, and so on`
   :shown.length===1?shown[0]:shown.length===2?shown.join(" and "):`${shown.slice(0,-1).join(", ")}, and ${shown[shown.length-1]}`;
  const txt=`This cycle runs <b>${fcRange(s,e)}</b>. Repeating ${every}, <b>${N} cycles</b> run in total: after this one, ${list}.`;
- return overlap?banner("info",`${txt} Each cycle starts before the previous one ends, so they'll overlap. Shorten the cycle period or repeat less often.`)
-  :banner("info",txt)}
+ return overlap?fcInfo(`${txt} Each cycle starts before the previous one ends, so they'll overlap. Shorten the cycle period or repeat less often.`)
+  :fcInfo(txt)}
 function fcRepeatClear(){W().recur="";const el=$("#fcRepeats");if(el){el.value="";el.classList.add("empty");el.parentNode.classList.remove("has");el.focus()}fcRepeatDraw()}
-function fcRepeatDraw(){const el=$("#fcRepeatInfo");if(!el)return;const w=W();el.hidden=!(w.recur&&fcRecurOk(w.recurN));el.innerHTML=fcRepeatInfo(w)}
+function fcRepeatDraw(){const el=$("#fcRepeatInfo");if(!el)return;const w=W();el.hidden=!fcRepeatNoteOn(w);el.innerHTML=fcRepeatInfo(w)}
 /* Reuse the Reviews step, one card per section (who reviews · missing managers · overall rating) */
 /* the editor view (V.wizard) and its top bar are built in 14-reviewee-reviewers.js */
 function fcCreate(){wzCollect();const w=W(),s=toISO(w.start),e=toISO(w.end),errs={};

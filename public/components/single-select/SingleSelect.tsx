@@ -6,13 +6,15 @@
  * the reviewer table's "counted from" field and the Questionnaire picker (with search).
  *
  *   ┌──────────────────────────────────────┐
- *   │ Worker                          ×  ⌄ │   ← field: 44px, 1px #D0D5DD, 8px radius
+ *   │ Worker                          ×  ⌄ │   ← field: 40px, 1px #D0D5DD, 8px radius
  *   └──────────────────────────────────────┘
  *     6px gap (4px when the list opens above)
  *   ┌──────────────────────────────────────┐
+ *   │ 🔍 Search                            │   ← search row (optional): 40px, borderless
+ *   ├──────────────────────────────────────┤   ← 1px #EAECF0 divider
  *   │ ┌──────────────────────────────────┐ │   ← menu: 1px #EAECF0, 8px radius, 4px padding
  *   │ │ Foreman                          │ │   ← option: 8px 12px padding
- *   │ │▒Worker                         ✓▒│ │   ← selected: #F2F4F7 fill + 16px #2970FF check
+ *   │ │▒Worker                         ✓▒│ │   ← selected: #EFF4FF fill, #0040C1 text + 16px #2970FF check
  *   │ │ Project Manager                  │ │
  *   │ └──────────────────────────────────┘ │
  *   └──────────────────────────────────────┘
@@ -31,7 +33,7 @@
  *   ────────────────────  ────────────────────────────  ─────────────────────────────────────
  *   No search             options in the 4px menu,      options in the 4px menu,
  *                         36px rows, max 7 → 260px      56px rows, max 7 → 400px
- *   Search                search block (8px)    search block (8px)
+ *   Search                48px search row + divider     48px search row + divider
  *   (`searchPlaceholder`) + 4px list, 36px rows         + 4px list, 56px rows
  *   A list uses 56px rows as soon as any option has a description; an option without one keeps a single line.
  *   Search matches the primary and the secondary text.
@@ -41,8 +43,10 @@
  * ─────────────────────────────────────────────────────────────────────────────
  *   Part            Value
  *   ──────────────  ─────────────────────────────────────────────────────────────
- *   Container       4px padding (0 when it holds a search block + list; the list then has the 4px)
- *   Search block    8px on all sides, sits above the list, doesn't scroll
+ *   Container       4px padding (0 when it holds a search row + list; the list then has the 4px)
+ *   Search row      40px field in a 4px-padded row (48px + divider), no border at rest, doesn't scroll. Focus: blue border + ring.
+ *                   20px #667085 magnifier at 12px left · 8px gap · 14/20 regular #101828 text · #98A2B3 placeholder.
+ *                   1px #EAECF0 divider under it. No box around the input, no focus border or ring.
  *   Search clear    16px x-close in text-tertiary #667085, 8px after the text, shown once there is text; empties the search
  *   Option          hugs content (36px) · 8px 12px padding · 8px radius
  *   Primary text    Inter 14/20 medium · #101828 (text-primary)
@@ -72,7 +76,7 @@
  *   │ └ span.select__value               value or placeholder, one line, ellipsed
  *   ├ button.clearable__button           optional clear (×), only when a value is chosen
  *   └ div.dropdown__menu.select__menu    the menu, only while open
- *     ├ div.dropdown__search             optional search block
+ *     ├ div.dropdown__search             optional search row (40px, divider under it)
  *     └ div.dropdown__list               role="listbox"
  *       └ button.select__option          role="option", one per option
  *         ├ span / span.dropdown__text   label, or label + secondary line
@@ -84,7 +88,7 @@
  *   State        Border     Text      Notes
  *   ───────────  ─────────  ────────  ──────────────────────────────────────────
  *   Empty        #D0D5DD    #98A2B3   Placeholder "Select" (always just "Select")
- *   Filled       #D0D5DD    #101828   Inter 16/400
+ *   Filled       #D0D5DD    #101828   Inter 14/20 regular
  *   Open         #2970FF    —         Chevron flips up, + 4px ring rgba(41,112,255,.16), however it was opened
  *   Focus        #2970FF    —         + 4px ring rgba(41,112,255,.16), by click, tap or keyboard
  *                                     (see FOCUS in ../input-field/InputField.tsx)
@@ -100,7 +104,8 @@
  *   Default      none        36px (56px with a secondary line), 8px 12px padding, 8px radius
  *                            Primary Inter 14/20 medium #101828 · secondary 12/18 #667085, 2px gap
  *   Hover        #F9FAFB
- *   Selected     #F2F4F7     Same on hover and focus. 16px #2970FF check (check-blue-16.svg), 12px left margin
+ *   Selected     #EFF4FF     Same on hover and focus. Primary text #0040C1 (secondary stays #667085).
+ *                            16px #2970FF check (check-blue-16.svg), 12px left margin
  *   Focus (kbd)  #F9FAFB     + inset 2px ring rgba(41,112,255,.4)
  *   Disabled     none        Text #98A2B3, not-allowed cursor, no hover
  *
@@ -148,10 +153,11 @@ const MENU_TOKENS = {
     radius: 8, padding: 4, border: "#EAECF0", background: "#FFFFFF", zIndex: 45,
     shadow: "0 12px 16px -4px rgba(16,24,40,.08), 0 4px 6px -2px rgba(16,24,40,.03)",
   },
+  /* search row: 4px padding around a 40px field, 1px divider under the row; no border at rest, blue border + focus ring when focused */
   search: {
-    paddingTop: 8, paddingX: 8, paddingBottom: 4,
-    height: 36, radius: 8, paddingLeft: 34, paddingRight: 12, iconLeft: 11, iconSize: 16, fontSize: 14,
-    border: "#D0D5DD", focusBorder: "#2970FF", placeholder: "#98A2B3", icon: "#667085",
+    rowPadding: 4, height: 40, radius: 8, paddingX: 12, iconSize: 20, iconGap: 8, fontSize: 14, lineHeight: 20, fontWeight: 400,
+    text: "#101828", placeholder: "#98A2B3", icon: "#667085", divider: "#EAECF0",
+    focus: { border: "#2970FF", ring: "0 0 0 4px rgba(41,112,255,.16)" },
     clear: { size: 16, hit: 20, right: 10, gap: 8, color: "#667085" },   // × once there is text, text-tertiary
   },
   list: { padding: 4, gap: 0, maxVisible: 7 },
@@ -160,7 +166,7 @@ const MENU_TOKENS = {
     primary: { fontSize: 14, lineHeight: 20, fontWeight: 500, color: "#101828" },
     secondary: { fontSize: 12, lineHeight: 18, fontWeight: 500, color: "#667085" },
     link: { fontSize: 12, lineHeight: 18, fontWeight: 600, color: "#2970FF" },   // e.g. "Preview" in the secondary line
-    hover: "#F9FAFB", selected: "#F2F4F7", disabledText: "#98A2B3", focusRing: "rgba(41,112,255,.4)",
+    hover: "#F9FAFB", selected: "#EFF4FF", selectedText: "#0040C1", disabledText: "#98A2B3", focusRing: "rgba(41,112,255,.4)",
   },
   scrollbar: { width: 6, radius: 3, right: 2, inset: 4, minThumb: 24, color: "#D0D5DD", active: "#98A2B3" },
   empty: { padding: "16px 12px", fontSize: 14, color: "#667085" },
@@ -204,7 +210,7 @@ function MenuContainer({ placement = "bottom", offset, sectioned, style, childre
   );
 }
 
-/* ───────────── Search block ───────────── */
+/* ───────────── Search row ───────────── */
 
 export interface MenuSearchProps {
   value: string;
@@ -214,54 +220,58 @@ export interface MenuSearchProps {
   onKeyDown?: React.KeyboardEventHandler<HTMLInputElement>;
 }
 
+/**
+ * Row at the top of the menu: 4px padding around a 40px field, 1px #EAECF0 divider under the row. Field: no border
+ * at rest, 8px radius, 20px #667085 magnifier (Phosphor) 12px from the left, 8px gap, 14/20 regular text, #98A2B3
+ * placeholder. Focused, it is still a field: 1px #2970FF border + 4px focus ring (fills the 4px padding).
+ */
 function MenuSearch({ value, onChange, placeholder = "Search", inputRef, onKeyDown }: MenuSearchProps) {
-  const [focus, setFocus] = React.useState(false);
   const S = M.search;
+  const [focused, setFocused] = React.useState(false);
   return (
-    <div style={{ flex: "none", padding: `${S.paddingTop}px ${S.paddingX}px ${S.paddingBottom}px` }}>
-      <div style={{ position: "relative" }}>
-        <svg width={S.iconSize} height={S.iconSize} viewBox="0 0 20 20" fill="none" aria-hidden="true"
-          style={{ position: "absolute", left: S.iconLeft, top: "50%", transform: "translateY(-50%)", pointerEvents: "none" }}>
-          <path d="m17.5 17.5-3.6-3.6m2.1-5a7.1 7.1 0 1 1-14.2 0 7.1 7.1 0 0 1 14.2 0Z" stroke={S.icon} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-        <input
-          ref={inputRef}
-          type="search"
-          value={value}
-          placeholder={placeholder}
-          aria-label={placeholder}
-          autoComplete="off"
-          onChange={(e) => onChange(e.target.value)}
-          onKeyDown={onKeyDown}
-          onFocus={() => setFocus(true)}
-          onBlur={() => setFocus(false)}
-          data-dd-search=""
+    <div style={{ flex: "none", position: "relative", padding: S.rowPadding, borderBottom: `1px solid ${S.divider}` }}>
+      <svg width={S.iconSize} height={S.iconSize} viewBox="0 0 256 256" fill={S.icon} aria-hidden="true"
+        style={{ position: "absolute", left: S.rowPadding + S.paddingX, top: "50%", transform: "translateY(-50%)", pointerEvents: "none" }}>
+        <path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z" />
+      </svg>
+      <input
+        ref={inputRef}
+        type="search"
+        value={value}
+        placeholder={placeholder}
+        aria-label={placeholder}
+        autoComplete="off"
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={onKeyDown}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        data-dd-search=""
+        style={{
+          display: "block", width: "100%", height: S.height, boxSizing: "border-box", margin: 0,
+          padding: `0 ${value ? S.clear.right + S.clear.hit + S.clear.gap : S.paddingX}px 0 ${S.paddingX + S.iconSize + S.iconGap}px`,
+          border: 0, borderRadius: S.radius, outline: "none", background: "transparent",
+          boxShadow: focused ? `inset 0 0 0 1px ${S.focus.border}, ${S.focus.ring}` : "none",
+          fontFamily: M.font, fontSize: S.fontSize, lineHeight: `${S.lineHeight}px`, fontWeight: S.fontWeight, color: S.text,
+        }}
+      />
+      {value && (
+        <button
+          type="button"
+          aria-label="Clear search"
+          title="Clear"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => onChange("")}
           style={{
-            width: "100%", height: S.height, boxSizing: "border-box", margin: 0,
-            padding: `0 ${value ? S.clear.right + S.clear.hit + S.clear.gap : S.paddingRight}px 0 ${S.paddingLeft}px`,
-            border: `1px solid ${focus ? S.focusBorder : S.border}`, borderRadius: S.radius, outline: "none",
-            fontFamily: M.font, fontSize: S.fontSize, color: M.option.primary.color, background: "#fff",
+            position: "absolute", right: S.rowPadding + S.clear.right, top: "50%", transform: "translateY(-50%)",
+            width: S.clear.hit, height: S.clear.hit, padding: 0, border: 0, background: "none", cursor: "pointer",
+            display: "flex", alignItems: "center", justifyContent: "center",
           }}
-        />
-        {value && (
-          <button
-            type="button"
-            aria-label="Clear search"
-            title="Clear"
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() => onChange("")}
-            style={{
-              position: "absolute", right: S.clear.right, top: "50%", transform: "translateY(-50%)",
-              width: S.clear.hit, height: S.clear.hit, padding: 0, border: 0, background: "none", cursor: "pointer",
-              display: "flex", alignItems: "center", justifyContent: "center",
-            }}
-          >
-            <svg width={S.clear.size} height={S.clear.size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <path d="M15 5L10 10M10 10L5 15M10 10L5 5M10 10L15 15" stroke={S.clear.color} strokeWidth="1.66667" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
-        )}
-      </div>
+        >
+          <svg width={S.clear.size} height={S.clear.size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M15 5L10 10M10 10L5 15M10 10L5 5M10 10L15 15" stroke={S.clear.color} strokeWidth="1.66667" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+      )}
     </div>
   );
 }
@@ -269,7 +279,8 @@ function MenuSearch({ value, onChange, placeholder = "Search", inputRef, onKeyDo
 /* ───────────── Scroll list with overlay scrollbar ───────────── */
 
 const HIDE_BAR_CSS = "[data-dd-list]{scrollbar-width:none}[data-dd-list]::-webkit-scrollbar{display:none}" +
-  "[data-dd-search]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}";
+  "[data-dd-search]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}" +
+  "[data-dd-search]::placeholder{color:#98A2B3;opacity:1}";
 function useHideNativeBar() {
   React.useEffect(() => {
     if (document.getElementById("dd-list-css")) return;
@@ -378,12 +389,12 @@ function MenuList({ rowHeight = M.option.minHeight, maxVisible = M.list.maxVisib
 
 /* ───────────── Option text (one or two lines) ───────────── */
 
-function OptionText({ label, description, disabled }: { label: string; description?: string; disabled?: boolean }) {
+function OptionText({ label, description, disabled, selected }: { label: string; description?: string; disabled?: boolean; selected?: boolean }) {
   const P = M.option.primary, S = M.option.secondary;
   const line: React.CSSProperties = { display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" };
   return (
     <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: M.option.lineGap, textAlign: "left" }}>
-      <span style={{ ...line, fontSize: P.fontSize, lineHeight: `${P.lineHeight}px`, fontWeight: P.fontWeight, color: disabled ? M.option.disabledText : P.color }}>
+      <span style={{ ...line, fontSize: P.fontSize, lineHeight: `${P.lineHeight}px`, fontWeight: P.fontWeight, color: disabled ? M.option.disabledText : selected ? M.option.selectedText : P.color }}>
         {label}
       </span>
       {description && (
@@ -417,7 +428,7 @@ const rowHeightFor = (opts: { description?: string }[]) =>
 
 export const SINGLE_SELECT_TOKENS = {
   font: MENU_TOKENS.font,
-  field: { height: 44, radius: 8, paddingLeft: 14, paddingRight: 44, clearPaddingRight: 72, fontSize: 16, fontWeight: 400 },
+  field: { height: 40, radius: 8, paddingLeft: 14, paddingRight: 44, clearPaddingRight: 72, fontSize: 14, lineHeight: 20, fontWeight: 400 },
   menu: { offsetBelow: 6, offsetAbove: 4, maxWidth: 400, searchMinWidth: 280 },
   option: { ...MENU_TOKENS.option, checkGap: 12 },
   color: {
@@ -585,7 +596,7 @@ export function SingleSelect<V extends string = string>({
     borderRadius: T.field.radius, background: "#fff",
     boxShadow: fieldFocus || open ? `0 0 0 4px ${invalid ? "rgba(220,38,38,.16)" : T.color.focusRing}` : undefined,   // ring whenever active
     outline: "none", cursor: disabled ? "not-allowed" : "pointer", opacity: disabled ? 0.6 : 1,
-    fontFamily: T.font, fontSize: T.field.fontSize, fontWeight: T.field.fontWeight, textAlign: "left",
+    fontFamily: T.font, fontSize: T.field.fontSize, lineHeight: `${T.field.lineHeight}px`, fontWeight: T.field.fontWeight, textAlign: "left",
     color: current ? T.color.text : T.color.placeholder,
   };
 
@@ -689,7 +700,7 @@ export function SingleSelect<V extends string = string>({
                   onBlur={() => setFocusIx(null)}
                   style={optionStyle(i, on, o.disabled)}
                 >
-                  <OptionText label={o.label} description={o.description} disabled={o.disabled} />
+                  <OptionText label={o.label} description={o.description} disabled={o.disabled} selected={on} />
                   {on && <Check />}
                 </button>
               );

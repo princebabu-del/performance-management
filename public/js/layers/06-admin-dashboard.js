@@ -28,7 +28,7 @@ function adminStats(live,att){
   card("Active Cycles",`${pad(live.length)}<span class="stat-of">/${pad(cyc.length)}</span>`,"",`nav('cycles',{cycTab:'Active'})`),
   card("Scheduled Cycles",pad(by("Scheduled")),"",`nav('cycles',{cycTab:'Scheduled'})`),
   card("Draft Cycles",pad(by("Draft")),"",`nav('cycles',{cycTab:'Drafts'})`),
-  card("Closed Cycles",pad(by("Closed")),"",`nav('cycles',{cycTab:'Closed'})`),
+  card("Closed Cycles",pad(by("Closed")),"",`nav('cycles',{cycTab:listpageV2()?'Archive':'Closed'})`),
   card("Questionnaires",pad(tpl.length),"",`nav('templates')`),
   card("Review Completion Rate",`${pct(subm,lp.length)}%`,`${subm} of ${lp.length}${SEP}${od} overdue`,"",od?"warn":"")
  ].join("")}</div>`}
@@ -189,7 +189,7 @@ V.home=()=>{
  const cv=S.homeCyc==="Closed"?"Closed":"Active";
  const cycCard=`<div class="card"><div class="hd"><div class="row" style="gap:24px;flex-wrap:nowrap"><h3>Cycles</h3>
   ${btnGroup([{id:"Active",label:"Active",count:live.length},{id:"Closed",label:"Closed",count:done.length}],{active:cv,label:"Show cycles",onSelect:k=>`S.homeCyc='${k}';render()`})}</div>
-  ${(cv==="Active"?live:done).length?viewAll(`nav('cycles',{cycTab:'${cv}'})`):""}</div>
+  ${(cv==="Active"?live:done).length?viewAll(`nav('cycles',{cycTab:'${cv==="Closed"&&listpageV2()?"Archive":cv}'})`):""}</div>
   ${cv==="Active"?liveTbl:doneTbl}</div>`;
  /* last used = latest start date among the cycles that use the questionnaire */
  const lastUsed=t=>(t.used||[]).map(id=>C(id)).filter(Boolean).map(c=>cycDates(c)[0]).filter(Boolean).sort().pop()||"";

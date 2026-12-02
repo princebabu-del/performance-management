@@ -8,9 +8,9 @@
  *   - ../single-select/SingleSelect.tsx   one value
  *   - ../multi-select/MultiSelect.tsx     several values (chips in the field)
  *
- *   Review type *                                ← label 14/600 #101828 (FormField)
+ *   Review type *                                ← label 14/500 #101828 (FormField)
  *   ┌──────────────────────────────────────────┐
- *   │ Annual review                        × ⌄ │ ← 44px, 1px #D0D5DD, 8px radius
+ *   │ Annual review                        × ⌄ │ ← 40px, 1px #D0D5DD, 8px radius
  *   └──────────────────────────────────────────┘
  *   Decides which questionnaire is used.         ← hint 14/400 #667085
  *
@@ -36,9 +36,9 @@
  * ─────────────────────────────────────────────────────────────────────────────
  *   Size   Height  Padding left / right   Text      Chevron position
  *   ─────  ──────  ─────────────────────  ────────  ────────────────
- *   sm     36px    12px / 40px            14 / 400  right 12px
- *   md     40px    12px / 40px            14 / 400  right 12px
- *   lg     44px    12px / 40px            16 / 400  right 12px (default)
+ *   sm     36px    12px / 40px            14/20 400  right 12px
+ *   md     40px    12px / 40px            14/20 400  right 12px
+ *   lg     40px    12px / 40px            14/20 400  right 12px (default)
  *
  *   Right padding keeps the value clear of the chevron; add 24px more when clearable.
  *
@@ -91,9 +91,9 @@ import { FormField, type InputSize } from "../input-field/InputField";
 export const SELECT_FIELD_TOKENS = {
   radius: 8,
   size: {
-    sm: { height: 36, paddingLeft: 12, paddingRight: 40, fontSize: 14, chevronRight: 12 },
-    md: { height: 40, paddingLeft: 12, paddingRight: 40, fontSize: 14, chevronRight: 12 },
-    lg: { height: 44, paddingLeft: 12, paddingRight: 40, fontSize: 16, chevronRight: 12 },
+    sm: { height: 36, paddingLeft: 12, paddingRight: 40, fontSize: 14, lineHeight: 20, chevronRight: 12 },
+    md: { height: 40, paddingLeft: 12, paddingRight: 40, fontSize: 14, lineHeight: 20, chevronRight: 12 },
+    lg: { height: 40, paddingLeft: 12, paddingRight: 40, fontSize: 14, lineHeight: 20, chevronRight: 12 },
   },
   chevron: { size: 20, color: "#667085", disabledColor: "#D0D5DD" },
   clear: { size: 16, hit: 20, right: 40, color: "#98A2B3", hoverColor: "#667085", extraPadding: 24 },

@@ -6,13 +6,12 @@
  * "Exclude employees" (with search).
  *
  *   ┌──────────────────────────────────────────────┐
- *   │ [Foreman ×] [Worker ×] [+2]                ⌄ │   ← field: 46px, 1px #D0D5DD, 8px radius, chips on one line
+ *   │ [Foreman ×] [Worker ×] [+2]                ⌄ │   ← field: 40px, 1px #D0D5DD, 8px radius, chips on one line
  *   └──────────────────────────────────────────────┘
  *     6px gap
  *   ┌──────────────────────────────────────────────┐
- *   │  ┌────────────────────────────────────────┐  │   ← search block (optional): 8px
- *   │  │ 🔍 Search                              │  │
- *   │  └────────────────────────────────────────┘  │
+ *   │ 🔍 Search                                    │   ← search row (optional): 40px, borderless
+ *   ├──────────────────────────────────────────────┤   ← 1px #EAECF0 divider
  *   │ ┌──────────────────────────────────────────┐ │   ← list: 4px padding, 2px gap
  *   │ │ ☐ Select all                             │ │   ← optional, divider under it
  *   │ │──────────────────────────────────────────│ │
@@ -36,7 +35,7 @@
  *   ────────────────────  ────────────────────────────  ─────────────────────────────────────
  *   No search             options in the 4px menu,      options in the 4px menu,
  *                         36px rows, max 7 → 260px      56px rows, max 7 → 400px
- *   Search                search block (8px)    search block (8px)
+ *   Search                48px search row + divider     48px search row + divider
  *   (`searchPlaceholder`) + 4px list, 36px rows         + 4px list, 56px rows
  *   A list uses 56px rows as soon as any option has a description; an option without one keeps a single line.
  *   Search matches the primary and the secondary text.
@@ -46,8 +45,10 @@
  * ─────────────────────────────────────────────────────────────────────────────
  *   Part            Value
  *   ──────────────  ─────────────────────────────────────────────────────────────
- *   Container       4px padding (0 when it holds a search block + list; the list then has the 4px)
- *   Search block    8px on all sides, sits above the list, doesn't scroll
+ *   Container       4px padding (0 when it holds a search row + list; the list then has the 4px)
+ *   Search row      40px field in a 4px-padded row (48px + divider), no border at rest, doesn't scroll. Focus: blue border + ring.
+ *                   20px #667085 magnifier at 12px left · 8px gap · 14/20 regular #101828 text · #98A2B3 placeholder.
+ *                   1px #EAECF0 divider under it. No box around the input, no focus border or ring.
  *   Search clear    16px x-close in text-tertiary #667085, 8px after the text, shown once there is text; empties the search
  *   Option          hugs content (36px) · 8px 12px padding · 8px radius
  *   Primary text    Inter 14/20 medium · #101828 (text-primary)
@@ -84,7 +85,7 @@
  *                                                        empty, filled, overflowing (+N), open and disabled. The field has
  *                                                        8px left / 40px right padding, so chips and "+N" never reach it
  *   └ div.dropdown__menu                                 the menu (role="group"), only while open
- *     ├ div.dropdown__search                             optional search block
+ *     ├ div.dropdown__search                             optional search row (40px, divider under it)
  *     └ div.dropdown__list
  *       ├ label.dropdown__option.dropdown__option--all   optional "Select all"
  *       └ label.dropdown__option                         checkbox + text (+ span.dropdown__meta meta)
@@ -94,7 +95,7 @@
  * ─────────────────────────────────────────────────────────────────────────────
  *   State        Border     Background  Notes
  *   ───────────  ─────────  ──────────  ─────────────────────────────────────────
- *   Empty        #D0D5DD    #FFF        Placeholder #98A2B3, Inter 16
+ *   Empty        #D0D5DD    #FFF        Placeholder #98A2B3, Inter 14/20
  *   Filled       #D0D5DD    #FFF        Chips: 30px, 0 4px 0 10px padding, 1px #EAECF0, 6px radius, #F9FAFB,
  *                                       Inter 14/500 #344054; × 22px, #98A2B3, hover #EAECF0 / #344054
  *   Overflow     —          —           Chips stay on one line; the ones that don't fit hide behind "+N".
@@ -145,10 +146,11 @@ const MENU_TOKENS = {
     radius: 8, padding: 4, border: "#EAECF0", background: "#FFFFFF", zIndex: 45,
     shadow: "0 12px 16px -4px rgba(16,24,40,.08), 0 4px 6px -2px rgba(16,24,40,.03)",
   },
+  /* search row: 4px padding around a 40px field, 1px divider under the row; no border at rest, blue border + focus ring when focused */
   search: {
-    paddingTop: 8, paddingX: 8, paddingBottom: 4,
-    height: 36, radius: 8, paddingLeft: 34, paddingRight: 12, iconLeft: 11, iconSize: 16, fontSize: 14,
-    border: "#D0D5DD", focusBorder: "#2970FF", placeholder: "#98A2B3", icon: "#667085",
+    rowPadding: 4, height: 40, radius: 8, paddingX: 12, iconSize: 20, iconGap: 8, fontSize: 14, lineHeight: 20, fontWeight: 400,
+    text: "#101828", placeholder: "#98A2B3", icon: "#667085", divider: "#EAECF0",
+    focus: { border: "#2970FF", ring: "0 0 0 4px rgba(41,112,255,.16)" },
     clear: { size: 16, hit: 20, right: 10, gap: 8, color: "#667085" },   // × once there is text, text-tertiary
   },
   list: { padding: 4, gap: 0, maxVisible: 7 },
@@ -201,7 +203,7 @@ function MenuContainer({ placement = "bottom", offset, sectioned, style, childre
   );
 }
 
-/* ───────────── Search block ───────────── */
+/* ───────────── Search row ───────────── */
 
 export interface MenuSearchProps {
   value: string;
@@ -211,54 +213,58 @@ export interface MenuSearchProps {
   onKeyDown?: React.KeyboardEventHandler<HTMLInputElement>;
 }
 
+/**
+ * Row at the top of the menu: 4px padding around a 40px field, 1px #EAECF0 divider under the row. Field: no border
+ * at rest, 8px radius, 20px #667085 magnifier (Phosphor) 12px from the left, 8px gap, 14/20 regular text, #98A2B3
+ * placeholder. Focused, it is still a field: 1px #2970FF border + 4px focus ring (fills the 4px padding).
+ */
 function MenuSearch({ value, onChange, placeholder = "Search", inputRef, onKeyDown }: MenuSearchProps) {
-  const [focus, setFocus] = React.useState(false);
   const S = M.search;
+  const [focused, setFocused] = React.useState(false);
   return (
-    <div style={{ flex: "none", padding: `${S.paddingTop}px ${S.paddingX}px ${S.paddingBottom}px` }}>
-      <div style={{ position: "relative" }}>
-        <svg width={S.iconSize} height={S.iconSize} viewBox="0 0 20 20" fill="none" aria-hidden="true"
-          style={{ position: "absolute", left: S.iconLeft, top: "50%", transform: "translateY(-50%)", pointerEvents: "none" }}>
-          <path d="m17.5 17.5-3.6-3.6m2.1-5a7.1 7.1 0 1 1-14.2 0 7.1 7.1 0 0 1 14.2 0Z" stroke={S.icon} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-        <input
-          ref={inputRef}
-          type="search"
-          value={value}
-          placeholder={placeholder}
-          aria-label={placeholder}
-          autoComplete="off"
-          onChange={(e) => onChange(e.target.value)}
-          onKeyDown={onKeyDown}
-          onFocus={() => setFocus(true)}
-          onBlur={() => setFocus(false)}
-          data-dd-search=""
+    <div style={{ flex: "none", position: "relative", padding: S.rowPadding, borderBottom: `1px solid ${S.divider}` }}>
+      <svg width={S.iconSize} height={S.iconSize} viewBox="0 0 256 256" fill={S.icon} aria-hidden="true"
+        style={{ position: "absolute", left: S.rowPadding + S.paddingX, top: "50%", transform: "translateY(-50%)", pointerEvents: "none" }}>
+        <path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z" />
+      </svg>
+      <input
+        ref={inputRef}
+        type="search"
+        value={value}
+        placeholder={placeholder}
+        aria-label={placeholder}
+        autoComplete="off"
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={onKeyDown}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        data-dd-search=""
+        style={{
+          display: "block", width: "100%", height: S.height, boxSizing: "border-box", margin: 0,
+          padding: `0 ${value ? S.clear.right + S.clear.hit + S.clear.gap : S.paddingX}px 0 ${S.paddingX + S.iconSize + S.iconGap}px`,
+          border: 0, borderRadius: S.radius, outline: "none", background: "transparent",
+          boxShadow: focused ? `inset 0 0 0 1px ${S.focus.border}, ${S.focus.ring}` : "none",
+          fontFamily: M.font, fontSize: S.fontSize, lineHeight: `${S.lineHeight}px`, fontWeight: S.fontWeight, color: S.text,
+        }}
+      />
+      {value && (
+        <button
+          type="button"
+          aria-label="Clear search"
+          title="Clear"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => onChange("")}
           style={{
-            width: "100%", height: S.height, boxSizing: "border-box", margin: 0,
-            padding: `0 ${value ? S.clear.right + S.clear.hit + S.clear.gap : S.paddingRight}px 0 ${S.paddingLeft}px`,
-            border: `1px solid ${focus ? S.focusBorder : S.border}`, borderRadius: S.radius, outline: "none",
-            fontFamily: M.font, fontSize: S.fontSize, color: M.option.primary.color, background: "#fff",
+            position: "absolute", right: S.rowPadding + S.clear.right, top: "50%", transform: "translateY(-50%)",
+            width: S.clear.hit, height: S.clear.hit, padding: 0, border: 0, background: "none", cursor: "pointer",
+            display: "flex", alignItems: "center", justifyContent: "center",
           }}
-        />
-        {value && (
-          <button
-            type="button"
-            aria-label="Clear search"
-            title="Clear"
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() => onChange("")}
-            style={{
-              position: "absolute", right: S.clear.right, top: "50%", transform: "translateY(-50%)",
-              width: S.clear.hit, height: S.clear.hit, padding: 0, border: 0, background: "none", cursor: "pointer",
-              display: "flex", alignItems: "center", justifyContent: "center",
-            }}
-          >
-            <svg width={S.clear.size} height={S.clear.size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <path d="M15 5L10 10M10 10L5 15M10 10L5 5M10 10L15 15" stroke={S.clear.color} strokeWidth="1.66667" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
-        )}
-      </div>
+        >
+          <svg width={S.clear.size} height={S.clear.size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M15 5L10 10M10 10L5 15M10 10L5 5M10 10L15 15" stroke={S.clear.color} strokeWidth="1.66667" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+      )}
     </div>
   );
 }
@@ -266,7 +272,8 @@ function MenuSearch({ value, onChange, placeholder = "Search", inputRef, onKeyDo
 /* ───────────── Scroll list with overlay scrollbar ───────────── */
 
 const HIDE_BAR_CSS = "[data-dd-list]{scrollbar-width:none}[data-dd-list]::-webkit-scrollbar{display:none}" +
-  "[data-dd-search]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}";
+  "[data-dd-search]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}" +
+  "[data-dd-search]::placeholder{color:#98A2B3;opacity:1}";
 function useHideNativeBar() {
   React.useEffect(() => {
     if (document.getElementById("dd-list-css")) return;
@@ -414,7 +421,7 @@ const rowHeightFor = (opts: { description?: string }[]) =>
 
 export const MULTI_SELECT_TOKENS = {
   font: MENU_TOKENS.font,
-  field: { height: 46, radius: 8, padding: "6px 40px 6px 8px", gap: 6, fontSize: 16, chevronRight: 12 },   // chevron always visible; 40px right padding keeps chips / "+N" clear of it
+  field: { height: 40, radius: 8, padding: "4px 40px 4px 8px", gap: 6, fontSize: 14, lineHeight: 20, chevronRight: 12 },   // chevron always visible; 40px right padding keeps chips / "+N" clear of it
   chip: { height: 30, padding: "0 4px 0 10px", radius: 6, border: "#EAECF0", background: "#F9FAFB", fontSize: 14, fontWeight: 500, color: "#344054", gap: 2 },
   chipX: { size: 22, radius: 4, color: "#98A2B3", hoverBg: "#EAECF0", hoverColor: "#344054" },
   more: { height: 30, padding: "0 8px", radius: 6, background: "#F2F4F7" },
@@ -635,7 +642,7 @@ export function MultiSelect<V extends string = string>({
     border: `1px solid ${invalid ? T.color.error : open ? T.color.blue : T.color.border}`, borderRadius: T.field.radius,
     boxShadow: open ? `0 0 0 4px ${invalid ? "rgba(220,38,38,.16)" : "rgba(41,112,255,.16)"}` : undefined,   // ring whenever open
     background: disabled ? T.color.disabledBg : "#fff", cursor: disabled ? "not-allowed" : "pointer",
-    fontFamily: T.font, fontSize: T.field.fontSize,
+    fontFamily: T.font, fontSize: T.field.fontSize, lineHeight: `${T.field.lineHeight}px`,
   };
   const chipStyle: React.CSSProperties = {
     position: "relative", zIndex: 1, flexShrink: 0, display: "inline-flex", alignItems: "center", gap: T.chip.gap,

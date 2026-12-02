@@ -37,10 +37,10 @@ body.listpage-v2 .card .tbl td{height:56px}
 body.listpage-v2 .card .tbl td.act .btn.ghost{width:36px;height:36px;padding:8px}
 body.listpage-v2 .card .tbl td.act .cd-tert{height:36px}
 
-/* Search: tertiary-gray border on hover, blue while typing (focus wins over hover); 20px "x" at the right end when it has text */
-body.listpage-v2 .tools .srch{transition:border-color .12s}
+/* Search: tertiary-gray border on hover, blue border + 4px ring while typing (focus wins over hover); 20px "x" at the right end when it has text */
+body.listpage-v2 .tools .srch{transition:border-color .12s,box-shadow .12s}
 body.listpage-v2 .tools .srch:hover{border-color:var(--text-tertiary)}
-body.listpage-v2 .tools .srch:focus-within{border-color:#2970FF}
+body.listpage-v2 .tools .srch:focus-within{border-color:#2970FF;box-shadow:0 0 0 4px rgba(41,112,255,.16)}
 body.listpage-v2 .tools .srch input{flex:1 1 auto;min-width:0}
 .srch__clear{display:flex;flex-shrink:0;width:20px;height:20px;padding:0;margin-left:auto;border:0;border-radius:4px;background:none;cursor:pointer}
 .srch__clear img{display:block}
@@ -58,14 +58,14 @@ body.listpage-v2 .listing-toolbar{flex-wrap:wrap;gap:12px;padding:0}   /* narrow
 :is(body.listpage-v2 .listing-toolbar,body.perf-head,.cd-tools-l) .lb-bgrp--segmented .lb-bgrp__btn:hover:not(.is-selected):not(:disabled){color:var(--text-secondary)}
 :is(body.listpage-v2 .listing-toolbar,body.perf-head,.cd-tools-l) .lb-bgrp--segmented .lb-bgrp__btn.is-selected{color:var(--text-primary)}
 /* Figma 9768:54864 (updated): no gap between tabs, 8px x 12px tab padding, 8px label to badge; label 14/600 line-height 1.4,
-   badge = the shared count badge (tabs.css), label -2% letter-spacing. Track is 44px tall overall (1px border + 4px in + 34px tabs),
+   badge = the shared count badge (tabs.css), label -2% letter-spacing. Track is 40px tall overall (2px in + 36px tabs, the 1px border is an inside stroke),
    the same as every other toolbar control. The small size (lb-bgrp--sm, e.g. the My Tasks filter) keeps its own component sizing. */
-:is(body.listpage-v2 .listing-toolbar,body.perf-head,.cd-tools-l) .lb-bgrp--segmented:not(.lb-bgrp--sm){box-sizing:border-box;height:44px;gap:0}
-:is(body.listpage-v2 .listing-toolbar,body.perf-head,.cd-tools-l) .lb-bgrp--segmented:not(.lb-bgrp--sm) .lb-bgrp__btn{position:relative;height:100%;padding:0 12px;gap:8px;line-height:1.4;letter-spacing:-.28px}
+:is(body.listpage-v2 .listing-toolbar,body.perf-head,.cd-tools-l) .lb-bgrp--segmented:not(.lb-bgrp--sm){box-sizing:border-box;height:40px;gap:0}
+:is(body.listpage-v2 .listing-toolbar,body.perf-head,.cd-tools-l) .lb-bgrp--segmented:not(.lb-bgrp--sm) .lb-bgrp__btn{position:relative;height:100%;padding:0 12px;gap:8px;line-height:20px;letter-spacing:-.28px}
 /* track colours come from the shared component (#F2F4F7 fill, 1px #EAECF0 border — Figma Exploration – Lumber Web App 899:811); no override */
 body.listpage-v2 .listing-toolbar__end{flex-shrink:0;flex-wrap:nowrap;gap:12px}
 body.listpage-v2 .listing-toolbar .srch{width:320px;flex:none}
-/* SearchBar spec (public/components/search-bar/SearchBar.tsx), lg: 44px, 12px side padding, 20px #667085 icon, 16/400 (regular) text,
+/* SearchBar spec (public/components/search-bar/SearchBar.tsx), lg: 40px, 12px side padding, 20px #667085 icon, 14/20 regular text,
    #7D89B0 placeholder; no native WebKit cancel button (the × is ours) */
 body.listpage-v2 .listing-toolbar .srch{padding:0 12px;color:#667085}
 body.listpage-v2 .listing-toolbar .srch__icon{flex:none;width:20px;height:20px;margin:0} /* margin:0 — svg.ph also matches the page-header .ph rule (margin-bottom:18px), which pushed the icon up */
@@ -130,10 +130,10 @@ body.cd-v2 .cd-body{padding-top:24px;padding-bottom:24px}
 body.cd-people-v2 .cd-body{padding-top:24px;gap:16px}
 body.cd-people-v2 .cd-body>.cd-tools{padding:0;flex-wrap:wrap}   /* narrow screens: Search + Filters drop under the segmented control */
 
-/* search: 320px, tertiary-gray border on hover, blue while typing (no glow); "x" at the right end when it has text */
-body.cd-people-v2 .cd-tools .cd-srch{transition:border-color .12s}
+/* search: 320px, tertiary-gray border on hover, blue border + 4px ring while typing; "x" at the right end when it has text */
+body.cd-people-v2 .cd-tools .cd-srch{transition:border-color .12s,box-shadow .12s}
 body.cd-people-v2 .cd-tools .cd-srch:hover{border-color:var(--text-tertiary)}
-body.cd-people-v2 .cd-tools .cd-srch:focus-within{border-color:#2970FF}
+body.cd-people-v2 .cd-tools .cd-srch:focus-within{border-color:#2970FF;box-shadow:0 0 0 4px rgba(41,112,255,.16)}
 body.cd-people-v2 .cd-tools .cd-srch input{flex:1 1 auto;min-width:0}
 body.cd-people-v2 .cd-tools .cd-btn{white-space:nowrap}
 
@@ -169,6 +169,9 @@ body.cd-people-v2 .cd-card .cd-tbl th .ls-sort{min-width:0;overflow:hidden;white
 body.listpage-v2 .cyctbl .cl-sub{display:block;margin-top:2px;font-size:12px;font-weight:500;line-height:18px;color:var(--text-tertiary);white-space:nowrap}
 
 /* Employees tab: Reject on a pending peer nomination */
+/* peer pending approval (reviewer rows): Approve = tertiary-blue icon button (check), Reject = tertiary icon button (x) in error red */
+.lb-icon-btn.peer-approval__reject{color:#D92D20}
+.lb-icon-btn.peer-approval__reject:hover:not(:disabled){background:#FEF3F2;color:#B42318}
 .cd-tert.cd-tert--danger{color:#D92D20}
 .cd-tert.cd-tert--danger:hover{background:#FEF3F2}
 

@@ -37,15 +37,15 @@
  *   - Put primary on the right of a button row, secondary to its left, 12px apart.
  *   - Gray is the default. Use blue only when the action needs to stand out from gray neighbours;
  *     don't mix gray and blue of the same level in one button row.
- *   - A destructive action is a secondary/primary button with the danger tone (not covered here).
+ *   - A destructive confirm (Close cycle, Cancel cycle) uses --danger in place of primary; pair it with a tertiary Cancel.
  *
  * ─────────────────────────────────────────────────────────────────────────────
  * ANATOMY
  * ─────────────────────────────────────────────────────────────────────────────
  *   .lb-btn                         <button type="button">  inline-flex, centred, 8px gap, no wrap
- *   │  .lb-btn--primary | --secondary | --secondary-blue | --tertiary | --tertiary-blue
+ *   │  .lb-btn--primary | --danger | --secondary | --secondary-blue | --tertiary | --tertiary-blue
  *   │    | --link-gray | --link-blue
- *   │  .lb-btn--sm                   (36px; 44px is the default and isn't written out)
+ *   │  .lb-btn--sm                   (36px; 40px is the default and isn't written out)
  *   ├ .lb-btn__icon  (optional)     20px icon before the label (iconLeading)
  *   ├ .lb-btn__label                the text; Inter, weight 600, line height normal
  *   └ .lb-btn__icon  (optional)     20px icon after the label (iconTrailing), e.g. a chevron
@@ -55,15 +55,15 @@
  * ─────────────────────────────────────────────────────────────────────────────
  *   Size   Height  Padding (sides)  Text      Icon   Gap   Radius  Use for
  *   ─────  ──────  ───────────────  ────────  ─────  ────  ──────  ───────────────────────────────
- *   sm     36px    14px (12px with  14 / 600  20px   8px   8px     Table rows, cards, panels, dialogs,
+ *   sm     36px    14px (12px with  14/20 600 20px   8px   8px     Table rows, cards, panels, dialogs,
  *                  an icon + label)                                dense toolbars
- *   lg     44px    16px             16 / 600  20px   8px   8px     Page headers, editor header,
- *                                                                  toolbars next to 44px fields (default)
+ *   lg     40px    16px             14/20 600 20px   8px   8px     Page headers, editor header,
+ *                                                                  toolbars next to 40px fields (default)
  *
- *   There are only two sizes: 36px and 44px. Don't add a 40px button.
+ *   There are only two sizes: 36px and 40px. Buttons and fields are 40px tall by default.
  *   Heights include the 1px border (box-sizing: border-box). Tertiary keeps the same box (with a
  *   transparent border) so it lines up with primary / secondary in a row.
- *   Link buttons have no box: no height, no padding, no border. Text 14/600 (sm) or 16/600 (lg).
+ *   Link buttons have no box: no height, no padding, no border. Text 14/20 semibold in both sizes.
  *
  * ─────────────────────────────────────────────────────────────────────────────
  * STATES
@@ -151,17 +151,17 @@ import * as React from "react";
 const SHADOW_XS = "0 1px 2px rgba(16,24,40,.05)";
 
 export const BUTTON_TOKENS = {
-  font: { family: "Inter", weight: 600, lineHeight: "normal" },
+  font: { family: "Inter", weight: 600, lineHeight: 20 },   // every size: 14px text on a 20px line
   radius: 8,
   gap: 8,
   iconSize: 20,
   size: {
     /** paddingXWithIcon: icon + label (leading or trailing icon, or the loading spinner). */
     sm: { height: 36, paddingX: 14, paddingXWithIcon: 12, fontSize: 14 },
-    lg: { height: 44, paddingX: 16, fontSize: 16 },
+    lg: { height: 40, paddingX: 16, fontSize: 14 },
   },
   /** Link buttons: no box, only the text size changes. */
-  linkFontSize: { sm: 14, lg: 16 },
+  linkFontSize: { sm: 14, lg: 14 },
   variant: {
     primary: {
       default:  { bg: "#2970FF", border: "#2970FF", color: "#FFFFFF", shadow: SHADOW_XS },
@@ -180,6 +180,13 @@ export const BUTTON_TOKENS = {
       hover:    { bg: "#F5F8FF", border: "#84ADFF", color: "#155EEF", shadow: SHADOW_XS },
       focus:    { shadow: `${SHADOW_XS}, 0 0 0 4px rgba(41,112,255,.16)` },
       disabled: { bg: "#FFFFFF", border: "#EAECF0", color: "#D0D5DD", shadow: SHADOW_XS },
+    },
+    /** Primary in red: confirm button of a destructive dialog (Close cycle, Cancel cycle). */
+    danger: {
+      default:  { bg: "#D92D20", border: "#D92D20", color: "#FFFFFF", shadow: SHADOW_XS },
+      hover:    { bg: "#B42318", border: "#B42318", color: "#FFFFFF", shadow: SHADOW_XS },
+      focus:    { shadow: `${SHADOW_XS}, 0 0 0 4px rgba(240,68,56,.24)` },
+      disabled: { bg: "#F2F4F7", border: "#EAECF0", color: "#98A2B3", shadow: SHADOW_XS },
     },
     tertiary: {
       default:  { bg: "transparent", border: "transparent", color: "#475467" },
@@ -218,7 +225,7 @@ export interface ButtonProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonE
   children: React.ReactNode;
   /** Default "secondary". */
   variant?: ButtonVariant;
-  /** Default "lg" (44px). */
+  /** Default "lg" (40px). */
   size?: ButtonSize;
   /** 20px icon before the label. */
   iconLeading?: React.ReactNode;
@@ -317,7 +324,7 @@ const ChevronDownIcon = () => (
   </svg>
 );
 
-const VARIANTS: ButtonVariant[] = ["primary", "secondary", "secondary-blue", "tertiary", "tertiary-blue", "link-gray", "link-blue"];
+const VARIANTS: ButtonVariant[] = ["primary", "danger", "secondary", "secondary-blue", "tertiary", "tertiary-blue", "link-gray", "link-blue"];
 const SIZES: ButtonSize[] = ["sm", "lg"];
 
 /** Every variant, size and state side by side, for review and visual QA. Hover and focus are live. */

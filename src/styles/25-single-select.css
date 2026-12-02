@@ -1,5 +1,5 @@
 /* New Review Cycle single-select dropdown (Review Type, Repeats, Who is going to be reviewed?) — markup: 30-single-select.js.
-   Field: the 44px .input/.input--select look (chevron right), value ellipsed. Popup: the reviewer multi-select's .dropdown__menu with
+   Field: the 40px .input/.input--select look (chevron right), value ellipsed. Popup: the reviewer multi-select's .dropdown__menu with
    .dropdown__option rows, no checkboxes; the chosen row ends in a 16px #2970FF check. */
 .select__trigger{display:flex;align-items:center;min-width:0;margin:0;font-family:var(--f);cursor:pointer}
 .select__trigger.open{border-color:var(--fc-blue)}
@@ -9,14 +9,15 @@
 .select__option{width:100%;margin:0;border:0;background:none;text-align:left;font-family:var(--f);justify-content:space-between}
 .select__option:focus-visible{outline:none;background:#F9FAFB;box-shadow:inset 0 0 0 2px rgba(41,112,255,.4)}
 .select__option>span{min-width:0}
-/* the chosen option keeps a #F2F4F7 fill (also on hover and keyboard focus) */
-.select__option.on,.select__option.on:hover,.select__option.on:focus-visible{background:#F2F4F7}
+/* the chosen option: #EFF4FF fill (also on hover and keyboard focus), primary text #0040C1, then the 16px #2970FF check */
+.select__option.on,.select__option.on:hover,.select__option.on:focus-visible{background:#EFF4FF;color:#0040C1}
+.select__option.on .dropdown__primary{color:#0040C1}
 .select__check{display:block;flex:none;width:16px;height:16px;margin-left:12px}
 /* visually hidden, still read by screen readers (e.g. the peer-count dropdown's question, which has no visible label) */
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-/* in the reviewer table: the due-date "counted from" dropdown takes the old select's compact size (36px, 14px, 16px chevron) */
+/* in the reviewer table: the due-date "counted from" dropdown takes the old select's compact size (40px, 14px, 16px chevron) */
 .due-date__from{flex:1;min-width:0}
-.due-date__from .select__trigger{height:36px;font-size:14px;padding:0 28px 0 10px;background-position:right 10px center;background-size:16px 16px}
+.due-date__from .select__trigger{height:40px;font-size:14px;padding:0 28px 0 10px;background-position:right 10px center;background-size:16px 16px}
 .due-date.bad .due-date__from .select__trigger{border-color:var(--red)}
 .due-date__from .select__menu{min-width:200px}   /* list width 200px (set in rxPlacePops) */
 /* "Who is going to be reviewed?" before a role is picked: it is the last field on the page, so there is no room below; the list opens above the field, 4px gap */

@@ -6,7 +6,7 @@ body.focusmode .main{padding:0;background:#F2F4F7;min-height:100vh}
 
 /* buttons and action rows (date-range popover, extend-period popover, dialogs). The top bar has its own: 23-cycle-header.css */
 .datepicker__actions{display:flex;gap:12px}
-.button{display:inline-flex;align-items:center;justify-content:center;padding:12px 20px;border-radius:8px;border:1px solid var(--fc-line);background:#fff;color:var(--fc-ink);font-size:16px;line-height:1;font-weight:600;box-shadow:var(--fc-shadow);cursor:pointer;white-space:nowrap}
+.button{display:inline-flex;align-items:center;justify-content:center;padding:9px 20px;border-radius:8px;border:1px solid var(--fc-line);background:#fff;color:var(--fc-ink);font-size:14px;line-height:20px;font-weight:600;box-shadow:var(--fc-shadow);cursor:pointer;white-space:nowrap}
 .button:hover{background:#F9FAFB}
 .button--primary{background:var(--fc-blue);border-color:var(--fc-blue);color:#fff}
 .button--primary:hover{background:#155EEF;border-color:#155EEF}
@@ -30,7 +30,7 @@ body.focusmode .main{padding:0;background:#F2F4F7;min-height:100vh}
 /* Cycle Details form */
 .setting-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
 .setting{display:flex;flex-direction:column;gap:8px;min-width:0}
-.input{height:46px;width:100%;border:1px solid var(--fc-line);border-radius:8px;background:#fff;padding:0 14px;font-family:var(--f);font-size:16px;font-weight:500;color:#101828}
+.input{height:40px;width:100%;border:1px solid var(--fc-line);border-radius:8px;background:#fff;padding:0 14px;font-family:var(--f);font-size:14px;line-height:20px;font-weight:500;color:#101828}
 .input::placeholder{color:var(--fc-ph);opacity:1}
 .input:focus{outline:none;border-color:var(--fc-blue)}
 .input.bad{border-color:var(--red)}
@@ -58,7 +58,7 @@ body.focusmode .main{padding:0;background:#F2F4F7;min-height:100vh}
 .datepicker__days button.s.t:after,.datepicker__days button.e.t:after{background:#fff}
 .datepicker__footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--fc-card-line);margin:16px -24px 0;padding:16px 24px}
 .datepicker__selection{font-size:14px;font-weight:500;color:var(--fc-ink)}
-.button--small{padding:10px 16px;font-size:14px}
+.button--small{padding:9px 16px;font-size:14px}
 .button:disabled{opacity:.5;cursor:not-allowed}
 /* Extend a phase: same range calendar, floated over the modal; start date is locked, days up to the current end are disabled */
 .cx-pop{--fc-line:#D0D5DD;--fc-card-line:#EAECF0;--fc-ink:#344054;--fc-blue:#2970FF;--fc-shadow:0 1px 2px rgba(16,24,40,.05);position:fixed;top:0;left:0;z-index:1400;max-width:calc(100vw - 16px);box-sizing:border-box}
@@ -96,7 +96,7 @@ body.focusmode .main{padding:0;background:#F2F4F7;min-height:100vh}
 /* Review Type → New Hire / Project Completion: schedule radios sit right under the label */
 .choice-group.review-schedule{margin-top:8px}   /* + the field's 8px gap = 16px between label and radios */
 /* Cycle Details › Description (optional, 500 characters) */
-.input.input--textarea{height:auto;min-height:104px;padding:12px 14px;line-height:1.4;resize:vertical}
+.input.input--textarea{height:auto;min-height:104px;padding:12px 14px;line-height:20px;resize:vertical}
 /* Overview › section Edit: brief blue highlight on the section scrolled to */
 .section{transition:border-color .2s ease-out,box-shadow .2s ease-out}
 .section.is-flash{border-color:#2970FF;box-shadow:0 0 0 3px rgba(41,112,255,.16)}

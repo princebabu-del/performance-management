@@ -10,10 +10,10 @@ function fcSumLines(w){const x=rxInit(w),L=[],t=w.ctype||"General Review",s=toIS
   return w.projMode==="specific"?(k?`Covers ${b(`${k} project${k===1?"":"s"}`)}.`:`No projects picked yet.`):w.projMode==="all"?`Covers ${b("all projects")}.`:`Projects aren't chosen yet.`})():"";
  if(t==="General Review"){
   L.push(s&&e?`${b(t)} running ${b(fcRange(s,e))}.`:`${b(t)}. The cycle period isn't set yet.`);
-  L.push(w.recur&&FC_EVERY[w.recur]?`Repeats ${b(FC_EVERY[w.recur])} with the same setup${fcRecurOk(w.recurN)?`, ${b(`${w.recurN} cycle${w.recurN===1?"":"s"}`)} in total`:""}.`:`Runs ${b("once")}; it doesn't repeat.`);
+  L.push(w.recur&&FC_EVERY[w.recur]?`Repeats ${b(FC_EVERY[w.recur])} with the same setup${fcRecurOk(w.recurN)?`, ${b(`${w.recurN} cycle${w.recurN===1?"":"s"}`)} in total`:`, ${b("with no end")}`}.`:`Runs ${b("once")}; it doesn't repeat.`);
  }else{
   const n=+w.probEvery||1,at=t==="New Hire Review"?"at the end of probation":"at project completion";
-  L.push(w.probSched==="interval"?`${b(t)}, reviewed ${b(`every ${n} month${n===1?"":"s"}`)}.`:`${b(t)}, reviewed ${b("once")}, ${at}.`);
+  L.push(w.probSched==="interval"?`${b(t)}, reviewed ${b(`every ${n} month${n===1?"":"s"}`)}${t==="New Hire Review"&&w.probTill==="none"?`, ${b("with no end date")}`:""}.`:`${b(t)}, reviewed ${b("once")}, ${at}.`);
  }
  if(t==="General Review")L.push(reopenL);   // only General Review has Cycle reopening
  /* Reviewee: projects, role, self-evaluation, peer nomination, credentials */

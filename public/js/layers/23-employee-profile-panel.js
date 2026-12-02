@@ -40,13 +40,13 @@ function epInfo(e){const [first,...rest]=e.name.split(" "),role=epRole(e);
   +epRow("Secondary Employee ID",epInp("","Enter Secondary Employee ID","Secondary Employee ID")))}
 
 /* Performance: the overall rating card, then a toolbar — segmented control (As Reviewee · As Reviewer) and status dropdown button
-   (All · Active · Past cycles) on the left, search (280px) on the right — then the selected role's cycles:
+   (All cycles · Active · Scheduled · Past) on the left, search (280px) on the right — then the selected role's cycles:
    - As Reviewee: one section per cycle where they're reviewed (their self-evaluation lives here), same as the cycle's employee drawer minus its
      Next step box. Live cycle first, then past cycles newest first.
    - As Reviewer: one section per cycle where they review someone else (manager, contributor, peer…), one row per person they review.
    The status dropdown and the search apply to the selected role; opening the profile from a cycle
    (openProfile(eid,tab,cid)) pre-fills the search with that cycle. */
-const EP_CYC_GRP={active:["Active"],past:["Closed","Archived"]};
+const EP_CYC_GRP={active:["Active"],scheduled:["Scheduled"],closed:["Closed","Archived"]};
 function epCycStart(c){return cycDates(c)[0]||""}
 function epCycPs(e){return D.packets.filter(x=>x.eid===e.id&&cycOf(x)).sort((a,b)=>epCycStart(cycOf(b)).localeCompare(epCycStart(cycOf(a))))}
 /* cycles where e reviews others: [{c, rows:[{x,rv}]}], newest first; the reviewee's own self-evaluation never counts */
@@ -54,16 +54,18 @@ function epRevCycs(e){const by=new Map();
  D.packets.forEach(x=>{const c=cycOf(x);if(!c||x.eid===e.id||x.exc==="Removed")return;
   cdRevs(c,x).filter(rv=>rv.role!=="Reviewee"&&rv.by===e.name).forEach(rv=>{if(!by.has(c.id))by.set(c.id,{c,rows:[]});by.get(c.id).rows.push({x,rv})})});
  return [...by.values()].sort((a,b)=>epCycStart(b.c).localeCompare(epCycStart(a.c)))}
-function epCycOk(c,f){return f==="all"||(EP_CYC_GRP[f]?EP_CYC_GRP[f].includes(c.status):String(c.id)===f)}
+/* groups follow the card's badge (cdProfCycStatus): an Active cycle past its end date reads Closed, so it filters as Closed, not Active. "past" = the old key */
+function epCycOk(c,f){if(f==="past")f="closed";if(f==="all")return true;if(!EP_CYC_GRP[f])return String(c.id)===f;
+ const st=typeof cdProfCycStatus==="function"?cdProfCycStatus(c):c.status;return EP_CYC_GRP[f].includes(st==="In progress"?"Active":st)}
 function epQ(q,...v){return !q||v.some(t=>String(t||"").toLowerCase().includes(q))}
-/* an Active cycle whose period hasn't ended reads "In progress"; otherwise its own status */
-function epCycPill(c){const ce=cycDates(c)[1];return pill(c.status==="Active"&&(!ce||toISO(TODAY)<=ce)?"In progress":c.status)}
-function epRevSection(g,q){const c=g.c,[cs,ce]=cycDates(c),per=cs&&ce?`${isoMDY(cs)} – ${isoMDY(ce)}`:(c.period||"");
+/* cycle status badge: Active reads "In progress"; otherwise the cycle's own status (Closed, Archived) */
+function epCycPill(c){return pill(c.status==="Active"?"In progress":c.status)}
+function epRevSection(g,q){const c=g.c;
  const rows=g.rows.filter(({x})=>epQ(q,c.name,c.period,c.status,E(x.eid).name));
- return `<section class="pk-cyc"><div class="pk-cyc-hd"><div style="min-width:0"><h3>${esc(c.name)}</h3><div class="dim sm">${esc(per)}</div></div>${epCycPill(c)}</div>
+ return `<section class="pk-cyc"><div class="pk-cyc-hd"><div class="pk-cyc-hd__main">${cdTypeTile(c)}<div style="min-width:0"><h3>${esc(c.name)}</h3><div class="dim sm">${cdDots(cdCycSub(c))}</div></div></div>${epCycPill(c)}</div>
   <div class="pk-steps">${rows.map(({x,rv})=>{const done=CD_REV_DONE.has(rv.st),t=rv.tpl&&typeof T==="function"?T(rv.tpl):null,due=done?"":cdRevDue(c,x,rv);
-   const sub=[`${rv.role} review`,t&&t.name,due&&`Due ${due}`].filter(Boolean).join(" · ");
-   return `<div class="tk ${done?"done":""}"><span class="tdot">${done?"✓":""}</span><div class="grow"><div class="b" style="font-weight:500">${esc(E(x.eid).name)}</div><div class="dim sm">${esc(sub)}</div></div>${cdPill(rv.st)}</div>`}).join("")}</div></section>`}
+   const sub=[rv.role,t&&t.name,due&&`Due ${due}`].filter(Boolean).join(" · ");
+   return `<div class="tk ${done?"done":""}">${cdDotHTML(done,cdRevTip(x,rv),cdRevProg(x,rv))}<div class="grow"><div class="b" style="font-weight:500">${esc(E(x.eid).name)}</div><div class="dim sm">${cdDots(sub)}</div></div>${done||rv.st==="Not started"||/progress/i.test(rv.st||"")?"":cdPill(rv.st)}</div>`}).join(`<hr class="pk-steps__divider">`)}</div></section>`}
 function epRoleOf(){return S.prRole==="reviewer"?"reviewer":"reviewee"}
 /* → {count, list}: the "Showing N cycles" line and the cycle cards, rendered into separate elements (#ep-cyc-count, #ep-cyc-list) */
 function epCycListHTML(e){const f=S.prCyc||"all",q=(S.prQ||"").trim().toLowerCase(),first=esc(e.name.split(" ")[0]);
@@ -85,8 +87,8 @@ function epRoleSeg(e){return btnGroup([{id:"reviewee",label:"As Reviewee",count:
   {active:epRoleOf(),label:"Review role",variant:"segmented",onSelect:r=>`epRoleSet(${e.id},'${r}')`})}
 /* status filter: a secondary dropdown button (label + 20px chevron) opening the shared dropdown menu (28-dropdown-menu.css): one option per
    status, a blue check on the chosen one. Opens / closes in place (no re-render), outside click and Escape close it. */
-function epCycOpts(){return [["all","All cycles"],["active","Active cycles"],["past","Past cycles"]]}
-function epCycDD(e){const f=S.prCyc||"all";
+function epCycOpts(){return [["all","All cycles"],["active","Active"],["scheduled","Scheduled"],["closed","Closed"]]}
+function epCycDD(e){const f=S.prCyc==="past"?"closed":(S.prCyc||"all");
  const cur=(epCycOpts().find(o=>o[0]===f)||epCycOpts()[0])[1];
  return `<button type="button" class="lb-btn lb-btn--secondary ep-cyc-dd__btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Filter cycles: ${cur}" onclick="epDDToggle(event)"><span class="lb-btn__label">${cur}</span><img class="ep-cyc-dd__chev" src="/assets/chevron-down.svg" width="20" height="20" alt=""></button>
   <div class="dropdown__menu select__menu ep-cyc-dd__menu" hidden><div class="dropdown__list" role="listbox" aria-label="Filter cycles">${epCycOpts().map(([k,l])=>{const on=k===f;
@@ -101,7 +103,12 @@ document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&ev.target.closest
 function epCycles(e){
  return `<div class="ep-cyc-tools"><div class="ep-cyc-tools__l"><div id="ep-role-seg">${epRoleSeg(e)}</div><div class="dropdown ep-cyc-dd" id="ep-cyc-dd">${epCycDD(e)}</div></div>
   <div role="search" class="srch ep-cyc-q ${S.prQ?"has-v":""}"><svg class="srch__icon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17.5 17.5-2.917-2.917m2.084-5a7.083 7.083 0 1 1-14.167 0 7.083 7.083 0 0 1 14.167 0Z"/></svg><input id="ep-cyc-q" class="srch__input" type="search" placeholder="${epRoleOf()==="reviewer"?"Search cycles or people":"Search cycles"}" aria-label="Search cycles" value="${esc(S.prQ||"")}" oninput="S.prQ=this.value;this.parentElement.classList.toggle('has-v',!!this.value);epCycRefresh(${e.id})" onkeydown="if(event.key==='Escape'&&this.value){event.preventDefault();event.stopPropagation();epCycClear(${e.id})}"><button type="button" class="srch__clear" aria-label="Clear search" data-tip="Clear search" onmousedown="event.preventDefault()" onclick="epCycClear(${e.id})"><img src="/assets/x-close-20-tertiary.svg" width="20" height="20" alt=""></button></div></div>
+  <p class="ep-cyc-hint">${epRoleHint(e)}</p>
   ${(v=>`<p id="ep-cyc-count" class="ep-cyc-count" aria-live="polite"${v.count?"":" hidden"}>${v.count}</p><div id="ep-cyc-list" class="ep-cyc-list">${v.list}</div>`)(epCycListHTML(e))}`}
+/* one line under the toolbar saying what the selected role lists — the self-evaluation always counts as As Reviewee, never As Reviewer */
+function epRoleHint(e){const f=esc(e.name.split(" ")[0]);
+ return epRoleOf()==="reviewer"?`Reviews ${f} writes about other people. ${f}'s own self-evaluations are under As Reviewee.`
+  :`Cycles where ${f} is reviewed, including ${f}'s own self-evaluations.`}
 /* As Reviewee / As Reviewer: re-render the panel (keeps search + status), focus stays on the chosen segment */
 function epRoleSet(eid,r){S.prRole=r;openProfile(eid,"Performance");const t=$("#ep-role-seg .is-selected");if(t)t.focus({preventScroll:true})}
 function epCycSet(eid,k){S.prCyc=k;const w=$("#ep-cyc-dd");if(w){w.innerHTML=epCycDD(E(eid));const b=w.querySelector(".ep-cyc-dd__btn");if(b)b.focus({preventScroll:true})}epCycRefresh(eid)}
@@ -116,17 +123,25 @@ function epPerf(e,inScope,F){const mine=F?crewRows().filter(r=>r.eid===e.id):[];
   +epCycles(e)}
 /* rating card: label, level and how many shared cycles it averages on the left; on the right end, the average in a rating badge with
    rays behind it, same as the Review Submitted dialog's hero (tone by rounded level: 1 red · 2 orange · 3 blue · 4 cyan · 5 green).
-   No shared rating yet: gray tone, "–" in the badge. */
+   No shared rating yet: text only, no badge / rays. */
 function epRating(e){const rp=ratedPackets(e);
  if(!rp.length)return `<section class="ep-card ep-rate ep-rate--none"><div class="ep-rate__txt"><h3 class="ep-rate__title">Overall Rating</h3>
-   <span class="ep-rate__level">No rating yet</span><span class="ep-rate__desc">Shows here once a review cycle's results are shared</span></div>
-  <div class="ep-rate__hero" aria-hidden="true"><span class="ep-rate__rays"></span><span class="ep-rate__badge">–</span></div></section>`;
+   <span class="ep-rate__level">No rating yet</span><span class="ep-rate__desc">Shows here once a review cycle's results are shared</span></div></section>`;
  const avg=rp.reduce((a,p)=>a+(p.adj||p.rating),0)/rp.length,lv=Math.min(5,Math.max(1,Math.round(avg))),n=avg.toFixed(1);
  return `<section class="ep-card ep-rate ep-rate--r${lv}"><div class="ep-rate__txt"><h3 class="ep-rate__title">Overall Rating</h3>
    <span class="ep-rate__level"><span class="sr-only">${n} out of 5 · </span>${esc(D.settings.levels[lv-1]||"")}</span>
    <span class="ep-rate__desc">Average across ${rp.length} shared review cycle${rp.length>1?"s":""}</span></div>
   <div class="ep-rate__hero" aria-hidden="true"><span class="ep-rate__rays"></span><span class="ep-rate__badge">${n}</span></div></section>`}
 
+/* Performance tab: once the Overall Rating card has scrolled under the top of the panel, a small sticky bar shows the same rating:
+   level-colored rating badge (average, one decimal) · level name • "Average across N shared review cycles" (same line as the card). Hidden (and out of the tab order) until then.
+   No shared rating yet → no bar. */
+function epRateSticky(e){const rp=ratedPackets(e);if(!rp.length)return "";
+ const avg=rp.reduce((a,p)=>a+(p.adj||p.rating),0)/rp.length,lv=Math.min(5,Math.max(1,Math.round(avg))),n=avg.toFixed(1),lvl=D.settings.levels[lv-1]||"";
+ return `<div class="ep-rate-sticky" aria-hidden="true"><span class="rating-badge n${lv} ep-rate-sticky__badge">${n}</span><span class="ep-rate-sticky__level">${esc(lvl)}</span><span class="ep-sub__dot" aria-hidden="true">•</span><span class="ep-rate-sticky__desc">Average across ${rp.length} shared review cycle${rp.length>1?"s":""}</span></div>`}
+function epRateScroll(m){const card=m.querySelector(".ep-rate"),bar=m.querySelector(".ep-rate-sticky");if(!card||!bar)return;
+ const on=card.getBoundingClientRect().bottom<m.getBoundingClientRect().top+bar.offsetHeight;
+ if(m.classList.contains("is-stuck")!==on){m.classList.toggle("is-stuck",on);bar.setAttribute("aria-hidden",String(!on))}}
 function epBody(e,tab,inScope,F){
  if(tab==="Employee Info")return epInfo(e);
  if(tab==="Performance")return epPerf(e,inScope,F);
@@ -144,11 +159,11 @@ function openProfile(eid,tab,cid){const e=E(eid);tab=EP_ALIAS[tab]||tab;
  S.pkOpen=null;
  const enter=!$("#layer .ep");/* animate only on first open, not when switching sections */
  $("#layer").innerHTML=`<div class="dbg${enter?" ep-enter":""}" onclick="if(event.target===this)closeLayer()"><div class="ep" role="dialog" aria-modal="true" aria-labelledby="ep-name">
-  <header class="ep-hd"><div class="ep-who"><img class="ep-photo" src="/assets/profile/profile-photo.svg" width="48" height="48" alt=""><div class="ep-who__txt"><h2 id="ep-name" class="ep-name">${esc(e.name)}</h2><div class="ep-sub">${[e.code&&esc(e.code),epRole(e)].filter(Boolean).join(" • ")}</div></div></div>
+  <header class="ep-hd"><div class="ep-who"><img class="ep-photo" src="/assets/profile/profile-photo.svg" width="48" height="48" alt=""><div class="ep-who__txt"><h2 id="ep-name" class="ep-name">${esc(e.name)}</h2><div class="ep-sub">${[e.code&&esc(e.code),epRole(e)].filter(Boolean).join(' <span class="ep-sub__dot" aria-hidden="true">•</span> ')}</div></div></div>
    <div class="ep-hd-acts"><button type="button" class="lb-icon-btn lb-icon-btn--secondary" aria-label="Audit log" data-tip="Audit log" onclick="toast('Profile audit log opens here.')">${ic("history","ep-hist__icon")}</button>
     <label class="ep-status"><span class="ep-dot" aria-hidden="true"></span><select aria-label="Employee status" onchange="this.parentElement.classList.toggle('off',this.value==='Disabled')"><option>Enabled</option><option>Disabled</option></select><img class="ep-car" src="/assets/chevron-down.svg" width="20" height="20" alt=""></label></div></header>
   <div class="ep-wrap"><nav class="ep-nav" aria-label="Employee sections">${tabs.map(t=>`<button type="button" class="ep-nav-i ${S.prTab===t?"on":""}" ${S.prTab===t?'aria-current="page"':""} onclick="epGo(${eid},'${t}')">${esc(t)}</button>`).join("")}</nav>
-   <div class="ep-main"><div class="ep-stack">${epBody(e,S.prTab,inScope,F)}</div></div></div>
+   <div class="ep-main"${S.prTab==="Performance"?` onscroll="epRateScroll(this)"`:""}>${S.prTab==="Performance"&&inScope?epRateSticky(e):""}<div class="ep-stack">${epBody(e,S.prTab,inScope,F)}</div></div></div>
   <footer class="ep-ft" hidden><button type="button" class="ep-btn" onclick="closeLayer()">Cancel</button><button type="button" class="ep-btn p" onclick="closeLayer();toast('Saved.')">Save</button></footer></div></div>`;
  document.body.style.overflow="hidden";
  /* Cancel / Save only appear once something is edited (the cycle search and filter don't count) */

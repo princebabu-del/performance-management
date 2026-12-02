@@ -6,7 +6,7 @@
  * Filters the list below it; it is not a global search.
  *
  *   ┌────────────────────────────────────────┐
- *   │ 🔍  Search by name or email          × │   ← 44px × 320px, 1px #D0D5DD, 8px radius
+ *   │ 🔍  Search by name or email          × │   ← 40px × 320px, 1px #D0D5DD, 8px radius
  *   └────────────────────────────────────────┘     20px icon #667085, 8px gap, × once there's text
  *
  * This file is the spec and a typed React reference. In the prototype it is `.srch` (listing pages,
@@ -26,9 +26,9 @@
  * ─────────────────────────────────────────────────────────────────────────────
  *   Size   Height  Padding  Text      Icon   Default width  Use for
  *   ─────  ──────  ───────  ────────  ─────  ─────────────  ───────────────────────────────
- *   sm     36px    12px     14 / 400  16px   240px          Inside cards, side panels
- *   md     40px    12px     14 / 400  20px   280px          Dialogs, filter menus
- *   lg     44px    12px     16 / 400  20px   320px          Listing toolbars (default)
+ *   sm     36px    12px     14/20 400  16px   240px          Inside cards, side panels
+ *   md     40px    12px     14/20 400  20px   280px          Dialogs, filter menus
+ *   lg     40px    12px     14/20 400  20px   320px          Listing toolbars (default)
  *
  *   Under 900px the toolbar search goes full width (100%).
  *   Search inside a dropdown menu is specified in ../single-select/SingleSelect.tsx.
@@ -40,12 +40,12 @@
  *   ───────────  ────────  ────────────────────  ─────────────────────────────────────────────
  *   Empty        #D0D5DD   placeholder #7D89B0   "Search by name or email": say what it matches
  *   Hover        #667085   —                     Not while focused
- *   Focus        #2970FF   —                     Focus wins over hover. No extra ring
+ *   Focus        #2970FF   —                     + 0 0 0 4px rgba(41,112,255,.16) ring while active. Focus wins over hover
  *   Filled       #D0D5DD   #101828               × appears at the right end
  *   Disabled     #EAECF0   #98A2B3               #F9FAFB fill, icon #D0D5DD
  *   Clear ×      —         —                     20px, 4px radius, 2px #2970FF focus outline,
  *                                                tooltip "Clear search"
- *   Border transition 120ms.
+ *   Border + ring transition 120ms.
  *
  * ─────────────────────────────────────────────────────────────────────────────
  * BEHAVIOUR & ACCESSIBILITY
@@ -67,9 +67,9 @@ export const SEARCH_BAR_TOKENS = {
   radius: 8,
   gap: 8,
   size: {
-    sm: { height: 36, paddingX: 12, fontSize: 14, icon: 16, width: 240 },
-    md: { height: 40, paddingX: 12, fontSize: 14, icon: 20, width: 280 },
-    lg: { height: 44, paddingX: 12, fontSize: 16, icon: 20, width: 320 },
+    sm: { height: 36, paddingX: 12, fontSize: 14, lineHeight: 20, icon: 16, width: 240 },
+    md: { height: 40, paddingX: 12, fontSize: 14, lineHeight: 20, icon: 20, width: 280 },
+    lg: { height: 40, paddingX: 12, fontSize: 14, lineHeight: 20, icon: 20, width: 320 },
   },
   font: { family: "Inter", weight: 400 },   // regular
   iconColor: "#667085",
@@ -77,7 +77,7 @@ export const SEARCH_BAR_TOKENS = {
   state: {
     default:  { bg: "#FFFFFF", border: "#D0D5DD", color: "#101828", placeholder: "#7D89B0" },
     hover:    { border: "#667085" },
-    focus:    { border: "#2970FF" },
+    focus:    { border: "#2970FF", ring: "0 0 0 4px rgba(41,112,255,.16)" },
     disabled: { bg: "#F9FAFB", border: "#EAECF0", color: "#98A2B3", icon: "#D0D5DD" },
   },
   transitionMs: 120,

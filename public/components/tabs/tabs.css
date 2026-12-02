@@ -21,9 +21,9 @@
 .lb-tab:disabled .lb-tab__badge{opacity:.6}
 
 /* Count badge — shared with the button group / segmented control (button-group.css): same size, tones and selected look */
-.lb-tab__badge{display:inline-block;min-width:0;height:19px;padding:1px 7px;border:1px solid #EAECF0;border-radius:16px;box-sizing:border-box;
- font-size:12px;font-weight:500;line-height:15px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap;
+.lb-tab__badge{display:inline-block;min-width:0;height:20px;padding:1px 8px;border:1px solid #EAECF0;border-radius:16px;box-sizing:border-box;
+ font-size:12px;font-weight:500;line-height:16px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap;
  background:#F9FAFB;color:#344054}
-.lb-tab.is-selected .lb-tab__badge:not([class*="--"]){background:#F6F6F6;border-color:#E6E6E6;color:#555555}
+.lb-tab.is-selected .lb-tab__badge:not([class*="--"]){background:#EFF4FF;border-color:#D1E0FF;color:#155EEF}   /* selected tab: subtle blue badge */
 .lb-tab__badge--info{background:#EFF4FF;border-color:#D1E0FF;color:#155EEF}
 .lb-tab__badge--danger{background:#FEF3F2;border-color:#FECDCA;color:#B42318}

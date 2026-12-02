@@ -15,6 +15,8 @@ The New Review Cycle editor uses these classes (header, date picker, reviewer ta
 ```html
 <button type="button" class="lb-btn lb-btn--primary">Create Cycle</button>
 <button type="button" class="lb-btn lb-btn--tertiary-blue lb-btn--sm"><span class="lb-btn__icon lb-btn__icon--plus" aria-hidden="true"></span><span class="lb-btn__label">Add category</span></button>
+<!-- trailing icon (menu button): icon span after the label; chevron-up while the menu is open -->
+<button type="button" class="lb-btn lb-btn--tertiary lb-btn--sm" aria-haspopup="listbox" aria-expanded="false"><span class="lb-btn__label">AND</span><span class="lb-btn__icon lb-btn__icon--chevron-down" aria-hidden="true"></span></button>
 <button type="button" class="lb-icon-btn lb-icon-btn--tertiary lb-icon-btn--sm" aria-label="Remove Manager" data-tip="Remove"><span class="lb-icon-btn__icon lb-icon-btn__icon--close" aria-hidden="true"></span></button>
 ```
 
@@ -23,6 +25,7 @@ The New Review Cycle editor uses these classes (header, date picker, reviewer ta
 | Variant | Look | Use for |
 | --- | --- | --- |
 | `primary` | `#2970FF` fill, white text | The one main action in a view |
+| `danger` | `#D92D20` fill, white text, `#B42318` on hover | Confirm button of a destructive dialog, in place of primary (Close cycle, Cancel cycle) |
 | `secondary` | White, 1px `#D0D5DD` border, `#344054` text | Other actions next to it |
 | `secondary-blue` | White, 1px `#B2CCFF` border, `#2970FF` text, `#F5F8FF` on hover | A second action that should stand out more than gray |
 | `tertiary` | No fill or border, `#475467` text, `#F2F4F7` on hover | Low-emphasis actions in content, row actions |
@@ -35,6 +38,6 @@ The New Review Cycle editor uses these classes (header, date picker, reviewer ta
 | Size | Height / icon box | Side padding | Text |
 | --- | --- | --- | --- |
 | `sm` | 36px | 14px; 12px with an icon + label (icon-only: 8px) | 14 / 600 |
-| `lg` (default) | 44px | 16px (icon: 12px) | 16 / 600 |
+| `lg` (default) | 40px | 16px (icon: 12px) | 14/20 600 |
 
 Icons are 20px in every size. All buttons have 8px corners.

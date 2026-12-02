@@ -35,19 +35,19 @@
  *                                                                  4px top radius (keyboard only)
  *   Disabled   #9CA3AF   500     transparent        not-allowed   Badge at 60% opacity, no click
  *
- *   Text colours are the gray text tokens (01-base.css): selected / hover = --text-primary #101828,
+ *   Text colours are the gray text tokens (01-base.css): selected and hover = --text-primary #101828,
  *   unselected = --text-secondary #344054. Same in V1 and V2 listing pages.
  *
  * ─────────────────────────────────────────────────────────────────────────────
  * BADGE
  * ─────────────────────────────────────────────────────────────────────────────
- *   Shared with ButtonGroup (segmented control): same size, tones and selected look.
- *   19px tall (1px border + 1px × 7px padding + 15px line), 16px radius, 12/500 Inter, line height 15px, tabular figures.
+ *   Shared with ButtonGroup (segmented control): same size and tones. On a selected tab the neutral badge turns subtle blue.
+ *   20px tall (1px border + 1px × 8px padding + 16px line), 16px radius, 12/500 Inter, line height 16px, tabular figures.
  *
  *   Tone                Background  Border    Text      Use for
  *   ──────────────────  ──────────  ────────  ────────  ──────────────────────────────────────────
  *   neutral             #F9FAFB     #EAECF0   #344054   Item counts (default)
- *   neutral, selected   #F6F6F6     #E6E6E6   #555555   Count on the selected tab
+ *   neutral, selected   #EFF4FF     #D1E0FF   #155EEF   Count on the selected tab (subtle blue)
  *   info                #EFF4FF     #D1E0FF   #155EEF   New or unread items worth noticing
  *   danger              #FEF3F2     #FECDCA   #B42318   Items that need action (Issues, Overdue, open tasks)
  *
@@ -101,16 +101,16 @@ export const TAB_TOKENS = {
 } as const;
 
 export const BADGE_TOKENS = {
-  height: 19,
+  height: 20,
   paddingY: 1,
-  paddingX: 7,
+  paddingX: 8,
   borderWidth: 1,
   radius: 16,
   fontSize: 12,
   fontWeight: 500,
-  lineHeight: 15,
+  lineHeight: 16,
   tone: {
-    neutral: { bg: "#F9FAFB", border: "#EAECF0", color: "#344054", selected: { bg: "#F6F6F6", border: "#E6E6E6", color: "#555555" } },
+    neutral: { bg: "#F9FAFB", border: "#EAECF0", color: "#344054", selected: { bg: "#EFF4FF", border: "#D1E0FF", color: "#155EEF" } },
     info:    { bg: "#EFF4FF", border: "#D1E0FF", color: "#155EEF" },
     danger:  { bg: "#FEF3F2", border: "#FECDCA", color: "#B42318" },
   },

@@ -20,6 +20,8 @@
  * ─────────────────────────────────────────────────────────────────────────────
  *   .lb-tip                 role="tooltip", id="lbTip", position:fixed on <body>, lg drop shadow
  *   ├ .lb-tip__bubble       the text: Inter 12/18 (1.5), weight 500, +0.12px, #FFFFFF, one line, max 320px
+ *   │ ├ .lb-tip__dot        optional 6×6 color circle (data-tip-dot / `dot`), 6px gap: before the sub line, else before the text
+ *   │ └ .lb-tip__sub        optional second line (data-tip-sub / `sub`): same size, weight 400, #D0D5DD (Gray/300)
  *   └ .lb-tip__arrow        16×8.5 pointer (/assets/icons/tooltip-pointer.svg), overlaps the bubble by 2.5px
  *
  * ─────────────────────────────────────────────────────────────────────────────
@@ -66,6 +68,7 @@
  *   <th data-tip="Share of the overall score" data-tip-pos="bottom">Weightage</th>  pointer top center
  *   <a class="rl" data-tip="Review Cycles" data-tip-pos="right">…</a>                pointer left
  *   <span data-tip="Saved 2 min ago" data-tip-arrow="none">…</span>                  no pointer
+ *   <span data-tip="6 reviews (100%)" data-tip-sub="Meets expectations (3.0 – 3.9)">…</span>   muted second line
  */
 
 import * as React from "react";
@@ -86,6 +89,8 @@ export const TOOLTIP_TOKENS = {
     radius: 8,
     maxWidth: 320,
   },
+  sub: { color: "#D0D5DD", fontWeight: 400 },   // optional second line
+  dot: { size: 6, gap: 6 },                       // optional color circle before the text
   arrow: { width: 16, height: 8.5, overlap: 2.5, inset: 12 },
   gap: 4, // element edge → pointer tip
   viewportEdge: 8,
@@ -105,6 +110,10 @@ export type TooltipPlacement =
 export interface TooltipProps {
   /** the tooltip text: a few words, one line */
   content: string;
+  /** optional second line under the text, muted */
+  sub?: string;
+  /** optional 6×6 color circle (CSS color): before the sub line if there is one, else before the text */
+  dot?: string;
   /** where the bubble sits; the pointer is on the opposite side. Default "top" (pointer bottom center) */
   placement?: TooltipPlacement;
   /** false = no pointer */
@@ -148,12 +157,18 @@ export function TooltipArrow({ side }: { side: "top" | "bottom" | "left" | "righ
   );
 }
 
+const dotEl = (c: string) => (
+  <span aria-hidden="true" style={{ display: "inline-block", width: T.dot.size, height: T.dot.size, margin: `0 ${T.dot.gap}px 1px 0`, borderRadius: "50%", verticalAlign: "middle", background: c }} />
+);
+
 /* ───────────── Static bubble (no positioning): used by the floating Tooltip and the gallery ───────────── */
 
 export function TooltipBubble({
-  content, placement = "top", arrow = true, arrowOffset, style, id,
+  content, sub, dot, placement = "top", arrow = true, arrowOffset, style, id,
 }: {
   content: string;
+  sub?: string;
+  dot?: string;
   placement?: TooltipPlacement;
   arrow?: boolean;
   /** px from the bubble's start edge to the pointer's start edge; default centre / 12px inset */
@@ -187,10 +202,12 @@ export function TooltipBubble({
           maxWidth: T.bubble.maxWidth, background: T.bubble.background, color: T.bubble.color,
           padding: `${T.bubble.paddingY}px ${T.bubble.paddingX}px`, borderRadius: T.bubble.radius,
           fontFamily: T.font, fontSize: T.bubble.fontSize, fontWeight: T.bubble.fontWeight,
-          lineHeight: T.bubble.lineHeight, letterSpacing: T.bubble.letterSpacing, whiteSpace: "nowrap", textAlign: "center",
+          lineHeight: T.bubble.lineHeight, letterSpacing: T.bubble.letterSpacing, whiteSpace: "normal", overflowWrap: "break-word", width: "max-content", boxSizing: "border-box", textAlign: "center",
         }}
       >
+        {dot && !sub && dotEl(dot)}
         {content}
+        {sub && <span style={{ display: "block", color: T.sub.color, fontWeight: T.sub.fontWeight }}>{dot && dotEl(dot)}{sub}</span>}
       </div>
       {arrow && (
         <span style={{ display: "flex", alignSelf, ...arrowMargin, ...insetStyle }}>
@@ -203,7 +220,7 @@ export function TooltipBubble({
 
 /* ───────────── Floating Tooltip: wraps one child, shows on hover / focus ───────────── */
 
-export function Tooltip({ content, placement = "top", arrow = true, delay = 0, flip = true, children }: TooltipProps) {
+export function Tooltip({ content, sub, dot, placement = "top", arrow = true, delay = 0, flip = true, children }: TooltipProps) {
   const id = `tip${React.useId().replace(/:/g, "")}`;
   const anchor = React.useRef<HTMLElement | null>(null);
   const tip = React.useRef<HTMLDivElement | null>(null);
@@ -288,7 +305,7 @@ export function Tooltip({ content, placement = "top", arrow = true, delay = 0, f
             visibility: pos ? "visible" : "hidden", pointerEvents: "none",
           }}
         >
-          <TooltipBubble id={id} content={content} placement={pos?.placement ?? placement} arrow={arrow} arrowOffset={pos?.arrowOffset} />
+          <TooltipBubble id={id} content={content} sub={sub} dot={dot} placement={pos?.placement ?? placement} arrow={arrow} arrowOffset={pos?.arrowOffset} />
         </div>
       )}
     </>

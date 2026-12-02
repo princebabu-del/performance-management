@@ -4,7 +4,11 @@
 .lb-tip{position:fixed;top:0;left:0;z-index:1500;pointer-events:none;display:flex;flex-direction:column;align-items:flex-start;
  filter:drop-shadow(0 12px 8px rgba(16,24,40,.08)) drop-shadow(0 4px 3px rgba(16,24,40,.03))}
 .lb-tip[hidden]{display:none}
-.lb-tip__bubble{max-width:320px;background:#101828;color:#fff;padding:8px 12px;border-radius:8px;font:500 12px/1.5 var(--f,Inter,sans-serif);letter-spacing:.12px;white-space:nowrap;text-align:center}
+/* optional second line (data-tip-sub): same size, muted Gray/300, regular weight */
+.lb-tip__sub{display:block;color:#D0D5DD;font-weight:400}
+/* optional color dot (data-tip-dot): 6×6 circle, 6px gap, centered on its line: before the sub line if there is one, else before the text */
+.lb-tip__dot{display:inline-block;width:6px;height:6px;margin:0 6px 1px 0;border-radius:50%;vertical-align:middle}
+.lb-tip__bubble{width:max-content;max-width:320px;box-sizing:border-box;background:#101828;color:#fff;padding:8px 12px;border-radius:8px;font:500 12px/1.5 var(--f,Inter,sans-serif);letter-spacing:.12px;white-space:normal;overflow-wrap:break-word;text-align:center}   /* short tips stay on one line; long ones wrap inside the 320px bubble instead of spilling out of it */
 
 /* pointer: the SVG points down; it's rotated for the other sides. Its offset along the edge is set by tooltip.js */
 .lb-tip__arrow{position:relative;display:block;flex:none;width:16px;height:8.5px;margin-top:-2.5px}

@@ -127,3 +127,5 @@
 /* overview lists: dividers inset to the row padding instead of running edge to edge */
 .ov .att.task,.ov .hrow{position:relative;border-top:0}
 .ov .att.task+.att.task::before,.ov .hrow+.hrow::before{content:"";position:absolute;top:0;left:20px;right:20px;border-top:1px solid var(--line)}
+/* Archive tab Status column: Closed / Cancelled, both gray (same pill box as the cycle detail header, 18-cycle-detail-layout.css) */
+.cyctbl .cl-status{gap:8px;box-sizing:border-box;padding:2px 12px;border:1px solid #EAECF0;border-radius:16px;background:#F9FAFB;color:#344054;font-size:14px;font-weight:500;line-height:20px}

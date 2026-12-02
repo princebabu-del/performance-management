@@ -30,7 +30,7 @@ const listpageV2=()=>perfAdmin()&&["cycles","templates"].includes(S.view)&&PAGE_
 /* ---------- Header: "Performance" + page tabs ---------- */
 const PERF_TABS=[["home","Overview"],["cycles","Review Cycles"],["templates","Questionnaires"]];
 /* tab count badges: My Tasks = open tasks (danger tone while any are open, like the card's count), Review Cycles = every cycle
-   across the Active · Scheduled · Drafts · Closed tabs, Questionnaires = every questionnaire across its status tabs */
+   across the Active · Scheduled · Drafts · Archive tabs, Questionnaires = every questionnaire across its status tabs */
 function perfTabCount(id){
  if(id==="home"){const n=typeof myTaskCount==="function"?myTaskCount():0;return {count:n,tone:n?"danger":"neutral"}}
  if(id==="cycles")return {count:D.cycles.filter(c=>CYC_V2_TABS.some(t=>t.f(c))).length};
@@ -47,9 +47,9 @@ V.home=()=>{if(!(perfAdmin()&&overviewTasksOnly()))return _vHomeV2();
 
 /* ---------- Toolbar: [segmented status control][bulk bar] ……… [Search][Filters][Columns][Add] ---------- */
 const lsV2Js=s=>s.replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/"/g,"&quot;");
-function lsV2Tools({seg,bulk="",id,label,add,empty}){const n=fCount();
+function lsV2Tools({seg,bulk="",id,label,ph="Search",add,empty}){const n=fCount();
  return `<div class="tools listing-toolbar"><div class="listing-toolbar__start">${seg}${bulk}</div>
- <div class="row listing-toolbar__end">${empty?"":`<div class="srch" role="search"><svg class="ph srch__icon" width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg><input id="${id}" type="search" class="srch__input" placeholder="Search" aria-label="${label}" value="${esc(S.q)}" oninput="S.q=this.value;render();const i=$('#${id}');i.focus();i.setSelectionRange(i.value.length,i.value.length)" onkeydown="if(event.key==='Escape'&&this.value){event.preventDefault();lfdClearSearch()}">${S.q?`<button type="button" class="srch__clear" aria-label="Clear search" data-tip="Clear search" onclick="lfdClearSearch()"><img src="/assets/x-close-20-tertiary.svg" width="20" height="20" alt=""></button>`:""}</div>
+ <div class="row listing-toolbar__end">${empty?"":`<div class="srch" role="search"><svg class="ph srch__icon" width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg><input id="${id}" type="search" class="srch__input" placeholder="${ph}" aria-label="${label}" value="${esc(S.q)}" oninput="S.q=this.value;render();const i=$('#${id}');i.focus();i.setSelectionRange(i.value.length,i.value.length)" onkeydown="if(event.key==='Escape'&&this.value){event.preventDefault();lfdClearSearch()}">${S.q?`<button type="button" class="srch__clear" aria-label="Clear search" data-tip="Clear search" onclick="lfdClearSearch()"><img src="/assets/x-close-20-tertiary.svg" width="20" height="20" alt=""></button>`:""}</div>
   <button type="button" class="lb-btn lb-btn--secondary" aria-label="Filters${n?`, ${n} applied`:""}" onclick="openFilters()"><img src="/assets/icons/filter-funnel-02.svg" width="20" height="20" alt=""><span class="lb-btn__label">Filters</span>${n?`<span class="listing-toolbar__count">${n}</span>`:""}</button>
   <button type="button" class="lb-btn lb-btn--secondary" onclick="colMenu(event)"><img src="/assets/icons/columns-02.svg" width="20" height="20" alt=""><span class="lb-btn__label">Columns</span></button>`}
   ${add}</div></div>`}
@@ -68,9 +68,10 @@ const CYC_V2_TABS=[
  {id:"Active",label:"Active",f:c=>["Active","Paused"].includes(c.status)},
  {id:"Scheduled",label:"Scheduled",f:c=>c.status==="Scheduled"},
  {id:"Drafts",label:"Drafts",f:c=>c.status==="Draft"},
- {id:"Closed",label:"Closed",f:c=>c.status==="Closed"}];
+ {id:"Archive",label:"Archive",f:c=>c.status==="Closed"}];   // Closed + Cancelled (cycCancelled, layer 15)
 const _vCyclesV2=V.cycles;
 V.cycles=()=>{if(!listpageV2())return _vCyclesV2();
+ if(S.cycTab==="Closed")S.cycTab="Archive";
  if(!CYC_V2_TABS.some(t=>t.id===S.cycTab))S.cycTab="Active";
  const tab=CYC_V2_TABS.find(t=>t.id===S.cycTab);
  D.cycles.forEach(clStamp);
@@ -81,7 +82,7 @@ V.cycles=()=>{if(!listpageV2())return _vCyclesV2();
  const seg=lsV2Seg(CYC_V2_TABS.map(t=>({...t,n:D.cycles.filter(t.f).length})),S.cycTab,"Review cycle status",id=>`nav('cycles',{cycTab:'${id}'})`);
  const pk="cycles-"+S.cycTab,tabEmpty=!D.cycles.some(tab.f);
  return `${perfHead()}
- ${lsV2Tools({seg,empty:tabEmpty,bulk:sel.length?bulkBar(sel.length,clBulkActs(S.cycTab,sel)):"",id:"cq",label:"Search review cycles",add:S.cycTab==="Closed"?"":`<button type="button" class="lb-btn lb-btn--primary" onclick="startCycle()"><span class="lb-btn__icon lb-btn__icon--plus" aria-hidden="true"></span><span class="lb-btn__label">Add Cycle</span></button>`})}
+ ${lsV2Tools({seg,empty:tabEmpty,bulk:sel.length?bulkBar(sel.length,clBulkActs(S.cycTab,sel)):"",id:"cq",label:"Search review cycles",ph:"Search cycle",add:S.cycTab==="Archive"?"":`<button type="button" class="lb-btn lb-btn--primary" onclick="startCycle()"><span class="lb-btn__icon lb-btn__icon--plus" aria-hidden="true"></span><span class="lb-btn__label">Add Cycle</span></button>`})}
  ${list.length?`<div class="card"><div class="tw"><table class="tbl cyctbl"><thead><tr><th class="cbx"><input type="checkbox" aria-label="Select all cycles" ${all?"checked":""} ${some?'data-indet="1" aria-checked="mixed"':""} onchange="S.sel=new Set(this.checked&&!this.hasAttribute('data-indet')?[${list.map(c=>`'${c.id}'`)}]:[]);S.menu=null;render()"></th>${cols.map(x=>lsTh("cycles",x.k,x.l,x.num?"num":"")).join("")}<th class="act"></th></tr></thead><tbody>${pgRows(list,pk).map(c=>{const n=D.packets.filter(p=>p.cid===c.id&&p.exc!=="Removed").length,draft=c.status==="Draft";
   const main=draft?`<button type="button" class="cd-tert" onclick="editDraft('${c.id}')">Continue setup</button>`
    :c.status==="Closed"?(cycCanReopen(c)?`<button type="button" class="cd-tert" onclick="cycReopen('${c.id}')">Reopen</button>`:"")
@@ -94,7 +95,7 @@ V.cycles=()=>{if(!listpageV2())return _vCyclesV2();
 const CL_V2_EMPTY={Active:["No active review cycles","Cycles in progress show up here, so you can track completion and nudge reviewers. Add a cycle to get started."],
  Scheduled:["No scheduled review cycles","Cycles with a future start date wait here, then move to Active on the day they start."],
  Drafts:["No draft review cycles","Cycles you save before launching show up here, so you can pick up setup where you left off."],
- Closed:["No closed review cycles","When a cycle ends, it moves here with its results and ratings, ready to look back on."]};
+ Archive:["No archived review cycles","Closed and cancelled cycles move here with their results and ratings, ready to look back on."]};
 
 /* Cycle Period cell (V2): a secondary line when a date is close (prototype today = TODAY, app.js):
    Scheduled → "Starts in N days" when the start is within the next 15 days; Active / Paused → "Ends in N days" when the end is.
@@ -107,6 +108,10 @@ function clSoon(c){const [s,e]=cycDates(c);
 (()=>{const col=CL_COLS.find(x=>x.k==="period"),td1=col.td;
  col.td=(c,...a)=>{if(!listpageV2()||clType(c)!=="General Review")return td1(c,...a);const soon=clSoon(c);if(!soon)return td1(c,...a);
   const t=esc(clPeriod(c));return `<td><span class="cl-t" title="${t}">${t}</span><span class="cl-sub">${esc(soon)}</span></td>`}})();
+/* Repeats cell (V2): a recurring cycle on its final run (c.lastOcc) reads "Last occurrence" under the repeat rule */
+(()=>{const col=CL_COLS.find(x=>x.k==="repeats"),td1=col.td;
+ col.td=(c,...a)=>{if(!listpageV2()||!c.lastOcc||clRepeats(c)==="—")return td1(c,...a);
+  const t=esc(clRepeats(c));return `<td><span class="cl-t" title="${t}">${t}</span><span class="cl-sub">Last occurrence</span></td>`}})();
 
 /* ---------- Questionnaires ---------- */
 const TPL_V2_MAP={Active:"Active",Starter:"Starter",Drafts:"Draft",Archive:"Archived"};
@@ -129,7 +134,7 @@ V.templates=()=>{if(!listpageV2())return _vTemplatesV2();
  const seg=lsV2Seg(tabs.map(t=>({...t,n:D.templates.filter(t.f).length})),S.tplTab,"Questionnaire status",id=>`S.tplTab='${id}';render()`);
  const tabEmpty=!D.templates.some(tab.f);
  return `${perfHead()}
- ${lsV2Tools({seg,empty:tabEmpty,id:"tq",label:"Search questionnaires",add:S.tplTab==="Archive"?"":`<button type="button" class="lb-btn lb-btn--primary" onclick="newTemplate()"><span class="lb-btn__icon lb-btn__icon--plus" aria-hidden="true"></span><span class="lb-btn__label">Add Form</span></button>`})}
+ ${lsV2Tools({seg,empty:tabEmpty,id:"tq",label:"Search questionnaires",ph:"Search form",add:S.tplTab==="Archive"?"":`<button type="button" class="lb-btn lb-btn--primary" onclick="newTemplate()"><span class="lb-btn__icon lb-btn__icon--plus" aria-hidden="true"></span><span class="lb-btn__label">Add Form</span></button>`})}
  ${list.length?`<div class="card"><div class="tw"><table class="tbl tpltbl"><thead><tr><th class="cbx"><input type="checkbox" aria-label="Select all"></th>${tplColsOn().map(x=>lsTh("templates",x.k,x.l,x.num?"num":"")).join("")}<th class="act"></th></tr></thead><tbody>${list.map(t=>
   `<tr class="click" onclick="openBuilder('${t.id}')"><td class="cbx" onclick="event.stopPropagation()"><input type="checkbox" aria-label="Select ${esc(t.name)}"></td>${tplColsOn().map(x=>x.td(t)).join("")}
   <td class="act" onclick="event.stopPropagation()"><div class="tpl-act">${t.status==="Draft"?`<button type="button" class="cd-tert" onclick="openBuilder('${t.id}')">Continue setup</button>`:t.status==="Archived"?`<button type="button" class="cd-tert" onclick="tplEnable('${t.id}')">Enable</button>`:`<button class="btn ghost s ${t.fav?"fav":""}" aria-label="${t.fav?"Remove from favourites":"Add to favourites"}" data-tip="${t.fav?"Remove from Favourites":"Add to Favourites"}" aria-pressed="${!!t.fav}" onclick="T('${t.id}').fav=!T('${t.id}').fav;render()">${ic("star")}</button>`}${tplMenu(t)}</div></td></tr>`).join("")}</tbody>${tplSizer(tplColsOn())}</table></div>${pgFoot(list.length)}</div>`

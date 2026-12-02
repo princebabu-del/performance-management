@@ -49,7 +49,8 @@ banner("gray", "You can change this later.", { cls: "my-extra-class" });
 | `cls` | — | Extra class names on the banner |
 | `id` | — | Element id |
 | `action` | — | HTML for a button on the right, e.g. `<button type="button" class="lb-banner__action" onclick="…">Show</button>` |
-| `icon` | type default | Another file in `icons/` instead of the type's icon, e.g. `"alert-error-fill.svg"` (filled red warning circle, used by the review screen's error banner) |
+| `icon` | type default | Another file in `icons/` instead of the type's icon, e.g. `"alert-error-fill.svg"` (filled red warning circle, used by the review screen's error banner). Filled variants: `alert-warning-fill.svg`, `info-gray-fill.svg` (Close / Cancel cycle dialogs), `info-blue-fill.svg` |
+| | | `"info-blue-fill.svg"` = filled blue info circle, used by every info note in New Review Cycle (`fcInfo()` in 13-focused-cycle-editor.js) |
 | `live` | `false` | Use `role="alert"` for warning and error banners, so screen readers announce them when they appear. Leave it off for banners that show on every render. |
 
 `content` is inserted as HTML. Escape any user-supplied data with `esc()` first.

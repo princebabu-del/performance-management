@@ -4,10 +4,14 @@
    · rating format · credentials · results / self-evaluation visibility · edits after submission.
    Choices are synced back into w.roles so assignment, questionnaires and launch checks keep working. ===== */
 const RX_ROLES=["Worker","Foreman","Crew Manager","Project Manager","Department Manager","Branch Manager","HR Manager"];
-const RX_MGR_TYPE={"Crew Manager":"emp","Project Manager":"project","Department Manager":"dept","Branch Manager":"branch"};
+/* reviewer-only option: the manager on the reviewee's profile, whatever their role. Not a reviewee role, so it's only in the
+   reviewer list (top of the menu, which lists roles high → low) */
+const RX_REPORTING="Reporting Manager";
+const RX_REV_ROLES=[...RX_ROLES,RX_REPORTING];
+const RX_MGR_TYPE={"Reporting Manager":"emp","Crew Manager":"emp","Project Manager":"project","Department Manager":"dept","Branch Manager":"branch"};
 const rxRank=r=>RX_ROLES.indexOf(r);
 const rxLc=r=>r.replace(/\b(?!HR\b)\w+/g,s=>s.toLowerCase());   // "Crew Manager" → "crew manager", keeps "HR"
-const rxIsRole=k=>RX_ROLES.includes(k);
+const rxIsRole=k=>RX_REV_ROLES.includes(k);
 function rxInit(w){const x=w.rx||(w.rx={reviewee:"",revs:[],self:false,peers:false,peerMode:"count",peerMax:1,rows:{},fb:"",wSet:false,creds:false,reopen:false});
  if(x.peerMode===undefined){x.peerMode="count";if(!(x.peerMax>=1))x.peerMax=1;delete x.peerLimit}
  if(!x.revEdit){x.revEdit={on:!!x.editAfter};delete x.editAfter;delete x.editDays}
@@ -23,8 +27,8 @@ function rxInit(w){const x=w.rx||(w.rx={reviewee:"",revs:[],self:false,peers:fal
  x.reopenBy=[...new Set(x.reopenBy.map(o=>({Admins:"Admin","HR Managers":"HR Manager"})[o]||o).filter(o=>RX_REOPEN_BY.includes(o)))];RX_REOPEN_LOCKED.slice().reverse().forEach(r=>{if(!x.reopenBy.includes(r))x.reopenBy.unshift(r)});   // admins can always reopen
  return x}
 /* table rows, in a stable order: roles low → high, then peers, then self */
-const rxKeys=x=>[...RX_ROLES.filter(r=>x.revs.includes(r)),...(x.peers?["Peers"]:[]),...(x.self?["Self"]:[])];
-function rxDefTpl(x,k){if(k==="Self")return "t1";if(k==="Peers")return "t4";
+const rxKeys=x=>[...RX_REV_ROLES.filter(r=>x.revs.includes(r)),...(x.peers?["Peers"]:[]),...(x.self?["Self"]:[])];
+function rxDefTpl(x,k){if(k==="Self")return "t1";if(k==="Peers")return "t4";if(k===RX_REPORTING)return "t2";
  if(x.reviewee){const d=rxRank(k)-rxRank(x.reviewee);if(d<0)return "t5";if(d===0)return "t4"}return "t2"}
 /* New / Edit Review Cycle: a new row starts with no questionnaire (picked per row, required to create the cycle); an archived or deleted one is cleared.
    Elsewhere (detail pages of older cycles saved without one) the role's default questionnaire still fills in. */
@@ -45,7 +49,7 @@ function rxSync(w){const x=rxInit(w),r=rolesInit(w),has=k=>x.revs.includes(k),tp
  r.Peer.on=x.peers||has("Worker");if(x.peers){r.Peer.who=1;r.Peer.tpl=tp("Peers")}else if(has("Worker"))r.Peer.tpl=tp("Worker");
  r.Foreman.on=has("Foreman");if(r.Foreman.on)r.Foreman.tpl=tp("Foreman");
  r.Admin.on=has("HR Manager");if(r.Admin.on)r.Admin.tpl=tp("HR Manager");
- const ms=Object.keys(RX_MGR_TYPE).filter(has);r.Manager.on=ms.length>0;if(ms.length){r.Manager.types=ms.map(k=>RX_MGR_TYPE[k]);r.Manager.tpl=tp(ms[0])}
+ const ms=Object.keys(RX_MGR_TYPE).filter(has);r.Manager.on=ms.length>0;if(ms.length){r.Manager.types=[...new Set(ms.map(k=>RX_MGR_TYPE[k]))];r.Manager.tpl=tp(ms[0])}
  rolesSync(w)}
 /* ---- state changes ---- */
 function rxClear(...ks){const e=W()&&W().errs;if(e)ks.forEach(k=>delete e[k])}
@@ -55,7 +59,7 @@ function rxChanged(x){if(!x.wSet)rxSplitRows(x);rxClear("revs","weight");render(
    rxReady = a reviewee role is picked, so the rest of the form (Reviewers, Overall Rating, Auto-assign…) can show. */
 const rxAllInProject=w=>!!w&&w.ctype==="Project Completion Review";
 const rxReady=(w,x)=>!!x.reviewee;
-const rxRevOpts=x=>RX_ROLES.filter(r=>!(r==="Worker"&&x.reviewee==="Worker"));
+const rxRevOpts=x=>RX_REV_ROLES.filter(r=>!(r==="Worker"&&x.reviewee==="Worker"));
 function rxSetReviewee(v){const x=rxInit(W());x.reviewee=v;rxClear("reviewee");x.revs=x.revs.filter(r=>rxRevOpts(x).includes(r));
  rxChanged(x)}
 function rxToggle(r,on){const x=rxInit(W());x.revs=x.revs.filter(k=>k!==r);if(on)x.revs.push(r);rxChanged(x)}
@@ -130,7 +134,7 @@ function rxAddTpl(k){RXP.id=null;wzCollect();S.returnTo="wizard";openBuilder(nul
 const rxTpls=()=>D.templates.filter(t=>!["Archived","Draft"].includes(t.status));
 /* Multi-select chips (reviewers, projects, auto-assign values, who can reopen) show in pick order: first picked = first chip */
 function rxRevsField(w,x){const open=RXP.id==="revs",bad=fcErr(w,"revs");
- const tags=x.revs.length?x.revs.filter(r=>RX_ROLES.includes(r)).map(r=>`<span class="chip"><span class="chip__label">${r}</span><button type="button" class="chip__remove" aria-label="Remove ${r}" onclick="rxToggle('${r}',false)"><img src="/assets/icons/x-close-badge.svg" width="20" height="20" alt=""></button></span>`).join(""):`<span class="multiselect__placeholder">Select</span>`;
+ const tags=x.revs.length?x.revs.filter(r=>RX_REV_ROLES.includes(r)).map(r=>`<span class="chip"><span class="chip__label">${r}</span><button type="button" class="chip__remove" aria-label="Remove ${r}" onclick="rxToggle('${r}',false)"><img src="/assets/icons/x-close-badge.svg" width="20" height="20" alt=""></button></span>`).join(""):`<span class="multiselect__placeholder">Select</span>`;
  return `<div class="dropdown">
   <div class="input multiselect ${bad?"bad":""} ${open?"open":""}" onclick="rxOpen('revs',event)">${tags}
    <button type="button" class="dropdown__trigger multiselect__toggle" data-for="revs" id="rxRevs" aria-haspopup="true" aria-required="true" aria-expanded="${open}" aria-label="Choose reviewer roles${x.revs.length?`, ${x.revs.length} selected`:""}"></button></div>
@@ -139,15 +143,15 @@ function rxRevsField(w,x){const open=RXP.id==="revs",bad=fcErr(w,"revs");
 function rxTplFilter(el){const q=el.value.trim().toLowerCase(),pop=el.closest(".questionnaire-picker__menu");let n=0;
  pop.querySelectorAll(".questionnaire-picker__option").forEach(i=>{const hit=!q||i.dataset.n.includes(q);i.hidden=!hit;if(hit)n++});
  pop.querySelector(".dropdown__empty").hidden=n>0}
-function rxPrev(id){rxClose();previewTpl(id)}
+function rxPrev(id,k){rxClose();if(rxV2()&&k!=null)return wzPvOpen(id,{useFor:k});previewTpl(id)}   // V2: the preview drawer gets Use This Form for row k (37-cycle-form-preview.js)
 function rxTplField(x,k){const r=rxRow(x,k),id=`tpl:${k}`,open=RXP.id===id,t=r.tpl?T(r.tpl):null,bad=!t&&fcErr(W(),"tpl");
  return `<div class="dropdown">
   <button type="button" class="input input--select dropdown__trigger questionnaire-picker__trigger ${t?"":"empty"} ${bad?"bad":""} ${open?"open":""}" data-for="${id}" aria-haspopup="true" aria-expanded="${open}" aria-label="Questionnaire for ${rxName(k)}: ${esc(t?t.name:"none")}" onclick="rxOpen('${id}')"><span>${esc(t?t.name:"Select")}</span></button>
   ${open?`<div class="dropdown__menu questionnaire-picker__menu" data-for="${id}">
-   <div class="dropdown__search"><input class="dropdown__search-input" type="search" placeholder="Search questionnaires" aria-label="Search questionnaires" autocomplete="off" oninput="rxTplFilter(this)"></div>${rxKeys(x).length>1?`<label class="dropdown__option questionnaire-picker__apply-all"><input class="checkbox sm" type="checkbox" ${RXP.tplAll?"checked":""} onchange="rxTplAll('${k}',this.checked)"><span>Apply to all reviewers</span></label>`:""}
+   <div class="dropdown__search"><input class="dropdown__search-input" type="search" placeholder="Search questionnaires" aria-label="Search questionnaires" autocomplete="off" oninput="rxTplFilter(this)"></div>${rxKeys(x).length>1?`<label class="dropdown__option questionnaire-picker__apply-all"><input class="checkbox" type="checkbox" ${RXP.tplAll?"checked":""} onchange="rxTplAll('${k}',this.checked)"><span>Apply to all reviewers</span></label>`:""}
    <div class="dropdown__list">${rxTpls().map(o=>{const on=o.id===r.tpl;return `<div class="questionnaire-picker__option ${on?"on":""}" data-n="${esc(o.name.toLowerCase())}" onclick="rxTplPick('${k}','${o.id}')">
     <div class="questionnaire-picker__text"><button type="button" class="questionnaire-picker__name-button ${on?"on":""}" ${on?'aria-current="true"':""} title="${esc(o.name)}"><span class="questionnaire-picker__name">${esc(o.name)}</span></button>
-     <span class="questionnaire-picker__meta">${o.q} questions · <button type="button" class="questionnaire-picker__preview" aria-label="Preview ${esc(o.name)}" onclick="event.stopPropagation();rxPrev('${o.id}')">Preview</button></span></div>
+     <span class="questionnaire-picker__meta">${o.q} questions · <button type="button" class="questionnaire-picker__preview" aria-label="Preview ${esc(o.name)}" onclick="event.stopPropagation();rxPrev('${o.id}','${k}')">Preview</button></span></div>
     ${on?`<img class="select__check questionnaire-picker__check" src="/assets/check-blue-16.svg" width="16" height="16" alt="">`:""}</div>`}).join("")}
     <div class="dropdown__empty" hidden>No questionnaires match your search</div></div>
    <div class="questionnaire-picker__footer"><button type="button" class="lb-btn lb-btn--tertiary lb-btn--sm" onclick="rxAddTpl('${k}')"><span class="lb-btn__icon lb-btn__icon--plus" aria-hidden="true"></span><span class="lb-btn__label">Add Questionnaire</span></button></div></div>`:""}
@@ -193,7 +197,7 @@ function rxDueCell(w,k,r){rxDueMig(r);r.due=rxDueISO(w,r);
    ${rxStepB}</div>
   <span class="due-date__unit" aria-hidden="true">days</span>
   ${fcSel({id:`rxDref${rxKeys(rxInit(w)).indexOf(k)}`,value:r.dueRef,options:[{v:"assign",t:"after assignment"},{v:"end",t:"before end date"}],ph:"Select",pick:"rxDrefPick",cls:"due-date__from",label:`Due date for ${rxName(k)}: days counted from`,
-   head:rxKeys(rxInit(w)).length>1?`<label class="dropdown__option dropdown__apply-all"><input class="checkbox sm" type="checkbox" ${RXP.dueAll?"checked":""} onchange="rxDueAll('${k}',this.checked)"><span>Apply to all reviewers</span></label>`:""})}</div>`}
+   head:rxKeys(rxInit(w)).length>1?`<label class="dropdown__option dropdown__apply-all"><input class="checkbox" type="checkbox" ${RXP.dueAll?"checked":""} onchange="rxDueAll('${k}',this.checked)"><span>Apply to all reviewers</span></label>`:""})}</div>`}
 /* reviewer table header: every column has a resize handle on its right edge (1px #EAECF0 stroke, none on the last column,
    blue while hovered / dragged), same as the Review Cycles table. View self-evaluation and Visible to reviewee show a dark
    tooltip (pointer bottom centre) on hover of the header cell. */
@@ -243,7 +247,7 @@ function rxTable(w,x){const K=rxKeys(x),t=rxTotal(x),sv=x.self,s=toISO(w.start),
   <div class="reviewer-table__total"><span class="reviewer-table__total-label">Total Weightage:</span><span id="rxTotal" class="reviewer-table__total-value ${t===100?"is-ok":"is-bad"}">${t}%</span><button type="button" class="lb-btn lb-btn--link-blue lb-btn--sm" id="rxSplitBtn" ${rxIsEven(x)?"disabled":""} onclick="rxSplit()">Split Evenly</button></div>
  </div>${fcMsg(w,"tpl")}${fcMsg(w,"weight")}${fcMsg(w,"due")}
  ${rxDefaultsNote(x,K)}
- ${banner("info","If an employee doesn't have one of the assigned reviewers, that reviewer's weightage is distributed evenly among their remaining reviewers.",{cls:"split-note"})}</div>`}
+ ${fcInfo("If an employee doesn't have one of the assigned reviewers, that reviewer's weightage is distributed evenly among their remaining reviewers.",{cls:"split-note"})}</div>`}
 /* Settings › Performance › Review defaults apply to every cycle. When this table turns on
    "View self-evaluation" or "Visible to reviewee", say when that actually happens and where to change it. */
 /* Reviewer sees self-evaluation / Reviewee sees results: per-cycle choices (values kept from the old company settings) */
@@ -264,7 +268,7 @@ function rxDefaultsNote(){return ""}   // visibility is now chosen in this cycle
 function rxDefaultsNoteOld(x,K){const st=D.settings,others=K.filter(k=>k!=="Self").map(k=>rxRow(x,k)),lines=[];
  if(x.self&&others.some(r=>r.seeSelf))lines.push(`Reviewers can view the self-evaluation <b>${RX_SELFVIS_TXT[st.selfVis]||esc(String(st.selfVis).toLowerCase())}</b>.`);
  if(others.some(r=>r.revSees))lines.push(st.results==="Never"?`Reviewees <b>don't see</b> their results.`:`Reviewees see their results <b>${RX_RESULTS_TXT[st.results]||esc(String(st.results).toLowerCase())}</b>.`);
-  return `<div id="rxDefNote">${lines.length?banner("info",`${lines.join(" ")} This applies to all cycles and can only be changed in settings. <button type="button" class="inline-link" onclick="rxGoSettings()">Go to Performance settings</button>`,{cls:"defaults-note"}):""}</div>`}
+  return `<div id="rxDefNote">${lines.length?fcInfo(`${lines.join(" ")} This applies to all cycles and can only be changed in settings. <button type="button" class="inline-link" onclick="rxGoSettings()">Go to Performance settings</button>`,{cls:"defaults-note"}):""}</div>`}
 /* ---- Peer nomination row (Reviewers section, above the reviewer table): on/off + how many peers ---- */
 function rxPeerOpt(w,x){
  return rxOpt(x.peers,"rxPeersSet(this.checked)","Peer nomination","Reviewees nominate peers for their manager to approve.",rxPeerNest(w,x))}
@@ -286,7 +290,7 @@ function rxParticipants(w,x){const ready=rxReady(w,x),proj=rxAllInProject(w);
    ${rxProjects(w)}
    <div class="setting">${fcQ("Who is going to be reviewed?"+FC_REQ,{id:"rxWhoQ"})}
     ${fcSel({id:"rxWho",value:x.reviewee||"",options:[...RX_ROLES].reverse().map(r=>({v:r,t:r})),ph:"Select",pick:"fcWhoPick",bad:fcErr(w,"reviewee"),cls:x.reviewee?"":"select--up"}).replace('aria-haspopup="listbox"','aria-haspopup="listbox" aria-required="true"')}${fcMsg(w,"reviewee")}
-    ${x.reviewee?`<label class="choice-item choice--self-eval"><input class="checkbox sm" type="checkbox" ${x.self?"checked":""} onchange="rxSet('self',this.checked)"><span>Allow self-evaluation</span></label>`:""}
+    ${x.reviewee?`<label class="choice-item choice--self-eval"><input class="checkbox" type="checkbox" ${x.self?"checked":""} onchange="rxSet('self',this.checked)"><span>Allow self-evaluation</span></label>`:""}
    </div>
    ${ready?`<div class="setting">${fcQ("Who should review them?"+FC_REQ,{for:"rxRevs"})}${rxRevsField(w,x)}${fcMsg(w,"revs")}</div>`:""}
   </div>
@@ -378,28 +382,36 @@ let rxRowN=0;
 function rxOpt(on,act,t,d,extra=""){const id="rxRow"+(++rxRowN);
  return `<div class="setting" role="group" aria-labelledby="${id}t">
   ${fcQ(t,{id:id+"t",d,did:id+"d"})}
-  <div class="setting__options"><label class="choice-item"><input class="checkbox sm" type="checkbox" ${on?"checked":""} ${d?`aria-describedby="${id}d"`:""} onchange="${act}"><span>${RX_OPT_SHORT[t]||t}</span></label>${extra}</div></div>`}
+  <div class="setting__options"><label class="choice-item"><input class="checkbox" type="checkbox" ${on?"checked":""} ${d?`aria-describedby="${id}d"`:""} onchange="${act}"><span>${RX_OPT_SHORT[t]||t}</span></label>${extra}</div></div>`}
 /* ---- Which employees should be included? (inside the Employees card)
-   All people in the reviewed role, or only those in selected groups. Each group row = category + values; rows combine with AND.
+   All people in the reviewed role, or only those in selected groups. Each group row = category + values; rows combine with AND (match every group) or OR (match any group), one choice for all rows.
    Exclusions apply on top. Manual assignment from the detail page still works. ---- */
 const AA_CATS=[["dept","Department","Departments"],["branch","Branch","Branches"],["project","Project","Projects"],["crew","Crew","Crews"],
  ["title","Job title","Job titles"],["trade","Trade","Trades"],["type","Employee type","Employee types"]];
 const AA_CAT=Object.fromEntries(AA_CATS.map(([k,o,p])=>[k,{one:o,pl:p}]));
 function aaInit(x){const a=x.auto||(x.auto={mode:"all",groups:[{by:"",vals:[]}],excl:[]});
  if(!a.mode){a.on=!!a.by;a.mode=a.by&&a.by!=="all"?"groups":"all";a.groups=[{by:a.by==="all"?"":(a.by||""),vals:a.vals||[]}];delete a.by;delete a.vals}
- if(!a.groups.length)a.groups.push({by:"",vals:[]});a.excl=a.excl||[];return a}
+ if(!a.groups.length)a.groups.push({by:"",vals:[]});a.excl=a.excl||[];a.join=a.join==="or"?"or":"and";return a}
 const aaRoleOk=(e,role)=>!role||(role==="Worker"?e.type==="Field"&&!e.isMgr:role==="Foreman"?e.title==="Foreman":role==="Project Manager"?e.title==="Project Manager":!!e.isMgr);
 const aaPool=()=>{const role=rxInit(W()).reviewee;return D.emps.filter(e=>e.status==="Active"&&aaRoleOk(e,role))};
 const aaVal=(e,by)=>by==="crew"?(e.crew?crewName(e.crew):""):by==="site"?(e.site&&e.site!=="—"?e.site:""):by==="union"?(e.union?"Union":"Non-union"):
  by==="lang"?({EN:"English",ES:"Spanish"}[e.lang]||e.lang||""):by==="trade"?(e.trade&&e.trade!=="—"?e.trade:""):(e[by]||"");
 const aaLive=a=>a.groups.filter(g=>g.by&&g.vals.length);
-const aaMatch=a=>{const gs=aaLive(a);return !a.on?[]:aaPool().filter(e=>a.mode==="all"||gs.every(g=>g.vals.includes(aaVal(e,g.by))))};
+const aaMatch=a=>{const gs=aaLive(a);return !a.on?[]:aaPool().filter(e=>a.mode==="all"||(a.join==="or"?gs.some(g=>g.vals.includes(aaVal(e,g.by))):gs.every(g=>g.vals.includes(aaVal(e,g.by)))))};
 function aaOpts(f){const a=aaInit(rxInit(W())),pool=aaPool();
  if(f!=="excl"){const by=a.groups[+f.slice(1)].by;return [...new Set(pool.map(e=>aaVal(e,by)).filter(Boolean))].sort().map(v=>({v,t:v,s:`${pool.filter(e=>aaVal(e,by)===v).length}`}))}
  return aaMatch(a).sort((p,q)=>p.name.localeCompare(q.name)).map(e=>({v:e.id,t:e.name,s:e.title}))}
 function aaPrune(a){const ids=new Set(aaMatch(a).map(e=>e.id));a.excl=a.excl.filter(id=>ids.has(id))}
 function aaMode(m){const a=aaInit(rxInit(W()));a.mode=m;aaPrune(a);rxClear("autoVals");RXP.id=null;render()}
 function aaSetCat(g,v){const a=aaInit(rxInit(W()));a.groups[g]={by:v,vals:[]};aaPrune(a);rxClear("autoVals");RXP.id=null;render()}
+function aaJoin(j){const a=aaInit(rxInit(W()));a.join=j;aaPrune(a);RXP.id=null;render()}
+function aaJoinPick(v){if(v)aaJoin(v)}
+/* AND / OR between criteria: tertiary gray button (sm) with a trailing chevron that opens the shared single-select list */
+function aaJoinSel(a,i){const id="aaJoin"+i,open=RXP.id===id,opts=[["and","AND"],["or","OR"]];
+ return `<div class="dropdown auto-assign__join"><span class="sr-only" id="${id}Q">Combine criteria with</span>
+  <button type="button" class="lb-btn lb-btn--tertiary lb-btn--sm dropdown__trigger" id="${id}" data-for="${id}" aria-haspopup="listbox" aria-expanded="${open}" aria-labelledby="${id}Q ${id}V" onclick="fcSelOpen('${id}',event)"><span class="lb-btn__label" id="${id}V">${a.join==="or"?"OR":"AND"}</span><span class="lb-btn__icon lb-btn__icon--chevron-${open?"up":"down"}" aria-hidden="true"></span></button>
+  ${open?`<div class="dropdown__menu select__menu" data-for="${id}"><div class="dropdown__list" role="listbox" aria-labelledby="${id}Q">${opts.map(([v,t])=>{const on=a.join===v;
+   return `<button type="button" role="option" class="dropdown__option select__option ${on?"on":""}" aria-selected="${on}" onclick="fcSelPick('${id}','aaJoinPick','${v}')"><span>${t}</span>${on?`<img class="select__check" src="/assets/check-blue-16.svg" width="16" height="16" alt="">`:""}</button>`}).join("")}</div></div>`:""}</div>`}
 function aaAddGroup(){const a=aaInit(rxInit(W()));a.groups.push({by:"",vals:[]});RXP.id=null;render();const s=$(`#aaCat${a.groups.length-1}`);if(s)s.focus()}
 function aaDelGroup(g){const a=aaInit(rxInit(W()));a.groups.splice(g,1);aaInit(rxInit(W()));aaPrune(a);rxClear("autoVals");RXP.id=null;render()}
 function aaToggle(f,i,on){const a=aaInit(rxInit(W())),o=aaOpts(f)[i];if(!o)return;const list=f==="excl"?a.excl:a.groups[+f.slice(1)].vals;
@@ -409,18 +421,18 @@ function aaToggle(f,i,on){const a=aaInit(rxInit(W())),o=aaOpts(f)[i];if(!o)retur
  const pop=document.querySelector(`.dropdown__menu[data-for="aa:${f}"]`);if(pop){const sr=pop.querySelector(".dropdown__search-input");if(sr&&q){sr.value=q;aaFilter(sr)}const c=$(`#aaOpt${f}-${i}`);if(c)c.focus({preventScroll:true})}}
 function aaFilter(el){const q=el.value.trim().toLowerCase(),pop=el.closest(".dropdown__menu");let n=0;
  pop.querySelectorAll(".dropdown__option").forEach(m=>{const hit=!q||m.dataset.n.includes(q);m.style.display=hit?"":"none";if(hit)n++});pop.querySelector(".dropdown__empty").hidden=n>0}
-function aaMulti(f,sel,ph,aria,bad,dis){const id="aa:"+f,open=!dis&&RXP.id===id,opts=dis?[]:aaOpts(f);
+function aaMulti(f,sel,ph,aria,bad,dis){const sq=f==="excl"?"Search employees":"Search "+aria.toLowerCase(),id="aa:"+f,open=!dis&&RXP.id===id,opts=dis?[]:aaOpts(f);
  const tags=sel.length?sel.map(v=>opts.findIndex(o=>o.v===v)).filter(i=>i>-1).map(i=>{const o=opts[i];return `<span class="chip"><span class="chip__label">${esc(o.t)}</span><button type="button" class="chip__remove" aria-label="Remove ${esc(o.t)}" onclick="aaToggle('${f}',${i},false)"><img src="/assets/icons/x-close-badge.svg" width="20" height="20" alt=""></button></span>`}).join(""):`<span class="multiselect__placeholder">${ph}</span>`;
  return `<div class="dropdown"><div class="input multiselect ${bad?"bad":""} ${open?"open":""} ${dis?"is-dis":""}" ${dis?"":`onclick="rxOpen('${id}',event)"`}>${tags}
    <button type="button" class="dropdown__trigger multiselect__toggle" data-for="${id}" id="aa_${f}" aria-haspopup="true" aria-expanded="${open}" aria-label="${aria}${sel.length?`, ${sel.length} selected`:""}" ${dis?"disabled":""}></button></div>
-  ${open?`<div class="dropdown__menu ${f==="excl"?"dropdown__menu--two-line":""}" data-for="${id}" role="group" aria-label="${aria}">${f==="excl"||opts.length>8?`<div class="dropdown__search"><input class="dropdown__search-input" type="search" placeholder="Search" aria-label="Search ${aria.toLowerCase()}" autocomplete="off" oninput="aaFilter(this)"></div>`:""}
+  ${open?`<div class="dropdown__menu ${f==="excl"?"dropdown__menu--two-line":""}" data-for="${id}" role="group" aria-label="${aria}"><div class="dropdown__search"><input class="dropdown__search-input" type="search" placeholder="${esc(sq)}" aria-label="${esc(sq)}" autocomplete="off" oninput="aaFilter(this)"></div>
    <div class="dropdown__list">${opts.length?opts.map((o,i)=>`<label class="dropdown__option" data-n="${esc((o.t+" "+o.s).toLowerCase())}"><input class="checkbox" type="checkbox" id="aaOpt${f}-${i}" ${sel.includes(o.v)?"checked":""} onchange="aaToggle('${f}',${i},this.checked)">${f==="excl"?`<span class="dropdown__text"><span class="dropdown__primary">${esc(o.t)}</span><span class="dropdown__secondary">${esc(o.s)}</span></span>`:`<span>${esc(o.t)}</span><span class="dropdown__meta">${esc(o.s)}</span>`}</label>`).join(""):`<div class="dropdown__empty">No employees match</div>`}<div class="dropdown__empty" hidden>No matches</div></div></div>`:""}</div>`}
 function aaGroupRow(w,a,g,i){const used=a.groups.map(x=>x.by),c=AA_CAT[g.by],bad=fcErr(w,"autoVals");
- return `${i?`<div class="auto-assign__and">and</div>`:""}<div class="auto-assign__group">
+ return `${i?`<div class="auto-assign__join">${aaJoinSel(a,i)}</div>`:""}<div class="auto-assign__group">
   ${fcSel({id:"aaCat"+i,value:g.by,label:`Group ${i+1}: category`,ph:"Select",pick:"aaCatPick",bad:bad&&!g.by,
    options:AA_CATS.map(([k,o])=>({v:k,t:o,dis:k!==g.by&&used.includes(k),title:"Already used in another group"}))})}
   ${aaMulti("v"+i,g.vals,"Select",c?c.pl:`Group ${i+1} values`,bad&&g.by&&!g.vals.length,!c)}
-  <button type="button" class="lb-icon-btn lb-icon-btn--tertiary auto-assign__remove" aria-label="Remove group ${i+1}" ${a.groups.length>1?'data-tip="Remove"':""} onclick="aaDelGroup(${i})" ${a.groups.length>1?"":"disabled"}><span class="lb-icon-btn__icon lb-icon-btn__icon--close" aria-hidden="true"></span></button></div>`}
+  <button type="button" class="lb-icon-btn lb-icon-btn--tertiary auto-assign__remove" aria-label="Remove group ${i+1}" ${a.groups.length>1?'data-tip="Remove"':""} onclick="aaDelGroup(${i})" ${a.groups.length>1?"":"disabled"}><span class="lb-icon-btn__icon lb-icon-btn__icon--trash" aria-hidden="true"></span></button></div>`}
 const AA_DESC="Add all reviewees or only those in specific groups automatically. You can also assign people to the cycle manually.";
 function aaFields(w,x,rm=""){const a=aaInit(x),role=x.reviewee?(x.reviewee+"s").replace(/\b([A-Z])(?=[a-z])/g,c=>c.toLowerCase()):"employees",   // "workers", "project managers" (acronyms like HR stay)
  n=aaMatch(a).filter(e=>!a.excl.includes(e.id)).length,
@@ -429,9 +441,9 @@ function aaFields(w,x,rm=""){const a=aaInit(x),role=x.reviewee?(x.reviewee+"s").
  const body=a.on?`<div class="auto-assign">
   <div class="choice-list" role="radiogroup" aria-label="Employees to auto-assign">${rad("all",`All ${esc(role)}`)}${rad("groups",`Only ${esc(role)} from selected groups`)}${rm}</div>
   ${a.mode==="groups"?`<div class="auto-assign__groups">${a.groups.map((g,i)=>aaGroupRow(w,a,g,i)).join("")}${fcMsg(w,"autoVals")}
-   ${more?`<button type="button" class="lb-btn lb-btn--tertiary-blue lb-btn--sm auto-assign__add" onclick="aaAddGroup()"><span class="lb-btn__icon lb-btn__icon--plus" aria-hidden="true"></span><span class="lb-btn__label">Add criteria</span></button>`:""}</div>`:""}
+   ${more?`<button type="button" class="lb-btn lb-btn--tertiary-blue lb-btn--sm auto-assign__add" onclick="aaAddGroup()"><span class="lb-btn__icon lb-btn__icon--plus" aria-hidden="true"></span><span class="lb-btn__label">Add Criteria</span></button>`:""}</div>`:""}
   <div class="field"><label class="field__label" for="aa_excl">Exclude</label>${aaMulti("excl",a.excl,"Select","Employees to exclude",false)}</div>
-  ${ready?banner("info",`<b>${n} employee${n===1?"":"s"}</b> will be added when the cycle starts${a.excl.length?` (${a.excl.length} excluded)`:""}. Anyone who joins later and matches will be added automatically.`):""}</div>`:"";
+  ${ready?fcInfo(`<b>${n} employee${n===1?"":"s"}</b> will be added when the cycle starts${a.excl.length?` (${a.excl.length} excluded)`:""}. Anyone who joins later and matches will be added automatically.`):""}</div>`:"";
  return body}
 function aaOn(on){const a=aaInit(rxInit(W()));a.on=on;rxClear("autoVals");RXP.id=null;render()}
 /* ---- Save as Draft → "Saved" until something changes ---- */
@@ -490,8 +502,8 @@ function rxRating(w){if(!RX_FMTS.some(f=>f.k===w.rating))w.rating="Numeric 1–5
   <div class="setting-list"><div class="setting">${fcQ("Rating format"+FC_REQ,{for:"rxFmt"})}
    <select class="input input--select" id="rxFmt" onchange="W().rating=this.value;render()">${RX_FMTS.map(o=>`<option value="${o.k}" ${o.k===w.rating?"selected":""}>${RX_FMT_LBL[o.k]||o.n}</option>`).join("")}</select>
 </div></div>
-  ${none?banner("info",`Employees see the written feedback only, without a score.`)
-   :banner("info",`<b class="rating-scale__heading">What employees see</b>${lv.map((l,i)=>`<span class="rating-scale__row">${badge(i)}<span class="rating-scale__label">${esc(l)}</span></span>`).join("")}`,{cls:"rating-scale"})}</section>`}
+  ${none?fcInfo(`Employees see the written feedback only, without a score.`)
+   :fcInfo(`<b class="rating-scale__heading">What employees see</b>${lv.map((l,i)=>`<span class="rating-scale__row">${badge(i)}<span class="rating-scale__label">${esc(l)}</span></span>`).join("")}`,{cls:"rating-scale"})}</section>`}
 /* ---- Review Settings: rating format, credentials, edits after submission, reopening, auto-assign ---- */
 /* Who can reopen: admins, HR managers and every manager role (no Foreman / Worker). */
 const RX_REOPEN_BY=["Admin","HR Admin","HR Manager",...Object.keys(RX_MGR_TYPE)];
@@ -583,7 +595,7 @@ const _navFc=nav;nav=function(v,...a){const was=S.view;if(v==="wizard")fcOn=0;co
 fcCreate=function(){wzCollect();RXP.id=null;const w=W(),x=rxInit(w),s=toISO(w.start),e=toISO(w.end),errs={},K=rxKeys(x),t=rxTotal(x);
  if(!w.name.trim())errs.name="Enter a cycle name";
  if(w.ctype==="General Review"&&(!s||!e))errs.period="Select a cycle period";
- if(w.ctype==="General Review"&&w.recur&&!fcRecurOk(w.recurN))errs.recurN=`Enter 1 to ${FC_RECUR_MAX} occurrences`;
+ if(w.ctype==="General Review"&&w.recur&&!fcRecurEmpty(w.recurN)&&!fcRecurOk(w.recurN))errs.recurN=`Enter 1 to ${FC_RECUR_MAX} occurrences`;
  if(w.ctype!=="General Review"&&w.probSched==="interval"){fcTypeInit(w);
   if(!(w.probEvery>=1&&w.probEvery<=12))errs.probEvery="Enter a number of months from 1 to 12";
   if(w.ctype==="New Hire Review"&&w.probTill==="period"&&!(w.probTillN>=1&&w.probTillN<=36))errs.probTillN="Enter 1 to 36 months after the start date";

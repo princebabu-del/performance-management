@@ -35,6 +35,7 @@ svg.ph[fill="currentColor"],svg.ph:not([fill]){fill:currentColor!important}
 .ci-img svg.ph,.ci-ok svg.ph,.ci-wi svg.ph{fill:#fff!important}
 svg.i.s{width:15px;height:15px}
 input[type=radio],input[type=checkbox]{accent-color:var(--blue);width:17px;height:17px;margin:0;flex-shrink:0}
+input[type=checkbox]{width:20px;height:20px}   /* checkboxes next to 14px labels: 20px box */
 .tab-num{font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
@@ -89,14 +90,14 @@ input[type=radio],input[type=checkbox]{accent-color:var(--blue);width:17px;heigh
 .b{font-weight:600}
 
 /* ---------- buttons ---------- */
-.btn{height:40px;padding:0 16px;border-radius:8px;border:1px solid var(--line2);background:var(--surface);cursor:pointer;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;color:var(--ink2)}
+.btn{height:40px;padding:0 16px;border-radius:8px;border:1px solid var(--line2);background:var(--surface);cursor:pointer;font-size:14px;line-height:20px;font-weight:600;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;color:var(--ink2)}
 .btn:hover{background:var(--sub)}
 .btn.p{background:var(--blue);border-color:var(--blue);color:#fff}
 .btn.p:hover{background:var(--blue-h)}
 .btn.d{color:var(--red);border-color:#FCA5A5}
 .btn.d.solid{background:var(--red);color:#fff;border-color:var(--red)}
 .btn.s{height:32px;padding:0 12px;font-size:14px;border-radius:7px}
-.btn.xs{height:28px;padding:0 10px;font-size:12px;border-radius:6px}
+.btn.xs{height:28px;padding:0 10px;font-size:14px;border-radius:6px}
 .btn.ghost{border-color:transparent;background:transparent}
 .btn.ghost:hover{background:var(--sub)}
 .btn[aria-disabled=true]{opacity:.55;cursor:not-allowed}
@@ -163,8 +164,8 @@ table{width:100%;border-collapse:collapse}
 .bar span{display:block;height:100%;background:var(--green);border-radius:99px}
 .bar.b span{background:var(--blue)}
 .tools{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;flex-wrap:wrap}
-.srch{display:flex;align-items:center;gap:8px;border:1px solid var(--line2);border-radius:8px;padding:0 12px;height:38px;width:300px;max-width:100%;color:var(--mute);background:var(--surface)}
-.srch input{border:0;outline:0;height:34px;font-size:14px;flex:1;min-width:0;padding:0;background:transparent}
+.srch{display:flex;align-items:center;gap:8px;border:1px solid var(--line2);border-radius:8px;padding:0 12px;height:40px;width:300px;max-width:100%;color:var(--mute);background:var(--surface)}
+.srch input{border:0;outline:0;height:34px;font-size:14px;line-height:20px;flex:1;min-width:0;padding:0;background:transparent}
 .bulk{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#1F2937;color:#fff;border-radius:10px;padding:8px 12px;margin:0 16px 12px}
 .bulk .btn{height:30px;font-size:14px;background:transparent;color:#fff;border-color:#4B5563}
 .bulk .btn:hover{background:#374151}
@@ -173,12 +174,12 @@ table{width:100%;border-collapse:collapse}
 .kebab{position:relative;display:inline-block}
 
 /* ---------- forms ---------- */
-.inp,select.inp,textarea.inp{height:40px;border:1px solid var(--line2);border-radius:8px;padding:0 12px;font-size:14px;background:var(--surface);width:100%}
+.inp,select.inp,textarea.inp{height:40px;border:1px solid var(--line2);border-radius:8px;padding:0 12px;font-size:14px;line-height:20px;background:var(--surface);width:100%}
 textarea.inp{height:76px;padding:10px 12px;resize:vertical}
 .inp.w{width:auto}
 /* clicked = blue border only; the ring comes only from the keyboard (html.is-keyboard in 22-section-rows.css) */
 :is(.inp,.finp):focus{outline:none;border-color:#2970FF}
-.srch:focus-within{border-color:#2970FF}
+.srch:focus-within,.cd-srch:focus-within{border-color:#2970FF;box-shadow:0 0 0 4px rgba(41,112,255,.16)} /* search bars: blue border + 4px ring while active (public/components/search-bar) */
 .fl{display:block;font-size:14px;font-weight:500;margin-bottom:6px}
 .fd{font-size:12px;color:var(--desc);margin-top:4px;line-height:1.45}
 .req{color:var(--red)}

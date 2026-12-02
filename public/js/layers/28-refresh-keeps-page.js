@@ -3,6 +3,7 @@
      (D = demo data incl. cycles / questionnaires created this session, S = UI state incl. the cycle being edited, filters,
      tabs, selections, F = Scenarios › Features switches) and the scroll position are saved to sessionStorage (this tab only). After the reload the saved state
      is drawn again with the latest code, so code changes show up on top of what you had set up.
+     An open employee profile panel (Resources › employee) reopens on the same employee, section, role tab, filters and scroll.
    · Hard refresh (Cmd/Ctrl + Shift + R, Cmd + Option + R, Ctrl/Shift + F5): the keypress is caught before the reload, nothing
      is saved, and the page reopens in its initial state (demo data, nothing typed, Features switches off), on the same screen
      (address hash below: role, view, cycle, tab). Page versions (V1/V2) live in localStorage and stay either way.
@@ -24,8 +25,10 @@ const rkPack=o=>JSON.stringify(o,function(k,v){const raw=this[k];
 const rkUnpack=t=>JSON.parse(t,(k,v)=>v&&v.__rk==="Set"?new Set(v.v):v&&v.__rk==="Map"?new Map(v.v):v&&v.__rk==="Date"?new Date(v.v):v);
 function rkSave(){let hard=false;try{hard=sessionStorage.getItem(RK_HARD)==="1"}catch(_){}
  try{if(hard){sessionStorage.removeItem(RK_STORE);sessionStorage.setItem(RK_NAV,JSON.stringify(rkNavSnap()));return}
-  const sc=document.querySelector(".editor__main .reviewer-table__scroll");
-  sessionStorage.setItem(RK_STORE,rkPack({D,S,F:window.FEATURES||null,y:scrollY,tableX:sc?sc.scrollLeft:0,hash:location.hash}))}catch(e){console.warn("Couldn't keep state for refresh",e)}}
+  const sc=document.querySelector(".editor__main .reviewer-table__scroll"),pm=document.querySelector("#layer .ep-main");
+  /* employee profile panel open: reopen it on the same employee + section, scrolled to the same place */
+  const prof=document.querySelector("#layer .ep")&&S.prE!=null?{eid:S.prE,tab:S.prTab,y:pm?pm.scrollTop:0}:null;
+  sessionStorage.setItem(RK_STORE,rkPack({D,S,F:window.FEATURES||null,y:scrollY,tableX:sc?sc.scrollLeft:0,hash:location.hash,prof}))}catch(e){console.warn("Couldn't keep state for refresh",e)}}
 addEventListener("pagehide",rkSave);
 /* hard refresh: no data is kept, only where you are and how you got there (scroll, the page Exit / Back returns to,
    the questionnaire editor's language / preview / panel, the review form's Review Details panel) */
@@ -38,6 +41,9 @@ function rkRestoreState(){let t=null,hard=false;
  const nav0=(performance.getEntriesByType&&performance.getEntriesByType("navigation")[0])||{};
  if(hard||!t||nav0.type!=="reload")return false;
  try{const o=rkUnpack(t);if(!o.D||!o.S)return false;D=o.D;S=o.S;if(o.F)window.FEATURES=Object.assign(window.FEATURES||{},o.F);render();
+  if(o.prof&&typeof openProfile==="function"&&E(o.prof.eid)){openProfile(o.prof.eid,o.prof.tab);
+   const dbg=document.querySelector("#layer .dbg.ep-enter");if(dbg)dbg.classList.remove("ep-enter");   /* no slide-in after a refresh */
+   const pm=document.querySelector("#layer .ep-main");if(pm)requestAnimationFrame(()=>{pm.scrollTop=o.prof.y||0})}
   requestAnimationFrame(()=>{scrollTo(0,o.y||0);const sc=document.querySelector(".editor__main .reviewer-table__scroll");if(sc&&o.tableX){sc.scrollLeft=o.tableX;sc.classList.toggle("is-scrolled",sc.scrollLeft>0)}});
   return true}catch(e){console.warn("Couldn't restore state after refresh; opening the page fresh",e);return false}}
 const RK_KEYS={cycle:["cid","tab"],cycles:["cycTab"],templates:["tplTab"],myreviews:["mrTab"]};

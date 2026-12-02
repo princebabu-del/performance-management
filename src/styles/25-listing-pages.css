@@ -29,8 +29,8 @@ body.listpage .pagebody{padding:16px 32px}
 body.listpage .pagehead .ph{margin:0;align-items:center}
 body.listpage .ph h1{font-size:24px;font-weight:600;line-height:1.2;color:#000}
 
-/* Primary button (Figma Button / Primary): 44px, 20px side padding, 16px semibold, 20px icon */
-body.listpage .ph .btn.p{height:44px;padding:0 20px;gap:8px;border-radius:8px;font-size:16px;font-weight:600;line-height:normal;
+/* Primary button (Figma Button / Primary): 40px, 20px side padding, 14/20 semibold, 20px icon */
+body.listpage .ph .btn.p{height:40px;padding:0 20px;gap:8px;border-radius:8px;font-size:14px;font-weight:600;line-height:20px;
  background:#2970FF;border:1px solid #2970FF;color:#fff;box-shadow:0 1px 2px rgba(16,24,40,.05)}
 body.listpage .ph .btn.p:hover{background:#155EEF;border-color:#155EEF}
 body.listpage .ph .btn svg{width:20px;height:20px}
@@ -45,17 +45,17 @@ body.listpage .lb-tabs,.lb-tabs.cd-tabs{gap:16px}
 /* ---------- Card ---------- */
 body.listpage .pagebody>.card{border:1px solid #EAECF0;border-radius:20px;box-shadow:none}
 
-/* Section header (search + Columns / Filters): 24px padding, every control 44px tall */
+/* Section header (search + Columns / Filters): 24px padding, every control 40px tall */
 body.listpage .card>.tools{padding:24px}
-body.listpage .tools .srch{height:44px;width:320px;box-sizing:border-box;padding:0 14px;gap:8px;border:1px solid #D0D5DD;border-radius:8px;background:#fff;color:#667085}
+body.listpage .tools .srch{height:40px;width:320px;box-sizing:border-box;padding:0 14px;gap:8px;border:1px solid #D0D5DD;border-radius:8px;background:#fff;color:#667085}
 body.listpage .tools .srch svg{width:20px;height:20px}
-body.listpage .tools .srch input{height:20px;font-size:16px;font-weight:500;color:#101828}
+body.listpage .tools .srch input{height:20px;font-size:14px;line-height:20px;font-weight:500;color:#101828}
 body.listpage .tools .srch input::placeholder{color:#7D89B0;opacity:1}
-body.listpage .tools .btn{height:44px;box-sizing:border-box;padding:0 20px;gap:8px;border:1px solid #D0D5DD;border-radius:8px;background:#fff;
+body.listpage .tools .btn{height:40px;box-sizing:border-box;padding:0 20px;gap:8px;border:1px solid #D0D5DD;border-radius:8px;background:#fff;
  font-size:16px;font-weight:600;line-height:normal;color:#344054;box-shadow:0 1px 2px rgba(16,24,40,.05)}
 body.listpage .tools .btn:hover{background:#F9FAFB}
 body.listpage .tools .btn svg{width:20px;height:20px}
-body.listpage .tools .cd-bulk{height:44px}
+body.listpage .tools .cd-bulk{height:40px}
 
 /* ---------- Table: 44px header row, 56px body rows, 24px cell padding left/right ---------- */
 body.listpage .card .tbl th{height:44px;padding:0 24px;box-sizing:border-box;background:#F9FAFB;border-right:0;border-top:1px solid #EAECF0;border-bottom:1px solid #EAECF0;
@@ -75,9 +75,9 @@ body.listpage .card>.tw:last-child tbody tr:last-child td{border-bottom:0}
 body.listpage .card>.tw:last-child tbody tr:last-child td:first-child{border-bottom-left-radius:19px}
 body.listpage .card>.tw:last-child tbody tr:last-child td:last-child{border-bottom-right-radius:19px}
 
-/* Checkbox (Figma Checkbox md): 20px, 6px radius, #D0D5DD border; checked / indeterminate fill blue */
-body.listpage .card .tbl input[type=checkbox]{appearance:none;-webkit-appearance:none;width:20px;height:20px;margin:0;vertical-align:middle;
- border:1px solid #D0D5DD;border-radius:6px;background:#fff center/14px no-repeat;cursor:pointer;transition:background-color .12s,border-color .12s}
+/* Checkbox (Figma Checkbox sm): 16px, 4px radius, 12px check, #D0D5DD border; checked / indeterminate fill blue */
+body.listpage .card .tbl input[type=checkbox]{appearance:none;-webkit-appearance:none;width:16px;height:16px;margin:0;vertical-align:middle;
+ border:1px solid #D0D5DD;border-radius:4px;background:#fff center/12px no-repeat;cursor:pointer;transition:background-color .12s,border-color .12s}
 body.listpage .card .tbl input[type=checkbox]:hover{border-color:#98A2B3}
 body.listpage .card .tbl input[type=checkbox]:checked{background-color:#2970FF;border-color:#2970FF;
  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M11.7 3.5 5.5 9.8 2.3 6.6' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
@@ -112,7 +112,7 @@ body.listpage .card .tbl td.act .btn.ghost.fav{color:#F59E0B}
 /* ---------- Pagination: 16px top/bottom, 24px left/right, 32px controls ---------- */
 body.listpage .card .pgfoot{padding:16px 24px;border-top:1px solid #EAECF0}
 body.listpage .card .pgfoot .pp{gap:8px;font-size:14px;font-weight:500;letter-spacing:-0.28px;color:#344054}
-body.listpage .card .pgfoot .pp select{height:32px;min-width:74px;padding:0 8px 0 12px;border:1px solid #D0D5DD;border-radius:4px;font-size:16px;font-weight:500;color:rgba(0,0,0,.87)}
+body.listpage .card .pgfoot .pp select{height:32px;min-width:74px;padding:0 8px 0 12px;border:1px solid #D0D5DD;border-radius:4px;font-size:14px;line-height:20px;font-weight:500;color:rgba(0,0,0,.87)}
 body.listpage .card .pgfoot .pg{gap:4px}
 body.listpage .card .pgfoot .pg button,body.listpage .card .pgfoot .pg span{min-width:32px;height:32px;border-radius:4px;font-size:14px;font-weight:400;color:rgba(0,0,0,.87)}
 body.listpage .card .pgfoot .pg button.on{background:#F2F4F7;font-weight:400}

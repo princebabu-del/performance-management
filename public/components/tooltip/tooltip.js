@@ -3,6 +3,8 @@
    (position:fixed), so scrollers and sticky cells can't clip it.
 
      data-tip="Remove"          the text (required)
+     data-tip-sub="3.0 – 3.9"   optional second line under it, muted (#D0D5DD, weight 400)
+     data-tip-dot="#175CD3"     optional 6×6 color circle (e.g. a chart series' color): before the sub line if there is one, else before the text
      data-tip-pos="top"         where the bubble sits; the pointer is on the opposite side:
                                   top (default)  → pointer bottom center    bottom       → pointer top center
                                   top-start      → pointer bottom left      bottom-start → pointer top left
@@ -42,7 +44,9 @@ function tipShow(el){
  if(el.getAttribute("aria-expanded")==="true")return tipHide();   // its own dropdown / calendar is open
  clearTimeout(tipWait);tipWaitFor=null;tipFor=el;
  let pos=TIP_POS.includes(el.dataset.tipPos)?el.dataset.tipPos:"top";
- tipEl.querySelector(".lb-tip__bubble").textContent=el.dataset.tip;
+ const bub=tipEl.querySelector(".lb-tip__bubble");bub.textContent=el.dataset.tip;
+ let sub=null;if(el.dataset.tipSub){sub=document.createElement("span");sub.className="lb-tip__sub";sub.textContent=el.dataset.tipSub;bub.appendChild(sub)}
+ if(el.dataset.tipDot){const dot=document.createElement("span");dot.className="lb-tip__dot";dot.setAttribute("aria-hidden","true");dot.style.background=el.dataset.tipDot;(sub||bub).prepend(dot)}
  tipEl.dataset.arrow=el.dataset.tipArrow==="none"?"none":"";tipEl.dataset.pos=pos;tipEl.hidden=false;
  el.setAttribute("aria-describedby",[el.getAttribute("aria-describedby"),"lbTip"].filter(Boolean).join(" "));
  const p=tipPlace(el,pos),H=tipEl.offsetHeight;

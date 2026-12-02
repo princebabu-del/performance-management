@@ -19,7 +19,7 @@
  * ANATOMY
  * ─────────────────────────────────────────────────────────────────────────────
  *   fieldset.choice-group / role="radiogroup"   aria-labelledby the question
- *   ├ legend.field__label                       the question (14/600 #101828), 8px above the list
+ *   ├ legend.field__label                       the question (14/500 #101828), 8px above the list
  *   └ .choice-list                              flex column (or row with --inline), 12px gap
  *     └ label.choice-item                       inline-flex, 8px gap, align top
  *       ├ input.radio[type=radio]               the circle; the dot is a thick border

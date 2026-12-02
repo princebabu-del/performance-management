@@ -3,7 +3,7 @@
    Card: 480px, white, 12px radius, shadow xl, clips the decorative circles (336px, #EAECF0 rings, faded to the edge) at -120/-120.
    Header: 24px top/sides, 16px bottom, 16px gap · featured icon 48px #DCFAE6 with 8px #ECFDF3 ring, 24px check-circle (#079455)
    · title 18/28 semibold #101828 · 4px · text 14/20 #475467 (name semibold) · close 44px (10px pad, 24px x #667085) 16px from top/right.
-   Actions: 16px above, 24px sides/bottom, 12px gap, two equal 44px buttons (Done secondary, action primary). */
+   Actions: 16px above, 24px sides/bottom, 12px gap, two equal 40px buttons (Done secondary, action primary). */
 .modal.success-dialog{position:relative;box-sizing:border-box;display:flex;flex-direction:column;padding:0;overflow:hidden;border-radius:12px;background:#fff;
   box-shadow:0 20px 24px -4px rgba(16,24,40,.08),0 8px 8px -4px rgba(16,24,40,.03)}
 .success-dialog__pattern{position:absolute;top:-120px;left:-120px;width:336px;height:336px;pointer-events:none;

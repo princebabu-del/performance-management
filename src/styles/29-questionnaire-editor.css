@@ -9,7 +9,7 @@
 
 /* ---- top bar: the New Review Cycle bar as-is (Exit · rule · title, lb-btn actions — 23-cycle-header.css); only the Edit | Preview segmented control is added ---- */
 .editor--questionnaire .editor__title{color:var(--text-primary)}
-/* Edit | Preview: the shared segmented control (button-group component, 44px) — no overrides */
+/* Edit | Preview: the shared segmented control (button-group component, 40px) — no overrides */
 /* canvas toolbar above the sheet (sheet width): English · Español · Both left; Translate Missing with AI + Questionnaire Settings right */
 .canvas-toolbar{width:100%;max-width:1200px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .canvas-toolbar__actions{display:flex;align-items:center;gap:12px;margin-left:auto}
@@ -88,7 +88,7 @@
 .question-card__help{margin:0;font-size:14px;font-weight:400;line-height:1.4;color:var(--text-tertiary)}
 .question-card>:not(.question-card__header):not(.question-card__tags){margin-left:40px}
 .question-card .scale,.question-card .ochips{margin-top:4px}
-.question-card__field{height:44px;margin-top:4px;background:#F9FAFB;display:flex;align-items:center}
+.question-card__field{height:40px;margin-top:4px;background:#F9FAFB;display:flex;align-items:center}
 .question-card__field--tall{height:72px}
 .question-card__field--short{max-width:220px}
 .question-card__gap{margin-top:4px}
@@ -131,9 +131,10 @@
 .settings-panel{flex:0 0 560px;max-width:560px;box-sizing:border-box;position:sticky;top:75px;align-self:flex-start;height:calc(100vh - 75px);overflow-y:auto;
   display:flex;flex-direction:column;background:#fff;border-left:1px solid #EAECF0}   /* same stroke as the top bar's bottom rule (.editor__header) */
 /* header (Figma LMS 1129:14349 "Slide out menu header"): 16px in, 8px gaps, #EAECF0 bottom rule;
-   [← back 36px] title 20/600 black [× close 36px]; both buttons 8px padding, 8px radius, 20px #344054 icon. Questionnaire Settings has no back. */
+   [← back 36px] title 20/600 black [× close 36px]; both buttons 8px padding, 8px radius, 20px #344054 icon. Review Form Settings has no back;
+   V2 Module / Question Settings show ← (36px tertiary icon button, arrow-left) to go up a level. */
 .settings-panel__header{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;padding:16px;background:#fff;border-bottom:1px solid #EAECF0}
-.settings-panel__title{flex:1;min-width:0;margin:0;font-size:20px;font-weight:600;line-height:24px;color:#000;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.settings-panel__title{flex:1;min-width:0;margin:0;font-size:20px;font-weight:600;line-height:24px;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .settings-panel__back,.settings-panel__close{flex:none;display:inline-flex;align-items:center;justify-content:center;margin:0;padding:8px;border:0;border-radius:8px;background:none;cursor:pointer}
 .settings-panel__back:hover,.settings-panel__close:hover{background:#F2F4F7}
 .settings-panel__back:focus-visible,.settings-panel__close:focus-visible{outline:2px solid #2970FF;outline-offset:0}
@@ -159,7 +160,7 @@
 .settings-panel .field__label-row .link-button{align-self:center}
 .field__hint--ai{color:#5925DC}
 .field__hint--ai .link-button{margin-left:4px;font-size:14px}
-.settings-panel .input{height:46px;font-size:16px;font-weight:500}
+.settings-panel .input{height:40px;font-size:14px;line-height:20px;font-weight:500}
 .settings-panel .input.input--textarea{height:80px;min-height:80px}   /* every panel textarea (descriptions, help text): 80px, Figma Description */
 .settings-panel .dropdown{width:100%}
 .settings-panel .link-button{align-self:flex-start;margin:0}
@@ -189,7 +190,7 @@
 
 /* checkbox with title + description (Figma: 16px box, 8px gap, 14/500 title, 14/400 #667085 description) */
 .check-option{display:flex;align-items:flex-start;gap:8px;cursor:pointer}
-.check-option .checkbox{margin-top:2px}   /* centred on the 14px title's 20px line */
+.check-option .checkbox{margin-top:0}   /* 20px box = the 14px title's 20px line */
 .check-option__text{display:flex;flex-direction:column;gap:2px;line-height:1.4}
 .check-option__title{font-size:14px;font-weight:500;color:var(--text-primary)}
 .check-option__description{font-size:14px;font-weight:400;letter-spacing:.07px;color:var(--text-tertiary)}
@@ -216,10 +217,10 @@
 /* Add Question / Add Module: secondary sm (36px, 12px sides with an icon, xs shadow); 4px gray ring on keyboard focus and while its menu is open */
 .perf-v2 .divider-action__button.lb-btn{padding:0 12px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
 .perf-v2 .divider-action__button.lb-btn:focus-visible,.perf-v2 .divider-action__button.lb-btn[aria-expanded="true"]{outline:none;box-shadow:0 1px 2px rgba(16,24,40,.05),0 0 0 4px rgba(152,162,179,.14)}
-/* fields (InputField lg): label 14/600 #101828, "*" 2px after; 44px input, 16/400; hint 14/400 #667085, 6px below */
-.perf-v2 .settings-panel .field__label{font-weight:600}
+/* fields (InputField lg): label 14/600 #101828, "*" 2px after; 40px input, 14/20 regular; hint 14/400 #667085, 6px below */
+.perf-v2 .settings-panel .field__label{font-weight:500}
 .perf-v2 .settings-panel .field__label .required-mark{margin-left:2px}
-.perf-v2 .settings-panel .input:not(textarea){height:44px;font-weight:400}
+.perf-v2 .settings-panel .input:not(textarea){height:40px;font-weight:400}
 .perf-v2 .settings-panel textarea.input{font-weight:400}
 .perf-v2 .settings-panel .field__hint{margin-top:-2px}
 .perf-v2 .settings-panel .field__hint:not(.field__hint--ai){color:#667085}
@@ -227,7 +228,7 @@
 /* fixed scale levels are read-only fields: #F9FAFB fill, #EAECF0 border, #344054 text */
 .perf-v2 .settings-panel .answer-options .input:disabled{background:#F9FAFB;border-color:#EAECF0;color:#344054}
 /* checkboxes in the panel are form checkboxes (md): 20px box 1px down, 16/500 label, 14/400 #667085 description */
-.perf-v2 .settings-panel .check-option .checkbox{margin-top:1px}
+.perf-v2 .settings-panel .check-option .checkbox{margin-top:0}
 .perf-v2 .settings-panel .check-option__title{font-size:16px}
 /* panel buttons (Add Module, Add Option) hug their label on the left instead of filling the width */
 .perf-v2 .settings-panel__group>.lb-btn,.perf-v2 .settings-panel .field>.lb-btn{width:auto;align-self:flex-start}
@@ -235,8 +236,10 @@
    with Translate with AI (Spanish), the button sits before the count, 12px apart */
 .perf-v2 .settings-panel .field__count{flex:none;font-size:14px;font-weight:400;line-height:1.4;color:#667085;font-variant-numeric:tabular-nums}
 .perf-v2 .settings-panel .field__label-actions{display:flex;align-items:center;gap:12px;flex:none}
-/* panel header: 24px left, 16px right (the 36px close button's own 8px inset brings the × to 24px), 16px top and bottom */
-.perf-v2 .settings-panel__header{padding-left:24px;padding-right:16px}
+/* panel header: 16px on every side, no gap between items — the title carries 8px side padding instead
+   ([← 36px] 8 title 8 [× 36px]; with no back the title text sits 24px in, the × icon 24px from the edge) */
+.perf-v2 .settings-panel__header{padding:16px;gap:0}
+.perf-v2 .settings-panel__title{padding:0 8px}
 /* V2 inline fields on the sheet (questionnaire name, description, module name, question): 4px in, 1px transparent border,
    pulled out by 5px so the text stays where the static text was; gray border on hover, blue border + 4px ring while typing */
 .perf-v2 .inline-field,.perf-v2 .question-section__name:not(.question-section__name--static){box-sizing:border-box;width:calc(100% + 10px);margin:-5px;padding:4px;border:1px solid transparent;border-radius:8px;background:none;
@@ -303,7 +306,7 @@
 /* block: white, 1px #EAECF0, 8px corners, 16px in, 12px gaps */
 .question-card__block{display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid #EAECF0;border-radius:8px;background:#fff}
 .perf-v2 .question-card--v2 .question-card__input{flex:none;width:100%;box-sizing:border-box;margin:0;padding:6px 8px;border:1px solid transparent;border-radius:8px;background:#fff;outline:none;
-  font-family:var(--f);font-size:16px;font-weight:400;line-height:1.4;letter-spacing:0;color:#101828;transition:border-color .12s}
+  font-family:var(--f);font-size:16px;font-weight:500;line-height:1.4;letter-spacing:0;color:#101828;transition:border-color .12s}
 .perf-v2 .question-card--v2 .question-card__input:hover{border-color:#EAECF0}
 .perf-v2 .question-card--v2 .question-card__input:focus{border-color:#2970FF}
 .perf-v2 .question-card--v2 .question-card__input::placeholder{color:#98A2B3}
@@ -457,7 +460,7 @@
 /* read-only module name (Preview, review-taking screen): it shares .question-section__name with the editable field, so the field's
    V2 rule (-5px margin, transparent border, width + 10px) was pulling the text 5px up and left out of its row. Reset those for the heading */
 .perf-v2 .question-section__titles>.question-section__name--preview{margin:0;border:0;border-radius:0;width:auto;height:auto;background:none;box-shadow:none}
-/* V2: Review Form Settings (panel closed) = 44px secondary icon button with a gear, pinned to the canvas's top-right corner (32px in) —
+/* V2: Review Form Settings (panel closed) = 40px secondary icon button with a gear, pinned to the canvas's top-right corner (32px in) —
    out of the flow, so opening / closing the panel never moves the sheet */
 .perf-v2 .editor__canvas{position:relative}
 .canvas-settings-button{position:absolute;top:32px;right:32px;z-index:5}
@@ -650,10 +653,6 @@
 /* phone mockup: the app footer clears the home indicator (iPhone bottom safe area, 34px) — the Submit button sits above it */
 .pm-device .phone2 .wa-foot{padding-bottom:34px}
 
-/* Module / Question Settings in the body (qeSubHead): one blue link button (Button.tsx link-blue: no padding, fill or fixed height; underline on hover) —
-   20px ← + the page title at the sm button's 14/600; it sits on the left, hugging its content */
-.settings-panel__subheader{display:flex;align-items:center}
-.settings-panel__back-button.lb-btn{gap:4px}   /* chevron → title: 4px */
 /* settings panel page switch (qePanelPage in 33-questionnaire-editor.js): the old page is a white overlay copy, clipped to the panel;
    the new page's header and body are opaque so the old one never shows through them */
 .settings-panel.is-paging{overflow:hidden}
@@ -699,8 +698,8 @@ body:has(.drag-ghost) .question-insert{pointer-events:none}
 /* Add Module: under the cards, full width, no rule, no margin or padding of its own */
 .perf-v2 .questionnaire-sheet--cards>.divider-action:not(.divider-action--insert){justify-content:flex-start;min-height:0;margin:0;padding:0}   /* no margin / padding: the sheet's 4px gap is the only space above it */
 .perf-v2 .questionnaire-sheet--cards>.divider-action:not(.divider-action--insert)::before{content:none}
-.perf-v2 .questionnaire-sheet--cards>.divider-action:not(.divider-action--insert)>.divider-action__button{width:100%;justify-content:center;height:44px}   /* Add Module spans the form's full width (same as the cards), label centred */
-.perf-v2 .questionnaire-sheet--cards>.divider-action:not(.divider-action--insert)>.divider-action__button .lb-btn__label{font-size:16px;font-weight:600}   /* Add Module label: 16/600 */
+.perf-v2 .questionnaire-sheet--cards>.divider-action:not(.divider-action--insert)>.divider-action__button{width:100%;justify-content:center;height:40px}   /* Add Module spans the form's full width (same as the cards), label centred */
+.perf-v2 .questionnaire-sheet--cards>.divider-action:not(.divider-action--insert)>.divider-action__button .lb-btn__label{font-size:14px;line-height:20px;font-weight:600}   /* Add Module label: 14/20 semibold, same as every button */
 .perf-v2 .questionnaire-sheet--cards>.questionnaire-sheet__error{justify-content:flex-start;margin-top:0;padding:0}
 .perf-v2 .questionnaire-sheet--cards>.standard-sections{margin:0;padding:0 0 40px}   /* no space above: the sheet's 4px gap only */
 /* Standard Modules (Cards): the label sits before the buttons on one row, so the card hugs a single row; on narrow widths it all wraps, centred */
@@ -734,7 +733,6 @@ body:has(.drag-ghost) .question-insert{pointer-events:none}
 /* settings panel checkboxes (Require a comment on low ratings, Required, …): title 14/500 primary, description 14/400 tertiary */
 .perf-v2 .settings-panel .check-option__title{font-size:14px;font-weight:500;color:var(--text-primary)}
 .perf-v2 .settings-panel .check-option__description{font-size:14px;font-weight:400;letter-spacing:0;color:var(--text-tertiary)}
-.perf-v2 .settings-panel .check-option .checkbox.sm{margin-top:2px}   /* 16px box centred on the 14px title's 20px line */
 
 /* ===== V2 Preview footer bar, dark (Figma BuilderFax by Lumber 21940:181624 "Text Property Bar") — Review Form editor › Preview and the
    review cycle preview drawer. Gray/800 #1D2939, 2px in, 8px corners, 2px between items, 1px Gray/700 divider (36px) between the
@@ -744,7 +742,7 @@ body:has(.drag-ghost) .question-insert{pointer-events:none}
   box-shadow:0 12px 16px -4px rgba(16,24,40,.16),0 4px 6px -2px rgba(16,24,40,.08)}
 .perf-v2 .canvas-toolbar--card .canvas-toolbar__actions{gap:2px}
 .perf-v2 .canvas-toolbar--card .canvas-toolbar__actions::before{content:"";flex:none;width:1px;height:36px;background:#344054}
-.perf-v2 .canvas-toolbar--card .lb-bgrp--segmented{height:auto;gap:2px;padding:0;border:0;border-radius:8px;background:none}
+.perf-v2 .canvas-toolbar--card .lb-bgrp--segmented{height:auto;gap:2px;padding:0;border:0;box-shadow:none;border-radius:8px;background:none}
 .perf-v2 .canvas-toolbar--card .lb-bgrp--segmented .lb-bgrp__btn{height:36px;padding:0 12px;gap:8px;border-radius:8px;background:transparent;box-shadow:none;
   font-size:14px;font-weight:600;line-height:20px;letter-spacing:0;color:#FFFFFF}
 .perf-v2 .canvas-toolbar--card .lb-bgrp--segmented .lb-bgrp__btn:hover:not(.is-selected):not(:disabled){background:#344054;color:#FFFFFF}

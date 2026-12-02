@@ -14,7 +14,7 @@
 .fpane .fopt .opt{display:flex;align-items:flex-start;gap:8px;font-size:14px;font-weight:500;line-height:20px;letter-spacing:-0.28px;color:#101828;cursor:pointer}
 .fpane .fopt .opt input:is([type=checkbox],[type=radio]){appearance:none;-webkit-appearance:none;width:16px;height:16px;margin:2px 0 0;flex-shrink:0;
  border:1px solid #D0D5DD;background:#fff center no-repeat;cursor:pointer;transition:background-color .12s,border-color .12s}
-.fpane .fopt .opt input[type=checkbox]{border-radius:4px;background-size:12px}
+.fpane .fopt .opt input[type=checkbox]{width:20px;height:20px;margin:0;border-width:1.5px;border-radius:6px;background-size:14px}   /* 20px box next to the 14px label */
 .fpane .fopt .opt input[type=radio]{border-radius:50%;background-size:6px}
 .fpane .fopt .opt input:is([type=checkbox],[type=radio]):hover{border-color:#98A2B3}
 .fpane .fopt .opt input:is([type=checkbox],[type=radio]):checked{background-color:#2970FF;border-color:#2970FF}
@@ -28,9 +28,9 @@
    outside the month #667085; today #F2F4F7 medium; picked #2970FF white medium), days in between on a #EFF4FF band. */
 .lf-dr{display:flex;flex-direction:column;gap:16px;min-width:0;padding:0 8px}   /* 8px sides: lines up with "N selected" */
 .lf-dr-in{display:flex;gap:12px}
-.lf-dr-f{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:8px;height:44px;box-sizing:border-box;padding:0 14px;border:1px solid #D0D5DD;border-radius:8px;background:#fff;cursor:text}
+.lf-dr-f{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:8px;height:40px;box-sizing:border-box;padding:0 14px;border:1px solid #D0D5DD;border-radius:8px;background:#fff;cursor:text}
 .lf-dr-f.on{border-color:#2970FF}
-.lf-dr-f input{flex:1 1 0;width:0;min-width:0;border:0;outline:0;padding:0;background:none;font:500 16px/20px var(--f);color:#000}
+.lf-dr-f input{flex:1 1 0;width:0;min-width:0;border:0;outline:0;padding:0;background:none;font:500 14px/20px var(--f);color:#000}
 .lf-dr-f input::placeholder{color:#98A2B3;opacity:1}
 .lf-dr-f img{flex-shrink:0}
 .lf-cal{display:flex;flex-direction:column;gap:4px}

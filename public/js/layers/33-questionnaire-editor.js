@@ -40,7 +40,7 @@ function qeDividerBtn(label,onclick,attrs=""){
   :`<button type="button" class="divider-action__button"${attrs} onclick="${onclick}"><img src="/assets/plus-gray-20.svg" width="20" height="20" alt="">${label}</button>`}
 const qeLinkBtnCls=()=>qeV2()?"lb-btn lb-btn--link-blue lb-btn--sm":"link-button";
 /* checkbox size: sm (16px box, 4px corners, 12px tick) — V2 settings use the same checkbox as the question card's Required; V1 too */
-const qeCbCls=()=>"checkbox sm";
+const qeCbCls=()=>"checkbox";   /* 20px box: every checkbox with a 14px label */
 /* V2 character count, right end of the label row ("12/100", InputField.tsx › CHARACTER COUNT); kept live by the input listener at the bottom */
 const qeCount=(id,v,max)=>qeV2()?`<span class="field__count" id="${id}Count" aria-live="polite">${(v||"").length}/${max}</span>`:"";
 /* field whose label row carries a character count on the right */
@@ -184,7 +184,7 @@ function qeCard(q,si,qi,num,count){if(qeV2())return S.bld.preview?qeCardV2Static
   :q.o?`<div class="ochips">${q.o.map(o=>`<span>${q.type==="Multi-select"?"☐":"○"} ${esc(es&&o[1]?o[1]:o[0])}${both&&o[1]?` / ${esc(o[1])}`:""}</span>`).join("")}</div>`
   :q.type==="Paragraph"?`<div class="finp ta question-card__field question-card__field--tall"></div>`
   :q.type==="E-signature"?`<div class="sigbox question-card__gap">${qeL("Sign here","Firme aquí")}</div>`
-  :q.type==="Checkbox"?`<label class="check-option question-card__gap"><input class="checkbox sm" type="checkbox" disabled><span class="check-option__title">${qeL("Yes","Sí")}</span></label>`
+  :q.type==="Checkbox"?`<label class="check-option question-card__gap"><input class="checkbox" type="checkbox" disabled><span class="check-option__title">${qeL("Yes","Sí")}</span></label>`
   :`<div class="finp question-card__field ${q.type==="Number"||q.type==="Date"?"question-card__field--short":""}">${q.type==="Date"?`<span class="dim">${qeL("MM/DD/YYYY","MM/DD/AAAA")}</span>`:q.type==="Attachment"?`<span class="dim">${qeL("Upload a file or photo","Suba un archivo o foto")}</span>`:""}</div>`;
  /* card actions behind a kebab (shared .kebab / S.menu / toggleMenu — outside click and Escape close it); items stop the click so the card isn't selected */
  const menuId=`qe-q-${si}-${qi}`,open=S.menu===menuId;
@@ -266,7 +266,7 @@ function qeModSettings({si,s}){const es=S.bld.setLang==="ES"&&qeHasEs(bT());
   :qeFieldCount("Module Name"+QE_REQ,"qeModName",`<input class="input" id="qeModName" aria-required="true" maxlength="${QE_MAX.mod}" value="${esc(s.n||"")}" placeholder="Enter module name" oninput="bT().sections[${si}].n=this.value;qeSecRow(${si},this.value);qeSetText('qeSecName${si}',this.value)" autocomplete="off">`,qeCount("qeModName",s.n,QE_MAX.mod));
  const k=es?"descEs":"desc",dId=es?"qeModDescEs":"qeModDesc";
  const desc=qeFieldCount(es?"Descripción":"Description",dId,`<textarea class="input input--textarea" id="${dId}" maxlength="500" placeholder="${es?"Qué cubre este módulo":"What this module covers"}" oninput="qeSecDescSet(${si},'${k}',this.value,true)">${esc(s[k]||"")}</textarea>`,qeCount(dId,s[k],500));
- return `${qePanelHead("Questionnaire Settings")}<div class="settings-panel__body">${qeSubHead("Module Settings","qeSelect(null)","Questionnaire Settings")}${qeContentGroup(`${name}${desc}`,"","mod")}${QE_DIVIDER}${qeModQuestions(si,s)}</div>`}
+ return `${qePanelHead("Module Settings","qeSelect(null)","Review Form Settings")}<div class="settings-panel__body">${qeContentGroup(`${name}${desc}`,"","mod")}${QE_DIVIDER}${qeModQuestions(si,s)}</div>`}
 /* Module Settings › Questions: one row per question — grip (drag to reorder inside the module), form-wide number + English text,
    red dot when it has an error, kebab (Move Up / Move Down / Duplicate / Delete; the panel stays on Module Settings).
    A row opens Question Settings and scrolls the sheet to its card. Add Question adds a Numeric scale question at the end of the module. */
@@ -344,7 +344,7 @@ function qeCardV2(q,si,qi,num,count){const on=!!(S.bld.sel&&S.bld.sel[0]===si&&S
  const grip=`<span class="question-card__handle" aria-hidden="true" data-tip="Drag to Reorder" onmousedown="this.closest('.question-card').draggable=true" onclick="event.stopPropagation()">${QE_LIST_GRIP}</span>`;   /* mask grip: takes the bar's tertiary icon colour */
  const type=`<div class="question-card__type"><button type="button" class="question-card__type-button" aria-haspopup="menu" aria-expanded="${typeOpen}" onclick="event.stopPropagation();qeToggleType(${si},${qi})"><span>${qeTypeName(q.type)}</span>${typeOpen?QE_CARET_UP:QE_CARET}</button>
   ${typeOpen?`<div class="type-menu type-menu--card" role="menu" aria-label="Answer type">${QT.map(x=>`<button type="button" role="menuitem" class="type-menu__item${x===q.type?" is-active":""}" onclick="event.stopPropagation();qeSetType(${si},${qi},'${x}')">${qeFeatured(x)}<span class="type-menu__text"><span class="type-menu__title">${qeTypeName(x)}</span><span class="type-menu__description">${qeTypeDesc(x)}</span></span></button>`).join("")}</div>`:""}</div>`;
- const req=`<label class="question-card__required" onclick="event.stopPropagation()"><input class="checkbox sm" type="checkbox" ${q.req?"checked":""} onchange="bT().sections[${si}].qs[${qi}].req=this.checked;qeRenderKeep()"><span>${qeL("Required","Obligatorio")}</span></label>`;
+ const req=`<label class="question-card__required" onclick="event.stopPropagation()"><input class="checkbox" type="checkbox" ${q.req?"checked":""} onchange="bT().sections[${si}].qs[${qi}].req=this.checked;qeRenderKeep()"><span>${qeL("Required","Obligatorio")}</span></label>`;
  return `<div class="question-card question-card--v2 ${on?"is-selected":""}" data-si="${si}" data-qi="${qi}" role="group" aria-label="${qeL("Question","Pregunta")} ${num}" onclick="qeSelect(${si},${qi})">
   <div class="question-card__bar" onmousedown="qeArmDrag(event,this)">
    <div class="question-card__bar-start">${grip}<span class="question-card__label">${qeL("Question","Pregunta")} ${num}</span>${aiTag}${q.cond!=="Everyone"?`<span class="tag">${qeL("Only","Solo")}: ${esc(q.cond)}</span>`:""}</div>
@@ -361,7 +361,7 @@ function qeCardV2(q,si,qi,num,count){const on=!!(S.bld.sel&&S.bld.sel[0]===si&&S
 function qeCardBody(q,es,si,qi){const ph=qeHasPh(q)?esc(qePh(q,es)):"",phEl=`<span class="dim question-card__placeholder"${si!=null?` id="qph${si}_${qi}"`:""}>${ph}</span>`;   // si/qi let Question Settings update the placeholder live
  return q.type==="Paragraph"?`<div class="finp ta question-card__field question-card__field--tall">${phEl}</div>`
   :q.type==="E-signature"?`<div class="sigbox question-card__gap">${qeL("Sign here","Firme aquí")}</div>`
-  :q.type==="Checkbox"?`<label class="check-option question-card__gap"><input class="checkbox sm" type="checkbox" disabled><span class="check-option__title">${qeL("Yes","Sí")}</span></label>`
+  :q.type==="Checkbox"?`<label class="check-option question-card__gap"><input class="checkbox" type="checkbox" disabled><span class="check-option__title">${qeL("Yes","Sí")}</span></label>`
   :`<div class="finp question-card__field ${q.type==="Number"||q.type==="Date"?"question-card__field--short":""}">${q.type==="Short text"?phEl:q.type==="Date"?`<span class="dim">${qeL("MM/DD/YYYY","MM/DD/AAAA")}</span>`:q.type==="Attachment"?`<span class="dim">${qeL("Upload a file or photo","Suba un archivo o foto")}</span>`:""}</div>`}
 /* the whole top bar is the drag handle: pressing anywhere on it (except its controls) arms the card for dragging */
 function qeArmDrag(e,bar){if(e.button!==0||e.target.closest("button,label,input,.type-menu,.action-menu"))return;bar.closest(".question-card").draggable=true}
@@ -387,13 +387,13 @@ const qeGroup=(title,body)=>`<section class="settings-panel__group"><h3 class="s
 const qeField=(label,id,control,hint)=>`<div class="field"><label class="field__label" for="${id}" id="${id}Q">${label}</label>${control}${hint?`<p class="field__hint">${hint}</p>`:""}</div>`;
 const qeCheck=(checked,onchange,title,desc)=>`<label class="check-option"><input class="${qeCbCls()}" type="checkbox" ${checked?"checked":""} onchange="${onchange}"><span class="check-option__text"><span class="check-option__title">${title}</span>${desc?`<span class="check-option__description">${desc}</span>`:""}</span></label>`;
 const QE_DIVIDER=`<hr class="settings-panel__divider">`;
-function qePanelHead(title,back){
- return `<header class="settings-panel__header">${back?`<button type="button" class="${qeV2()?qeIconBtnCls():"settings-panel__back"}" aria-label="Back to Questionnaire Settings" data-tip="Back" onclick="qeSelect(null)">${qeAssetIcon("/assets/arrow-left-20.svg")}</button>`:""}
+/* header: [← back 36px] title [× close 36px]. back = true (V1: back to Questionnaire Settings) or the onclick that goes up one level (V2).
+   V2 title follows the page — Review Form Settings › Module Settings › Question Settings; ← goes up a level (Question → its Module → Review Form),
+   × always closes the panel. Only the body slides on a page switch (qePanelPage); the header swaps in place. */
+function qePanelHead(title,back,backTo){const go=back===true?"qeSelect(null)":back;
+ return `<header class="settings-panel__header">${back?`<button type="button" class="${qeV2()?qeIconBtnCls():"settings-panel__back"}" aria-label="Back to ${backTo||"Questionnaire Settings"}" data-tip="Back" onclick="${go}">${qeAssetIcon("/assets/arrow-left-20.svg")}</button>`:""}
   <h2 class="settings-panel__title">${title}</h2>
-  <button type="button" class="${qeV2()?qeIconBtnCls():"settings-panel__close"}" aria-label="Close ${title}" data-tip="Close" onclick="${back?"qeSelect(null)":"qePanel(false)"}">${qeAssetIcon("/assets/x-close-header-20.svg")}</button></header>`}
-/* V2: the panel header always reads Review Form Settings (× closes the panel); Module Settings and Question Settings open inside the body,
-   which starts with this row — one blue link button, chevron-left + the page title (14/600); it goes up a level: Question → its Module → Review Form */
-function qeSubHead(title,back,backTo){return `<div class="settings-panel__subheader"><button type="button" class="lb-btn lb-btn--link-blue lb-btn--sm settings-panel__back-button" aria-label="${title}, back to ${backTo}" onclick="${back}"><span class="lb-btn__icon icon-mask" style="--lb-icon:url(/assets/icons/chevron-left.svg)" aria-hidden="true"></span><span class="lb-btn__label">${title}</span></button></div>`}
+  <button type="button" class="${qeV2()?qeIconBtnCls():"settings-panel__close"}" aria-label="Close ${title}" data-tip="Close" onclick="${back&&!qeV2()?"qeSelect(null)":"qePanel(false)"}">${qeAssetIcon("/assets/x-close-header-20.svg")}</button></header>`}
 /* V2 Content group: one Name + one Description, switched between English and Español by a small segmented control (S.bld.setLang) */
 function qeTplContent(t){const es=S.bld.setLang==="ES";
  const body=es?`${qeTplEsField(t,"Nombre del formulario","qeNameEs","nameEs","name",true,"Ingrese el nombre del formulario")}
@@ -497,7 +497,7 @@ function qeTplEsField(t,label,id,k,src,input,ph="Type it in Spanish"){const ai=t
  return `<div class="field"><div class="field__label-row"><label class="field__label" for="${id}">${label}</label>${(()=>{const ai=(t[src]||"").trim()&&!qeV2()?qeAiButton(`qeTplAi('${k}','${src}')`):"";return count&&ai?`<span class="field__label-actions">${ai}${count}</span>`:ai+count})()}</div>${ctl}
   ${ai?`<p class="field__hint field__hint--ai">Translated by AI. Check it before publishing. <button type="button" class="${qeLinkBtnCls()}" onclick="qeTplChecked('${k}')">Mark as Checked</button></p>`:""}</div>`}
 function qeQSettings(x){const {si,qi,q}=x,set=(k,v)=>`bT().sections[${si}].qs[${qi}].${k}=${v}`;
- return `${qeV2()?`${qePanelHead("Questionnaire Settings")}<div class="settings-panel__body">${qeSubHead("Question Settings",`qeShowModule(${si})`,"Module Settings")}`:`${qePanelHead("Question Settings",true)}<div class="settings-panel__body">`}
+ return `${qePanelHead("Question Settings",qeV2()?`qeShowModule(${si})`:true,qeV2()?"Module Settings":"")}<div class="settings-panel__body">
   ${qeV2()?qeContentGroup(S.bld.setLang==="ES"?`${qeEsField("Pregunta","qeQEs","es",q.t,q,si,qi,true,"Ingrese la pregunta")}`
    :`${qeFieldCount("Question"+QE_REQ,"qeQEn",`<input class="input${qeErr(`q${si}_${qi}`)?" bad":""}" id="qeQEn" aria-required="true" maxlength="${QE_MAX.q}" placeholder="Enter question" value="${esc(q.t)}" oninput="bTxt(${si},${qi},'t',this.value)" autocomplete="off">${qeErrMsg(`q${si}_${qi}`)}`,qeCount("qeQEn",q.t,QE_MAX.q))}
    `,qeAnswerFields(q,si,qi,set),"q")
@@ -629,11 +629,13 @@ function qeWebPreview(t){const es=S.bld.lang==="ES",L=es?"ES":"EN",cards=typeof 
  let form="";
  /* the review-taking screen's renderer (rwForm, 36-review-write-editor.js): same modules, cards, answer boxes and "answered/total completed" counts —
     previews show "0/3 completed" too, updating as the dummy answers come in */
- if(tpl.sections.length)form=rwForm(tpl,S.bld.pvAns||(S.bld.pvAns={}),{e:EN("Miguel Torres"),ro:false,err:new Set(),L,desc:si=>{const s=t.sections[si]||{};return ((es?(s.descEs||s.desc):s.desc)||"").trim()}});
+ const view=S.bld.view;   /* employee profile › View Review (37-cycle-form-preview.js › wzPvView): the submitted answers, read-only */
+ if(tpl.sections.length)form=rwForm(tpl,view?view.ans:(S.bld.pvAns||(S.bld.pvAns={})),{e:EN("Miguel Torres"),ro:!!view,err:new Set(),L,desc:si=>{const s=t.sections[si]||{};return ((es?(s.descEs||s.desc):s.desc)||"").trim()}});
  return `<article class="questionnaire-sheet review-sheet review-sheet--preview${cards?" review-sheet--cards":""}" aria-label="Web preview">
+  ${view&&typeof wzPvRating==="function"?wzPvRating(view.rating):""}
   <header class="questionnaire-sheet__header"><h2 class="questionnaire-sheet__title">${esc(name)}</h2>${desc?`<p class="questionnaire-sheet__description">${esc(desc)}</p>`:""}</header>
   ${cards?"":`<hr class="questionnaire-sheet__divider">`}
-  ${form?`<form class="review-sheet__form" id="qePvForm" onsubmit="return false" oninput="qePvInput()" onchange="qePvChange()">${form}</form>`:`<p class="review-sheet__empty">${es?"Este formulario aún no tiene preguntas.":"This form doesn't have any questions yet."}</p>`}
+  ${form?`<form class="review-sheet__form" id="qePvForm" onsubmit="return false"${view?"":` oninput="qePvInput()" onchange="qePvChange()"`}>${form}</form>`:`<p class="review-sheet__empty">${es?"Este formulario aún no tiene preguntas.":"This form doesn't have any questions yet."}</p>`}
  </article>`}
 /* Preview answers are dummy: kept only while Preview is open (S.bld.pvAns) so the counts and the low-rating comment box react; Edit clears them */
 function qePvDone(si){const a=S.bld.pvAns||{},s=bT().sections[si];if(!s)return 0;
@@ -751,7 +753,7 @@ function qeMode(preview){if(!!S.bld.preview===preview)return;
  /* panel: the copy slides away (to Preview) / the real one slides in (to Edit) */
  if(ghost){document.body.appendChild(ghost);later(()=>{ghost.style.transition=tr;ghost.style.transform="translateX(100%)";ghost.style.opacity="0"});setTimeout(()=>ghost.remove(),QE_MODE_MS+60)}
  const panel=!preview&&q(".settings-panel");
- const back=!!barGhost,wait=back?QE_MODE_MS:0;   /* leaving Preview: the bar lifts away first, then everything else moves */
+ const back=!!barGhost,wait=0;   /* leaving Preview: the bar sinks away while everything else moves at the same time (no waiting for it) */
  if(panel){panel.style.transition="none";panel.style.transform="translateX(100%)";panel.style.opacity="0";
   later(()=>{panel.style.transition=`transform ${QE_MODE_MS}ms ${QE_EASE} ${wait}ms,opacity ${QE_MODE_MS}ms ${QE_EASE} ${wait}ms`;panel.style.transform="";panel.style.opacity=""});setTimeout(()=>{panel.style.transition=""},QE_MODE_MS+wait+60)}
  /* canvas content: the sheet / phone starts where the old one was (centre and top) and glides to its new place, fading in.
@@ -765,11 +767,10 @@ function qeMode(preview){if(!!S.bld.preview===preview)return;
  const bar=q(".editor__canvas > .canvas-toolbar"),entering=bar&&!oldBar,d=entering?QE_BAR_DELAY:0;
  const move=(k,x,y)=>{k.style.transition="none";k.style.transform=`translateX(${x}px)`;k.style.translate=`0 ${y}px`};
  if(nv){move(nv,dx,dy);nv.style.opacity="0"}
- /* going back = coming in played in reverse, as one continuous form:
-    phase 1 (0–300ms): the bar lifts and the form moves up into its space (the Preview form, still showing);
-    phase 2 (300–600ms): the form glides back left while the Preview form cross-fades into the Edit form (both ride the same path), and the panel slides in */
+ /* going back, all at once (0–300ms): the bar sinks, the form moves up into its space and glides back left while the Preview form
+    cross-fades into the Edit form (both ride the same path), and the panel slides in */
  if(viewGhost){document.body.appendChild(viewGhost);
-  later(()=>{viewGhost.style.transition=`translate ${QE_MODE_MS}ms ${QE_EASE},transform ${QE_MODE_MS}ms ${QE_EASE} ${QE_MODE_MS}ms,opacity ${QE_MODE_MS}ms ${QE_EASE} ${QE_MODE_MS}ms`;
+  later(()=>{viewGhost.style.transition=`translate ${QE_MODE_MS}ms ${QE_EASE},transform ${QE_MODE_MS}ms ${QE_EASE} ${wait}ms,opacity ${QE_MODE_MS}ms ${QE_EASE} ${wait}ms`;
    viewGhost.style.translate=`0 ${-dy}px`;viewGhost.style.transform=`translateX(${-dx}px)`;viewGhost.style.opacity="0"});
   setTimeout(()=>viewGhost.remove(),2*QE_MODE_MS+60)}
  if(bar){if(oldBar){move(bar,dx,0)}else{const h=window.innerHeight-bar.getBoundingClientRect().top;move(bar,0,h);bar.style.opacity="0"}}   /* the Preview bar floats at the bottom: it rises up from below the screen edge, no sideways move */
@@ -1023,7 +1024,7 @@ function qeKeyDepth(k){return k==="tpl"?0:k.startsWith("mod")?1:2}
 function qePanelPage(from,to,ghost,oldScroll){const p=document.querySelector(".editor--questionnaire .settings-panel");if(!p||!ghost)return;
  const oldBody=ghost.querySelector(".settings-panel__body"),body=p.querySelector(":scope>.settings-panel__body");if(!oldBody||!body)return;
  const back=qeKeyDepth(to)<qeKeyDepth(from),tr=`transform ${QE_PANEL_MS}ms ${QE_EASE},opacity ${QE_PANEL_MS}ms ${QE_EASE}`;
- /* only the body moves; the header (always Review Form Settings) stays put above it */
+ /* only the body moves; the header (title + ← for the new page) swaps in place above it */
  const old=document.createElement("div");old.className="settings-panel__page-ghost";old.setAttribute("aria-hidden","true");old.appendChild(oldBody);
  Object.assign(old.style,{top:body.offsetTop+"px",height:(p.clientHeight-body.offsetTop)+"px",zIndex:back?"2":"0"});p.appendChild(old);old.scrollTop=oldScroll;
  const page=[body];p.classList.add("is-paging");

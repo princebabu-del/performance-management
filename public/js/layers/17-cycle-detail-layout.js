@@ -70,7 +70,25 @@ const CD_ATTN=new Set(["Pending approval","Overdue","No reviewer","Disputed","Re
 const CD_REV_DONE=new Set(["Submitted","Approved","Shared","Acknowledged","Closed","Manager submitted"]);
 const cdPill=s=>`<span class="pill ${CD_ATTN.has(s)?"a":s==="Completed"?"g":PILL[s]||"n"}"><i></i>${esc(s)}</span>`;
 S.empOpen=S.empOpen||new Set();
-function cdRemind(id,name){const p=D.packets.find(x=>x.id===id);if(p)log(p,"Reminder sent to "+name);toast(`Reminder sent to ${name}.`);render(true)}
+/* Reminder cooldown: once a reviewer is reminded about a review, they can't be reminded about it again for 10 days.
+   p.rem = {reviewer key: ISO date reminded}; the key is the reviewer's name, or "__self" for the reviewee's self-evaluation.
+   While it runs, Remind is disabled with a tooltip saying when it opens again. */
+function CD_REM_DAYS(){return 10}
+function cdISOAdd(iso,n){const d=new Date(iso+"T00:00:00");d.setDate(d.getDate()+n);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+function cdRemMark(p,key){if(!p||!key)return;(p.rem=p.rem||{})[key]=toISO(TODAY)}
+/* → ISO date the cooldown ends, or "" when Remind is available */
+function cdRemUntil(p,key){const at=p&&p.rem&&p.rem[key];if(!at)return"";const end=cdISOAdd(at,CD_REM_DAYS());return toISO(TODAY)<end?end:""}
+function cdRemTip(p,key){const end=cdRemUntil(p,key);return end?`Reminded on ${isoMDY(p.rem[key])}. You can remind again on ${isoMDY(end)}.`:""}
+function cdRemind(id,name){const p=D.packets.find(x=>x.id===id);if(p&&cdRemUntil(p,name)){toast(cdRemTip(p,name));return}
+ if(p){log(p,"Reminder sent to "+name);cdRemMark(p,name)}toast(`Reminder sent to ${name}.`);render(true);cdRemRefreshProfile()}
+/* self-evaluation / manager reminders go through actRemind (app.js): mark the cooldown, and skip anyone still cooling down */
+if(!window._cdActRemind){window._cdActRemind=actRemind;
+ actRemind=function(ids,who="self"){const key=p=>who==="mgr"?p.mgr.by:who==="self"?"__self":"";
+  const ps=ids2p(ids),ok=ps.filter(p=>!key(p)||!cdRemUntil(p,key(p)));
+  if(!ok.length){toast(ps.length===1?cdRemTip(ps[0],key(ps[0])):"Everyone selected was reminded in the last 10 days.");return}
+  ok.forEach(p=>cdRemMark(p,key(p)));window._cdActRemind(ok.map(p=>p.id),who);cdRemRefreshProfile()}}
+/* the employee profile panel lives in #layer (render() doesn't redraw it): redraw it so its Remind button shows the cooldown */
+function cdRemRefreshProfile(){if(typeof openProfile==="function"&&document.querySelector("#layer .ep")&&S.prE!=null){const m=document.querySelector("#layer .ep-main"),y=m?m.scrollTop:0;openProfile(S.prE,S.prTab);const m2=document.querySelector("#layer .ep-main");if(m2)m2.scrollTop=y}}
 function cdEmpToggle(id){S.empOpen.has(id)?S.empOpen.delete(id):S.empOpen.add(id);render()}
 function cdRevs(c,p){const x=csRx(c),rev=x.revs||[],mgrRole=rev.find(r=>/Manager/.test(r))||"Manager",conRole=rev.find(r=>r!==mgrRole)||"Contributor",out=[],skip=p.skip||[];
  rxKeys(x).forEach(k=>{
@@ -117,6 +135,8 @@ function cdAssignDlg(cid,id,role){const c=C(cid),p=PK(id),e=E(p.eid),r=cdRevs(c,
   <div class="cd-asg-list" role="${one?"radiogroup":"group"}" aria-labelledby="cdAsgT">${people.map(u=>`<label class="cd-asg-o" data-n="${esc(u.name.toLowerCase())}"><input type="${type}" name="cdAsg" value="${esc(u.name)}">${cdAv(u.name)}<span class="cd-asg-t"><span class="cd-n">${esc(u.name)}</span><span class="cd-s">${esc([u.isMgr?"Manager":"",crewName(u.crew)].filter(x=>x&&x!=="—").join(" · "))}</span></span>${u.name===sug?'<span class="asm">Suggested</span>':""}</label>`).join("")}</div>
   <div class="mf"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button type="button" class="btn p" onclick="cdAssign('${cid}',${id},'${esc(role).replace(/'/g,"\\'")}')">Assign</button></div></div>`,520);
  const d=document.querySelector("#layer .modal");if(d)d.setAttribute("aria-labelledby","cdAsgT");const q=document.getElementById("cdAsgQ");if(q)q.focus()}
+/* assigning from the employee profile redraws the profile panel too */
+if(!window._cdAssignEp){window._cdAssignEp=cdAssign;cdAssign=function(...a){const r=window._cdAssignEp(...a);cdRemRefreshProfile();return r}}   /* cdAssign is hoisted, so it can be wrapped here */
 function cdAssign(cid,id,role){const names=[...document.querySelectorAll('.cd-asg-o input:checked')].map(i=>i.value);if(!names.length){toast("Pick at least one person.");return}
  const c=C(cid),p=PK(id),r=cdRevs(c,p).find(x=>x.role===role)||{};
  if(r.mgr){p.mgr={...(p.mgr||{}),by:names[0],st:"Not started"};p.noReviewer=false}
@@ -140,14 +160,14 @@ function cdEmpGroup(c,p){const e=E(p.eid),at=needsAttn(p),open=S.empOpen.has(p.i
   <td class="cd-act" onclick="event.stopPropagation()">${cdKebab("eg-"+p.id,`Actions for ${e.name}`,[["user","View employee profile",`openProfile(${e.id},'Performance & Skills','${c.id}')`],["send","Send reminder for all",`cdRemindAll('${c.id}',${p.id})`],["down","Download PDF",`toast('PDF downloaded for ${q(e.name)}.')`],["x","Remove",`actRemove([${p.id}])`,1]])}</td></tr>`;
  if(!open)return head;
  return head+R.map((r,i)=>{const items=[];
-   if(r.by&&!r.pending&&!CD_REV_DONE.has(r.st))items.push(["send","Send reminder",r.role==="Reviewee"?`actRemind([${p.id}])`:`cdRemind(${p.id},'${q(r.by)}')`]);
+   if(r.by&&!r.pending&&!CD_REV_DONE.has(r.st)&&!cdRemUntil(p,r.role==="Reviewee"?"__self":r.by))items.push(["send","Send reminder",r.role==="Reviewee"?`actRemind([${p.id}])`:`cdRemind(${p.id},'${q(r.by)}')`]);
    items.push(["x","Remove",r.missing?`cdRoleSkip(${p.id},'${q(r.role)}')`:`cdRevRemove(${p.id},'${q(r.role)}','${q(r.by)}')`,1]);
   return `<tr class="cd-sub-row${r.missing?" is-missing":""}${i===R.length-1?" last":""}" ${i?"":`id="${gid}"`}><td class="cbx"></td><td class="cd-chev-c"></td><td></td>
   <td>${r.by?`<div class="cd-who">${cdAv(r.by)}<div style="min-width:0"><div class="cd-n">${esc(r.by)}</div><div class="cd-s">${esc(r.role)}</div></div></div>`:`<div class="cd-who"><span class="cd-av cd-av-empty" aria-hidden="true">${ic("user")}</span><div style="min-width:0"><div class="cd-miss">Not assigned</div><div class="cd-s">${esc(r.role)}</div></div></div>`}</td>
   <td>${cdTplCell(r.tpl)}</td>
   <td class="tab-num">${CD_REV_DONE.has(r.st)||r.pending?'<span class="dim">—</span>':(cdRevDue(c,p,r)||'<span class="dim">No due date</span>')}</td>
   <td>${cdPill(r.st)}</td>
-  <td class="cd-act" onclick="event.stopPropagation()"><div class="cd-acts-c">${r.pending?`<button type="button" class="cd-tert" onclick="cdPeerApprove(${p.id},'${q(r.by)}')">Approve</button><button type="button" class="cd-tert cd-tert--danger" onclick="cdPeerReject(${p.id},'${q(r.by)}')">Reject</button>`:r.missing?`<button type="button" class="cd-tert" onclick="cdAssignDlg('${c.id}',${p.id},'${q(r.role)}')">Assign</button>`:""}${r.pending?"":cdKebab(`er-${p.id}-${i}`,`Actions for ${r.by||r.role}`,items)}</div></td></tr>`}).join("")}
+  <td class="cd-act" onclick="event.stopPropagation()"><div class="cd-acts-c">${r.pending?`<button type="button" class="lb-icon-btn lb-icon-btn--tertiary-blue lb-icon-btn--sm" aria-label="Approve ${esc(r.by)}" data-tip="Approve" onclick="cdPeerApprove(${p.id},'${q(r.by)}')">${ic("check")}</button><button type="button" class="lb-icon-btn lb-icon-btn--tertiary lb-icon-btn--sm peer-approval__reject" aria-label="Reject ${esc(r.by)}" data-tip="Reject" onclick="cdPeerReject(${p.id},'${q(r.by)}')">${ic("x")}</button>`:r.missing?`<button type="button" class="cd-tert" onclick="cdAssignDlg('${c.id}',${p.id},'${q(r.role)}')">Assign</button>`:""}${r.pending?"":cdKebab(`er-${p.id}-${i}`,`Actions for ${r.by||r.role}`,items)}</div></td></tr>`}).join("")}
 /* Bulk action bar (Figma: Bulk Action Panel): "N selected" · actions · ✕, 12px after the segmented control.
    Actions that don't fit move, from the end, into a "More" dropdown — cdBulkFit() measures after every render and on resize. */
 function cdBulkBar(sel,selP){const ap=selP.filter(p=>p.st==="Approved").map(p=>p.id);
@@ -204,24 +224,87 @@ function cycAudit(c){const ev=D.packets.filter(p=>p.cid===c.id).flatMap(p=>p.his
   ${ev.length?`<div class="bd feed cd-feed">${ev.map(h=>`<div class="ev"><span class="dot ${h.c}"></span><div><b>${esc(h.n)}</b> · ${esc(h.txt)}<div class="m">${h.t} · ${esc(h.who)}</div></div></div>`).join("")}</div>`:`<div class="empty"><b>No activity yet</b></div>`}</div>`}
 /* Review drawer: no label, no tabs. One section per cycle the person was in, stacked: the opened cycle first
    (with its next step), then past cycles newest first. Each section: cycle name, period, status, reviewer progress, result. */
-function cdPkSection(x,cur,noNext){/* noNext: employee profile: hide the Next step box; an Active cycle whose period hasn't ended shows "In progress" instead of the review status */const c=cycOf(x),e=E(x.eid),ns=nextStep(x),[cs,ce]=cycDates(c);
- const per=cs&&ce?`${isoMDY(cs)} – ${isoMDY(ce)}`:(c.period||"");
- const step=(name,who,st,acts,isDone)=>{if(st==="Off"||!st)return"";const done=isDone??["Submitted","Shared","Acknowledged","Closed"].includes(st);
-  return `<div class="tk ${done?"done":""}"><span class="tdot">${done?"✓":""}</span><div class="grow"><div class="b" style="font-weight:500">${name}</div><div class="dim sm">${esc(who)}</div></div>${cdPill(st)}${acts.map(a=>`<button class="btn xs" onclick="${a[1].replace(/"/g,"&quot;")}">${a[0]}</button>`).join("")}</div>`};
+/* what the card shows under the cycle name: General Review = its period (MM/DD/YYYY – MM/DD/YYYY); New Hire / Project Completion Review have
+   no cycle period, so their Review Schedule shows instead ("At the end of probation", "Every 3 months till…"), as on Cycle Settings */
+/* review item status icon (employee profile): tooltip = Submitted · Not started · In progress. An in-progress review draws its progress
+   in the circle (Figma LMS 1169:14387): white 32px circle, 1px #D0D5DD border, green #16B364 arc 2.4px thick on its outer edge, flat ends,
+   N% of the way round clockwise from 12 o'clock (how much of the form is answered).
+   The prototype has no per-answer data, so N is a stable made-up value per review (20–80%), or rv.pct when set. */
+function cdRevPct(x,rv){if(rv.pct!=null)return rv.pct;let h=x.id*31;for(const ch of (rv.role||"")+(rv.by||""))h=(h*7+ch.charCodeAt(0))%997;return 20+(h%7)*10}
+function cdRevProg(x,rv){return !CD_REV_DONE.has(rv.st)&&/progress/i.test(rv.st||"")?cdRevPct(x,rv):null}
+function cdRevTip(x,rv){if(CD_REV_DONE.has(rv.st))return "Submitted";return /progress/i.test(rv.st||"")?"In progress":rv.st||"Not started"}
+function cdDotHTML(done,tip,pct){const ring=pct!=null,C=2*Math.PI*14.8;
+ return `<span class="tdot${ring?" tdot--progress":""}"${tip?` tabindex="0" role="img" aria-label="${esc(tip)}${ring?`, ${pct}% complete`:""}" data-tip="${esc(tip)}"`:""}>${done?"✓":""}${ring?`<svg class="tdot__ring" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><circle class="tdot__track" cx="16" cy="16" r="15.5"/><circle class="tdot__arc" cx="16" cy="16" r="14.8" stroke-dasharray="${(C*pct/100).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 16 16)"/></svg>`:""}</span>`}
+/* escape a "a · b • c" line and wrap each separator dot so it can take the divider color (.pk-dot) */
+function cdDots(t){return esc(t).replace(/ ([·•]) /g,' <span class="pk-dot">$1</span> ')}
+function cdCycSub(c){const w=cdCycWhen(c);return [clType(c),w].filter(Boolean).join(" • ")}   /* header secondary line: "type • period / schedule" */
+function cdCycWhen(c){if(clType(c)!=="General Review")return clProbSched(c);const[cs,ce]=cycDates(c);return cs&&ce?`${isoMDY(cs)} – ${isoMDY(ce)}`:(c.period||"")}
+/* employee profile: while a reminder is cooling down, Remind is replaced by the shared gray badge (pill n, same box as the header's In progress) with a leading clock icon; hover / focus explains the 10-day limit and when Remind opens again */
+function cdCooldownBadge(end){const tip=`Reminders can be sent once every ${CD_REM_DAYS()} days so reviewers aren't flooded. You can remind again on ${isoMDY(end)}.`;return `<span class="pill n pill--icon" tabindex="0" role="status" aria-label="${esc(tip)}" data-tip="${esc(tip)}">${ic("clock","pill__icon")}Reminded</span>`}
+/* employee profile card badge: an Active cycle whose end date has passed reads "Closed" (gray), not "In progress" */
+function cdProfCycStatus(c){if(c.status!=="Active")return c.status;const ce=cycDates(c)[1];return ce&&ce<toISO(TODAY)?"Closed":"In progress"}
+/* the profile card's status badge, title-cased ("In Progress"); the color still comes from the status (PILL) */
+function cdProfCycPill(c){const st=cdProfCycStatus(c);return `<span class="pill ${PILL[st]||"n"}"><i></i>${esc(st.replace(/\b\w/g,m=>m.toUpperCase()))}</span>`}
+/* closed / archived in the profile (incl. past its end date): rows keep only View Review — no Remind, Assign Reviewer, Approve / Reject */
+function cdProfCycDone(c){return cdProfCycStatus(c)!=="In progress"&&c.status!=="Draft"&&c.status!=="Scheduled"&&c.status!=="Paused"}
+/* employee profile: peer nominee Approve / Reject, then redraw the profile panel (render() doesn't redraw #layer); undo also redraws it */
+function epPeerApprove(id,name){cdPeerApprove(id,name);cdRemRefreshProfile()}
+function epPeerReject(id,name){const p=PK(id),i=(p.peers||[]).findIndex(x=>(x.by||x.name)===name);if(i<0)return;const r=p.peers[i];p.peers.splice(i,1);log(p,`${name}'s nomination rejected`,"r");render(true);cdRemRefreshProfile();
+ toast(`${name}'s nomination rejected.`,()=>{p.peers.splice(i,0,r);log(p,"Nomination rejection undone","g");render(true);cdRemRefreshProfile()})}
+/* employee profile: peer nominee Reject · Approve are 36px icon buttons (shared .lb-icon-btn: secondary ×, primary ✓) with a tooltip naming the action */
+function epIconSpec(name){return ({Reject:["x","secondary","Reject nomination"],Approve:["check","primary","Approve nomination"]})[name]||null}
+function cdIconAct(a){const [icon,v,label]=epIconSpec(a[0]);return `<button type="button" class="lb-icon-btn lb-icon-btn--${v} lb-icon-btn--sm" aria-label="${label}" data-tip="${label}" onclick="${a[1].replace(/"/g,"&quot;")}">${ic(icon)}</button>`}
+/* rating value on a submitted review (employee profile): the shared rating badge (.rating-badge n1–n5, colored by the rounded level), one decimal */
+/* employee profile card: the cycle's overall rating, only once the cycle has ended, and once any review in it has one (rated cycles only) — the final rating (calibrated if changed) when there
+   is one, else the average of the submitted reviews' ratings (same numbers as their rows). It takes the place of the cycle type tile. 0 = none yet */
+function cdCycScore(c,x){if(!c||clRating(c)==="No rating"||typeof wzPvScore!=="function"||!["Closed","Archived"].includes(cdProfCycStatus(c)))return 0;   /* only once the cycle has ended (Closed / Archived, incl. past its end date) */const fin=+(x.adj||x.rating||0);if(fin)return fin;
+ const v=cdRevs(c,x).filter(rv=>rv.by&&CD_REV_DONE.has(rv.st)).map(rv=>{const sc=wzPvScore(x,rv.role==="Reviewee"?"self":rv.mgr?"mgr":"c",rv.by,rv.tpl);return sc?sc.r:0}).filter(Boolean);
+ return v.length?v.reduce((a,b)=>a+b,0)/v.length:0}
+/* a review row's rating: just the value ("4.0"), no box — the badge is kept for the cycle's overall rating in the card header */
+function cdScoreText(r){const lv=Math.min(5,Math.max(1,Math.round(r))),n=(+r).toFixed(1),lvl=(D.settings.levels||[])[lv-1]||"";
+ return `<span class="review-score-text" role="img" aria-label="Rating ${n} out of 5${lvl?`, ${esc(lvl)}`:""}" data-tip="Rating${lvl?` · ${esc(lvl)}`:""}">${n}</span>`}
+/* the cycle's overall rating in the card header ("Overall rating" (the packet's final rating, calibrated if changed — replaces View results) */
+function cdScoreBadge(r,label="Rating",cls="review-score"){const lv=Math.min(5,Math.max(1,Math.round(r))),n=(+r).toFixed(1),lvl=(D.settings.levels||[])[lv-1]||"";
+ return `<span class="rating-badge n${lv} ${cls}" tabindex="0" role="img" aria-label="${label} ${n} out of 5${lvl?`, ${esc(lvl)}`:""}" data-tip="${label}${lvl?` · ${esc(lvl)}`:""}">${n}</span>`}
+function cdPkSection(x,cur,noNext){/* noNext: employee profile: hide the Next step box; the header badge is the cycle's status (Active → "In progress", else Closed / Archived), not the packet's workflow status (Approved, In calibration…) */const c=cycOf(x),e=E(x.eid),ns=nextStep(x),[cs,ce]=cycDates(c);
+
+ const step=(name,who,st,acts,isDone,tip,pct,score)=>{if(st==="Off"||!st)return"";if(noNext&&cdProfCycDone(c))acts=acts.filter(a=>a[0]==="View");const done=isDone??["Submitted","Shared","Acknowledged","Closed"].includes(st);
+  return `<div class="tk ${done?"done":""}">${cdDotHTML(done,noNext?tip:"",noNext?pct:null)}<div class="grow"><div class="b" style="font-weight:500">${name}</div><div class="dim sm">${cdDots(who)}</div></div>${score||""}${noNext&&(done||st==="Not started"||/progress/i.test(st)||st==="No reviewer"||st==="Pending approval")?"":cdPill(st)}${acts.map(a=>noNext&&a[0]==="Remind"&&a[2]?cdCooldownBadge(a[3]):noNext&&epIconSpec(a[0])?cdIconAct(a):`<button type="button" class="${noNext?`lb-btn lb-btn--${a[0]==="Approve"?"primary":"secondary"} lb-btn--sm`:"btn xs"}" ${a[2]?`aria-disabled="true" data-tip="${esc(a[2])}"`:`onclick="${a[1].replace(/"/g,"&quot;")}"`}>${noNext&&a[0]==="View"?"View Review":a[0]}</button>`).join("")}</div>`};
  const res=DONE.includes(x.st)||["Disputed","Recalled"].includes(x.st)?(x.st==="Approved"?"Not shared":x.st):"Not shared",r=x.adj||x.rating;
  const acts=a=>cur?a:[];
  return `<section class="pk-cyc${cur?" is-cur":""}">
-  <div class="pk-cyc-hd"><div style="min-width:0"><h3>${esc(c.name)}</h3><div class="dim sm">${esc(per)}${cur?" · This cycle":""}</div></div>${pill(noNext&&c.status==="Active"&&(!ce||toISO(TODAY)<=ce)?"In progress":empStatus(x))}</div>
+  <div class="pk-cyc-hd"><div class="pk-cyc-hd__main">${noNext?(cdCycScore(c,x)?cdScoreBadge(cdCycScore(c,x),"Overall rating","cd-tile-rating"):cdTypeTile(c)):""}<div style="min-width:0"><h3>${esc(c.name)}</h3><div class="dim sm">${cdDots(cdCycSub(c)+(cur&&!noNext?" · This cycle":""))}</div></div></div><div class="pk-cyc-hd__acts">${noNext?cdProfCycPill(c):pill(empStatus(x))}</div></div>
   ${cur&&!noNext&&ns.a.length?`<div class="nextbox"><div class="k">Next step</div><div class="t">${ns.t}</div><div class="row">${ns.a.map(a=>`<button class="btn s ${a.k}" onclick="${a.f.replace(/"/g,"&quot;")}">${a.l}</button>`).join("")}</div></div>`:""}
   <div class="pk-steps">
-   ${cdRevs(c,x).map(rv=>{const self=rv.role==="Reviewee",t=rv.tpl&&typeof T==="function"?T(rv.tpl):null,done=CD_REV_DONE.has(rv.st),due=done||rv.missing?"":cdRevDue(c,x,rv),q=v=>esc(v).replace(/'/g,"\\'");
-    const who=[rv.by||"Not assigned",t&&t.name,due&&`Due ${due}`].filter(Boolean).join(" · ");
-    const a=rv.missing?acts([["Assign",`cdAssignDlg('${c.id}',${x.id},'${q(rv.role)}')`]])
-     :done?(self?[["View",`viewForm(${x.id},'self')`]]:rv.mgr?[["View",`viewForm(${x.id},'mgr')`]]:[])
-     :acts([["Remind",self?`actRemind([${x.id}])`:`cdRemind(${x.id},'${q(rv.by)}')`]]);
-    return step(self?"Self-evaluation":`${esc(rv.role)} review`,who,rv.st,a,done)}).join("")}
-   ${step("Results",r?`Rating ${r} · ${D.settings.levels[r-1]}${x.adj?` (calibrated from ${x.rating})`:""}`:"Shared after "+(c.calib?"calibration":"manager review"),res,[])}
+   ${[...cdRevs(c,x).map(rv=>{const self=rv.role==="Reviewee",t=rv.tpl&&typeof T==="function"?T(rv.tpl):null,done=CD_REV_DONE.has(rv.st),due=done||rv.missing?"":cdRevDue(c,x,rv),q=v=>esc(v).replace(/'/g,"\\'");
+    /* employee profile (noNext): the reviewer's name is the title, their role ("Crew Manager", no "review") leads the secondary line, then the review form name; the drawer keeps role → name · form */
+    const roleL=self?"Self-evaluation":`${rv.role} review`,who=[noNext?(self?"Self-evaluation":rv.pending?"Peer nominee":rv.role):(rv.by||"Not assigned"),t&&t.name,due&&`Due ${due}`].filter(Boolean).join(noNext?" • ":" · ");   /* employee profile: big dots, like the card header's secondary line */
+    const a=rv.missing?(noNext?[["Assign Reviewer",`cdAssignDlg('${c.id}',${x.id},'${q(rv.role)}')`]]:acts([["Assign",`cdAssignDlg('${c.id}',${x.id},'${q(rv.role)}')`]]))   /* employee profile: Assign Reviewer instead of the No reviewer badge */
+     :rv.pending&&noNext?[["Reject",`epPeerReject(${x.id},'${q(rv.by)}')`],["Approve",`epPeerApprove(${x.id},'${q(rv.by)}')`]]   /* employee profile: a nominated peer waits for the admin: Reject · Approve */
+     :done?(noNext?[["View",`wzPvView(${x.id},'${self?"self":rv.mgr?"mgr":"c"}','${q(rv.by)}','${q(rv.tpl||"")}','${q(rv.role)}')`]]   /* employee profile: View Review opens the read-only form drawer (37-cycle-form-preview.js) */
+     :self?[["View",`viewForm(${x.id},'self')`]]:rv.mgr?[["View",`viewForm(${x.id},'mgr')`]]:[])
+     :acts([["Remind",self?`actRemind([${x.id}])`:`cdRemind(${x.id},'${q(rv.by)}')`,cdRemTip(x,self?"__self":rv.by),cdRemUntil(x,self?"__self":rv.by)]]);
+    /* employee profile: a submitted review in a rated cycle shows its rating value (same number as the View Review drawer) before View Review */
+    const sc=noNext&&done&&typeof wzPvScore==="function"?wzPvScore(x,self?"self":rv.mgr?"mgr":"c",rv.by,rv.tpl):null;
+    return step(noNext?esc(rv.by||"Not assigned"):esc(roleL),who,rv.st,a,done,rv.missing?"No reviewer":cdRevTip(x,rv),rv.missing?null:cdRevProg(x,rv),sc&&sc.r?cdScoreText(sc.r):"")}),
+   noNext?"":step("Results",r?`Rating ${r} · ${D.settings.levels[r-1]}${x.adj?` (calibrated from ${x.rating})`:""}`:"Shared after "+(c.calib?"calibration":"manager review"),res,r&&(S.role||"admin")==="admin"?[["View results",`cdResultsDlg(${x.id})`]]:[])]   /* employee profile: no Results row (sharing isn't a setting); View results sits in the card header */
+   .filter(Boolean).join(noNext?`<hr class="pk-steps__divider">`:"")}
   </div></section>`}
+/* Final results (admin only, once a final rating exists): read-only dialog with the overall rating + level, calibration change and reason,
+   whether results are shared yet, and every submitted review with a View link to its form. Opened from the Results row of a cycle card. */
+function cdResultsDlg(id){const x=PK(id),c=cycOf(x),e=E(x.eid),r=x.adj||x.rating;if(!r)return;
+ const shared=["Shared","Acknowledged","Closed","Disputed"].includes(x.st),[cs,ce]=cycDates(c),per=cs&&ce?`${isoMDY(cs)} – ${isoMDY(ce)}`:(c.period||"");
+ const revs=cdRevs(c,x).filter(rv=>rv.by&&CD_REV_DONE.has(rv.st));
+ openModal(`<div class="results-dialog">
+  <div class="results-dialog__hd"><h3 class="results-dialog__title">Final results · ${esc(e.name)}</h3><p class="results-dialog__sub">${esc(c.name)}${per?` · ${esc(per)}`:""}</p></div>
+  <div class="results-dialog__score results-dialog__score--r${r}"><span class="results-dialog__badge">${r}</span>
+   <div class="results-dialog__score-txt"><b>${esc(D.settings.levels[r-1]||"")}</b><span>${x.adj?`Calibrated from ${x.rating} · ${esc(D.settings.levels[x.rating-1]||"")}`:"Overall rating"}</span>${x.adj&&x.adjReason?`<span>${esc(x.adjReason)}</span>`:""}</div>
+   ${pill(shared?"Shared":"Not shared")}</div>
+  <div class="results-dialog__k">Reviews</div>
+  <div class="results-dialog__list">${revs.length?revs.map(rv=>{const self=rv.role==="Reviewee",k=self?"self":rv.mgr?"mgr":"";
+   return `<div class="results-dialog__row"><div class="results-dialog__who"><b>${esc(rv.by)}</b><span>${self?"Self-evaluation":esc(rv.role)+" review"}</span></div>${k?`<button type="button" class="lb-btn lb-btn--link-blue lb-btn--sm" onclick="viewForm(${x.id},'${k}')">View</button>`:""}</div>`}).join("")
+   :`<p class="results-dialog__none">No submitted reviews.</p>`}</div>
+  <div class="mf"><button type="button" class="lb-btn lb-btn--secondary" onclick="closeModal()">Close</button></div></div>`,560)}
 openPacket=function(id){const p=PK(id),e=E(p.eid),start=x=>cycDates(cycOf(x))[0]||"";
  const others=D.packets.filter(x=>x.eid===p.eid&&x.id!==id&&cycOf(x)).sort((a,b)=>start(b).localeCompare(start(a)));
  openDrawer({avatar:initials(e.name),title:esc(e.name),sub:`${esc(e.title)} · ${crewName(e.crew)}${e.code?` · #${esc(e.code)}`:""}`,w:720,
