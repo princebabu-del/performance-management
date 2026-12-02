@@ -215,3 +215,13 @@
 .review-details.is-stuck .review-details__sticky{opacity:1;visibility:visible;pointer-events:auto}
 /* ≤1100px the panel scrolls with the page, not on its own: no sticky bar */
 @media (max-width:1100px){.review-details__sticky{display:none}}
+
+/* Mobile: the confirmation and Review Submitted dialogs become bottom sheets (full width, pinned to the bottom, rounded top, slide up) */
+@media (max-width:700px){
+  .mbg:has(.submitted-dialog),.mbg:has(.dialog[role="alertdialog"]){align-items:flex-end;justify-content:center;padding:0}
+  .mbg .modal.submitted-dialog,.mbg .dialog[role="alertdialog"]{width:100%!important;max-width:100%;border-radius:16px 16px 0 0;max-height:92vh;overflow-y:auto;animation:sheet-up .25s ease-out}
+  .mbg .dialog[role="alertdialog"] .dialog__actions{padding-bottom:max(24px,env(safe-area-inset-bottom))}
+  .submitted-dialog__body{padding-bottom:max(24px,env(safe-area-inset-bottom))}
+}
+@keyframes sheet-up{from{transform:translateY(100%)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.mbg .modal.submitted-dialog,.mbg .dialog[role="alertdialog"]{animation:none!important}}

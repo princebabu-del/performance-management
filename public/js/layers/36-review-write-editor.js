@@ -346,6 +346,7 @@ V.write=(...a)=>{const h=_vWriteRw(...a);if(!rwOn())return h;
  <div class="editor__body">
   <div class="editor__canvas">
    <article class="questionnaire-sheet review-sheet">
+    ${submitted?wzPvRating(rwRating(p,w.kind)):""}
     <header class="questionnaire-sheet__header">
      <h2 class="questionnaire-sheet__title">${esc(t.name)}</h2>
      ${t.desc&&t.desc.trim()?`<p class="questionnaire-sheet__description">${esc(t.desc)}</p>`:""}
