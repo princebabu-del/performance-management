@@ -20,7 +20,7 @@ wItems=function(){const list=_wnItems(),es=WA().lang==="ES";
 const _wnGo=wGo;
 wGo=function(scr,item){if(scr==="form"&&item==="nom"){const a=WA();a.item="nom";a.scr="nominate";if(!D.wnom)a.nom={picks:[],q:""};render();const b=document.querySelector(".wa-body");if(b)b.scrollTop=0;return}return _wnGo(scr,item)};
 
-function wnRender(focus){const b=document.querySelector(".wa-body"),y=b?b.scrollTop:0;render();const n=document.querySelector(".wa-body");if(n)n.scrollTop=y;
+function wnRender(focus){const b=document.querySelector(".wa-body"),y=b?b.scrollTop:0;render();const n=document.querySelector(".wa-body");if(n){n.scrollTop=y;wnScroll(n)}
  if(focus){const i=document.getElementById("wnQ");if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}}
 function wnAdd(name){const s=wnState();if(s.picks.length>=wnMax()||s.picks.includes(name))return;s.picks.push(name);wnRender()}
 function wnRemove(name){const s=wnState();s.picks=s.picks.filter(n=>n!==name);wnRender()}
@@ -40,22 +40,27 @@ const wnGlass=`<svg class="ph" viewBox="0 0 256 256" width="20" height="20" fill
 
 function wNominate(){const a=WA(),es=a.lang==="ES",it=wItems().find(x=>x.id==="nom"),max=wnMax(),s=wnState(),sent=D.wnom;
  const picks=sent?sent.names:s.picks,full=picks.length>=max;
- const who=e=>`${av(e.name,36)}<span class="grow nominee__text"><b>${esc(e.name)}</b><span class="wa-sub">${esc(e.title)} · ${esc(crewName(e.crew))}</span></span>`;
+ const who=e=>`${av(e.name,36)}<span class="grow nominee__text"><b>${esc(e.name)}</b><span class="wa-sub">${[e.code,e.title].filter(Boolean).map(esc).join(" • ")}</span></span>`;
  const chipFor=n=>{const st=wnStatus(n);return `<span class="wa-chip ${st==="ok"?"g":st==="no"?"r":"b"}">${L(st==="ok"?"nomOk":st==="no"?"nomNo":"nomWait")}</span>`};
- const sel=picks.map(n=>{const e=EN(n)||{name:n,title:"",crew:null};return `<div class="nominee">${who(e)}${sent?chipFor(n):`<button class="nominee__btn nominee__btn--remove" aria-label="${L("nomRemove")} ${esc(n)}" onclick="wnRemove('${esc(n).replace(/'/g,"\\'")}')">${wnX}${L("nomRemove")}</button>`}</div>`}).join("");
+ const sel=picks.map(n=>{const e=EN(n)||{name:n,title:"",crew:null};return `<div class="nominee">${who(e)}${sent?chipFor(n):`<button type="button" class="lb-icon-btn lb-icon-btn--tertiary" aria-label="${L("nomRemove")} ${esc(n)}" data-tip="${L("nomRemove")}" onclick="wnRemove('${esc(n).replace(/'/g,"\\'")}')"><span class="lb-icon-btn__icon lb-icon-btn__icon--close" aria-hidden="true"></span></button>`}</div>`}).join("");
  const q=s.q.trim().toLowerCase(),pool=wnPeople().filter(e=>!picks.includes(e.name)&&(!q||e.name.toLowerCase().includes(q)||(e.title||"").toLowerCase().includes(q)||crewName(e.crew).toLowerCase().includes(q)));
- const find=sent?"":`<div class="wa-sec flush">${L("nomFind")}</div>
-  <label class="nominate__search">${wnGlass}<input id="wnQ" type="search" placeholder="${L("nomSearch")}" value="${esc(s.q)}" oninput="wnSearch(this.value)" autocomplete="off"></label>
+ const find=sent?sel:`<label class="nominate__search">${wnGlass}<input id="wnQ" type="search" placeholder="${L("nomSearch")}" value="${esc(s.q)}" oninput="wnSearch(this.value)" autocomplete="off"></label>
   ${full?`<div class="nominate__note">${L("nomFull")}</div>`:""}
-  ${pool.length?pool.map(e=>`<div class="nominee">${who(e)}<button class="nominee__btn" ${full?"disabled":""} aria-label="${L("nomAdd")} ${esc(e.name)}" onclick="wnAdd('${esc(e.name).replace(/'/g,"\\'")}')">${wnPlus}${L("nomAdd")}</button></div>`).join(""):`<div class="wa-empty">${L("nomEmpty")}</div>`}`;
- return `<div class="wa-page"><div class="wa-fh"><div class="row" style="justify-content:space-between"><button class="wa-back" aria-label="Back" onclick="wGo('list')">${back}</button>${langT()}</div>${logo}
-  <h1>${esc(es?it.tes:it.t)}</h1><div class="wa-sub2">${L("nomSub")}</div>${sent?`<span class="wa-chip g">${L("nomSent")} · ${sent.on}</span>`:chip(it)}</div>
- <div class="wa-scroll wa-body nominate">
-  <div class="nominate__info"><p>${L("nomInfo")(max)}</p><div class="wa-prog"><span>${L("nomAdded")(picks.length,max)}</span><div class="wa-bar"><i style="width:${pct(picks.length,max)}%"></i></div></div></div>
-  <div class="wa-sec flush">${L("nomSel")}</div>${sel||`<div class="nominate__none">${L("nomNone")}</div>`}
+  ${sel}
+  ${pool.length?pool.map(e=>`<div class="nominee">${who(e)}<button type="button" class="lb-icon-btn lb-icon-btn--tertiary" ${full?"disabled":""} aria-label="${L("nomAdd")} ${esc(e.name)}" data-tip="${L("nomAdd")}" onclick="wnAdd('${esc(e.name).replace(/'/g,"\\'")}')"><span class="lb-btn__icon lb-btn__icon--plus" aria-hidden="true"></span></button></div>`).join(""):`<div class="wa-empty">${L("nomEmpty")}</div>`}`;
+ const prog=`<span>${L("nomAdded")(picks.length,max)}</span><div class="wa-bar"><i style="width:${pct(picks.length,max)}%"></i></div>`;
+ return `<div class="wa-page"><div class="wa-scroll wa-body nominate" onscroll="wnScroll(this)">
+  <div class="nominate__bar"><button class="wa-back" aria-label="Back" onclick="wGo('list')">${back}</button><div class="wa-prog nominate__mini" aria-hidden="true">${prog}</div></div>
+  <div class="nominate__head"><h1>${esc(es?it.tes:it.t)}</h1><div class="nominate__info"><p>${L("nomInfo")(max)}</p><div class="wa-prog nominate__prog">${prog}</div></div>${sent?`<span class="wa-chip g">${L("nomSent")} · ${sent.on}</span>`:chip(it)}</div>
+  <div class="nominate__list">
   ${find}
+  </div>
  </div>
  ${sent?"":`<div class="wa-foot"><button class="wa-submit" ${picks.length?"":"disabled"} onclick="wnSend()">${L("nomSend")}${picks.length?` (${picks.length})`:""}</button></div>`}</div>`}
+
+/* Scrolled past the progress bar in the header: show it next to the back button in the sticky top bar */
+function wnScroll(el){const p=el.querySelector(".nominate__prog"),b=el.querySelector(".nominate__bar");if(!p||!b)return;
+ b.classList.toggle("is-scrolled",p.getBoundingClientRect().bottom<=b.getBoundingClientRect().bottom)}
 
 const _wnPhone=workerPhone;
 workerPhone=function(){const a=WA();if(a.scr!=="nominate")return _wnPhone();
