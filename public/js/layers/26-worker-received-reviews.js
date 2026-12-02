@@ -70,7 +70,7 @@ function wResult(){const a=WA(),es=a.lang==="ES",x=wReceived().find(i=>i.cid===a
  const d=x.d,tr=(en,sp)=>es&&sp?sp:en;
  const areas=d.areas.map((ar,i)=>`<div class="wa-area"><div class="wa-area-h"><b>${WR_AREAS[i][es?1:0]}</b><span class="wa-pill">${ar[0]} · ${esc(wrLevel(ar[0]))}</span></div>${ar[1]?`<p>${esc(tr(ar[1],ar[2]))}</p>`:""}</div>`).join("");
  const cn=d.contrib&&x.p.contrib.find(c=>c.by===d.contrib.by&&c.st==="Submitted");
- return `<div class="wa-page"><div class="wa-fh"><div class="row" style="justify-content:space-between"><button class="wa-back" aria-label="Back" onclick="wGo('list')">${back}</button>${langT()}</div>${logo}
+ return `<div class="wa-page"><div class="wa-fh"><div class="row" style="justify-content:space-between"><button class="wa-back" aria-label="Back" onclick="wGo('list')">${back}</button>${langT()}</div>
   <h1>${esc(wrTitle(x.cid,es))}</h1><div class="wa-sub2">${es?"Evaluación de":"Review from"} ${esc(x.by)} · ${es?"compartida":"shared"} ${d.on}</div>${x.ack?`<span class="wa-chip g">✓ ${L("acked")}</span>`:`<span class="wa-chip b">${L("newR")}</span>`}</div>
  <div class="wa-scroll wa-body">
   <div class="wa-res"><div class="wa-rh">${L("overall")}</div><div class="wa-big">${wrStars(x.r)}<b>${esc(wrLevel(x.r))}</b></div>
