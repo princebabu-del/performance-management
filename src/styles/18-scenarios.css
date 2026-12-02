@@ -32,3 +32,6 @@
 .scn-body .select__option{font-size:14px}
 .scn-body .select__option:disabled .dropdown__primary{color:#98A2B3}
 .scn-body .select__option:hover:not(.on,:disabled){background:#F9FAFB}
+/* locked options (scenarios.js › LOCKED): disabled row + lock icon on the right */
+.scn-lock{margin-left:auto;flex-shrink:0;fill:#98A2B3}
+.scn-body .select__option:disabled,.scn-opt:disabled{cursor:not-allowed}

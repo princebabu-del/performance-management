@@ -14,6 +14,8 @@ const SEP=`<span class="sep" aria-hidden="true">·</span>`,sepd=t=>t.replace(/ [
 const emptyState=(h,d,act,icon)=>`<div class="es">${icon?`<span class="es-i" aria-hidden="true">${icon}</span>`:""}<div class="es-h">${h}</div><div class="es-d">${d}</div>${act?`<div class="es-a">${act}</div>`:""}</div>`;
 /* Phosphor check-square (fill), for the "all caught up" state */
 const ES_CHECK=`<svg width="48" height="48" viewBox="0 0 256 256" fill="currentColor"><path d="M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32Zm-34.34,77.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z"/></svg>`;
+/* Gray illustration for the empty My Tasks card: checklist on a soft circle, every row ticked, check badge */
+const ES_TASKS_DONE=`<svg class="es-illustration" width="152" height="120" viewBox="0 0 152 120" fill="none"><circle cx="76" cy="60" r="56" fill="#F2F4F7"/><rect x="44" y="22" width="64" height="80" rx="8" fill="#FFF" stroke="#D0D5DD" stroke-width="1.5"/><rect x="62" y="16" width="28" height="12" rx="4" fill="#EAECF0" stroke="#D0D5DD" stroke-width="1.5"/>${[46,62,78].map(y=>`<circle cx="57" cy="${y}" r="5" fill="#D0D5DD"/><path d="M54.5 ${y}l1.8 1.8 3.2-3.4" stroke="#FFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="67" y="${y-2}" width="30" height="4" rx="2" fill="#EAECF0"/>`).join("")}<circle cx="106" cy="92" r="14" fill="#98A2B3" stroke="#FFF" stroke-width="3"/><path d="M100 92l4 4 8-8" stroke="#FFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 /* Gray tertiary "View All ›" button used in card headers */
 const viewAll=go=>`<button type="button" class="btn s tert" onclick="${go}">View All${CHEV}</button>`;
 /* Summary cards across the top of the HR Admin overview */
@@ -134,9 +136,10 @@ function mtFilterSet(k){S.mtFilter=k;render(true)}
 /* each section shows its first MT_PAGE tasks; Show More / Show Less toggles the rest (S.mtMore = {kind:true}) */
 const MT_PAGE=5;
 function mtMoreToggle(k){S.mtMore={...(S.mtMore||{}),[k]:!(S.mtMore||{})[k]};render(true)}
+/* l = subheader label; pass "" to drop the subheader (payroll admin: one task kind only) */
 function mtGroup(T,k,l){const rows=T.filter(t=>t.kind===k),open=!!(S.mtMore||{})[k],extra=rows.length>MT_PAGE;
  const more=extra?`<button type="button" class="link-button tasks-card__more${open?" tasks-card__more--less":""}" aria-expanded="${open}" onclick="mtMoreToggle('${k}')">${open?"Show Less":`Show ${rows.length-MT_PAGE} More`}${ic(open?"caretup":"caretdown")}</button>`:"";
- return `<div class="tasks-card__group"><div class="tasks-card__subheader">${l}<span class="tasks-card__subcount">${rows.length}</span></div>${(open?rows:rows.slice(0,MT_PAGE)).map(mtRow).join("")}${more}</div>`}
+ return `<div class="tasks-card__group">${l?`<div class="tasks-card__subheader">${l}<span class="tasks-card__subcount">${rows.length}</span></div>`:""}${(open?rows:rows.slice(0,MT_PAGE)).map(mtRow).join("")}${more}</div>`}
 function adminTasksCard(){
  const T=mtTasks(),n=k=>T.filter(t=>t.kind===k).length;
  if(S.mtFilter&&S.mtFilter!=="all"&&!n(S.mtFilter))S.mtFilter="all";
@@ -145,7 +148,7 @@ function adminTasksCard(){
  /* small segmented control (public/components/button-group, variant segmented · size sm) */
  const chips=T.length?`<div class="task-filter">${btnGroup([{id:"all",label:"All",count:T.length},...MT_FILTERS.filter(([k])=>n(k)).map(([k,l])=>({id:k,label:l,count:n(k)}))],{active:f,label:"Filter tasks",variant:"segmented",size:"sm",onSelect:k=>`mtFilterSet('${k}')`})}</div>`:"";
  return `<div class="card tasks-card"><div class="tasks-card__header"><h3>My Tasks</h3>${chips}</div>
-  ${T.length?`<div class="tasks-card__list">${shown.join("")}</div>`:emptyState("You're all caught up","Reviews you owe and issues that need you will show up here.")}</div>`}
+  ${T.length?`<div class="tasks-card__list">${shown.join("")}</div>`:emptyState("You're all caught up","Reviews you owe and issues that need you will show up here.","",ES_TASKS_DONE)}</div>`}
 
 /* ---- Dialogs (shared .dialog component: public/js/layers/36-review-write-editor.js exit dialog) ---- */
 function mtDialog(id,icon,title,desc,body,actions,w=520){

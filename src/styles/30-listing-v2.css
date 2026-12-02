@@ -100,6 +100,8 @@ body.perf-head .perf-tabs{gap:16px}
 /* header bottom stroke: 2px solid #F2F4F7; the tab row is pulled down 2px so the selected tab's 2px blue stroke sits on top of it */
 :is(body.listpage-v2,body.perf-head) .pagehead{border-bottom:2px solid #F2F4F7}
 :is(body.listpage-v2,body.perf-head) .pagehead .perf-tabs{margin-bottom:-2px}
+/* header with no tab row: 24px below the title, matching the 24px above it */
+:is(body.listpage-v2,body.perf-head) .pagehead:not(:has(.perf-tabs)){padding-bottom:24px}
 body.perf-head .perf-tabs .lb-tab{gap:8px;height:44px;box-sizing:border-box;padding:12px 4px 10px;border-bottom-width:2px;font-size:14px;font-weight:600;line-height:20px;color:var(--text-secondary)}
 body.perf-head .perf-tabs .lb-tab.is-selected{color:var(--text-primary);border-bottom-color:#2970FF}
 body.perf-head .perf-tabs .lb-tab:hover:not(.is-selected):not(:disabled){color:var(--text-primary);border-bottom-color:transparent}

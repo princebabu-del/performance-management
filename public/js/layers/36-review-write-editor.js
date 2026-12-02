@@ -5,13 +5,15 @@
    Right: 440px "Review Details" panel, always open and without a header (Reviewee at a glance · Credentials · Self-evaluation · Additional notes,
    same cards as V.write's aside),
    No canvas toolbar or "n of N to do" pager: one form, its modules stacked. The fixed bottom bar (.wrfoot) is gone: its actions live in the top bar.
-   Only for S.role==="admin" on V2; foremen, supers and V1 keep the regular page. ===== */
-function rwOn(){return S.view==="write"&&S.role==="admin"&&typeof perfV2==="function"&&perfV2()}
+   Only for S.role==="admin" (and the payroll admin's peer reviews) on V2; foremen, supers and V1 keep the regular page. ===== */
+function rwOn(){return S.view==="write"&&["admin","payroll"].includes(S.role)&&typeof perfV2==="function"&&perfV2()}
+/* who is writing: the HR admin (ADMIN_ME) or, on the payroll admin's My Tasks, the payroll admin (PR_ME, layer 24) */
+function rwMe(){return S.role==="payroll"&&typeof PR_ME!=="undefined"?PR_ME:typeof ADMIN_ME!=="undefined"?ADMIN_ME:ME}
 /* this review's own status, whoever writes it: the HR admin's My Tasks (manager reviews they own, peer reviews by ADMIN_ME) as well as the
    foreman's My Reviews (myItems, by ME). Returns {st, label} or null. */
 function rwItem(p,kind){if(!p)return null;
  if(kind==="mgr")return {st:p.mgr.st,label:"Manager review"};
- if(kind==="peer"){const x=(p.peers||[]).find(x=>x.by===(typeof ADMIN_ME!=="undefined"?ADMIN_ME:ME))||(p.peers||[]).find(x=>x.by===ME);return x?{st:x.st,label:"Peer review",x}:null}
+ if(kind==="peer"){const x=(p.peers||[]).find(x=>x.by===rwMe())||(p.peers||[]).find(x=>x.by===ME);return x?{st:x.st,label:"Peer review",x}:null}
  if(kind==="c"){const x=(p.contrib||[]).find(x=>x.by===ME);return x?{st:x.st,label:"Other foreman's notes",x}:null}
  return null}
 /* remember the page the review was opened from, so Exit goes back there */

@@ -24,6 +24,10 @@ const OV_VERS=[["tasks","My Tasks","Tab named My Tasks, only the Tasks section"]
 /* review-taking screen (layers/36-review-write-editor.js): the reviewee's self-evaluation as Empty · Submitted, hidden · Submitted.
    Shown only while that screen is open; S.rwSelf (unset = what the seed data says) */
 const SELF_STATES=[["empty","Empty","Not submitted yet"],["hidden","Submitted, hidden","Submitted, opens after the review is submitted"],["submitted","Submitted","Submitted and ready to view"]];
+/* Locked options (user request): only Admin, Payroll admin, Worker, V2, Empty, Filled, White, Cards (Review Form editor) and My Tasks can be picked.
+   Every other option shows disabled with a lock until the lock is removed here. Matched against each option's data-act. */
+const LOCKED=new Set(["role:super","role:foreman","ver:cycles:v1","edver:cards","formver:sheet","ovver:full",...SELF_STATES.map(x=>"self:"+x[0]),...FLAGS.map(f=>"flag:"+f[0])]);
+const LOCK_ICON=`<svg class="scn-lock" viewBox="0 0 256 256" width="16" height="16" aria-hidden="true"><path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Zm-68-56a12,12,0,1,1-12-12A12,12,0,0,1,140,152Z"/></svg>`;
 const isMac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent);
 const KEY=(isMac?"⌘":"Ctrl")+" /";
 let open=false;
@@ -40,12 +44,14 @@ const fab=root.querySelector("#scnFab"),panel=root.querySelector("#scnPanel");
 
 /* single-choice groups use the single-select option (public/components/single-select): #F2F4F7 fill + 16px blue check on the chosen row */
 function opt(on,label,sub,act,disabled){
+ const lk=LOCKED.has(act);disabled=disabled||lk;
  return `<button type="button" class="dropdown__option select__option${on?" on":""}" role="radio" aria-checked="${on}" ${disabled?`disabled aria-disabled="true"`:""} data-act="${act}">
-  <span class="dropdown__primary">${esc(label)}</span>${on?`<img class="select__check" src="/assets/check-blue-16.svg" width="16" height="16" alt="">`:""}</button>`;
+  <span class="dropdown__primary">${esc(label)}</span>${on?`<img class="select__check" src="/assets/check-blue-16.svg" width="16" height="16" alt="">`:""}${lk?LOCK_ICON:""}</button>`;
 }
 function chk(on,label,sub,act){
- return `<button type="button" class="scn-opt${on?" on":""}" role="checkbox" aria-checked="${on}" data-act="${act}">
-  <span class="scn-check" aria-hidden="true"></span><span class="dropdown__primary">${esc(label)}</span></button>`;
+ const lk=LOCKED.has(act);
+ return `<button type="button" class="scn-opt${on?" on":""}" role="checkbox" aria-checked="${on}" ${lk?`disabled aria-disabled="true"`:""} data-act="${act}">
+  <span class="scn-check" aria-hidden="true"></span><span class="dropdown__primary">${esc(label)}</span>${lk?LOCK_ICON:""}</button>`;
 }
 function draw(){
  const R=(S&&S.role)||"admin",adm=R==="admin";

@@ -1,6 +1,17 @@
 /* ---------- Payroll admin: view-only cycle pages (body.ro-payroll, set in layer 24) ---------- */
 .ro-payroll .cd-acts,
 .ro-payroll .cs-edit{display:none}
+/* Review Cycles (V2 + V1): no checkbox column, so Cycle Name is the first column — pin that one, not the second */
+.cyctbl.pr-tbl th:nth-child(2),.cyctbl.pr-tbl td:nth-child(2){position:static;z-index:auto}
+.tw.pin-l .cyctbl.pr-tbl td:nth-child(2),.tw.pin-l .cyctbl.pr-tbl th:nth-child(2){box-shadow:none}
+.cyctbl.pr-tbl td:nth-child(2) .cl-t{max-width:220px}
+.cyctbl.pr-tbl th:first-child,.cyctbl.pr-tbl td:first-child{position:sticky;left:0;z-index:2}
+.cyctbl.pr-tbl :where(td:first-child){background:var(--surface)}
+.cyctbl.pr-tbl :where(th:first-child){background:#F9FAFB}
+.cyctbl.pr-tbl td:first-child .cl-t{max-width:340px}
+.tw.pin-l .cyctbl.pr-tbl td:first-child,.tw.pin-l .cyctbl.pr-tbl th:first-child{box-shadow:inset -1px 0 0 #EAECF0,6px 0 6px -4px rgba(16,24,40,.12)}
+body.listpage .card .cyctbl.pr-tbl tr.click:hover td:nth-child(2) .cl-t{color:inherit}
+body.listpage .card .cyctbl.pr-tbl tr.click:hover td:first-child .cl-t{color:#2970FF}
 .pr-res{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
 .pr-res b{font-weight:700}
 .pr-cal{font-size:12px;font-weight:500;color:var(--violet);background:var(--violet-t);border-radius:10px;padding:1px 8px}

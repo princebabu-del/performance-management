@@ -117,18 +117,8 @@
  .ep-lab{text-align:left;padding-right:0}
 }
 
-/* Performance tab: segmented control (All · Active · Past), left, search right, above the cycle list */
+/* Performance tab: role segmented control left, search right, above the cycle list */
 .ep-cyc-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
-.ep-cyc-tools__l{display:flex;flex-wrap:wrap;align-items:center;gap:12px;min-width:0}
-/* status filter: secondary button (40px, public/components/button) with a 20px chevron (flips while open); menu = shared dropdown menu, right-aligned,
-   options "All cycles" · "Active" · "Past", blue check on the chosen one */
-.ep-cyc-dd{flex:none}
-.ep .ep-cyc-dd__btn{width:136px;justify-content:space-between}   /* fixed 136px field: label left, chevron right */
-.ep-cyc-dd__chev{display:block;flex:none;transition:transform .12s}
-.ep-cyc-dd__btn.is-open .ep-cyc-dd__chev{transform:rotate(180deg)}
-.ep .ep-cyc-dd__menu{--fc-card-line:#EAECF0;left:auto;right:0;top:calc(100% + 4px);width:max-content;min-width:200px}
-.ep .ep-cyc-dd__menu[hidden]{display:none}
-.ep-cyc-dd__opt{font-size:14px;font-weight:500;line-height:20px;color:var(--text-primary,#101828)}
 /* cycle search: SearchBar spec, lg (public/components/search-bar/SearchBar.tsx): 40px tall, 280px wide here, 1px #D0D5DD, 8px radius, 12px sides, 8px gap,
    20px icon #667085, 16/400 text #101828, placeholder #7D89B0; hover #667085, focus #2970FF (no ring), 120ms border; × only while there's text */
 .ep .ep-cyc-q{box-sizing:border-box;flex:0 1 280px;width:280px;height:40px;padding:0 12px;gap:8px;border:1px solid #D0D5DD;border-radius:8px;background:#fff;color:#667085;transition:border-color .12s,box-shadow .12s}
@@ -161,11 +151,22 @@
 .ep-rate__badge{position:relative;box-sizing:border-box;display:flex;align-items:center;justify-content:center;min-width:80px;min-height:80px;padding:16px 8px;border-radius:12px;background:var(--tone);
  font-size:40px;font-weight:600;line-height:1.2;color:#fff;font-variant-numeric:tabular-nums;text-align:center}
 @media (max-width:640px){.ep-rate__hero{width:200px;padding-left:40px}.ep-rate__rays{transform:translate(calc(-50% + 20px),-50%)}}
-/* "Showing N cycles": its own row in .ep-stack between the toolbar and the cycle list; 14/20 medium secondary text */
-/* role hint under the toolbar (epRoleHint): 14/20 regular tertiary, 8px in like the count */
-.ep-cyc-hint{margin:0 0 0 8px;font-size:14px;font-weight:400;line-height:20px;color:var(--text-tertiary,#667085)}
-.ep-cyc-count[hidden]{display:none}
-.ep-cyc-count{margin:0 0 0 8px;font-size:14px;font-weight:500;line-height:20px;color:var(--text-secondary,#344054)}
+/* Performance tab: cycle metric cards under the role segmented control + search. 4 equal cards, 8px apart: white, 1px #EAECF0 border, 8px radius;
+   label 14/20 medium tertiary, value 24/32 semibold primary, 20px Phosphor arrow-right (#667085) top right. Each card is a button that sets the
+   status filter: hover border #D0D5DD; selected = #2970FF border + #F5F8FF fill. */
+/* empty cycle list: the Review Cycles page's empty state (.listing-empty .es, 30-listing-v2.css) on the panel background, no card */
+.ep .listing-empty .es{padding:96px 20px}
+.ep-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ep-stats__tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;padding:16px 48px 16px 20px;border:1px solid #EAECF0;border-radius:8px;background:#fff;font-family:inherit;text-align:left;cursor:pointer;transition:border-color .12s,background-color .12s}
+.ep-stats__tile:hover{border-color:#D0D5DD}
+.ep-stats__tile.is-selected{border-color:#2970FF;background:#F5F8FF}
+.ep-stats__tile:focus-visible{outline:2px solid #2970FF;outline-offset:2px}
+.ep-stats__label{font-size:14px;font-weight:500;line-height:20px;color:var(--text-tertiary,#667085)}
+.ep-stats__tile.is-selected .ep-stats__label{color:var(--text-secondary,#344054)}
+.ep-stats__value{font-size:24px;font-weight:600;line-height:32px;color:var(--text-primary,#101828);font-variant-numeric:tabular-nums}
+.ep-stats svg.ep-stats__arrow{position:absolute;top:16px;right:16px;width:20px;height:20px;color:var(--text-tertiary,#667085)}
+.ep-stats__tile.is-selected svg.ep-stats__arrow{color:#2970FF}
+@media (max-width:640px){.ep-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.ep-stats__tile{padding:12px 44px 12px 16px}.ep-stats svg.ep-stats__arrow{top:12px;right:12px}}
 /* review item status icon: hover / keyboard focus shows its status tooltip (data-tip) */
 .ep .pk-steps .tdot[data-tip]{cursor:default}
 .ep .pk-steps .tdot:focus-visible{outline:2px solid #2970FF;outline-offset:2px;border-radius:50%}

@@ -4,15 +4,18 @@
    topnav.js (V2: Performance moves out of the top bar into the HR menu, as a plain link — no dropdown, the page has tabs).
    V2: one "Performance" header with Overview · Review Cycles · Questionnaires tabs. Each listing tab has a toolbar above
    the table card: segmented status control on the left; Search · Filters · Columns · Add on the right.
-   The choice is kept in localStorage so a refresh stays on the same version. HR admin only (payroll keeps V1). */
+   The choice is kept in localStorage so a refresh stays on the same version. HR admin and payroll admin (payroll: Review Cycles
+   + Review Details view only, plus My Tasks for the reviews they give — header tabs My Tasks · Review Cycles, see prHome /
+   cyclesPayrollV2 below and layers/24-payroll-viewer.js). */
 window.PAGE_VER=window.PAGE_VER||(()=>{try{return JSON.parse(localStorage.getItem("pmPageVer"))||{}}catch(e){return {}}})();
 /* cycles and templates always share one version. V2 is the default: only a saved V1 choice (Scenarios › version) keeps V1,
    and older saved choices that differ (either on V2) → both V2 */
 (()=>{const v1=[PAGE_VER.cycles,PAGE_VER.templates].includes("v1")&&![PAGE_VER.cycles,PAGE_VER.templates].includes("v2");PAGE_VER.cycles=PAGE_VER.templates=v1?"v1":"v2"})();
 function setPageVer(v){PAGE_VER.cycles=PAGE_VER.templates=v;try{localStorage.setItem("pmPageVer",JSON.stringify(PAGE_VER))}catch(e){}render()}
 const perfAdmin=()=>(S.role||"admin")==="admin";
-/* Performance page on V2 (HR admin): the Overview gets the V2 header and the top bar lists Performance under HR */
-const perfV2=()=>perfAdmin()&&PAGE_VER.cycles==="v2";
+const perfPayroll=()=>S.role==="payroll";
+/* Performance page on V2 (HR admin, payroll admin): the Overview gets the V2 header and the top bar lists Performance under HR */
+const perfV2=()=>(perfAdmin()||perfPayroll())&&PAGE_VER.cycles==="v2";
 /* New Review Cycle page on V2 (Scenarios › New Review Cycle page): "white" (default) = white page, sections split by dividers;
    "cards" = the grey canvas with one card per section. Styles: src/styles/30-listing-v2.css (body.editor-white) */
 function editorWhite(){return perfV2()&&PAGE_VER.editor!=="cards"}
@@ -25,25 +28,48 @@ function setFormVer(v){PAGE_VER.form=v;try{localStorage.setItem("pmPageVer",JSON
    "full" = the current Overview (stats, My Tasks, Cycles, Recent Questionnaires) */
 function overviewTasksOnly(){return perfV2()&&PAGE_VER.overview!=="full"}
 function setOverviewVer(v){PAGE_VER.overview=v;try{localStorage.setItem("pmPageVer",JSON.stringify(PAGE_VER))}catch(e){}render()}
-const listpageV2=()=>perfAdmin()&&["cycles","templates"].includes(S.view)&&PAGE_VER[S.view]==="v2";
+const listpageV2=()=>(perfAdmin()&&["cycles","templates"].includes(S.view)||perfPayroll()&&S.view==="cycles")&&PAGE_VER[S.view]==="v2";
 
 /* ---------- Header: "Performance" + page tabs ---------- */
 const PERF_TABS=[["home","Overview"],["cycles","Review Cycles"],["templates","Questionnaires"]];
+/* payroll admin (V2): My Tasks (reviews they give) · Review Cycles (view only). On V1 they keep Review Cycles only. */
+const PERF_TABS_PR=[["home","My Tasks"],["cycles","Review Cycles"]];
+ROLE_OK.payroll.push("home","write");
+Object.defineProperty(ROLE_HOME,"payroll",{get(){return PAGE_VER.cycles==="v2"?"home":"cycles"},configurable:true,enumerable:true});
 /* tab count badges: My Tasks = open tasks (neutral gray, like the other tabs), Review Cycles = every cycle
    across the Active · Scheduled · Drafts · Archive tabs, Questionnaires = every questionnaire across its status tabs */
 function perfTabCount(id){
- if(id==="home"){const n=typeof myTaskCount==="function"?myTaskCount():0;return {count:n}}
+ if(id==="home"){const n=perfPayroll()?prTasks().length:typeof myTaskCount==="function"?myTaskCount():0;return {count:n}}
+ if(id==="cycles"&&perfPayroll())return {count:D.cycles.filter(c=>CYC_PR_TABS.some(t=>t.f(c))).length};
  if(id==="cycles")return {count:D.cycles.filter(c=>CYC_V2_TABS.some(t=>t.f(c))).length};
  if(id==="templates")return {count:D.templates.filter(t=>tplV2Tabs().some(x=>x.f(t))).length};
  return {}}
-const perfTabs=()=>tabBar(PERF_TABS.map(([id,label])=>({id,label:id==="home"&&overviewTasksOnly()?"My Tasks":label,...perfTabCount(id)})),{active:S.view,label:"Performance",cls:"perf-tabs",onSelect:id=>`nav('${id}')`});
+const perfTabs=()=>tabBar((perfPayroll()?PERF_TABS_PR:PERF_TABS).map(([id,label])=>({id,label:id==="home"&&overviewTasksOnly()?"My Tasks":label,...perfTabCount(id)})),{active:S.view,label:"Performance",cls:"perf-tabs",onSelect:id=>`nav('${id}')`});
 const perfHead=()=>`<div class="ph"><div><h1>Performance</h1></div></div>${perfTabs()}`;
 
 /* ---------- My Tasks tab (V2, Overview option "tasks"): only the My Tasks card, full width (06-admin-dashboard.js › adminTasksCard) ---------- */
 const _vHomeV2=V.home;
-V.home=()=>{if(!(perfAdmin()&&overviewTasksOnly()))return _vHomeV2();
+V.home=()=>{if(perfPayroll()){if(!perfV2()){S.view="cycles";return V.cycles()}return prHome()}
+ if(!(perfAdmin()&&overviewTasksOnly()))return _vHomeV2();
  return `<div class="ph"><div><h1>Performance</h1></div></div>
  <div class="dgrid ov"><div class="dcol g12 my-tasks">${adminTasksCard()}</div></div>`};
+
+/* ---------- My Tasks for the payroll admin (V2): the reviews they've been asked to give (peer or manager) in active cycles,
+   as review rows (no subheader — it's their only task kind) on the shared My Tasks card (06-admin-dashboard.js › mtRow / mtGroup). Start Review / Continue opens
+   the review writer (layers/36-review-write-editor.js). Names are plain text: the payroll admin has no employee profiles. ---------- */
+function prTasks(){if(S.newCo)return[];const out=[];
+ D.packets.filter(p=>p.exc!=="Removed"&&["Active","Paused"].includes((C(p.cid)||{}).status)).forEach(p=>{
+  if(p.mgr&&p.mgr.by===PR_ME&&p.mgr.st!=="Submitted")out.push({p,kind:"review",k:"mgr",st:p.mgr.st,due:phaseEnd(p.cid,/manager/i)});
+  const x=(p.peers||[]).find(r=>r.by===PR_ME&&r.st!=="Submitted"&&!(typeof cdPeerPending==="function"&&cdPeerPending(csRx(C(p.cid)),r)));
+  if(x)out.push({p,kind:"review",k:"peer",st:x.st,due:phaseEnd(p.cid,/peer|self/i)})});
+ const key=d=>d?d.slice(6)+d.slice(0,2)+d.slice(3,5):"9";
+ return out.sort((a,b)=>key(a.due).localeCompare(key(b.due))||E(a.p.eid).name.localeCompare(E(b.p.eid).name))}
+function prHome(){const T=prTasks();
+ return `<div class="ph"><div><h1>Performance</h1></div></div>
+ <div class="dgrid ov"><div class="dcol g12 my-tasks"><div class="card tasks-card"><div class="tasks-card__header"><h3>My Tasks</h3></div>
+  ${T.length?`<div class="tasks-card__list">${mtGroup(T,"review","")}</div>`:emptyState("You're all caught up","Reviews you're asked to give show up here.","",ES_TASKS_DONE)}</div></div></div>`}
+const _mtNamePR=mtName;
+mtName=function(e,c){return perfPayroll()?esc(e.name):_mtNamePR(e,c)};
 
 /* ---------- Toolbar: [segmented status control][bulk bar] ……… [Search][Filters][Columns][Add] ---------- */
 const lsV2Js=s=>s.replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/"/g,"&quot;");
@@ -71,6 +97,7 @@ const CYC_V2_TABS=[
  {id:"Archive",label:"Archive",f:c=>c.status==="Closed"}];   // Closed + Cancelled (cycCancelled, layer 15)
 const _vCyclesV2=V.cycles;
 V.cycles=()=>{if(!listpageV2())return _vCyclesV2();
+ if(perfPayroll())return cyclesPayrollV2();
  if(S.cycTab==="Closed")S.cycTab="Archive";
  if(!CYC_V2_TABS.some(t=>t.id===S.cycTab))S.cycTab="Active";
  const tab=CYC_V2_TABS.find(t=>t.id===S.cycTab);
@@ -96,6 +123,30 @@ const CL_V2_EMPTY={Active:["No active review cycles","Cycles in progress show up
  Scheduled:["No scheduled review cycles","Cycles with a future start date wait here, then move to Active on the day they start."],
  Drafts:["No draft review cycles","Cycles you save before launching show up here, so you can pick up setup where you left off."],
  Archive:["No archived review cycles","Closed and cancelled cycles move here with their results and ratings, ready to look back on."]};
+
+/* Review Cycles for the payroll admin (V2, view only): same toolbar and table card as the HR admin, minus what they can't do —
+   no Drafts tab, no Add Cycle, no checkboxes / bulk bar, no row actions; a Results column (final results of all) at the end.
+   The table has no checkbox column, so the name column pins as the first column (.pr-tbl, 20-payroll-viewer.css). */
+const CYC_PR_TABS=CYC_V2_TABS.filter(t=>t.id!=="Drafts");
+const CL_PR_EMPTY={Active:["No active review cycles","Cycles in progress show up here, so you can follow their status and results."],
+ Scheduled:["No scheduled review cycles","Cycles with a future start date wait here, then move to Active on the day they start."],
+ Archive:["No archived review cycles","Closed and cancelled cycles move here with their final results and ratings."]};
+function cyclesPayrollV2(){
+ if(S.cycTab==="Closed")S.cycTab="Archive";
+ if(!CYC_PR_TABS.some(t=>t.id===S.cycTab))S.cycTab="Active";
+ const tab=CYC_PR_TABS.find(t=>t.id===S.cycTab);
+ D.cycles.forEach(clStamp);
+ let rows=D.cycles.filter(tab.f).filter(c=>!S.q||c.name.toLowerCase().includes(S.q.toLowerCase()));
+ if(typeof lsFilterRows==="function")rows=lsFilterRows("cycles",rows);
+ const list=lsSorted("cycles",rows,clSortVal),cols=clColsOn();
+ const seg=lsV2Seg(CYC_PR_TABS.map(t=>({...t,n:D.cycles.filter(t.f).length})),S.cycTab,"Review cycle status",id=>`nav('cycles',{cycTab:'${id}'})`);
+ const pk="pr-cycles-"+S.cycTab,tabEmpty=!D.cycles.some(tab.f);
+ const res=c=>{const ps=prLive(c),f=ps.filter(prFinal).length;return ps.length?`<span class="cl-t"><span class="tab-num">${f} of ${ps.length}</span>${f===ps.length?" final":""}</span>`:"—"};
+ return `${perfHead()}
+ ${lsV2Tools({seg,empty:tabEmpty,id:"cq",label:"Search review cycles",ph:"Search cycle",add:""})}
+ ${list.length?`<div class="card"><div class="tw"><table class="tbl cyctbl pr-tbl"><thead><tr>${cols.map(x=>lsTh("cycles",x.k,x.l,x.num?"num":"")).join("")}<th>Results</th></tr></thead><tbody>${pgRows(list,pk).map(c=>{const n=prLive(c).length;
+  return `<tr class="click" tabindex="0" onclick="nav('cycle',{cid:'${c.id}',tab:'overview'})" onkeydown="if(event.key==='Enter')this.click()">${cols.map(x=>x.td(c,n,false)).join("")}<td>${res(c)}</td></tr>`}).join("")}</tbody></table></div>${pgFoot(list.length,pk)}</div>`
+  :lsV2Empty("review cycles",tab.label,CL_PR_EMPTY[S.cycTab],tabEmpty)}`}
 
 /* Cycle Period cell (V2): a secondary line when a date is close (prototype today = TODAY, app.js):
    Scheduled → "Starts in N days" when the start is within the next 15 days; Active / Paused → "Ends in N days" when the end is.
@@ -152,7 +203,7 @@ render=function(...a){
  document.body.classList.toggle("perf-v2",perfV2());
  document.body.classList.toggle("listpage-v2",listpageV2());
  document.body.classList.toggle("editor-white",S.view==="wizard"&&editorWhite());   // New Review Cycle V2: White (default) vs Cards
- const home=S.view==="home"&&perfAdmin()&&perfV2();document.body.classList.toggle("perf-head",home);
+ const home=S.view==="home"&&(perfAdmin()||perfPayroll())&&perfV2();document.body.classList.toggle("perf-head",home);
  /* Overview on V2: same header as the other tabs — title + tabs only (no New Review Cycle split button) */
  if(home){const h=document.querySelector("#main>.pagehead");if(h){const k=h.querySelector(".ph>.kebab");if(k)k.remove();
   if(!h.querySelector(".perf-tabs"))h.insertAdjacentHTML("beforeend",perfTabs())}

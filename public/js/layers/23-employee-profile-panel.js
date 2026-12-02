@@ -70,53 +70,41 @@ function epRevSection(g,q){const c=g.c;
    const apGroup=ap?`<div class="peer-approval">${ap}</div>`:"";
    return `<div class="tk ${done?"done":""}">${cdDotHTML(done,cdRevTip(x,rv),cdRevProg(x,rv))}<div class="grow"><div class="b" style="font-weight:500">${esc(E(x.eid).name)}</div><div class="dim sm">${cdDots(sub)}</div></div>${apGroup||(done||rv.st==="Not started"||/progress/i.test(rv.st||"")?"":cdPill(rv.st))}</div>`}).join(`<hr class="pk-steps__divider">`)}</div></section>`}
 function epRoleOf(){return S.prRole==="reviewer"?"reviewer":"reviewee"}
-/* → {count, list}: the "Showing N cycles" line and the cycle cards, rendered into separate elements (#ep-cyc-count, #ep-cyc-list) */
+/* status filter empty copy: [heading word, what lands there] */
+function epCycEmpty(k){return ({active:["active","Cycles in progress show up here."],scheduled:["scheduled","Cycles with a future start date wait here."],closed:["closed","Finished cycles move here with their results."]})[k]||["",""]}
+/* the cycle cards for the selected role, status (metric cards) and search */
 function epCycListHTML(e){const f=S.prCyc||"all",q=(S.prQ||"").trim().toLowerCase(),first=esc(e.name.split(" ")[0]);
- const empty=(b,t)=>`<div class="card"><div class="empty"><b>${b}</b>${t}</div></div>`;
- /* "Showing N cycles" above the list: what the status + search leave visible (left out when the role has no cycles at all) */
- const count=k=>`Showing ${k} cycle${k===1?"":"s"}`;
+ /* empty states = the Review Cycles page's (emptyState in .listing-empty: no card, centered on the panel background) */
+ const empty=(b,t)=>`<div class="listing-empty">${emptyState(b,t)}</div>`;
+ const none=()=>{const st=f==="past"?"closed":f;
+  return q?empty(`No cycles match “${esc(S.prQ.trim())}”`,f==="all"?"Try a different name.":"Try a different name, or check the other cards.")
+   :(([w,d])=>empty(`No ${w} cycles`,`${d} Try the other cards to see more.`))(epCycEmpty(st))};
  if(epRoleOf()==="reviewer"){const rg=epRevCycs(e);
-  if(!rg.length)return {count:"",list:empty(`${first} isn't reviewing anyone`,`Cycles where ${first} reviews other people show here.`)};
+  if(!rg.length)return empty(`${first} isn't reviewing anyone`,`Cycles where ${first} reviews other people show here.`);
   const revs=rg.filter(g=>epCycOk(g.c,f)&&g.rows.some(({x})=>epQ(q,g.c.name,g.c.period,g.c.status,E(x.eid).name)));
-  return {count:count(revs.length),list:revs.length?`<div class="pk-stack">${revs.map(g=>epRevSection(g,q)).join("")}</div>`:empty("No cycles match","Try a different search or filter.")}}
+  return revs.length?`<div class="pk-stack">${revs.map(g=>epRevSection(g,q)).join("")}</div>`:none()}
  const ps=epCycPs(e),cur=ps.find(x=>cycOf(x).status==="Active");
- if(!ps.length)return {count:"",list:empty(`${first} isn't in any review cycle`,`Cycles where ${first} is reviewed, including their self-evaluation, show here.`)};
+ if(!ps.length)return empty(`${first} isn't in any review cycle`,`Cycles where ${first} is reviewed, including their self-evaluation, show here.`);
  const mine=ps.filter(x=>{const c=cycOf(x);return epCycOk(c,f)&&epQ(q,c.name,c.period,c.status,empStatus(x))});
- return {count:count(mine.length),list:mine.length?`<div class="pk-stack">${mine.map(x=>cdPkSection(x,x===cur,true)).join("")}</div>`:empty("No cycles match","Try a different search or filter.")}}
+ return mine.length?`<div class="pk-stack">${mine.map(x=>cdPkSection(x,x===cur,true)).join("")}</div>`:none()}
 /* toolbar. Role counts = that role's cycles; status counts = the selected role's cycles. All is selected by default; opened from a cycle,
    the search is pre-filled with that cycle's name so only it shows. */
 function epRoleCycs(e,role){return role==="reviewer"?epRevCycs(e).map(g=>g.c):epCycPs(e).map(cycOf)}
 function epRoleSeg(e){return btnGroup([{id:"reviewee",label:"As Reviewee",count:epRoleCycs(e,"reviewee").length},{id:"reviewer",label:"As Reviewer",count:epRoleCycs(e,"reviewer").length}],
   {active:epRoleOf(),label:"Review role",variant:"segmented",onSelect:r=>`epRoleSet(${e.id},'${r}')`})}
-/* status filter: a secondary dropdown button (label + 20px chevron) opening the shared dropdown menu (28-dropdown-menu.css): one option per
-   status, a blue check on the chosen one. Opens / closes in place (no re-render), outside click and Escape close it. */
+/* status keys + labels for the metric cards (the status filter) */
 function epCycOpts(){return [["all","All cycles"],["active","Active"],["scheduled","Scheduled"],["closed","Closed"]]}
-function epCycDD(e){const f=S.prCyc==="past"?"closed":(S.prCyc||"all");
- const cur=(epCycOpts().find(o=>o[0]===f)||epCycOpts()[0])[1];
- return `<button type="button" class="lb-btn lb-btn--secondary ep-cyc-dd__btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Filter cycles: ${cur}" onclick="epDDToggle(event)"><span class="lb-btn__label">${cur}</span><img class="ep-cyc-dd__chev" src="/assets/chevron-down.svg" width="20" height="20" alt=""></button>
-  <div class="dropdown__menu select__menu ep-cyc-dd__menu" hidden><div class="dropdown__list" role="listbox" aria-label="Filter cycles">${epCycOpts().map(([k,l])=>{const on=k===f;
-   return `<button type="button" role="option" class="dropdown__option select__option ${on?"on":""}" aria-selected="${on}" onclick="epCycSet(${e.id},'${k}')"><span class="ep-cyc-dd__opt">${l}</span>${on?`<img class="select__check" src="/assets/check-blue-16.svg" width="16" height="16" alt="">`:""}</button>`}).join("")}</div></div>`}
-function epDDToggle(ev){ev&&ev.stopPropagation();const w=$("#ep-cyc-dd");if(!w)return;const m=w.querySelector(".ep-cyc-dd__menu"),b=w.querySelector(".ep-cyc-dd__btn"),open=m.hidden;
- m.hidden=!open;b.setAttribute("aria-expanded",String(open));b.classList.toggle("is-open",open);
- if(open){const o=m.querySelector(".select__option.on")||m.querySelector(".select__option");if(o)o.focus({preventScroll:true})}}
-function epDDClose(focus){const w=$("#ep-cyc-dd");if(!w)return;const m=w.querySelector(".ep-cyc-dd__menu");if(!m||m.hidden)return;
- m.hidden=true;const b=w.querySelector(".ep-cyc-dd__btn");b.setAttribute("aria-expanded","false");b.classList.remove("is-open");if(focus)b.focus({preventScroll:true})}
-document.addEventListener("click",ev=>{if(!ev.target.closest||!ev.target.closest("#ep-cyc-dd"))epDDClose()});
-document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&ev.target.closest&&ev.target.closest("#ep-cyc-dd")){const m=$("#ep-cyc-dd .ep-cyc-dd__menu");if(m&&!m.hidden){ev.preventDefault();ev.stopPropagation();epDDClose(true)}}},true);
 function epCycles(e){
- return `<div class="ep-cyc-tools"><div class="ep-cyc-tools__l"><div id="ep-role-seg">${epRoleSeg(e)}</div><div class="dropdown ep-cyc-dd" id="ep-cyc-dd">${epCycDD(e)}</div></div>
+ return `<div class="ep-cyc-tools"><div id="ep-role-seg">${epRoleSeg(e)}</div>
   <div role="search" class="srch ep-cyc-q ${S.prQ?"has-v":""}"><svg class="srch__icon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17.5 17.5-2.917-2.917m2.084-5a7.083 7.083 0 1 1-14.167 0 7.083 7.083 0 0 1 14.167 0Z"/></svg><input id="ep-cyc-q" class="srch__input" type="search" placeholder="${epRoleOf()==="reviewer"?"Search cycles or people":"Search cycles"}" aria-label="Search cycles" value="${esc(S.prQ||"")}" oninput="S.prQ=this.value;this.parentElement.classList.toggle('has-v',!!this.value);epCycRefresh(${e.id})" onkeydown="if(event.key==='Escape'&&this.value){event.preventDefault();event.stopPropagation();epCycClear(${e.id})}"><button type="button" class="srch__clear" aria-label="Clear search" data-tip="Clear search" onmousedown="event.preventDefault()" onclick="epCycClear(${e.id})"><img src="/assets/x-close-20-tertiary.svg" width="20" height="20" alt=""></button></div></div>
-  <p class="ep-cyc-hint">${epRoleHint(e)}</p>
-  ${(v=>`<p id="ep-cyc-count" class="ep-cyc-count" aria-live="polite"${v.count?"":" hidden"}>${v.count}</p><div id="ep-cyc-list" class="ep-cyc-list">${v.list}</div>`)(epCycListHTML(e))}`}
-/* one line under the toolbar saying what the selected role lists — the self-evaluation always counts as As Reviewee, never As Reviewer */
-function epRoleHint(e){const f=esc(e.name.split(" ")[0]);
- return epRoleOf()==="reviewer"?`Reviews ${f} writes about other people. ${f}'s own self-evaluations are under As Reviewee.`
-  :`Cycles where ${f} is reviewed, including ${f}'s own self-evaluations.`}
+  <div id="ep-cyc-stats">${epCycStats(e)}</div>
+  <div id="ep-cyc-list" class="ep-cyc-list">${epCycListHTML(e)}</div>`}
 /* As Reviewee / As Reviewer: re-render the panel (keeps search + status), focus stays on the chosen segment */
 function epRoleSet(eid,r){S.prRole=r;openProfile(eid,"Performance");const t=$("#ep-role-seg .is-selected");if(t)t.focus({preventScroll:true})}
-function epCycSet(eid,k){S.prCyc=k;const w=$("#ep-cyc-dd");if(w){w.innerHTML=epCycDD(E(eid));const b=w.querySelector(".ep-cyc-dd__btn");if(b)b.focus({preventScroll:true})}epCycRefresh(eid)}
+function epCycSet(eid,k){S.prCyc=k;const st=$("#ep-cyc-stats");
+ if(st){st.innerHTML=epCycStats(E(eid));const t=st.querySelector(".ep-stats__tile.is-selected");if(t)t.focus({preventScroll:true})}epCycRefresh(eid)}
 /* re-render just the list so the search box keeps focus while typing */
-function epCycRefresh(eid){const v=epCycListHTML(E(eid)),l=$("#ep-cyc-list"),c=$("#ep-cyc-count");if(l)l.innerHTML=v.list;if(c){c.textContent=v.count;c.hidden=!v.count}}
+function epCycRefresh(eid){const l=$("#ep-cyc-list");if(l)l.innerHTML=epCycListHTML(E(eid))}
 /* clear button (shown while the search has text): empties it, keeps focus in the field */
 function epCycClear(eid){S.prQ="";const q=$("#ep-cyc-q");if(q){q.value="";q.parentElement.classList.remove("has-v");q.focus()}epCycRefresh(eid)}
 function epPerf(e,inScope,F){const mine=F?crewRows().filter(r=>r.eid===e.id):[];
@@ -124,6 +112,11 @@ function epPerf(e,inScope,F){const mine=F?crewRows().filter(r=>r.eid===e.id):[];
  return epRating(e)
   +(F&&mine.length?`<div class="card"><div class="bd row" style="justify-content:space-between"><div><b>Your Q4 review of ${esc(e.name.split(" ")[0])}</b><div class="dim sm">${mine[0].st==="Submitted"?"Sent":"Not sent yet"} · Crew Review</div></div><button class="btn p" onclick="closeLayer();nav('crew')">${mine[0].st==="Submitted"?"View in crew review":"Rate in crew review"}</button></div></div>`:"")
   +epCycles(e)}
+/* metric cards under the role segmented control + search: All cycles · Active · Scheduled · Closed, counting the selected role's cycles (same grouping as the
+   status filter). Each tile is a button that sets the status filter; the filtered one is marked selected. */
+function epCycStats(e){const cs=epRoleCycs(e,epRoleOf()),f=S.prCyc==="past"?"closed":(S.prCyc||"all");
+ return `<section class="ep-stats" aria-label="Cycles by status">${epCycOpts().map(([k,l])=>{const on=k===f,n=cs.filter(c=>epCycOk(c,k)).length;
+  return `<button type="button" class="ep-stats__tile${on?" is-selected":""}" aria-pressed="${on}" onclick="epCycSet(${e.id},'${k}')"><span class="ep-stats__label">${l}</span><span class="ep-stats__value">${n}</span>${ic("arrow","ep-stats__arrow")}</button>`}).join("")}</section>`}
 /* rating card: label, level and how many shared cycles it averages on the left; on the right end, the average in a rating badge with
    rays behind it, same as the Review Submitted dialog's hero (tone by rounded level: 1 red · 2 orange · 3 blue · 4 cyan · 5 green).
    No shared rating yet: text only, no badge / rays. */

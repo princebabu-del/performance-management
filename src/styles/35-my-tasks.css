@@ -4,11 +4,16 @@
 /* heading + filter in one block, 8px apart; no vertical margins anywhere in the card, sections are spaced by the 24px gaps */
 .tasks-card__header{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .tasks-card__header h3{margin:0;font-size:20px;font-weight:600;line-height:30px;color:var(--text-primary,#101828)}
-.tasks-card>.es{padding:0}
+/* empty state: 40px top/bottom, text up to 640px wide */
+.tasks-card>.es{padding:40px 0}
+.tasks-card>.es .es-d{max-width:640px}
+/* gray checklist illustration (ES_TASKS_DONE) replaces the 48px icon */
+.tasks-card>.es .es-i{margin-bottom:16px}
+.tasks-card>.es .es-i .es-illustration{width:152px;height:120px}
 .tasks-card__list{display:flex;flex-direction:column;gap:24px}
 
 .task-row{display:flex;align-items:center;gap:16px;padding:16px 0;border-top:1px solid #EAECF0}
-.tasks-card__subheader+.task-row{border-top:0}
+.tasks-card__subheader+.task-row,.tasks-card__group>.task-row:first-child{border-top:0}
 /* category subheader: secondary text + count */
 /* section heading: Cycle Summary header text style (.summary__header h2): 12px semibold, 1.35, +8% tracking, uppercase, #344054 */
 .tasks-card__subheader{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;line-height:1.35;letter-spacing:.08em;text-transform:uppercase;color:var(--text-tertiary,#667085)}

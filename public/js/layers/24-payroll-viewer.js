@@ -1,12 +1,22 @@
 /* ===== Payroll admin: view-only access to review cycles — cycle status and results, nothing else.
    Nav: Review Cycles only. List: no create / select / row actions, no Drafts tab, adds a Results column.
    Detail: Overview + Participants tabs only, no header actions or Edit buttons; the Employees tab is a flat
-   read-only table (employee · status · result) with an Export button. Edit controls the shared markup still
-   renders are hidden with body.ro-payroll (see 20-payroll-viewer.css). ===== */
+   read-only table (reviewee · reviewers · status · final result) with an Export button. Edit controls the shared markup still
+   renders are hidden with body.ro-payroll (see 20-payroll-viewer.css): header Assign / ⋮ More / Resume / Reopen and the cards' Edit buttons.
+   V2 (default): Performance sits in the HR menu, the Review Cycles page uses the admin's V2 layout without header tabs
+   (cyclesPayrollV2 in 34-listing-v2.js), and Review Details gets the admin's V2 header + Participants toolbar. ===== */
 ROLE_NAV.payroll=[["cycles","Review Cycles"]];
 ROLE_HOME.payroll="cycles";
 ROLE_OK.payroll=["cycles","cycle"];
 const PR=()=>S&&S.role==="payroll";
+/* the payroll admin is also a reviewer: Priya Shah gives peer reviews in 2026 Annual Review — Office (V2 My Tasks, layers/34-listing-v2.js › prTasks) */
+const PR_ME="Priya Shah";
+function prTasksSeed(){if(!D||!D.packets)return;
+ const c3=D.packets.filter(p=>p.cid==="c3"&&p.exc!=="Removed");
+ [["David Chen","In progress"],["Megan Ross","Not started"],["Ben Turner","Not started"]].forEach(([n,st])=>{const p=c3.find(x=>E(x.eid).name===n);
+  if(p&&!(p.peers||[]).some(x=>x.by===PR_ME))p.peers=[...(p.peers||[]),{by:PR_ME,st}]})}
+const _initPR=init;init=function(...a){_initPR(...a);prTasksSeed()};
+prTasksSeed();
 const PR_TABS=["overview","participants"];
 
 /* final result for one review: the (calibrated) rating once the review is approved or later */
@@ -15,6 +25,15 @@ const prRating=p=>prFinal(p)?(p.adj||p.rating):null;
 function prResult(p){const r=prRating(p);
  if(!r)return `<span class="dim">${prFinal(p)?"No rating":"Pending"}</span>`;
  return `<span class="pr-res"><b class="tab-num">${r}</b> ${esc(D.settings.levels[r-1]||"")}${p.adj&&p.adj!==p.rating?`<span class="pr-cal" title="Calibrated from ${p.rating}">Calibrated</span>`:""}</span>`}
+/* Participants table: reviewers assigned to the review (self excluded; missing / pending-approval slots don't count),
+   and a 3-step status — Completed once the result is final, Not Started while no review has been started, else In Progress */
+const PR_STATUSES=["Not Started","In Progress","Completed"];
+const prRevs=(c,p)=>cdRevs(c,p).filter(r=>r.role!=="Reviewee"&&!r.missing&&!r.pending);
+function prStatus(c,p){if(prFinal(p))return "Completed";
+ const all=cdRevs(c,p).filter(r=>!r.missing&&!r.pending);
+ return all.length&&all.every(r=>!r.st||r.st==="Not started")?"Not Started":"In Progress"}
+function prReviewers(c,p){const rv=prRevs(c,p);if(!rv.length)return '<span class="dim">0</span>';
+ return `<span class="tab-num" data-tip="${esc(rv.map(r=>r.by).join(", "))}">${rv.length}</span>`}
 const prLive=c=>D.packets.filter(p=>p.cid===c.id&&p.exc!=="Removed");
 
 /* role switch: same as setRole, plus the payroll toast */
@@ -47,17 +66,17 @@ V.cycle=()=>{if(PR()){const c=C(S.cid);if(!c||c.status==="Draft"){S.view="cycles
 /* Employees tab (view only): employee · status · result */
 const _cycPeoplePR=cycPeople;
 cycPeople=function(c,ps,attn){if(!PR())return _cycPeoplePR(c,ps,attn);
- const live=ps.filter(p=>p.exc!=="Removed"),Q=[["All",()=>true],["Results final",prFinal],["In progress",p=>!prFinal(p)]];
+ const live=ps.filter(p=>p.exc!=="Removed"),Q=[["All",()=>true],...PR_STATUSES.map(st=>[st,p=>prStatus(c,p)===st])];
  if(!Q.some(q=>q[0]===S.quick))S.quick="All";
  const q=(S.q||"").toLowerCase(),f=Q.find(x=>x[0]===S.quick)[1];
  const rows=live.filter(f).filter(p=>!q||E(p.eid).name.toLowerCase().includes(q)).sort((a,b)=>E(a.eid).name.localeCompare(E(b.eid).name)),pk="pr-emp-"+c.id+"-"+S.quick;
  return `<div class="cd-card">
-  <div class="cd-tools"><div class="cd-tools-l">${btnGroup(Q.map(([id])=>({id,label:id,count:live.filter(Q.find(x=>x[0]===id)[1]).length})),{active:S.quick,label:"Show employees",size:"lg",onSelect:id=>`S.quick='${id}';render()`})}</div>
-   <div class="cd-tools-r"><label class="cd-srch">${ic("search")}<input id="rq" placeholder="Search employees" aria-label="Search employees" value="${esc(S.q)}" oninput="S.q=this.value;render();const i=$('#rq');i.focus();i.setSelectionRange(i.value.length,i.value.length)"></label>
-   <button type="button" class="cd-btn" onclick="toast('Results exported for ${esc(c.name).replace(/'/g,"\\'")}.')">${ic("down","s")} Export results</button></div></div>
-  ${rows.length?`<div class="tw"><table class="tbl cd-tbl pr-emp"><thead><tr><th>Employee</th><th>Status</th><th>Result</th></tr></thead><tbody>
+  <div class="cd-tools"><div class="cd-tools-l">${btnGroup(Q.map(([id])=>({id,label:id,count:live.filter(Q.find(x=>x[0]===id)[1]).length})),{active:S.quick,label:"Show employees",variant:"segmented",onSelect:id=>`S.quick='${id}';render()`})}</div>
+   <div class="cd-tools-r"><label class="cd-srch">${ic("search")}<input id="rq" placeholder="Search participants" aria-label="Search participants" value="${esc(S.q)}" oninput="S.q=this.value;render();const i=$('#rq');i.focus();i.setSelectionRange(i.value.length,i.value.length)"></label>
+   <button type="button" class="cd-btn" onclick="toast('Results exported for ${esc(c.name).replace(/'/g,"\\'")}.')">${ic("down","s")} Export</button></div></div>
+  ${rows.length?`<div class="tw"><table class="tbl cd-tbl pr-emp"><thead><tr><th>Reviewee</th><th>Reviewers</th><th>Status</th><th>Final Result</th></tr></thead><tbody>
   ${pgRows(rows,pk).map(p=>{const e=E(p.eid);return `<tr><td><div class="cd-who">${cdAv(e.name)}<div style="min-width:0"><div class="cd-n">${esc(e.name)}</div><div class="cd-s">${esc([e.title,crewName(e.crew)].filter(x=>x&&x!=="—").join(" · "))}</div></div></div></td>
-   <td>${cdPill(empStatus(p))}</td><td>${prResult(p)}</td></tr>`}).join("")}
+   <td>${prReviewers(c,p)}</td><td>${cdPill(prStatus(c,p).replace("In Progress","In progress"))}</td><td>${prResult(p)}</td></tr>`}).join("")}
   </tbody></table></div>${pgFoot(rows.length,pk)}`:`<div class="listing-empty">${S.q?emptyState(`No participants match “${esc(S.q)}”`,"Try a different name, or check the other tabs."):emptyState("No participants here","Try the other tabs to see more participants.")}</div>`}
  </div>`};
 
