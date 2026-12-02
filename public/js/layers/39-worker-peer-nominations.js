@@ -1,0 +1,64 @@
+/* ===== Worker app: "Nominate peers" task in My tasks.
+   The worker picks coworkers (up to the cycle's peer limit) to review them; the picks go to the admin for approval
+   and land on the worker's Q4 packet as pending peers (ap:"pending"), so they show up in the admin's My Tasks. ===== */
+Object.assign(WX.EN,{nomT:"Nominate peers",nomSub:"Pick coworkers to review your work",nomInfo:n=>`You can nominate up to ${n} peer${n>1?"s":""}. HR approves your picks before they get the review.`,nomAdded:(a,n)=>`${a} of ${n} added`,nomSel:"Your nominations",nomNone:"No one added yet. Search below to add coworkers.",nomFind:"Coworkers",nomSearch:"Search coworkers",nomAdd:"Add",nomRemove:"Remove",nomFull:"Limit reached. Remove someone to add another.",nomEmpty:"No coworkers match your search.",nomSend:"Send for approval",nomSent:"Sent to HR for approval",nomWait:"Waiting for approval",nomOk:"Approved",nomNo:"Not approved"});
+Object.assign(WX.ES,{nomT:"Nominar compañeros",nomSub:"Elija compañeros que evalúen su trabajo",nomInfo:n=>`Puede nominar hasta ${n} compañero${n>1?"s":""}. RR. HH. aprueba sus nominaciones antes de que reciban la evaluación.`,nomAdded:(a,n)=>`${a} de ${n} agregados`,nomSel:"Sus nominaciones",nomNone:"Aún no ha agregado a nadie. Busque abajo para agregar compañeros.",nomFind:"Compañeros",nomSearch:"Buscar compañeros",nomAdd:"Agregar",nomRemove:"Quitar",nomFull:"Llegó al límite. Quite a alguien para agregar a otro.",nomEmpty:"Ningún compañero coincide con su búsqueda.",nomSend:"Enviar para aprobación",nomSent:"Enviado a RR. HH. para aprobación",nomWait:"Esperando aprobación",nomOk:"Aprobado",nomNo:"No aprobado"});
+
+D.wnom=D.wnom||null;   // {on, names} once sent
+function wnState(){const a=WA();return a.nom=a.nom||{picks:[],q:""}}
+function wnPacket(){const m=EN("Miguel Torres");return m&&D.packets.find(p=>p.cid==="c1"&&p.eid===m.id)}
+/* Peer limit comes from the cycle's reviewer settings ("Peers · up to N"); 3 when the cycle doesn't set one */
+function wnMax(){const c=C("c1"),x=c&&typeof csRx==="function"?csRx(c):null;return x&&x.peerMode==="count"&&x.peerMax>=1?x.peerMax:3}
+/* Coworkers Miguel can nominate: active field staff other than himself and his foreman */
+function wnPeople(){const m=EN("Miguel Torres");return D.emps.filter(e=>e.type==="Field"&&e.status!=="Terminated"&&e.id!==m.id&&e.name!==m.mgr)}
+
+const _wnItems=wItems;
+wItems=function(){const list=_wnItems(),es=WA().lang==="ES";
+ const nom={id:"nom",t:WX.EN.nomT+": Q4 2026 Check-in",tes:WX.ES.nomT+": Registro Q4 2026",sub:`Up to ${wnMax()} coworkers · sent to HR for approval`,ses:`Hasta ${wnMax()} compañeros · se envía a RR. HH.`,due:"11/12/2026",tpl:{sections:[]},done:D.wnom?{on:D.wnom.on,ans:{}}:null};
+ return [nom,...list]};
+
+const _wnGo=wGo;
+wGo=function(scr,item){if(scr==="form"&&item==="nom"){const a=WA();a.item="nom";a.scr="nominate";if(!D.wnom)a.nom={picks:[],q:""};render();const b=document.querySelector(".wa-body");if(b)b.scrollTop=0;return}return _wnGo(scr,item)};
+
+function wnRender(focus){const b=document.querySelector(".wa-body"),y=b?b.scrollTop:0;render();const n=document.querySelector(".wa-body");if(n)n.scrollTop=y;
+ if(focus){const i=document.getElementById("wnQ");if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}}
+function wnAdd(name){const s=wnState();if(s.picks.length>=wnMax()||s.picks.includes(name))return;s.picks.push(name);wnRender()}
+function wnRemove(name){const s=wnState();s.picks=s.picks.filter(n=>n!==name);wnRender()}
+function wnSearch(v){wnState().q=v;wnRender(true)}
+function wnSend(){const s=wnState(),es=WA().lang==="ES";if(!s.picks.length)return;
+ const p=wnPacket(),auto=typeof csRx==="function"&&csRx(C("c1")).peerAuto;
+ if(p){p.peers=p.peers||[];s.picks.forEach(n=>{if(!p.peers.some(r=>(r.by||r.name)===n))p.peers.push(auto?{by:n,st:"Not started"}:{by:n,st:"Not started",ap:"pending"})});
+  log(p,`Nominated ${s.picks.length} peer${s.picks.length>1?"s":""} from the Lumber app: ${s.picks.join(", ")}`,"g","Miguel Torres")}
+ D.wnom={on:"11/03/2026",names:[...s.picks]};
+ WA().scr="list";render();toast(es?"Enviado a RR. HH. para aprobación.":"Nominations sent to HR for approval.")}
+/* After sending: each pick shows its approval status, read from the packet (rejected = removed from it) */
+function wnStatus(name){const p=wnPacket(),r=p&&(p.peers||[]).find(x=>(x.by||x.name)===name);return !r?"no":r.ap==="pending"?"wait":"ok"}
+
+const wnX=`<svg class="ph" viewBox="0 0 256 256" width="16" height="16" fill="currentColor"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg>`;
+const wnPlus=`<svg class="ph" viewBox="0 0 256 256" width="16" height="16" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></svg>`;
+const wnGlass=`<svg class="ph" viewBox="0 0 256 256" width="20" height="20" fill="currentColor"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg>`;
+
+function wNominate(){const a=WA(),es=a.lang==="ES",it=wItems().find(x=>x.id==="nom"),max=wnMax(),s=wnState(),sent=D.wnom;
+ const picks=sent?sent.names:s.picks,full=picks.length>=max;
+ const who=e=>`${av(e.name,36)}<span class="grow nominee__text"><b>${esc(e.name)}</b><span class="wa-sub">${esc(e.title)} · ${esc(crewName(e.crew))}</span></span>`;
+ const chipFor=n=>{const st=wnStatus(n);return `<span class="wa-chip ${st==="ok"?"g":st==="no"?"r":"b"}">${L(st==="ok"?"nomOk":st==="no"?"nomNo":"nomWait")}</span>`};
+ const sel=picks.map(n=>{const e=EN(n)||{name:n,title:"",crew:null};return `<div class="nominee">${who(e)}${sent?chipFor(n):`<button class="nominee__btn nominee__btn--remove" aria-label="${L("nomRemove")} ${esc(n)}" onclick="wnRemove('${esc(n).replace(/'/g,"\\'")}')">${wnX}${L("nomRemove")}</button>`}</div>`}).join("");
+ const q=s.q.trim().toLowerCase(),pool=wnPeople().filter(e=>!picks.includes(e.name)&&(!q||e.name.toLowerCase().includes(q)||(e.title||"").toLowerCase().includes(q)||crewName(e.crew).toLowerCase().includes(q)));
+ const find=sent?"":`<div class="wa-sec flush">${L("nomFind")}</div>
+  <label class="nominate__search">${wnGlass}<input id="wnQ" type="search" placeholder="${L("nomSearch")}" value="${esc(s.q)}" oninput="wnSearch(this.value)" autocomplete="off"></label>
+  ${full?`<div class="nominate__note">${L("nomFull")}</div>`:""}
+  ${pool.length?pool.map(e=>`<div class="nominee">${who(e)}<button class="nominee__btn" ${full?"disabled":""} aria-label="${L("nomAdd")} ${esc(e.name)}" onclick="wnAdd('${esc(e.name).replace(/'/g,"\\'")}')">${wnPlus}${L("nomAdd")}</button></div>`).join(""):`<div class="wa-empty">${L("nomEmpty")}</div>`}`;
+ return `<div class="wa-page"><div class="wa-fh"><div class="row" style="justify-content:space-between"><button class="wa-back" aria-label="Back" onclick="wGo('list')">${back}</button>${langT()}</div>${logo}
+  <h1>${esc(es?it.tes:it.t)}</h1><div class="wa-sub2">${L("nomSub")}</div>${sent?`<span class="wa-chip g">${L("nomSent")} · ${sent.on}</span>`:chip(it)}</div>
+ <div class="wa-scroll wa-body nominate">
+  <div class="nominate__info"><p>${L("nomInfo")(max)}</p><div class="wa-prog"><span>${L("nomAdded")(picks.length,max)}</span><div class="wa-bar"><i style="width:${pct(picks.length,max)}%"></i></div></div></div>
+  <div class="wa-sec flush">${L("nomSel")}</div>${sel||`<div class="nominate__none">${L("nomNone")}</div>`}
+  ${find}
+ </div>
+ ${sent?"":`<div class="wa-foot"><button class="wa-submit" ${picks.length?"":"disabled"} onclick="wnSend()">${L("nomSend")}${picks.length?` (${picks.length})`:""}</button></div>`}</div>`}
+
+const _wnPhone=workerPhone;
+workerPhone=function(){const a=WA();if(a.scr!=="nominate")return _wnPhone();
+ return `<div class="pm-device"><span class="pm-key act"></span><span class="pm-key vup"></span><span class="pm-key vdn"></span><span class="pm-key pwr"></span>
+ <div class="phone2 wa"><span class="pm-island" aria-hidden="true"></span><div class="sbar">${PM_SBAR}</div><div class="wa-screen">${wNominate()}</div><span class="pm-home" aria-hidden="true"></span></div></div>`};
+render();

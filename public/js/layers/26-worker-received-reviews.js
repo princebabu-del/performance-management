@@ -31,18 +31,24 @@ function wReceived(){const out=[];
  const live=D.packets.filter(p=>p.eid===wrMe().id&&C(p.cid).status==="Active"&&!wrShared(p)&&p.exc!=="Removed"&&p.mgr.st!=="Abandoned");
  live.forEach(p=>{const sh=(C(p.cid).phases||[]).find(ph=>/share/i.test(ph.n));out.push({p,cid:p.cid,locked:true,when:sh?cdMDY(sh.s,C(p.cid)):"after HR review"})});
  return out}
+/* Status of the foreman's review as the worker sees it: Submitted once HR shares it (only then can it be opened) */
+function wrStatus(x){if(!x.locked)return "sub";return x.p.mgr.st==="Not started"?"ns":"ip"}
 const wrUnacked=()=>wReceived().filter(x=>!x.locked&&!x.ack).length;
 
 function wrStars(r){return `<span class="wa-stars" aria-label="${r} of 5">${"★".repeat(r)}<span class="off">${"★".repeat(5-r)}</span></span>`}
 function wrLevel(r){return WA().lang==="ES"?WR_LEVELS_ES[r-1]:D.settings.levels[r-1]}
 
+/* Tabs = the admin segmented control (public/components/button-group, variant segmented), stretched full width */
 function wrTabs(){const a=WA(),n=wrUnacked();
- return `<div class="wa-tabs" role="tablist">${[["todo",L("tTodo"),0],["me",L("tMe"),n]].map(([k,lab,b])=>`<button role="tab" aria-selected="${a.tab===k}" class="${a.tab===k?"on":""}" onclick="WA().tab='${k}';render()">${lab}${b?`<i class="wa-badge">${b}</i>`:""}</button>`).join("")}</div>`}
+ return btnGroup([{id:"todo",label:L("tTodo"),count:wItems().filter(i=>!i.done).length||null},{id:"me",label:L("tMe"),count:n||null}],{active:a.tab,label:L("perf"),variant:"segmented",cls:"wa-seg",onSelect:k=>`WA().tab='${k}';render()`})}
 
 function wrList(){const a=WA(),es=a.lang==="ES",items=wReceived();
- const row=x=>x.locked
-  ?`<div class="wa-task locked"><span class="wa-ck lock" aria-hidden="true">🔒</span><span class="grow"><b>${esc(wrTitle(x.cid,es))}</b><span class="wa-sub">${es?"Su capataz está escribiendo su evaluación":"Your foreman is writing your review"}</span><span class="wa-chip">${L("notYet")} ${esc(x.when)}</span></span></div>`
-  :`<button class="wa-task" onclick="wrOpen('${x.cid}')"><span class="wa-rbadge">${x.r}<small>/5</small></span><span class="grow"><b>${esc(wrTitle(x.cid,es))}</b><span class="wa-sub">${es?"De":"From"} ${esc(x.by)}${x.p.contrib.some(c=>c.st==="Submitted")?(es?" y 1 capataz más":" + 1 more foreman"):""}</span>${x.ack?`<span class="wa-chip g">✓ ${L("acked")}</span>`:`<span class="wa-chip b">${L("newR")} · ${es?"confirme que la vio":"tap to acknowledge"}</span>`}</span>${chev}</button>`;
+ const ST={ns:["Not Started","Sin empezar",""],ip:["In Progress","En progreso","b"],sub:["Submitted","Enviada","g"]};
+ const row=x=>{const st=wrStatus(x),lab=ST[st],by=x.locked?x.p.mgr.by:x.by;
+  const meta=`<span class="wa-meta"><span>${es?"De":"From"} ${esc(by)}</span><span class="wa-meta__dot">·</span><span class="wa-chip ${lab[2]}">${es?lab[1]:lab[0]}</span></span>`;
+  return st==="sub"
+   ?`<button class="wa-task" onclick="wrOpen('${x.cid}')"><span class="wa-rbadge">${x.r}<small>/5</small></span><span class="grow"><b>${esc(wrTitle(x.cid,es))}</b>${meta}</span>${chev}</button>`
+   :`<div class="wa-task locked" aria-disabled="true"><span class="wa-ck" aria-hidden="true"></span><span class="grow"><b>${esc(wrTitle(x.cid,es))}</b>${meta}</span></div>`};
  return `<div class="wa-intro"><p>${L("meSub")}</p></div><div class="wa-scroll">${items.length?items.map(row).join(""):`<div class="wa-empty">${L("empty")}</div>`}</div>`}
 
 /* Performance Reviews screen: tabs for "My tasks" (existing list) and "About me" */
