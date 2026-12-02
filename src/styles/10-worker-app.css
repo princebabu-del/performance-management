@@ -36,7 +36,7 @@
 .wa-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:4px;font-size:12px;color:#6B7280}.wa-meta .wa-chip{margin-top:0}.wa-meta__dot{color:#9CA3AF}.wa-task .wa-meta,.wa-task .wa-sub{font-weight:500}.wa-meta__over{display:inline-flex;align-items:center;gap:4px;color:#B42318;font-weight:500}.wa-task .wa-meta__over svg{color:currentColor}
 .wa-chip{display:inline-block;margin-top:6px;font-size:12px;font-weight:500;padding:3px 10px;border-radius:999px;border:1px solid #E5E7EB;background:#F9FAFB;color:#374151}
 .wa-chip.r{color:#B42318;background:#FEF3F2;border-color:#FDE2E1}.wa-chip.g{color:#15803D;background:#F0FDF4;border-color:#BBF7D0}
-.wa-lang{display:flex;border:1px solid #D1D5DB;border-radius:8px;overflow:hidden}.wa-lang button{border:0;background:#fff;font:inherit;font-size:12px;font-weight:600;padding:4px 8px;cursor:pointer;color:#6B7280}.wa-lang button.on{background:#111827;color:#fff}
+
 .wa-fh{padding:6px 16px 10px}.wa-fh svg{margin-top:8px}.wa-fh h1{font-size:24px;font-weight:700;margin:10px 0 4px;color:#111827}
 .wa-sub2{font-size:14px;color:#4B5B7F;margin-bottom:4px}
 .wa-body{padding:6px 26px 20px}
@@ -49,7 +49,6 @@
 .wa-opt:disabled{cursor:default;opacity:1}.wa-opt:disabled:not(.on){color:#9CA3AF}
 .wa-f.err>label{color:#B42318}.wa-err{color:#B42318;font-size:12px;margin-top:4px}
 .wa-in{width:100%;box-sizing:border-box;border:1px solid #E5E7EB;border-radius:10px;padding:12px 14px;font:inherit;font-size:16px;color:#374151;resize:vertical}.wa-in.ro{background:#F9FAFB;min-height:46px}
-.wa-mic{margin-top:8px;width:100%;height:46px;border-radius:23px;border:1px solid #D1D5DB;background:#fff;font:inherit;font-size:14px;cursor:pointer}.wa-mic.rec{background:#FEE2E2;border-color:#DC2626;color:#DC2626;animation:pulse 1s infinite}
 .wa-foot{padding:12px 14px 16px;border-top:1px solid #E5E7EB;background:#fff}
 .wa-submit{width:100%;height:52px;border:0;border-radius:10px;background:#111827;color:#fff;font:inherit;font-size:16px;font-weight:600;cursor:pointer}.wa-submit:disabled{background:#D1D5DB}
 .wa-spin{width:44px;height:44px;border-radius:50%;border:5px solid #D1D5DB;border-top-color:#111;margin:140px auto;animation:waSpin .8s linear infinite}
@@ -98,7 +97,6 @@ body.phonemode .main{padding:24px 16px;background:#E9ECF1;min-height:calc(100vh 
 .wa-form .wscale label span{font-size:10.5px;hyphens:auto;-webkit-hyphens:auto}
 .wa-form .mrad.row3{grid-template-columns:1fr}
 .wa-form .mrad input[type=radio],.wa-form .mrad input[type=checkbox]{accent-color:var(--blue)}
-.wa-form .wa-mic{margin-top:0}
 /* keep number, question and * on one wrapped line (no flex wrapping on narrow screens) */
 .wa-form .wq .lbl{display:block;padding-left:28px;text-indent:-28px}
 .wa-form .wq .lbl>*{text-indent:0}

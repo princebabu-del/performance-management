@@ -1437,7 +1437,7 @@ const TPLQ={
   {n:"Looking ahead",nes:"Mirando hacia adelante",qs:[
    Q("What do you want to get better at?","¿En qué quiere mejorar?","Multi-select",{req:false,o:[["Reading plans","Leer planos"],["Running a crew","Dirigir una cuadrilla"],["Operating equipment","Operar equipo"],["Safety training","Capacitación de seguridad"],["English or Spanish","Inglés o español"]]}),
    Q("Which certification would you like to get next?","¿Qué certificación le gustaría obtener?","Single select",{req:false,o:[["OSHA 30","OSHA 30"],["Fall Protection","Protección contra caídas"],["Forklift Operator","Operador de montacargas"],["First Aid / CPR","Primeros auxilios / RCP"],["None right now","Ninguna por ahora"]]}),
-   Q("Anything your foreman should know?","¿Algo que su capataz deba saber?","Paragraph",{req:false,help:"Tap the mic to answer by voice.",hes:"Toque el micrófono para responder con voz."}),
+   Q("Anything your foreman should know?","¿Algo que su capataz deba saber?","Paragraph",{req:false}),
    Q("Sign to confirm these are your answers","Firme para confirmar sus respuestas","E-signature")]}],
  t2:[{n:"Trade skill",qs:[Q("Quality of trade work (cuts, flashing, finish)","","Numeric scale",{low:true}),Q("Reads plans and follows specs without rework","")]},
   {n:"Safety",qs:[Q("Follows safety rules and uses PPE (harness, tie-off, eye protection)","","Numeric scale",{low:true,data:"Incidents logged"}),Q("Safety incidents this quarter","","Single select",{o:[["None","Ninguno"],["Near-miss reported","Casi accidente reportado"],["Recordable incident","Incidente registrable"]]})]},
@@ -1498,7 +1498,7 @@ function field(q,k,v,{L="EN",mode="web",ro=false,e=null}={}){
   return `<div class="wscale">${[0,1,2,3,4].map(i=>`<label class="${v==String(i+1)?"on":""}"><input type="radio" name="${nm}" value="${i+1}" ${v==String(i+1)?"checked":""} ${dis} onchange="wrChange()"><b>${i+1}</b><span>${lvl(i,L)}</span></label>`).join("")}</div>`}
  if(q.type==="Single select")return `<div class="mrad ${mode==="web"?"row3":""}">${(q.o||[]).map((o,i)=>`<label><input type="radio" name="${nm}" value="${i}" ${v==String(i)?"checked":""} ${dis} onchange="wrChange()"> ${esc(L==="ES"?o[1]:o[0])}</label>`).join("")}</div>`;
  if(q.type==="Multi-select"){const pre=v||(q.data==="Job sites worked"&&e?e.sites.map(s=>String((q.o||[]).findIndex(o=>o[0]===s))):[]);return `<div class="mrad ${mode==="web"?"row3":""}">${(q.o||[]).map((o,i)=>`<label><input type="checkbox" name="${nm}" value="${i}" ${pre.includes(String(i))?"checked":""} ${dis}> ${esc(L==="ES"?o[1]:o[0])}</label>`).join("")}</div>`}
- if(q.type==="Paragraph")return `<div class="tawrap"><textarea class="finp ta" name="${nm}" ${dis} placeholder="${L==="ES"?"Escriba o use el micrófono":"Type or use the mic"}">${esc(v||"")}</textarea>${mode==="mobile"?`<span class="mic">${ic("phone","s")}</span>`:""}</div>`;
+ if(q.type==="Paragraph")return `<div class="tawrap"><textarea class="finp ta" name="${nm}" ${dis} placeholder="${L==="ES"?"Escriba su respuesta":"Type your answer"}">${esc(v||"")}</textarea></div>`;
  if(q.type==="Short text")return `<input class="finp" name="${nm}" value="${esc(v||"")}" ${dis}>`;
  if(q.type==="Number")return `<input class="finp" type="number" name="${nm}" value="${esc(v||"")}" ${dis} style="max-width:200px">`;
  if(q.type==="Date")return `<div style="max-width:240px">${dateField({value:v||"",name:nm,cls:"finp",disabled:!!ro,aria:"Date"})}</div>`;
@@ -1529,11 +1529,11 @@ function previewTpl(id){
   foot:`<button class="btn" onclick="closeLayer()">Close</button><button class="btn p" onclick="closeLayer();${S.view==="wizard"?"":`openBuilder('${id}')`}">${S.view==="wizard"?"Use this questionnaire":"Edit questionnaire"}</button>`});
  if(S.newCo)D.checklist[2]=true;
 }
-function formBody(t,ans,{L="EN",e,ro=false,err=new Set(),preview=false,mic=null,self=false}){
+function formBody(t,ans,{L="EN",e,ro=false,err=new Set(),preview=false,self=false}){
  const ES=L==="ES";
  let n=0;
  return t.sections.map((s,si)=>`<div class="wsec"><h3>${esc((ES&&s.nes?s.nes:s.n).replace("{name}",e?e.name.split(" ")[0]:""))}</h3>${s.qs.map((q,qi)=>{n++;const k=si+"_"+qi,v=ans[k];const showLow=q.low&&v&&+v<=2;
-  return `<div class="wq ${err.has(k)?"qerr":""}" id="wq${k}"><div class="lbl"><span class="qn">${n}</span>${esc(qText(q,L,e))}${q.req?' <span class="req">*</span>':""}${q.cond!=="Everyone"?` <span class="tag">${q.cond}</span>`:""}</div>${q.help?`<div class="hlp">${esc(ES&&q.hes?q.hes:q.help)}</div>`:""}${e?dataNote(q,e):""}${field(q,k,v,{L,mode:"web",ro:ro,e})}${mic&&!ro&&q.type==="Paragraph"?mic(k):""}
+  return `<div class="wq ${err.has(k)?"qerr":""}" id="wq${k}"><div class="lbl"><span class="qn">${n}</span>${esc(qText(q,L,e))}${q.req?' <span class="req">*</span>':""}${q.cond!=="Everyone"?` <span class="tag">${q.cond}</span>`:""}</div>${q.help?`<div class="hlp">${esc(ES&&q.hes?q.hes:q.help)}</div>`:""}${e?dataNote(q,e):""}${field(q,k,v,{L,mode:"web",ro:ro,e})}
   ${showLow?`<div class="lowc"><label class="fl">${ES?"¿Por qué esta calificación?":"Why this rating?"} <span class="req">*</span></label><textarea class="finp ta" name="c${k}" ${ro?"disabled":""} placeholder="${ES?"Obligatorio para calificaciones de 2 o menos.":`Required for ratings of 2 or lower.${self?"":" The employee sees this."}`}">${esc(ans["c"+k]||"")}</textarea></div>`:""}
   ${err.has(k)?`<div class="err">${showLow&&!ans["c"+k]&&v?(ES?"Agregue el motivo de esta calificación.":"Add a reason for this rating."):(ES?"Responda esta pregunta para enviar.":"Answer this question to submit.")}</div>`:""}</div>`}).join("")}</div>`).join("");
 }
@@ -1685,7 +1685,7 @@ TPLQ.t1=[{n:"Quick check-in",nes:"Registro rápido",qs:[
  Q("How did work go this quarter?","¿Cómo le fue en el trabajo este trimestre?","Single select",{o:[["😀 Good","😀 Bien"],["🙂 OK","🙂 Más o menos"],["😟 Hard","😟 Difícil"]]}),
  Q("Did you have what you needed to work safely?","¿Tuvo lo necesario para trabajar con seguridad?","Single select",{o:[["Yes","Sí"],["Mostly","Casi siempre"],["No","No"]]}),
  Q("What do you want to learn next?","¿Qué quiere aprender después?","Multi-select",{req:false,o:[["Lead a crew","Dirigir cuadrilla"],["Equipment","Equipo"],["Safety training","Seguridad"],["English / Spanish","Inglés / Español"],["Not now","Ahora no"]]}),
- Q("Anything your foreman should know?","¿Algo que su capataz deba saber?","Paragraph",{req:false,help:"Hold the mic and talk. We type it for you.",hes:"Mantenga el micrófono y hable. Lo escribimos por usted."})]}];
+ Q("Anything your foreman should know?","¿Algo que su capataz deba saber?","Paragraph",{req:false})]}];
 TPLQ.t11=[{n:"Crew review · 3 metrics",qs:[Q("Safety / PPE","","Single select",{o:M3.map(m=>[m[2],m[3]])}),Q("Quality / Rework","","Single select",{o:M3.map(m=>[m[2],m[3]])}),Q("Reliability","","Single select",{o:M3.map(m=>[m[2],m[3]])}),Q("Quick note (voice or tap reasons)","","Paragraph",{req:false})]}];
 PATTERNS["Quarterly crew check-in"].calib=false;
 PATTERNS["Quarterly crew check-in"].tpl=[["Field employees","Self","t1"],["Field employees","Manager","t11"],["Field employees","Contributor","t3"]];

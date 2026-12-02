@@ -93,3 +93,21 @@
 .perf-v2 .form-preview .questionnaire-sheet.review-sheet.review-sheet--cards{width:100%}   /* cycle preview panel (37-cycle-form-preview.js): no Edit actions to make room for, so the cards fill the panel */
 /* module count ("n questions" in Edit, "0/3 completed" in previews and on the review screen): 4px from the module's right edge */
 .perf-v2 .question-section__header--v2 .question-section__count{margin-right:4px}
+
+/* ===== Mobile form (worker app + Preview › Mobile App): same type and spacing as the web form above, sized for the phone.
+   Title 24/600 #000 · description 14/400 #344054 · module name 20/600 #000, a 1px #EAECF0 rule between modules (24px each side)
+   · question "1. Text *" 16/500 #101828, number and * in the same colour · help 14/400 #667085 · 24px under the module name and between questions ===== */
+.wa-fh h1{font-size:24px;font-weight:600;line-height:1.2;letter-spacing:-.48px;color:#000}
+.wa-sub2{font-size:14px;line-height:1.4;color:#344054}
+.wa-form .wsec,.wa-form .wsec:first-child{display:flex;flex-direction:column;gap:24px;margin:0;padding:24px 0;border-top:1px solid #EAECF0}
+.wa-form .wsec:first-child{padding-top:12px;border-top:0}
+.wa-form .wsec h3{font-size:20px;font-weight:600;line-height:1.2;color:#000}
+.wa-form .wq{padding:0;gap:12px}
+.wa-form .wq .lbl{font-size:16px;font-weight:500;line-height:1.4;color:#101828;padding-left:24px;text-indent:-24px}
+.wa-form .wq .qn{min-width:24px;box-sizing:border-box;padding-right:6px;margin-right:0;color:#101828;font-variant-numeric:normal}
+.wa-form .wq .qn::after{content:"."}
+.wa-form .wq .lbl .req{color:inherit}
+.wa-form .wq .hlp{margin:0;font-size:14px;font-weight:400;line-height:1.4;color:#667085}
+.wa-form .wq.qerr{margin:0 -10px;padding:12px 10px}
+/* scale level number: same as web (.answer-box__number) — 14/500, label colour, not bold */
+.wa-form .wscale label b{min-width:12px;font-size:14px;font-weight:500;color:#344054}

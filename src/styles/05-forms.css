@@ -4,7 +4,6 @@
 .finp.ro{background:#E9EAEE;border-color:#E9EAEE;display:flex;align-items:center;color:#374151}
 .finp:disabled{background:#F7F7F8;color:#374151}
 .tawrap{position:relative}
-.mic{position:absolute;right:12px;bottom:12px;color:#6B7280}
 .sigbox{height:72px;border:1px dashed #C9CDD3;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#9CA3AF;font-size:16px}
 .sig{font-family:"Brush Script MT",cursive;font-size:24px;color:#1F2937}
 .dnote{display:inline-flex;gap:6px;align-items:center;background:#F5F3FF;color:#5B21B6;border-radius:6px;padding:4px 8px;font-size:14px;margin:2px 0 8px}

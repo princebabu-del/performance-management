@@ -648,7 +648,7 @@ function qePvChange(){if(!qePvRead())return;const y=window.scrollY;render();wind
 function qePhone(t){const es=S.bld.lang==="ES",L=es?"ES":"EN";
  const tpl={sections:t.sections.map(s=>({...s,nes:s.es||s.nes}))};   // formBody reads the Spanish module name from nes
  const name=es?(t.nameEs||qeNameOr(t)):qeNameOr(t),desc=(es?(t.descEs||t.desc||""):(t.desc||"")).trim();
- const lang=`<div class="wa-lang"><button type="button" class="${es?"":"on"}" onclick="qeLang('EN')">EN</button><button type="button" class="${es?"on":""}" onclick="qeLang('ES')">ES</button></div>`;
+ const lang=btnGroup([{id:"EN",label:"EN"},{id:"ES",label:"ES"}],{active:es?"ES":"EN",label:"Language",variant:"segmented",size:"sm",cls:"wa-lang",onSelect:id=>`qeLang('${id}')`});
  return `<div class="pm-stage preview-phone" aria-label="Mobile app preview"><div class="pm-device"><span class="pm-key act"></span><span class="pm-key vup"></span><span class="pm-key vdn"></span><span class="pm-key pwr"></span>
   <div class="phone2 wa"><span class="pm-island" aria-hidden="true"></span><div class="sbar">${PM_SBAR}</div>
    <div class="wa-screen"><div class="wa-page">
