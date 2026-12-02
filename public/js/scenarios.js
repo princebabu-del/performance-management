@@ -10,8 +10,8 @@ const USERS=[
 ];
 const STATES=[[true,"Empty","Brand-new company, no review cycles yet"],[false,"Filled","Company with running review cycles"]];
 /* feature switches for things that are built but hidden for now. Off by default; Cmd+R keeps them, Cmd+Shift+R turns them off again (layers/28-refresh-keeps-page.js) */
-window.FEATURES=window.FEATURES||{outlier:false,audit:false,starters:false,pause:false};
-const FLAGS=[["outlier","Outlier check","Review Details page › Outlier check tab (cycles with calibration)"],["audit","Audit Log","Review Details page › Audit Log tab"],["starters","Questionnaire starters","Create Questionnaire › pick a starter first (off: opens a blank questionnaire)"],["pause","Pause cycle","Review cycle kebab and bulk actions › Pause cycle (active cycles)"]];
+window.FEATURES=window.FEATURES||{outlier:false,audit:false,starters:false,pause:false,project:false};
+const FLAGS=[["outlier","Outlier check","Review Details page › Outlier check tab (cycles with calibration)"],["audit","Audit Log","Review Details page › Audit Log tab"],["starters","Questionnaire starters","Create Questionnaire › pick a starter first (off: opens a blank questionnaire)"],["pause","Pause cycle","Review cycle kebab and bulk actions › Pause cycle (active cycles)"],["project","Project Completion Review","New Review Cycle › Review Type option and the Review Type filter"]];
 /* page versions (layers/34-listing-v2.js): V1 = current page, V2 = the redesign in progress. Kept across refreshes. */
 const VER_PAGES=[["cycles","Performance page"]];   // one switch: Overview, Review Cycles and Questionnaires together
 const VERS=[["v1","V1","Current page"],["v2","V2","Performance header tabs, status control + toolbar above the table"]];

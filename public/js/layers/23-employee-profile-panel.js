@@ -65,7 +65,10 @@ function epRevSection(g,q){const c=g.c;
  return `<section class="pk-cyc"><div class="pk-cyc-hd"><div class="pk-cyc-hd__main">${cdTypeTile(c)}<div style="min-width:0"><h3>${esc(c.name)}</h3><div class="dim sm">${cdDots(cdCycSub(c))}</div></div></div>${epCycPill(c)}</div>
   <div class="pk-steps">${rows.map(({x,rv})=>{const done=CD_REV_DONE.has(rv.st),t=rv.tpl&&typeof T==="function"?T(rv.tpl):null,due=done?"":cdRevDue(c,x,rv);
    const sub=[rv.role,t&&t.name,due&&`Due ${due}`].filter(Boolean).join(" · ");
-   return `<div class="tk ${done?"done":""}">${cdDotHTML(done,cdRevTip(x,rv),cdRevProg(x,rv))}<div class="grow"><div class="b" style="font-weight:500">${esc(E(x.eid).name)}</div><div class="dim sm">${cdDots(sub)}</div></div>${done||rv.st==="Not started"||/progress/i.test(rv.st||"")?"":cdPill(rv.st)}</div>`}).join(`<hr class="pk-steps__divider">`)}</div></section>`}
+   /* a nominated peer waiting for the admin: Approve · Reject icon buttons (participants table style) instead of the Pending approval badge (open cycles only) */
+   const by=esc(rv.by||"").replace(/'/g,"\\'"),ap=rv.pending&&!cdProfCycDone(c)?[["Approve",`epPeerApprove(${x.id},'${by}')`],["Reject",`epPeerReject(${x.id},'${by}')`]].map(cdIconAct).join(""):"";
+   const apGroup=ap?`<div class="peer-approval">${ap}</div>`:"";
+   return `<div class="tk ${done?"done":""}">${cdDotHTML(done,cdRevTip(x,rv),cdRevProg(x,rv))}<div class="grow"><div class="b" style="font-weight:500">${esc(E(x.eid).name)}</div><div class="dim sm">${cdDots(sub)}</div></div>${apGroup||(done||rv.st==="Not started"||/progress/i.test(rv.st||"")?"":cdPill(rv.st))}</div>`}).join(`<hr class="pk-steps__divider">`)}</div></section>`}
 function epRoleOf(){return S.prRole==="reviewer"?"reviewer":"reviewee"}
 /* → {count, list}: the "Showing N cycles" line and the cycle cards, rendered into separate elements (#ep-cyc-count, #ep-cyc-list) */
 function epCycListHTML(e){const f=S.prCyc||"all",q=(S.prQ||"").trim().toLowerCase(),first=esc(e.name.split(" ")[0]);

@@ -1,27 +1,43 @@
 /* My Tasks card: one flat list of tasks (06-admin-dashboard.js › adminTasksCard / mtRow).
    24px padding inside the card; each row = icon tile · label + subtext · action(s), grouped under a subheader per category. */
-.card.tasks-card{padding:24px}
-.tasks-card__header{display:flex;align-items:center;gap:8px;padding-bottom:8px}
+.card.tasks-card{padding:24px;display:flex;flex-direction:column;gap:24px}
+/* heading + filter in one block, 8px apart; no vertical margins anywhere in the card, sections are spaced by the 24px gaps */
+.tasks-card__header{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .tasks-card__header h3{margin:0;font-size:20px;font-weight:600;line-height:30px;color:var(--text-primary,#101828)}
-.tasks-card>.es{padding:24px 0 0}
+.tasks-card>.es{padding:0}
+.tasks-card__list{display:flex;flex-direction:column;gap:24px}
 
 .task-row{display:flex;align-items:center;gap:16px;padding:16px 0;border-top:1px solid #EAECF0}
-.tasks-card__subheader+.task-row{border-top:0;padding-top:12px}
-.tasks-card__group:last-child>.task-row:last-child{padding-bottom:0}
-/* category subheader: secondary text + count, 24px above each group after the first */
-.tasks-card__group+.tasks-card__group{margin-top:8px;padding-top:24px;border-top:1px solid #EAECF0}
-.tasks-card__subheader{display:flex;align-items:center;gap:8px;padding-top:8px;font-size:14px;font-weight:600;line-height:20px;color:var(--text-secondary,#344054)}
-.tasks-card__subcount{min-width:20px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:#F2F4F7;font-size:12px;font-weight:500;line-height:18px;text-align:center;color:var(--text-secondary,#344054)}
+.tasks-card__subheader+.task-row{border-top:0}
+/* category subheader: secondary text + count */
+/* section heading: Cycle Summary header text style (.summary__header h2): 12px semibold, 1.35, +8% tracking, uppercase, #344054 */
+.tasks-card__subheader{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;line-height:1.35;letter-spacing:.08em;text-transform:uppercase;color:var(--text-tertiary,#667085)}
+.tasks-card__subcount{letter-spacing:0;text-transform:none;min-width:20px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:#F2F4F7;font-size:12px;font-weight:500;line-height:18px;text-align:center;color:var(--text-secondary,#344054)}
 .task-row__tile{width:40px;height:40px;flex-shrink:0;box-sizing:border-box;border-radius:10px;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center}
 .task-row__tile svg.i{width:20px;height:20px}
+/* reviewee avatar (missing reviewer, review to give): gray, same 40px as the icon tile */
+.task-row__avatar{width:40px;height:40px;background:#F2F4F7!important;color:#475467;font-size:14px;font-weight:600}
 .task-row__tile--review{background:#EFF4FF;border-color:#D1E0FF;color:#2970FF}
 .task-row__tile--assign{background:#FEF3F2;border-color:#FECDCA;color:#D92D20}
 .task-row__tile--nominee{background:#F4F3FF;border-color:#D9D6FE;color:#6938EF}
 .task-row__tile--remind{background:#FFFAEB;border-color:#FEDF89;color:#DC6803}
+/* Show More (blue) / Show Less (tertiary gray) under a section past 5 tasks: link button + trailing caret */
+.tasks-card__more{display:inline-flex;align-items:center;gap:4px;margin:0;line-height:20px;color:#2970FF}   /* --fc-blue isn't defined on the card */
+.tasks-card__more svg.i{width:16px;height:16px}
+.tasks-card__more--less{color:var(--text-tertiary,#667085)}
 .task-row__text{flex:1;min-width:0}
 .task-row__label{font-size:14px;font-weight:600;line-height:20px;color:var(--text-primary,#101828)}
-.task-row__meta{margin-top:2px;font-size:14px;font-weight:400;line-height:20px;color:var(--text-tertiary,#667085)}
+.task-row__meta{font-size:14px;font-weight:400;line-height:20px;color:var(--text-tertiary,#667085)}
 .task-row__actions{display:flex;gap:8px;flex-shrink:0}
+/* in-progress review: 24px donut + 14/20 medium percentage, 8px apart, 16px before Continue */
+.task-row__actions{align-items:center}
+.task-row__progress{display:inline-flex;align-items:center;gap:8px;margin-right:8px}
+.task-row__donut{display:block;width:24px;height:24px;flex:none}
+.task-row__donut-track{fill:none;stroke:#EAECF0;stroke-width:4}
+.task-row__donut-arc{fill:none;stroke:#16B364;stroke-width:4;stroke-linecap:butt}
+/* peer nomination: Reject = shared tertiary gray button (public/components/button); error red on hover */
+.lb-btn.task-row__reject:hover:not(:disabled){background:#FEF3F2;color:#B42318}
+.task-row__percent{font-size:14px;font-weight:500;line-height:20px;color:var(--text-secondary,#344054);font-variant-numeric:tabular-nums}
 @media (max-width:640px){
  .task-row{flex-wrap:wrap}
  .task-row__text{flex-basis:calc(100% - 56px)}
@@ -49,9 +65,13 @@
 .assign-list__meta{font-size:14px;line-height:20px;color:var(--text-tertiary,#667085)}
 
 /* filter under the My Tasks heading (adminTasksCard): shared small segmented control (public/components/button-group) */
-.task-filter{display:flex;padding:8px 0;max-width:100%;overflow-x:auto}
+.task-filter{display:flex;max-width:100%;overflow-x:auto}
 
 /* Remind dialog: who gets the bulk reminder, as small name chips (scrolls past ~3 lines) */
 .remind-recipients{display:flex;flex-wrap:wrap;gap:6px;max-height:104px;overflow-y:auto}
 .remind-recipients__item{display:inline-flex;align-items:center;gap:6px;padding:2px 10px 2px 3px;border:1px solid #EAECF0;border-radius:999px;background:#F9FAFB;font-size:14px;font-weight:500;line-height:20px;color:var(--text-secondary,#344054);white-space:nowrap}
 .remind-recipients__item .avatar{font-size:9px}
+/* employee name inside a task label / subtext: inherits the line's text style, blue + underlined on hover */
+.task-row__name{all:unset;cursor:pointer;font:inherit;color:inherit;border-radius:4px}
+.task-row__name:hover{color:#2970FF;text-decoration:underline;text-underline-offset:2px}
+.task-row__name:focus-visible{outline:2px solid #2970FF;outline-offset:2px}

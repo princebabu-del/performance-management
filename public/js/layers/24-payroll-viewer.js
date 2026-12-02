@@ -1,13 +1,13 @@
 /* ===== Payroll admin: view-only access to review cycles — cycle status and results, nothing else.
    Nav: Review Cycles only. List: no create / select / row actions, no Drafts tab, adds a Results column.
-   Detail: Overview + Employees tabs only, no header actions or Edit buttons; the Employees tab is a flat
+   Detail: Overview + Participants tabs only, no header actions or Edit buttons; the Employees tab is a flat
    read-only table (employee · status · result) with an Export button. Edit controls the shared markup still
    renders are hidden with body.ro-payroll (see 20-payroll-viewer.css). ===== */
 ROLE_NAV.payroll=[["cycles","Review Cycles"]];
 ROLE_HOME.payroll="cycles";
 ROLE_OK.payroll=["cycles","cycle"];
 const PR=()=>S&&S.role==="payroll";
-const PR_TABS=["overview","people"];
+const PR_TABS=["overview","participants"];
 
 /* final result for one review: the (calibrated) rating once the review is approved or later */
 const prFinal=p=>DONE.includes(p.st)||["Disputed","Recalled"].includes(p.st);
@@ -38,7 +38,7 @@ V.cycles=()=>{if(!PR())return _vCyclesPR();
  ${list.length?`<div class="tw"><table class="tbl cyctbl pr-tbl"><thead><tr>${cols.map(x=>lsTh("cycles",x.k,x.l,x.num?"num":"")).join("")}<th>Results</th></tr></thead><tbody>${pgRows(list,"pr-cycles-"+S.cycTab).map(c=>{const n=prLive(c).length;
   return `<tr class="click" tabindex="0" onclick="nav('cycle',{cid:'${c.id}',tab:'overview'})" onkeydown="if(event.key==='Enter')this.click()">${cols.map(x=>x.td(c,n,false)).join("")}<td>${res(c)}</td></tr>`}).join("")}</tbody></table></div>${pgFoot(list.length,"pr-cycles-"+S.cycTab)}`:clEmpty()}</div>`};
 
-/* cycle detail: only the Overview and Employees tabs */
+/* cycle detail: only the Overview and Participants tabs */
 const _tabBarPR=tabBar;
 tabBar=function(items,opts={}){if(PR()&&opts.cls==="cd-tabs")items=items.filter(t=>PR_TABS.includes(t.id));return _tabBarPR(items,opts)};
 const _vCyclePR=V.cycle;
@@ -58,7 +58,7 @@ cycPeople=function(c,ps,attn){if(!PR())return _cycPeoplePR(c,ps,attn);
   ${rows.length?`<div class="tw"><table class="tbl cd-tbl pr-emp"><thead><tr><th>Employee</th><th>Status</th><th>Result</th></tr></thead><tbody>
   ${pgRows(rows,pk).map(p=>{const e=E(p.eid);return `<tr><td><div class="cd-who">${cdAv(e.name)}<div style="min-width:0"><div class="cd-n">${esc(e.name)}</div><div class="cd-s">${esc([e.title,crewName(e.crew)].filter(x=>x&&x!=="—").join(" · "))}</div></div></div></td>
    <td>${cdPill(empStatus(p))}</td><td>${prResult(p)}</td></tr>`}).join("")}
-  </tbody></table></div>${pgFoot(rows.length,pk)}`:`<div class="empty"><b>No employees here</b><button class="link" onclick="S.quick='All';S.q='';render()">Show all employees</button></div>`}
+  </tbody></table></div>${pgFoot(rows.length,pk)}`:`<div class="listing-empty">${S.q?emptyState(`No participants match “${esc(S.q)}”`,"Try a different name, or check the other tabs."):emptyState("No participants here","Try the other tabs to see more participants.")}</div>`}
  </div>`};
 
 /* flag the page so shared markup can hide its edit controls */

@@ -61,7 +61,7 @@ rxRating=function(w){if(!RX_FMTS.some(f=>f.k===w.rating))w.rating="Numeric 1–5
 function rxFmtPick(v){if(v){W().rating=v;render()}}
 /* a row is {k, v} (plain text, escaped here) or {k, html}; note = HTML shown under the value */
 const csRow=(k,v,note)=>({k,v,note});
-/* V2 › Overview › Evaluation & Scoring › Rating Format: the scale and how the cycle's ratings are spread across it, as one
+/* Overview › Rating Summary (17-cycle-detail-layout.js): the scale and how the cycle's ratings are spread across it, as one
    vertical bar chart (1 on the left … 5 on the right). Each column = one rating level: count above the bar, then underneath
    the score range it covers in the level's color (no badge box; stars first for the Stars format) + level name (that's the scale). Scores can be decimals (final / calibrated rating, else the average
    of the employee's submitted reviews, e.g. 3.7), so each level counts the scores from its whole number up to the next one:
@@ -82,13 +82,13 @@ function csRatingDist(c,key){
  const tot=rated.length,max=Math.max(...n,1),pending=live.length-tot,pct=v=>tot?Math.round(v/tot*100):0;
  const badge=i=>star?`<span class="cs-stars" aria-hidden="true">${[0,1,2,3,4].map(j=>`<span class="${j<=i?"on":""}">${j<=i?"★":"☆"}</span>`).join("")}</span>`:"";
  const unit=v=>`${v} review${v===1?"":"s"}`;
- /* count axis: a "nice" step (1, 2, 5, 10, 20…) giving ~4 gridlines; the top gridline = the 100px bar height */
+ /* count axis: a "nice" step (1, 2, 5, 10, 20…) giving ~4 gridlines; the top gridline = the tallest possible bar. Bars and gridlines are sized in % of the plot, so the chart can grow with its card */
  const raw=max/4,mag=Math.pow(10,Math.floor(Math.log10(Math.max(raw,1)))),step=[1,2,5,10].map(m=>m*mag).find(x=>x>=raw)||mag*10;
- const top=Math.max(4,Math.ceil(max/step)*step),hPx=v=>Math.round(v/top*100);
- const grid=Array.from({length:Math.floor(top/step)+1},(_,k)=>k*step).map(v=>`<span class="rating-dist__grid${v?"":" rating-dist__grid--zero"}" style="bottom:${hPx(v)}px"><span class="rating-dist__tick">${v}</span></span>`).join("");
+ const top=Math.max(4,Math.ceil(max/step)*step),hPc=v=>Math.round(v/top*1000)/10;   // % of the bar area (plot height minus the 24px count line)
+ const grid=Array.from({length:Math.floor(top/step)+1},(_,k)=>k*step).map(v=>`<span class="rating-dist__grid${v?"":" rating-dist__grid--zero"}" style="--h:${hPc(v)}"><span class="rating-dist__tick">${v}</span></span>`).join("");
  /* tooltip sits on the bar itself; a level with no reviews has no bar, so no tooltip (its 0 is read from the screen-reader table) */
  const cols=n.map((v,i)=>`<div class="rating-dist__col">
-   <span class="rating-dist__count">${v}</span>${v?`<span class="rating-dist__bar n${i+1}" tabindex="0" style="height:${Math.max(4,hPx(v))}px" aria-label="${esc(`${i+1} · ${names[i]} (${CS_LVL_RANGE[i]}): ${unit(v)}, ${pct(v)}%`)}" data-tip="${esc(`${unit(v)} (${pct(v)}%)`)}" data-tip-sub="${esc(`${names[i]} (${CS_LVL_RANGE[i]})`)}" data-tip-dot="${CS_LVL_COLOR[i]}"></span>`:""}</div>`).join("");
+   ${v?`<span class="rating-dist__count">${v}</span>`:""}${v?`<span class="rating-dist__bar n${i+1}" tabindex="0" style="--h:${hPc(v)}" aria-label="${esc(`${i+1} · ${names[i]} (${CS_LVL_RANGE[i]}): ${unit(v)}, ${pct(v)}%`)}" data-tip="${esc(`${unit(v)} (${pct(v)}%)`)}" data-tip-sub="${esc(`${names[i]} (${CS_LVL_RANGE[i]})`)}" data-tip-dot="${CS_LVL_COLOR[i]}"></span>`:""}</div>`).join("");
  const axis=n.map((v,i)=>`<li class="rating-dist__lvl">${badge(i)}<span class="rating-dist__range n${i+1}">${CS_LVL_RANGE[i]}</span><span class="rating-dist__name">${esc(names[i])}</span></li>`).join("");
  return `<figure class="rating-dist">
   <figcaption class="rating-dist__summary">${tot?`${unit(tot)} rated`:"No ratings yet. The chart fills in as reviews are submitted."}${pending&&tot?` · ${pending} not submitted yet`:""}</figcaption>
@@ -117,7 +117,7 @@ function csSections(c){const x=csRx(c),type=clType(c),rev=clReviewee(c),rep=clRe
  evals.push(csRow(rxResultsLbl(),visT(rxResultsOpts(),x.results||D.settings.results)));
  if(K.length)evals.push(csRow("Editing submissions",x.revEdit&&x.revEdit.on?"Allowed until the due date, or the cycle end date if there's no due date":"Not allowed"));
  const rk=csRatingKey(c.rating||(c.wz||{}).rating||"");   // value = the format's name (as in the editor's Rating format dropdown), its scale underneath
- evals.push(csRow("Rating Format",RX_FMT_LBL[rk]||rk,rxV2()&&rk!=="No rating"?csRatingDist(c,rk):csScale(rk)));
+ evals.push(csRow("Rating Format",RX_FMT_LBL[rk]||rk,csScale(rk)));   // the ratings chart lives in Overview › Rating Summary
  const guide=[{k:"Additional Notes",html:cdDescBlock(c)},csRow("Credentials",x.creds?"Shown on the review":"Not included")];
  return [["Cycle Details",details],["Participants",people],["Evaluation & Scoring",evals],["Review Guidance",guide]]}
 /* Evaluation & Scoring: everything set in the editor's reviewer table, per reviewer —
@@ -125,18 +125,25 @@ function csSections(c){const x=csRx(c),type=clType(c),rev=clReviewee(c),rep=clRe
 function csDueText(c,r){r={...r};rxDueMig(r);if(r.dueN===""||r.dueN==null)return"No due date";const n=+r.dueN,d=`${n} day${n===1?"":"s"}`;
  if(r.dueRef!=="end")return `Due ${d} after assignment`;const e=cycDates(c)[1];if(!e)return `Due ${d} before the end date`;
  const t=new Date(e+"T12:00:00");t.setDate(t.getDate()-n);return `Due ${d} before the end date (${isoMDY(t.toISOString().slice(0,10))})`}
+/* donut ring: 232px, inner radius 60% of the outer (Figma 969:6068); slices = [{v,col,tip}], drawn clockwise from the top */
+function csDonut(sl,label){const T=sl.reduce((a,o)=>a+o.v,0)||1,R=116,r=69.6,c=118;let a0=0;
+ const pt=(rad,a)=>`${(c+rad*Math.sin(a)).toFixed(2)} ${(c-rad*Math.cos(a)).toFixed(2)}`;
+ const arc=(s,e)=>{const big=e-s>Math.PI?1:0;return `M${pt(R,s)}A${R} ${R} 0 ${big} 1 ${pt(R,e)}L${pt(r,e)}A${r} ${r} 0 ${big} 0 ${pt(r,s)}Z`};
+ const paths=sl.map(o=>{const s=a0,e=a0+o.v/T*2*Math.PI;a0=e;
+  const d=e-s>=2*Math.PI-1e-6?arc(0,Math.PI)+arc(Math.PI,2*Math.PI):arc(s,e);
+  return `<path class="weight-chart__slice" d="${d}" fill="${o.col}" data-tip="${esc(o.tip)}" data-tip-dot="${o.col}"></path>`}).join("");
+ return `<svg class="weight-chart__donut" viewBox="0 0 236 236" role="img" aria-label="${esc(label)}">${paths}</svg>`}
 function csReviewerRows(c,x){const K=rxKeys(x);if(!K.length)return[];
  const R=K.map(k=>({k,n:rxName(k),r:rxRow(x,k)})),others=R.filter(o=>o.k!=="Self"),list=a=>a.length?esc(a.join(", ")):CS_EMPTY;
- /* Weightage: one horizontal stacked bar (a segment per reviewer, fixed palette order, width = its %; hover a segment for its tooltip)
-    with the legend below it (dot · reviewer · %) */
- const CS_SERIES=["#2a78d6","#eb6834","#1baf7a","#eda100","#e87ba4","#008300","#6250d6","#e34948"];
+ /* Weightage (Figma 969:6067): donut on the left (a slice per reviewer, clockwise from 12 o'clock, 4px white gaps; hover a slice for its tooltip),
+    legend on the right (16px swatch · reviewer · %). Under 100% the rest shows as a gray slice. */
+ const CS_SERIES=["#47B2B0","#477DB2","#CCA252","#7759B2","#B26059","#CCD4E0"];
  const W=R.map(({n,r},i)=>({n,w:Math.max(0,Math.min(100,+r.w||0)),col:CS_SERIES[i%CS_SERIES.length]})),tot=W.reduce((a,o)=>a+o.w,0);
- const bar=W.filter(o=>o.w>0).map(o=>`<span class="cs-wt-seg" style="flex:${o.w} 1 0;background:${o.col}" data-tip="${esc(o.n)}: ${o.w}%"></span>`).join("");
- const weight=`<div class="cs-wt"><div class="cs-wt-bar" role="img" aria-label="Weightage: ${esc(W.map(o=>`${o.n} ${o.w}%`).join(", "))}, total ${tot}%">${bar}${tot<100?`<span class="cs-wt-rest" style="flex:${100-tot} 1 0"></span>`:""}</div>
-  <ul class="cs-wt-leg">${W.map(o=>`<li><span class="cs-wt-dot" style="background:${o.col}" aria-hidden="true"></span><span class="cs-wt-n">${esc(o.n)}</span><span class="cs-wt-v">${o.w}%</span></li>`).join("")}</ul></div>`;
+ const weight=`<div class="weight-chart">${csDonut(W.filter(o=>o.w>0).map(o=>({v:o.w,col:o.col,tip:`${o.n}: ${o.w}%`})).concat(tot<100?[{v:100-tot,col:"#F2F4F7",tip:`Unassigned: ${100-tot}%`}]:[]),`Weightage: ${W.map(o=>`${o.n} ${o.w}%`).join(", ")}, total ${tot}%`)}
+  <ul class="weight-chart__legend">${W.map(o=>`<li class="weight-chart__item"><span class="weight-chart__swatch" style="background:${o.col}" aria-hidden="true"></span><span class="weight-chart__name">${esc(o.n)}</span><span class="weight-chart__value">${o.w}%</span></li>`).join("")}</ul></div>`;
  /* Questionnaire: each questionnaire once (eye opens it in the side drawer), the reviewers using it underneath */
  const tpls=[];R.forEach(({n,r})=>{const id=r.tpl||"";let g=tpls.find(g=>g.id===id);if(!g)tpls.push(g={id,t:T(id),who:[]});g.who.push(n)});
- const qs=`<div class="cs-qs">${tpls.map(g=>`<div><div class="cs-q-n">${g.t?`${esc(g.t.name)}<span class="hint cs-q-tip"><button type="button" class="cs-rv-eye" aria-label="View questionnaire ${esc(g.t.name)}" onclick="previewTpl('${g.t.id}')">${ic("eye")}</button><span class="hint__box" role="tooltip">View Questionnaire</span></span>`:"No questionnaire"}</div><div class="cs-q-who">${esc(g.who.join(", "))}</div></div>`).join("")}</div>`;
+ const qs=`<div class="cs-qs">${tpls.map(g=>`<div><div class="cs-q-n">${g.t?`<span class="cs-q-n__name" onclick="previewTpl('${g.t.id}')">${esc(g.t.name)}</span><span class="hint cs-q-tip"><button type="button" class="cs-rv-eye" aria-label="View questionnaire ${esc(g.t.name)}" onclick="previewTpl('${g.t.id}')">${ic("eye")}</button><span class="hint__box" role="tooltip">View Questionnaire</span></span>`:"No questionnaire"}</div><div class="cs-q-who">${esc(g.who.join(", "))}</div></div>`).join("")}</div>`;
  const rows=[{k:"Weightage (%)",html:weight},{k:"Questionnaire",html:qs}];
  if(others.length){
   if(x.self)rows.push({k:"View Self-Evaluation",tip:"Reviewers can view the reviewee's self-evaluation",html:list(others.filter(o=>o.r.seeSelf).map(o=>o.n))});
@@ -158,14 +165,19 @@ function csAutoAssign(x,rev){const a=x.auto;if(!a||!a.on)return"";const role=rev
   ${ex.length?line("Excluded",ex.join(", ")):""}</div>`}
 /* Bento layout: two independent columns with a 16px gap both ways, so cards never leave holes whatever their height.
    The four sections alternate left/right in editor order (Cycle Details | Participants, Evaluation & Scoring | Review Guidance).
-   Edit buttons open the editor at that section. */
+   Edit buttons open the editor at that section.
+   With lead (Overview › Rating Summary, a ready-made card of the same width) the columns are:
+   left = Rating Summary · Cycle Details · Participants; right = Evaluation & Scoring (next to Rating Summary) · Review Guidance.
+   One column on narrow screens (--o): Rating Summary, Evaluation & Scoring, Cycle Details, Participants, Review Guidance. */
+const CS_LEAD_COLS=[[0,1],[2,3]],CS_LEAD_ORD=[1,2,0,3];   // section indexes (0 Cycle Details, 1 Participants, 2 Evaluation & Scoring, 3 Review Guidance) per column, top to bottom · narrow order per section
 /* Edit icon: Untitled UI edit-02, 20px (Figma "Exploration – Lumber Web App" 797:34489); stroke follows the button's text color */
 const CS_EDIT_ICO='<svg class="ph cs-edit-i" width="2" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.68,147.31,64l24-24L216,84.68Z"/></svg>';
-cycSettings=function(c){
+cycSettings=function(c,ps,lead){
  const ro=["Closed","Archived"].includes(c.status),cols=[[],[]];
  csSections(c).forEach(([title,rows],i)=>{
-  cols[i%2].push(`<section class="card cs-card" style="--o:${i}"><div class="hd"><h3>${title}</h3>${ro?"":`<button type="button" class="cs-edit" aria-label="Edit ${title.toLowerCase()}" data-tip="Edit" onclick="cycEdit('${c.id}',${i})">${CS_EDIT_ICO}</button>`}</div>
+  const col=lead?CS_LEAD_COLS.findIndex(x=>x.includes(i)):i%2;cols[col][lead?CS_LEAD_COLS[col].indexOf(i):cols[col].length]=(`<section class="card cs-card" style="--o:${lead?CS_LEAD_ORD[i]:i}"><div class="hd"><h3>${title}</h3>${ro?"":`<button type="button" class="cs-edit" aria-label="Edit ${title.toLowerCase()}" data-tip="Edit" onclick="cycEdit('${c.id}',${i})">${CS_EDIT_ICO}</button>`}</div>
   <div class="cs-kv-list">${rows.length?rows.map(r=>`<div class="cs-kv"><div class="cs-kv-k">${esc(r.k)}${r.tip?CS_INFO(r.tip):""}</div><div class="cs-kv-v">${r.html!==undefined?(r.html||CS_EMPTY):(r.v==null||r.v===""||r.v==="—"?CS_EMPTY:esc(r.v))}${r.note?`<div class="cs-kv-note">${r.note}</div>`:""}</div></div>`).join("")
    :`<div class="cs-kv"><div class="cs-kv-k">${esc(title)}</div><div class="cs-kv-v">${CS_EMPTY}</div></div>`}</div></section>`)});
+ if(lead)cols[0].unshift(lead);
  return `<div class="cs-bento">${cols.map(x=>`<div class="cs-col">${x.join("")}</div>`).join("")}</div>`};
 render();

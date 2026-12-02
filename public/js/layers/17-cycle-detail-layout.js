@@ -1,6 +1,8 @@
 /* ===== Review cycle detail page, laid out like the LMS course detail (Figma LMS 1:17316).
-   Sub header (← Review Cycles) · header (name, metadata strip, kebab + Assign) · tabs (Employees · Outlier check · Settings · Audit Log)
-   · Employees tab: table card (search · quick filters · Filters, sortable table, pagination).
+   Sub header (← Review Cycles) · header (name, metadata strip, kebab + Assign) · tabs (Overview · Participants · Outlier check · Audit Log)
+   · Overview tab: Reviewer Summary + Rating Summary cards, then the cycle's settings cards — Cycle Details, Participants,
+     Evaluation & Scoring, Review Guidance (cycSettings, 15-cycle-settings-kv.js).
+   · Participants tab: the Employees card (heading + toolbar, sortable table, pagination) on a white page.
    Same data as before, only rearranged. ===== */
 /* "Oct 1" / "Nov 15, 2026" → MM/DD/YYYY; dates without a year take the cycle's start year (or the next year when they fall before the start month) */
 function cdMDY(str,c){if(!str)return"";if(/^\d{2}\/\d{2}\/\d{4}$/.test(str))return str;const s=(cycDates(c)[0]||"2026-01-01"),y0=+s.slice(0,4),m0=+s.slice(5,7);
@@ -28,20 +30,21 @@ const cdAv=n=>`<span class="cd-av" aria-hidden="true">${initials(n)}</span>`;
 /* aria-expanded marks the open menu, so the button keeps its focus ring while the menu is showing */
 const cycKebab=c=>cycleMenu(c,true,true).replace('class="btn "',`class="cd-iconbtn " aria-haspopup="menu" aria-expanded="${S.menu==="cm"+c.id+"b"}"`).replace(/>More (<svg[\s\S]*?<\/svg>)<\/button>/,`>${ic("kebab")}</button>`);
 /* old tab keys still used by links elsewhere: settings → overview, employee-list shortcuts → people */
-const CD_TAB_ALIAS={settings:"overview",reviewees:"people",reviewers:"people"};
+/* Overview = summary cards + settings cards; Participants = the Employees table. Old keys: settings / about → overview, employee-list shortcuts → participants */
+const CD_TAB_ALIAS={settings:"overview",about:"overview",people:"participants",reviewees:"participants",reviewers:"participants"};
 V.cycle=()=>{
  const c=C(S.cid);if(!c)return V.cycles();clStamp(c);
  S.tab=CD_TAB_ALIAS[S.tab]||S.tab;
  const ps=D.packets.filter(p=>p.cid===c.id),live=ps.filter(p=>p.exc!=="Removed");
  const calN=ps.filter(p=>p.st==="In calibration"||p.st==="Manager submitted").length;
- const tabs=[["overview","Overview"],["people","Employees",live.length]];if(c.calib&&typeof FEATURES!=="undefined"&&FEATURES.outlier)tabs.push(["calibration","Outlier check",calN||""]);   // hidden for now: Scenarios › Features › Outlier check (off by default)if(typeof FEATURES!=="undefined"&&FEATURES.audit)tabs.push(["audit","Audit Log"]);   // hidden for now: Scenarios › Features › Audit Log (off by default)
+ const tabs=[["overview","Overview"],["participants","Participants",live.length]];   // Participants badge = employees in the cycle (removed ones not counted)if(c.calib&&typeof FEATURES!=="undefined"&&FEATURES.outlier)tabs.push(["calibration","Outlier check",calN||""]);   // hidden for now: Scenarios › Features › Outlier check (off by default)if(typeof FEATURES!=="undefined"&&FEATURES.audit)tabs.push(["audit","Audit Log"]);   // hidden for now: Scenarios › Features › Audit Log (off by default)
  if(!tabs.some(t=>t[0]===S.tab))S.tab="overview";
  const attn=live.filter(needsAttn),per=clPeriod(c);
  const rep=clRepeats(c);
  /* header: name + status badge, then one secondary line (reviewee • cycle type • period / schedule • created by and on) */
  const rv=clReviewee(c),sub=[rv==="—"?"":rv,clType(c),clType(c)!=="General Review"?clProbSched(c):per==="—"?c.period:per,`Created by ${c.createdBy} on ${isoMDY(c.createdISO)}`].filter(Boolean);
  const canAssign=!["Closed","Archived","Draft"].includes(c.status);
- const body=S.tab==="people"?cycPeople(c,ps,attn):S.tab==="calibration"?cycCalibration(c,ps):S.tab==="audit"?cycAudit(c):cycSettings(c,ps);
+ const body=S.tab==="participants"?cdParticipants(c,ps,attn):S.tab==="calibration"?cycCalibration(c,ps):S.tab==="audit"?cycAudit(c):cdOverview(c,ps,attn);
  return `<div class="cd">
 ${cdBackV2()?"":`<div class="cd-sub"><button type="button" class="cd-back" onclick="nav('cycles')"><img src="/assets/arrow-left-24.svg" width="24" height="24" alt="">Back to Review Cycles</button></div>`}
  <div class="cd-head">
@@ -68,7 +71,9 @@ function cdSortTh(k,label){const s=S.empSort,on=s&&s.k===k,dir=on?(s.dir>0?"asce
    (Settings › Reviewers): role · reviewer · due · that reviewer's status · remind. Needs-attention states are yellow. */
 const CD_ATTN=new Set(["Pending approval","Overdue","No reviewer","Disputed","Recalled","Reopened","Abandoned"]);
 const CD_REV_DONE=new Set(["Submitted","Approved","Shared","Acknowledged","Closed","Manager submitted"]);
-const cdPill=s=>`<span class="pill ${CD_ATTN.has(s)?"a":s==="Completed"?"g":PILL[s]||"n"}"><i></i>${esc(s)}</span>`;
+/* Submitted is green here (done for that reviewer), like Completed */
+/* status badge: label title-cased ("In Progress", "Not Started", "Pending Approval"); the color still comes from the stored status */
+const cdPill=s=>`<span class="pill ${CD_ATTN.has(s)?"a":s==="Completed"||s==="Submitted"?"g":PILL[s]||"n"}"><i></i>${esc(String(s||"").replace(/\b\w/g,m=>m.toUpperCase()))}</span>`;
 S.empOpen=S.empOpen||new Set();
 /* Reminder cooldown: once a reviewer is reminded about a review, they can't be reminded about it again for 10 days.
    p.rem = {reviewer key: ISO date reminded}; the key is the reviewer's name, or "__self" for the reviewee's self-evaluation.
@@ -148,30 +153,31 @@ function cdAssign(cid,id,role){const names=[...document.querySelectorAll('.cd-as
 function cdRevDue(c,p,r){return cdMDY(r.due!==undefined?r.due:p.due,c)}
 function cdDueSum(c,p,R){if(!R.length)return'<span class="dim">No due date</span>';const d=new Set(R.map(r=>cdRevDue(c,p,r)));
  if(d.size>1)return"Multiple";const v=[...d][0];return v?v:'<span class="dim">No due date</span>'}
-function cdEmpGroup(c,p){const e=E(p.eid),at=needsAttn(p),open=S.empOpen.has(p.id),R=cdRevs(c,p),gid="eg"+p.id;
+function cdEmpGroup(c,p){const e=E(p.eid),at=cdNeedsAttn(c,p),open=S.empOpen.has(p.id),R=cdRevs(c,p),gid="eg"+p.id;
  const allDone=R.length&&R.every(r=>r.by&&CD_REV_DONE.has(r.st)),q=s=>esc(s).replace(/'/g,"\\'");
  const head=`<tr class="click cd-grp ${S.sel.has(p.id)?"sel":""}" onclick="cdEmpToggle(${p.id})"><td class="cbx" onclick="event.stopPropagation()"><input type="checkbox" aria-label="Select ${esc(e.name)}" ${S.sel.has(p.id)?"checked":""} onchange="this.checked?S.sel.add(${p.id}):S.sel.delete(${p.id});render()"></td>
   <td class="cd-chev-c"><button type="button" class="cd-chev ${open?"open":""}" aria-expanded="${open}" aria-controls="${gid}" aria-label="${open?"Hide":"Show"} reviewers for ${esc(e.name)}" onclick="event.stopPropagation();cdEmpToggle(${p.id})"><svg class="ph" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/></svg></button></td>
-  <td class="cd-emp-c">${at?'<span class="rdot" title="Needs attention"></span>':""}<div class="cd-who">${cdAv(e.name)}<div style="min-width:0"><button type="button" class="cd-n cd-n-link" title="View employee profile" onclick="event.stopPropagation();openProfile(${e.id},'Performance & Skills','${c.id}')"><span class="cd-n-link__name">${esc(e.name)}</span><span class="cd-n-link__icon" aria-hidden="true"></span></button><div class="cd-s">${e.code?esc(e.code):"—"}</div></div></div></td>
+  <td class="cd-dot-c">${at?'<span class="rdot" role="img" aria-label="Needs attention" data-tip="Needs attention"></span>':""}</td>
+  <td class="cd-emp-c"><div class="cd-who">${cdAv(e.name)}<div style="min-width:0"><button type="button" class="cd-n cd-n-link" title="View employee profile" onclick="event.stopPropagation();openProfile(${e.id},'Performance & Skills','${c.id}')"><span class="cd-n-link__name">${esc(e.name)}</span><span class="cd-n-link__icon" aria-hidden="true"></span></button><div class="cd-s">${e.code?esc(e.code):"—"}</div></div></div></td>
   <td><span class="cd-n tab-num" title="${R.length} reviewer${R.length===1?"":"s"}">${R.length}</span></td>
   <td>${(n=>`<span class="cd-n tab-num" title="${n} questionnaire${n===1?"":"s"}">${n}</span>`)(new Set(R.map(r=>r.tpl).filter(Boolean)).size)}</td>
   <td class="tab-num">${cdDueSum(c,p,R)}</td>
   <td>${cdPill(p.exc==="Removed"?"Removed":allDone?"Completed":"In progress")}</td>
-  <td class="cd-act" onclick="event.stopPropagation()">${cdKebab("eg-"+p.id,`Actions for ${e.name}`,[["user","View employee profile",`openProfile(${e.id},'Performance & Skills','${c.id}')`],["send","Send reminder for all",`cdRemindAll('${c.id}',${p.id})`],["down","Download PDF",`toast('PDF downloaded for ${q(e.name)}.')`],["x","Remove",`actRemove([${p.id}])`,1]])}</td></tr>`;
+  <td class="cd-act" onclick="event.stopPropagation()">${cdKebab("eg-"+p.id,`Actions for ${e.name}`,[["user","View employee profile",`openProfile(${e.id},'Performance & Skills','${c.id}')`],["bell","Send reminder for all",`cdRemindAll('${c.id}',${p.id})`],["down","Download PDF",`toast('PDF downloaded for ${q(e.name)}.')`],["x","Remove",`actRemove([${p.id}])`,1]])}</td></tr>`;
  if(!open)return head;
  return head+R.map((r,i)=>{const items=[];
-   if(r.by&&!r.pending&&!CD_REV_DONE.has(r.st)&&!cdRemUntil(p,r.role==="Reviewee"?"__self":r.by))items.push(["send","Send reminder",r.role==="Reviewee"?`actRemind([${p.id}])`:`cdRemind(${p.id},'${q(r.by)}')`]);
+   if(r.by&&!r.pending&&!CD_REV_DONE.has(r.st)&&!cdRemUntil(p,r.role==="Reviewee"?"__self":r.by))items.push(["bell","Send reminder",r.role==="Reviewee"?`actRemind([${p.id}])`:`cdRemind(${p.id},'${q(r.by)}')`]);
    items.push(["x","Remove",r.missing?`cdRoleSkip(${p.id},'${q(r.role)}')`:`cdRevRemove(${p.id},'${q(r.role)}','${q(r.by)}')`,1]);
-  return `<tr class="cd-sub-row${r.missing?" is-missing":""}${i===R.length-1?" last":""}" ${i?"":`id="${gid}"`}><td class="cbx"></td><td class="cd-chev-c"></td><td></td>
+  return `<tr class="cd-sub-row${r.missing?" is-missing":""}${i===R.length-1?" last":""}" ${i?"":`id="${gid}"`}><td class="cbx"></td><td class="cd-chev-c"></td><td class="cd-dot-c"></td><td></td>
   <td>${r.by?`<div class="cd-who">${cdAv(r.by)}<div style="min-width:0"><div class="cd-n">${esc(r.by)}</div><div class="cd-s">${esc(r.role)}</div></div></div>`:`<div class="cd-who"><span class="cd-av cd-av-empty" aria-hidden="true">${ic("user")}</span><div style="min-width:0"><div class="cd-miss">Not assigned</div><div class="cd-s">${esc(r.role)}</div></div></div>`}</td>
   <td>${cdTplCell(r.tpl)}</td>
   <td class="tab-num">${CD_REV_DONE.has(r.st)||r.pending?'<span class="dim">—</span>':(cdRevDue(c,p,r)||'<span class="dim">No due date</span>')}</td>
   <td>${cdPill(r.st)}</td>
-  <td class="cd-act" onclick="event.stopPropagation()"><div class="cd-acts-c">${r.pending?`<button type="button" class="lb-icon-btn lb-icon-btn--tertiary-blue lb-icon-btn--sm" aria-label="Approve ${esc(r.by)}" data-tip="Approve" onclick="cdPeerApprove(${p.id},'${q(r.by)}')">${ic("check")}</button><button type="button" class="lb-icon-btn lb-icon-btn--tertiary lb-icon-btn--sm peer-approval__reject" aria-label="Reject ${esc(r.by)}" data-tip="Reject" onclick="cdPeerReject(${p.id},'${q(r.by)}')">${ic("x")}</button>`:r.missing?`<button type="button" class="cd-tert" onclick="cdAssignDlg('${c.id}',${p.id},'${q(r.role)}')">Assign</button>`:""}${r.pending?"":cdKebab(`er-${p.id}-${i}`,`Actions for ${r.by||r.role}`,items)}</div></td></tr>`}).join("")}
+  <td class="cd-act" onclick="event.stopPropagation()"><div class="cd-acts-c">${r.pending?`<button type="button" class="lb-icon-btn lb-icon-btn--primary lb-icon-btn--sm" aria-label="Approve ${esc(r.by)}" data-tip="Approve" onclick="cdPeerApprove(${p.id},'${q(r.by)}')">${ic("check")}</button><button type="button" class="lb-icon-btn lb-icon-btn--tertiary lb-icon-btn--sm peer-approval__reject" aria-label="Reject ${esc(r.by)}" data-tip="Reject" onclick="cdPeerReject(${p.id},'${q(r.by)}')">${ic("x")}</button>`:r.missing?`<button type="button" class="cd-tert" onclick="cdAssignDlg('${c.id}',${p.id},'${q(r.role)}')">Assign</button>`:""}${r.pending?"":cdKebab(`er-${p.id}-${i}`,`Actions for ${r.by||r.role}`,items)}</div></td></tr>`}).join("")}
 /* Bulk action bar (Figma: Bulk Action Panel): "N selected" · actions · ✕, 12px after the segmented control.
    Actions that don't fit move, from the end, into a "More" dropdown — cdBulkFit() measures after every render and on resize. */
 function cdBulkBar(sel,selP){const ap=selP.filter(p=>p.st==="Approved").map(p=>p.id);
- const A=[["send","Send reminder",`actRemind([${sel}])`]];
+ const A=[["bell","Send reminder",`actRemind([${sel}])`]];
  if(ap.length)A.push(["check","Share results",`actShare([${ap}])`]);
  A.push(["x","Remove",`actRemove([${sel}])`,1]);
  return bulkBar(sel.length,A)}
@@ -205,23 +211,106 @@ addEventListener("scroll",()=>{if(S.view==="cycle")cdKbPlace()},true);
 cycPeople=function(c,ps,attn){
  const Q=["All","Needs attention","In progress","Done"];if(ps.some(p=>p.exc==="Removed"))Q.push("Removed");
  if(!Q.includes(S.quick))S.quick="All";
- const cnt=q=>q==="All"?ps.filter(p=>p.exc!=="Removed").length:ps.filter(p=>quickOf(p)===q).length;
- const rows=empSorted(filterPk(ps)),sel=[...S.sel].filter(id=>rows.some(p=>p.id===id)),selP=sel.map(PK),pk="emp-"+c.id+"-"+S.quick;
+ const cnt=q=>q==="All"?ps.filter(p=>p.exc!=="Removed").length:ps.filter(p=>cdQuickOf(c,p)===q).length;
+ const rows=empSorted(cdSearchPk(c,ps)).filter(p=>cdPendKeep(c,p)),sel=[...S.sel].filter(id=>rows.some(p=>p.id===id)),selP=sel.map(PK),pk="emp-"+c.id+"-"+S.quick;
  return `
 
  <div class="cd-card">
   <div class="cd-tools"><div class="cd-tools-l">${btnGroup(Q.map(q=>({id:q,label:q,count:cnt(q)})),{active:S.quick,label:"Show employees",variant:"segmented",onSelect:q=>`S.quick='${q}';S.sel=new Set();render()`})}${sel.length?cdBulkBar(sel,selP):""}</div>
-   <div class="cd-tools-r"><label class="cd-srch">${ic("search")}<input id="rq" placeholder="Search employees" aria-label="Search employees" value="${esc(S.q)}" oninput="S.q=this.value;render();const i=$('#rq');i.focus();i.setSelectionRange(i.value.length,i.value.length)"></label>
+   <div class="cd-tools-r"><label class="cd-srch">${ic("search")}<input id="rq" placeholder="Search participants" aria-label="Search participants" value="${esc(S.q)}" oninput="S.q=this.value;render();const i=$('#rq');i.focus();i.setSelectionRange(i.value.length,i.value.length)"></label>
    <button type="button" class="cd-btn" onclick="openFilters()">${ic("filter")} Filters${fCount()?` · ${fCount()}`:""}</button></div></div>
 
-  ${rows.length?`<div class="tw"><table class="tbl cd-tbl cd-tbl-fixed"><colgroup><col class="c-cbx"><col class="c-chev"><col class="c-emp"><col class="c-rev"><col class="c-tpl"><col class="c-due"><col class="c-st"><col class="c-act"></colgroup><thead><tr><th class="cbx"><input type="checkbox" aria-label="Select all" ${sel.length&&sel.length===rows.length?"checked":""} ${sel.length&&sel.length<rows.length?'data-indet="1" aria-checked="mixed"':""} onchange="S.sel=new Set(this.checked&&!this.hasAttribute('data-indet')?[${rows.map(p=>p.id)}]:[]);render()"></th><th class="cd-chev-c"><span class="cd-vh">Expand</span></th>${cdSortTh("Employee","Employee")}${cdSortTh("Reviewer","Reviewer")}${cdSortTh("Questionnaire","Questionnaire")}${cdSortTh("Due","Due Date")}${cdSortTh("Status","Status")}<th class="cd-act"><span class="cd-vh">Actions</span></th></tr></thead><tbody>
+  ${rows.length?`<div class="tw"><table class="tbl cd-tbl cd-tbl-fixed"><colgroup><col class="c-cbx"><col class="c-chev"><col class="c-dot"><col class="c-emp"><col class="c-rev"><col class="c-tpl"><col class="c-due"><col class="c-st"><col class="c-act"></colgroup><thead><tr><th class="cbx"><input type="checkbox" aria-label="Select all" ${sel.length&&sel.length===rows.length?"checked":""} ${sel.length&&sel.length<rows.length?'data-indet="1" aria-checked="mixed"':""} onchange="S.sel=new Set(this.checked&&!this.hasAttribute('data-indet')?[${rows.map(p=>p.id)}]:[]);render()"></th><th class="cd-chev-c"><span class="cd-vh">Expand</span></th><th class="cd-dot-c"><span class="cd-vh">Needs attention</span></th>${cdSortTh("Employee","Reviewee")}${cdSortTh("Reviewer","Reviewer")}${cdSortTh("Questionnaire","Questionnaire")}${cdSortTh("Due","Due Date")}${cdSortTh("Status","Status")}<th class="cd-act"><span class="cd-vh">Actions</span></th></tr></thead><tbody>
   ${pgRows(rows,pk).map(p=>cdEmpGroup(c,p)).join("")}
-  </tbody></table></div>${pgFoot(rows.length,pk)}`:`<div class="empty"><b>No employees here</b><button class="link" onclick="S.quick='All';S.q='';S.flt.cycle={};S.cdMine=null;render()">Show all employees</button></div>`}
+  </tbody></table></div>${pgFoot(rows.length,pk)}`:cdPeopleEmpty(ps)}
  </div>`};
+/* empty Participants table: the Review Cycles page's empty state (emptyState, .listing-empty) — search / filters / segment each get their own message.
+   The card around it loses its border (cd-emp--empty), so it sits on the page like the Review Cycles one */
+const CD_QUICK_EMPTY={"Needs attention":["Nothing needs attention","Participants with overdue reviews, missing reviewers or pending approvals show up here."],
+ "In progress":["No reviews in progress","Participants whose reviews have started show up here."],
+ "Done":["No completed reviews yet","Participants show up here once all their reviews are submitted."],
+ "Removed":["No removed participants","Participants you remove from this cycle show up here."]};
+function cdPeopleEmpty(ps){const live=ps.filter(p=>p.exc!=="Removed").length;
+ return `<div class="listing-empty">${S.q?emptyState(`No participants match “${esc(S.q)}”`,"Try a different name, or check the other tabs.")
+  :fCount()?emptyState("No participants match your filters","Try changing or resetting the filters to see more participants.")
+  :S.quick!=="All"&&CD_QUICK_EMPTY[S.quick]?emptyState(...CD_QUICK_EMPTY[S.quick])
+  :!live?emptyState("No participants yet","Employees assigned to this cycle show up here, so you can track their reviews.")
+  :emptyState("No participants here","Try the other tabs to see more participants.")}</div>`}
+/* Needs attention (Employees table segmented control + row dot): the usual cases (needsAttn: overdue packet, no reviewer, disputed…)
+   plus a peer nomination waiting for approval, a review the signed-in admin owes (myAdminTasks), or any reviewer's review past its due date */
+function cdMDYiso(d){return /^\d{2}\/\d{2}\/\d{4}$/.test(d||"")?`${d.slice(6)}-${d.slice(0,2)}-${d.slice(3,5)}`:""}
+function cdMineIds(){return (S.role||"admin")==="admin"&&typeof myAdminTasks==="function"?new Set(myAdminTasks().map(t=>t.p.id)):new Set()}
+function cdNeedsAttn(c,p,mine){if(p.exc==="Removed")return false;if(needsAttn(p))return true;if((mine||cdMineIds()).has(p.id))return true;
+ const today=toISO(TODAY);
+ return cdRevs(c,p).some(r=>r.pending||(r.by&&!CD_REV_DONE.has(r.st)&&(d=>d&&d<today)(cdMDYiso(cdRevDue(c,p,r)))))}
+function cdQuickOf(c,p,mine){return p.exc==="Removed"?"Removed":cdNeedsAttn(c,p,mine)?"Needs attention":DONE.includes(p.st)?"Done":"In progress"}
+/* table rows: filterPk's other filters, the segmented control via cdQuickOf, and search on the reviewee's or any reviewer's name */
+function cdSearchPk(c,ps){const q=(S.q||"").trim().toLowerCase(),kq=S.q,kk=S.quick;
+ S.q="";S.quick=kk==="Removed"?"Removed":"All";const r=filterPk(ps);S.q=kq;S.quick=kk;
+ const mine=cdMineIds();
+ return r.filter(p=>(kk==="All"||kk==="Removed"||cdQuickOf(c,p,mine)===kk)&&(!q||E(p.eid).name.toLowerCase().includes(q)||cdRevs(c,p).some(rv=>rv.by&&rv.by.toLowerCase().includes(q))))}
+/* ===== Overview tab: Reviewer Summary, then the settings cards (cycSettings) led by Rating Summary, same width as the section cards.
+   Submissions: one card per reviewer role picked for this cycle (Settings › Reviewers, rxKeys), in that order:
+   role name (e.g. "Crew Manager") · arrow-right (20px, top right, stays gray) · "% submitted" · stacked bar (not started · in progress · submitted; tooltip "Not Started • 2") · reviewer count · due date.
+   Counts = reviews with a reviewer assigned (peer nominees still waiting for approval and unfilled roles aren't counted).
+   Clicking a card applies a regular table filter — Filters › Pending Reviews = that role (S.flt.cycle, counted in the Filters button badge) —
+   and opens the Participants tab, so the table shows people whose review from that role isn't submitted yet; click the card again, or reset it in Filters, to clear. ===== */
+function cdRoleLbl(k){return k==="Self"?"Self-evaluations":k==="Peers"?"Peer reviews":`${k} reviews`}
+function cdRoleMatch(k,r){return k==="Self"?r.role==="Reviewee":k==="Peers"?r.role==="Peer":r.role===k}
+function cdRoleStats(c,k){const o={tot:0,done:0,prog:0,todo:0,due:new Set(),by:new Set(),open:[]};
+ D.packets.filter(p=>p.cid===c.id&&p.exc!=="Removed").forEach(p=>cdRevs(c,p).forEach(r=>{if(!cdRoleMatch(k,r)||!r.by||r.pending)return;o.tot++;o.by.add(r.by);
+  const d=cdRevDue(c,p,r);if(d)o.due.add(d);
+  if(CD_REV_DONE.has(r.st)){o.done++;return}
+  if(/progress/i.test(r.st||""))o.prog++;else o.todo++;o.open.push({p,r})}));
+ return o}
+/* role's due date: one date → "Due 06/01/2026"; several → earliest – latest; none → "No due date" */
+function cdRoleDue(o){const d=[...o.due].sort((a,b)=>(a.slice(6)+a.slice(0,5)).localeCompare(b.slice(6)+b.slice(0,5)));
+ return !d.length?"No due date":d.length===1?`Due ${d[0]}`:`Due ${d[0]} – ${d[d.length-1]}`}
+/* Filters › Pending Reviews: options = this cycle's reviewer roles (card labels); keep employees with an unsubmitted review from any picked role */
+const CD_PEND="Pending Reviews";
+FCATS.cycle[CD_PEND]=()=>{const c=C(S.cid);return c?rxKeys(csRx(c)).map(cdRoleLbl):[]};
+function cdPendSel(c){const v=((S.flt||{}).cycle||{})[CD_PEND]||[];return rxKeys(csRx(c)).filter(k=>v.includes(cdRoleLbl(k)))}
+function cdPendKeep(c,p){const K=cdPendSel(c);if(!K.length)return true;return cdRevs(c,p).some(r=>K.some(k=>cdRoleMatch(k,r))&&r.by&&!r.pending&&!CD_REV_DONE.has(r.st))}
+/* card click: Pending Reviews = just this role (or cleared when it's already the only one picked), then open the Participants tab */
+function cdRoleFilter(k){const f=((S.flt=S.flt||{}).cycle=S.flt.cycle||{}),lbl=cdRoleLbl(k),on=(f[CD_PEND]||[]).length===1&&f[CD_PEND][0]===lbl;
+ if(on)delete f[CD_PEND];else f[CD_PEND]=[lbl];
+ Object.keys(S.pg||{}).filter(key=>key.startsWith("emp-")).forEach(key=>S.pg[key].p=1);
+ if(on){render();return}
+ nav("cycle",{cid:S.cid,tab:"participants",quick:"All"})}
+function cdSubCard(c,k){const o=cdRoleStats(c,k),pct=o.tot?Math.round(o.done/o.tot*100):0,on=cdPendSel(c).includes(k),q=esc(k).replace(/'/g,"\\'"),lbl=cdRoleLbl(k);
+ const seg=(n,cls,t,dot)=>n?`<span class="sub-card__seg sub-card__seg--${cls}" style="flex:${n} 1 0" data-tip="${esc(`${t} • ${n}`)}" data-tip-dot="${dot}"></span>`:"";
+ return `<div class="sub-card${on?" is-active":""}">
+  <button type="button" class="sub-card__link" aria-pressed="${on}" aria-label="${esc(`${lbl}: ${o.done} of ${o.tot} submitted. ${on?"Clear the table filter":"Show employees still waiting on these reviews"}`)}" onclick="cdRoleFilter('${q}')"><span class="sub-card__label">${esc(k)}</span>${ic("arrow","sub-card__arrow")}</button>
+  <div class="sub-card__stat"><span class="sub-card__pct">${pct}%</span></div>
+  <div class="sub-card__bar" role="img" aria-label="${esc(`${o.done} submitted, ${o.prog} in progress, ${o.todo} not started`)}">${o.tot?seg(o.todo,"todo","Not Started","#FDA29B")+seg(o.prog,"prog","In Progress","#FEC84B")+seg(o.done,"done","Submitted","#47CD89"):""}</div>
+  <div class="sub-card__foot"><span class="sub-card__due">${o.by.size} reviewer${o.by.size===1?"":"s"}<span class="sub-card__dot" aria-hidden="true">•</span>${esc(cdRoleDue(o))}</span></div></div>`}
+/* Reviewer Summary: role cards are a fixed 320px wide at every breakpoint, in one row. When they overflow the card,
+   arrow-left / arrow-right (tertiary icon buttons, header right) appear and scroll the row by one card; each disables at its
+   end of the row. cdSubsNav runs after every render, on resize and on every scroll. */
+function cdSubsScroll(btn,dir){const t=btn.closest(".ov-card").querySelector(".sub-cards"),card=t.querySelector(".sub-card");
+ t.scrollBy({left:dir*(card?card.getBoundingClientRect().width+12:t.clientWidth),behavior:"smooth"})}
+function cdSubsNav(t){const w=t&&t.closest(".ov-card").querySelector(".ov-card__nav");if(!w)return;const n=w.querySelectorAll(".lb-icon-btn");
+ w.hidden=t.scrollWidth<=t.clientWidth+1;n[0].disabled=t.scrollLeft<=1;n[1].disabled=t.scrollLeft+t.clientWidth>=t.scrollWidth-1}
+function cdOverview(c,ps,attn){const K=rxKeys(csRx(c));
+ const rk=csRatingKey(c.rating||(c.wz||{}).rating||"");
+ const subs=`<section class="cd-card ov-card ov-card--subs"><div class="ov-card__header ov-card__header--row"><h2 class="ov-card__title">Reviewer Summary</h2>${K.length>1?`<div class="ov-card__nav" hidden>
+   <button type="button" class="lb-icon-btn lb-icon-btn--tertiary" aria-label="Previous reviewers" disabled onclick="cdSubsScroll(this,-1)">${ic("back")}</button>
+   <button type="button" class="lb-icon-btn lb-icon-btn--tertiary" aria-label="Next reviewers" onclick="cdSubsScroll(this,1)">${ic("arrow")}</button></div>`:""}</div>
+  ${K.length?`<div class="sub-cards" onscroll="cdSubsNav(this)">${K.map(k=>cdSubCard(c,k)).join("")}</div>`:emptyState("No reviewers yet","Reviewer roles set for this cycle show up here with their submission progress.")}</section>`;
+ /* Rating Summary: a section card like Cycle Details / Participants (same header, Edit → Evaluation & Scoring, where the rating format is set),
+    first card under Reviewer Summary (top of the bento's left column, same width as the section cards); the chart's "6 reviews rated · 2 not submitted yet" line sits under the title */
+ let dist=rk==="No rating"?"":csRatingDist(c,rk),sum="";
+ dist=dist.replace(/<figcaption class="rating-dist__summary">([\s\S]*?)<\/figcaption>/,(m,t)=>{sum=t;return""});
+ const ro=["Closed","Archived"].includes(c.status);
+ const rating=`<section class="card cs-card cs-card--rating" style="--o:-1"><div class="hd"><div class="cs-card__titles"><h3>Rating Summary</h3>${sum?`<p class="cs-card__subtitle">${sum}</p>`:""}</div>${ro?"":`<button type="button" class="cs-edit" aria-label="Edit rating format" data-tip="Edit" onclick="cycEdit('${c.id}',2)">${CS_EDIT_ICO}</button>`}</div>
+  ${rk==="No rating"?emptyState("No rating for this cycle",CS_NO_RATING):dist}</section>`;
+ return `${subs}${cycSettings(c,ps,rating)}`}
+/* Participants tab: the Employees card — header = one row: segmented control (+ bulk bar / role chip) on the left, Search · Filters on the right */
+function cdParticipants(c,ps,attn){const h=cycPeople(c,ps,attn);return h.replace('<div class="cd-card">',`<div class="cd-card cd-emp${h.includes('class="listing-empty"')?" cd-emp--empty":""}" id="cdEmp">`)}
 /* Audit Log tab: the activity log, inline */
 function cycAudit(c){const ev=D.packets.filter(p=>p.cid===c.id).flatMap(p=>p.hist.map(h=>({...h,n:E(p.eid).name}))).reverse();
  return `<div class="cd-card"><div class="cd-card-hd"><div><h3>Audit Log</h3><p>Every change in this cycle, with who made it and when</p></div><button type="button" class="cd-btn" onclick="toast('Audit log exported.')">${ic("down","s")} Export</button></div>
-  ${ev.length?`<div class="bd feed cd-feed">${ev.map(h=>`<div class="ev"><span class="dot ${h.c}"></span><div><b>${esc(h.n)}</b> · ${esc(h.txt)}<div class="m">${h.t} · ${esc(h.who)}</div></div></div>`).join("")}</div>`:`<div class="empty"><b>No activity yet</b></div>`}</div>`}
+  ${ev.length?`<div class="bd feed cd-feed">${ev.map(h=>`<div class="ev"><span class="dot ${h.c}"></span><div><b>${esc(h.n)}</b> · ${esc(h.txt)}<div class="m">${h.t} · ${esc(h.who)}</div></div></div>`).join("")}</div>`:`<div class="listing-empty">${emptyState("No activity yet","Every change in this cycle shows up here, with who made it and when.")}</div>`}</div>`}
 /* Review drawer: no label, no tabs. One section per cycle the person was in, stacked: the opened cycle first
    (with its next step), then past cycles newest first. Each section: cycle name, period, status, reviewer progress, result. */
 /* what the card shows under the cycle name: General Review = its period (MM/DD/YYYY – MM/DD/YYYY); New Hire / Project Completion Review have
@@ -233,8 +322,8 @@ function cycAudit(c){const ev=D.packets.filter(p=>p.cid===c.id).flatMap(p=>p.his
 function cdRevPct(x,rv){if(rv.pct!=null)return rv.pct;let h=x.id*31;for(const ch of (rv.role||"")+(rv.by||""))h=(h*7+ch.charCodeAt(0))%997;return 20+(h%7)*10}
 function cdRevProg(x,rv){return !CD_REV_DONE.has(rv.st)&&/progress/i.test(rv.st||"")?cdRevPct(x,rv):null}
 function cdRevTip(x,rv){if(CD_REV_DONE.has(rv.st))return "Submitted";return /progress/i.test(rv.st||"")?"In progress":rv.st||"Not started"}
-function cdDotHTML(done,tip,pct){const ring=pct!=null,C=2*Math.PI*14.8;
- return `<span class="tdot${ring?" tdot--progress":""}"${tip?` tabindex="0" role="img" aria-label="${esc(tip)}${ring?`, ${pct}% complete`:""}" data-tip="${esc(tip)}"`:""}>${done?"✓":""}${ring?`<svg class="tdot__ring" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><circle class="tdot__track" cx="16" cy="16" r="15.5"/><circle class="tdot__arc" cx="16" cy="16" r="14.8" stroke-dasharray="${(C*pct/100).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 16 16)"/></svg>`:""}</span>`}
+function cdDotHTML(done,tip,pct){const ring=pct!=null,C=2*Math.PI*14.25;
+ return `<span class="tdot${ring?" tdot--progress":""}"${tip?` tabindex="0" role="img" aria-label="${esc(tip)}${ring?`, ${pct}% complete`:""}" data-tip="${esc(tip)}"`:""}>${done?"✓":""}${ring?`<svg class="tdot__ring" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><circle class="tdot__track" cx="16" cy="16" r="15.5"/><circle class="tdot__arc" cx="16" cy="16" r="14.25" stroke-dasharray="${(C*pct/100).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 16 16)"/></svg>`:""}</span>`}
 /* escape a "a · b • c" line and wrap each separator dot so it can take the divider color (.pk-dot) */
 function cdDots(t){return esc(t).replace(/ ([·•]) /g,' <span class="pk-dot">$1</span> ')}
 function cdCycSub(c){const w=cdCycWhen(c);return [clType(c),w].filter(Boolean).join(" • ")}   /* header secondary line: "type • period / schedule" */
@@ -251,8 +340,10 @@ function cdProfCycDone(c){return cdProfCycStatus(c)!=="In progress"&&c.status!==
 function epPeerApprove(id,name){cdPeerApprove(id,name);cdRemRefreshProfile()}
 function epPeerReject(id,name){const p=PK(id),i=(p.peers||[]).findIndex(x=>(x.by||x.name)===name);if(i<0)return;const r=p.peers[i];p.peers.splice(i,1);log(p,`${name}'s nomination rejected`,"r");render(true);cdRemRefreshProfile();
  toast(`${name}'s nomination rejected.`,()=>{p.peers.splice(i,0,r);log(p,"Nomination rejection undone","g");render(true);cdRemRefreshProfile()})}
-/* employee profile: peer nominee Reject · Approve are 36px icon buttons (shared .lb-icon-btn: secondary ×, primary ✓) with a tooltip naming the action */
-function epIconSpec(name){return ({Reject:["x","secondary","Reject nomination"],Approve:["check","primary","Approve nomination"]})[name]||null}
+/* employee profile: peer nominee Approve · Reject (8px apart, .peer-approval) = the participants table's buttons — 36px icon buttons (primary ✓, tertiary × that turns error red on hover, .peer-approval__reject) with a tooltip naming the action. Remind = tertiary bell icon button (a cooling-down Remind keeps its cooldown badge) */
+function epIconSpec(name){return ({Reject:["x","tertiary peer-approval__reject","Reject"],Approve:["check","primary","Approve"],Remind:["bell","tertiary","Remind"]})[name]||null}
+/* an action shown as an icon button in the profile (Approve, Reject, Remind — not a cooling-down Remind) */
+function cdIsIconAct(a){return !!epIconSpec(a[0])&&!(a[0]==="Remind"&&a[2])}
 function cdIconAct(a){const [icon,v,label]=epIconSpec(a[0]);return `<button type="button" class="lb-icon-btn lb-icon-btn--${v} lb-icon-btn--sm" aria-label="${label}" data-tip="${label}" onclick="${a[1].replace(/"/g,"&quot;")}">${ic(icon)}</button>`}
 /* rating value on a submitted review (employee profile): the shared rating badge (.rating-badge n1–n5, colored by the rounded level), one decimal */
 /* employee profile card: the cycle's overall rating, only once the cycle has ended, and once any review in it has one (rated cycles only) — the final rating (calibrated if changed) when there
@@ -260,16 +351,16 @@ function cdIconAct(a){const [icon,v,label]=epIconSpec(a[0]);return `<button type
 function cdCycScore(c,x){if(!c||clRating(c)==="No rating"||typeof wzPvScore!=="function"||!["Closed","Archived"].includes(cdProfCycStatus(c)))return 0;   /* only once the cycle has ended (Closed / Archived, incl. past its end date) */const fin=+(x.adj||x.rating||0);if(fin)return fin;
  const v=cdRevs(c,x).filter(rv=>rv.by&&CD_REV_DONE.has(rv.st)).map(rv=>{const sc=wzPvScore(x,rv.role==="Reviewee"?"self":rv.mgr?"mgr":"c",rv.by,rv.tpl);return sc?sc.r:0}).filter(Boolean);
  return v.length?v.reduce((a,b)=>a+b,0)/v.length:0}
-/* a review row's rating: just the value ("4.0"), no box — the badge is kept for the cycle's overall rating in the card header */
+/* a review row's rating: just the value ("4.0"), no box, in its level's rating color (n1–n5, same as the rating badge text) — the badge is kept for the cycle's overall rating in the card header */
 function cdScoreText(r){const lv=Math.min(5,Math.max(1,Math.round(r))),n=(+r).toFixed(1),lvl=(D.settings.levels||[])[lv-1]||"";
- return `<span class="review-score-text" role="img" aria-label="Rating ${n} out of 5${lvl?`, ${esc(lvl)}`:""}" data-tip="Rating${lvl?` · ${esc(lvl)}`:""}">${n}</span>`}
+ return `<span class="review-score-text n${lv}" role="img" aria-label="Rating ${n} out of 5${lvl?`, ${esc(lvl)}`:""}" data-tip="Rating${lvl?` · ${esc(lvl)}`:""}">${n}</span>`}
 /* the cycle's overall rating in the card header ("Overall rating" (the packet's final rating, calibrated if changed — replaces View results) */
 function cdScoreBadge(r,label="Rating",cls="review-score"){const lv=Math.min(5,Math.max(1,Math.round(r))),n=(+r).toFixed(1),lvl=(D.settings.levels||[])[lv-1]||"";
  return `<span class="rating-badge n${lv} ${cls}" tabindex="0" role="img" aria-label="${label} ${n} out of 5${lvl?`, ${esc(lvl)}`:""}" data-tip="${label}${lvl?` · ${esc(lvl)}`:""}">${n}</span>`}
 function cdPkSection(x,cur,noNext){/* noNext: employee profile: hide the Next step box; the header badge is the cycle's status (Active → "In progress", else Closed / Archived), not the packet's workflow status (Approved, In calibration…) */const c=cycOf(x),e=E(x.eid),ns=nextStep(x),[cs,ce]=cycDates(c);
 
  const step=(name,who,st,acts,isDone,tip,pct,score)=>{if(st==="Off"||!st)return"";if(noNext&&cdProfCycDone(c))acts=acts.filter(a=>a[0]==="View");const done=isDone??["Submitted","Shared","Acknowledged","Closed"].includes(st);
-  return `<div class="tk ${done?"done":""}">${cdDotHTML(done,noNext?tip:"",noNext?pct:null)}<div class="grow"><div class="b" style="font-weight:500">${name}</div><div class="dim sm">${cdDots(who)}</div></div>${score||""}${noNext&&(done||st==="Not started"||/progress/i.test(st)||st==="No reviewer"||st==="Pending approval")?"":cdPill(st)}${acts.map(a=>noNext&&a[0]==="Remind"&&a[2]?cdCooldownBadge(a[3]):noNext&&epIconSpec(a[0])?cdIconAct(a):`<button type="button" class="${noNext?`lb-btn lb-btn--${a[0]==="Approve"?"primary":"secondary"} lb-btn--sm`:"btn xs"}" ${a[2]?`aria-disabled="true" data-tip="${esc(a[2])}"`:`onclick="${a[1].replace(/"/g,"&quot;")}"`}>${noNext&&a[0]==="View"?"View Review":a[0]}</button>`).join("")}</div>`};
+  return `<div class="tk ${done?"done":""}">${cdDotHTML(done,noNext?tip:"",noNext?pct:null)}<div class="grow"><div class="b" style="font-weight:500">${name}</div><div class="dim sm">${cdDots(who)}</div></div>${score||""}${noNext&&(done||st==="Not started"||/progress/i.test(st)||st==="No reviewer"||st==="Pending approval")?"":cdPill(st)}${noNext&&acts.some(cdIsIconAct)?`<div class="peer-approval">${acts.filter(cdIsIconAct).map(cdIconAct).join("")}</div>`:""}${acts.filter(a=>!(noNext&&cdIsIconAct(a))).map(a=>noNext&&a[0]==="Remind"&&a[2]?cdCooldownBadge(a[3]):`<button type="button" class="${noNext?`lb-btn lb-btn--${a[0]==="Approve"?"primary":"secondary"} lb-btn--sm`:"btn xs"}" ${a[2]?`aria-disabled="true" data-tip="${esc(a[2])}"`:`onclick="${a[1].replace(/"/g,"&quot;")}"`}>${noNext&&a[0]==="View"?"View Review":a[0]}</button>`).join("")}</div>`};
  const res=DONE.includes(x.st)||["Disputed","Recalled"].includes(x.st)?(x.st==="Approved"?"Not shared":x.st):"Not shared",r=x.adj||x.rating;
  const acts=a=>cur?a:[];
  return `<section class="pk-cyc${cur?" is-cur":""}">
@@ -280,7 +371,7 @@ function cdPkSection(x,cur,noNext){/* noNext: employee profile: hide the Next st
     /* employee profile (noNext): the reviewer's name is the title, their role ("Crew Manager", no "review") leads the secondary line, then the review form name; the drawer keeps role → name · form */
     const roleL=self?"Self-evaluation":`${rv.role} review`,who=[noNext?(self?"Self-evaluation":rv.pending?"Peer nominee":rv.role):(rv.by||"Not assigned"),t&&t.name,due&&`Due ${due}`].filter(Boolean).join(noNext?" • ":" · ");   /* employee profile: big dots, like the card header's secondary line */
     const a=rv.missing?(noNext?[["Assign Reviewer",`cdAssignDlg('${c.id}',${x.id},'${q(rv.role)}')`]]:acts([["Assign",`cdAssignDlg('${c.id}',${x.id},'${q(rv.role)}')`]]))   /* employee profile: Assign Reviewer instead of the No reviewer badge */
-     :rv.pending&&noNext?[["Reject",`epPeerReject(${x.id},'${q(rv.by)}')`],["Approve",`epPeerApprove(${x.id},'${q(rv.by)}')`]]   /* employee profile: a nominated peer waits for the admin: Reject · Approve */
+     :rv.pending&&noNext?[["Approve",`epPeerApprove(${x.id},'${q(rv.by)}')`],["Reject",`epPeerReject(${x.id},'${q(rv.by)}')`]]   /* employee profile: a nominated peer waits for the admin: Approve · Reject */
      :done?(noNext?[["View",`wzPvView(${x.id},'${self?"self":rv.mgr?"mgr":"c"}','${q(rv.by)}','${q(rv.tpl||"")}','${q(rv.role)}')`]]   /* employee profile: View Review opens the read-only form drawer (37-cycle-form-preview.js) */
      :self?[["View",`viewForm(${x.id},'self')`]]:rv.mgr?[["View",`viewForm(${x.id},'mgr')`]]:[])
      :acts([["Remind",self?`actRemind([${x.id}])`:`cdRemind(${x.id},'${q(rv.by)}')`,cdRemTip(x,self?"__self":rv.by),cdRemUntil(x,self?"__self":rv.by)]]);
@@ -319,5 +410,5 @@ render();
 function cdHeadStick(){const h=document.querySelector(".cd-head"),t=h&&h.querySelector(".cd-tabs");if(!h||!t)return;
  const nav=document.querySelector(".lt-bar"),navH=nav&&getComputedStyle(nav).display!=="none"?nav.offsetHeight:0;
  h.style.top=(navH-t.offsetTop)+"px"}
-const _renderStick=render;render=function(...a){const r=_renderStick(...a);if(S.view==="cycle")cdHeadStick();return r};
-addEventListener("resize",()=>{if(S.view==="cycle")cdHeadStick()});
+const _renderStick=render;render=function(...a){const r=_renderStick(...a);if(S.view==="cycle"){cdHeadStick();cdSubsNav(document.querySelector(".sub-cards"))}return r};
+addEventListener("resize",()=>{if(S.view==="cycle"){cdHeadStick();cdSubsNav(document.querySelector(".sub-cards"))}});

@@ -29,10 +29,10 @@ const listpageV2=()=>perfAdmin()&&["cycles","templates"].includes(S.view)&&PAGE_
 
 /* ---------- Header: "Performance" + page tabs ---------- */
 const PERF_TABS=[["home","Overview"],["cycles","Review Cycles"],["templates","Questionnaires"]];
-/* tab count badges: My Tasks = open tasks (danger tone while any are open, like the card's count), Review Cycles = every cycle
+/* tab count badges: My Tasks = open tasks (neutral gray, like the other tabs), Review Cycles = every cycle
    across the Active · Scheduled · Drafts · Archive tabs, Questionnaires = every questionnaire across its status tabs */
 function perfTabCount(id){
- if(id==="home"){const n=typeof myTaskCount==="function"?myTaskCount():0;return {count:n,tone:n?"danger":"neutral"}}
+ if(id==="home"){const n=typeof myTaskCount==="function"?myTaskCount():0;return {count:n}}
  if(id==="cycles")return {count:D.cycles.filter(c=>CYC_V2_TABS.some(t=>t.f(c))).length};
  if(id==="templates")return {count:D.templates.filter(t=>tplV2Tabs().some(x=>x.f(t))).length};
  return {}}
@@ -178,19 +178,13 @@ colSync=function(...a){_colSyncV2(...a);if(!listpageV2())return;const p=document
 
 /* ---------- Review Details page (view "cycle") on V2 ----------
    Header: 16px from the title row to the tabs (V1 is 24px) — body.cd-v2.
-   Employees tab — body.cd-people-v2, same body as the Review Cycles tab: white page, toolbar above the table card
-   (segmented control + bulk bar left; Search · Filters right), "Search" placeholder with a clear "x", Filters with the
-   funnel icon + count badge, 12px card, 16px cell padding, 36px row actions. The toolbar is built inside the card by
-   cycPeople (layer 17), so it's moved out after render. */
+   Participants tab — body.cd-people-v2, same body as the Review Cycles tab: white page, toolbar above the table card, not inside it
+   (segmented control + bulk bar left; Search · Filters right), "Search participants" placeholder with a clear "x",
+   Filters with the funnel icon + count badge, 12px card, 16px cell padding, 36px row actions. The toolbar is built inside the
+   card (#cdEmp) by cycPeople (layer 17), so it's moved out after render. */
 const cdV2=()=>S.view==="cycle"&&perfV2();
-const cdPeopleV2=()=>cdV2()&&(CD_TAB_ALIAS[S.tab]||S.tab)==="people";
-/* Employees tab (V2, HR admin): when the admin owes reviews in this cycle, a note above the toolbar gives the count;
-   Show narrows the table to those employees (S.cdMine = that cycle's id), Show all clears it */
-function cdMyTasks(cid){return perfAdmin()&&typeof myAdminTasks==="function"?myAdminTasks().filter(t=>t.p.cid===cid):[]}
-function cdMineOn(){return cdPeopleV2()&&S.cdMine===S.cid&&cdMyTasks(S.cid).length>0}
-function cdMineSet(on){S.cdMine=on?S.cid:null;if(on){S.quick="All";S.q=""}S.sel=new Set();render()}
-const _filterPkV2=filterPk;
-filterPk=function(ps){const r=_filterPkV2(ps);if(!cdMineOn())return r;const ids=new Set(cdMyTasks(S.cid).map(t=>t.p.id));return r.filter(p=>ids.has(p.id))};
+const cdPeopleV2=()=>cdV2()&&(CD_TAB_ALIAS[S.tab]||S.tab)==="participants";
+/* (the old "You have N review tasks" note is gone: the admin's own review tasks count as Needs attention — cdNeedsAttn, layer 17) */
 function cdClearSearch(){S.q="";render();const i=document.getElementById("rq");if(i)i.focus()}
 const _renderCdV2=render;
 render=function(...a){
@@ -198,14 +192,10 @@ render=function(...a){
  const cls=()=>{document.body.classList.toggle("cd-v2",cdV2());document.body.classList.toggle("cd-people-v2",cdPeopleV2())};
  cls();_renderCdV2(...a);cls();
  if(!cdPeopleV2())return;
- const card=document.querySelector("#main .cd-body>.cd-card"),tools=card&&card.querySelector(":scope>.cd-tools");if(!tools)return;
+ const card=document.getElementById("cdEmp"),tools=card&&card.querySelector(":scope>.cd-tools");if(!tools)return;
  card.before(tools);
- const mine=cdMyTasks(S.cid);
- if(mine.length){const n=mine.length,on=cdMineOn(),tasks=`<b>${n} review task${n>1?"s":""}</b>`;
-  tools.insertAdjacentHTML("beforebegin",banner("info",on?`Showing only the employees in your ${tasks}.`:`You have ${tasks} in this cycle.`,
-   {cls:"cd-mine",action:`<button type="button" class="lb-banner__action" onclick="cdMineSet(${!on})">${on?"Show all":"Show"}</button>`}))}
  const srch=tools.querySelector(".cd-srch"),inp=srch&&srch.querySelector("input");
- if(inp){inp.placeholder="Search";if(S.q)srch.insertAdjacentHTML("beforeend",`<button type="button" class="srch__clear" aria-label="Clear search" onclick="cdClearSearch()"><img src="/assets/x-close-panel-20.svg" width="20" height="20" alt=""></button>`)}
+ if(inp){inp.placeholder="Search participants";if(S.q)srch.insertAdjacentHTML("beforeend",`<button type="button" class="srch__clear" aria-label="Clear search" onclick="cdClearSearch()"><img src="/assets/x-close-panel-20.svg" width="20" height="20" alt=""></button>`)}
  const f=tools.querySelector('.cd-tools-r button[onclick^="openFilters"]');
  if(f){const n=fCount();f.setAttribute("aria-label",`Filters${n?`, ${n} applied`:""}`);
   f.innerHTML=`<img src="/assets/icons/filter-funnel-02.svg" width="20" height="20" alt=""> Filters${n?`<span class="listing-toolbar__count">${n}</span>`:""}`}

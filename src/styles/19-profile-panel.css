@@ -84,6 +84,8 @@
    over 14/400 tertiary (lh 20px). Done = green check-circle; not done = empty 32px ring (#D0D5DD) in the same box */
 .ep .pk-cyc .pk-steps{display:flex;flex-direction:column;gap:20px}   /* items and dividers (hr.pk-steps__divider) are siblings: 20px gap between each */
 .ep .pk-steps .tk{gap:12px;padding:0;border-top:0}
+/* peer nominee Reject · Approve icon buttons: 8px apart (the row's own gap is 12px) */
+.ep .peer-approval{flex:none;display:flex;align-items:center;gap:8px}
 .ep .pk-steps__divider{flex:none;width:100%;height:1px;margin:0;border:0;background:var(--line)}
 /* status badges in the cycle cards (header + items): 20px text line */
 .ep .pk-cyc .pill{line-height:20px}
@@ -172,7 +174,7 @@
 .ep .pk-steps .tdot.tdot--progress{background:none;font-size:0}
 .tdot__ring{display:block;width:32px;height:32px}
 .tdot__track{fill:#fff;stroke:#D0D5DD;stroke-width:1}
-.tdot__arc{fill:none;stroke:#16B364;stroke-width:2.4;stroke-linecap:butt}
+.tdot__arc{fill:none;stroke:#16B364;stroke-width:3.5;stroke-linecap:butt}
 
 /* Remind cooldown badge (cdCooldownBadge, 17-cycle-detail-layout.js): the shared .pill n — only the leading icon is added here */
 .ep .pk-steps .pill--icon{flex:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;cursor:default}
@@ -181,6 +183,12 @@
 
 /* a submitted review's rating on its row (cdScoreText): just the value, 14/600 primary, no box; hover shows the level */
 .ep .pk-steps .review-score-text{flex:none;font-size:14px;font-weight:600;line-height:20px;color:var(--text-primary,#101828);font-variant-numeric:tabular-nums;cursor:default}
+/* review rating value in its level's color (the rating badge's text colors; n5 uses the badge's green) */
+.review-score-text.n1,.ep .pk-steps .review-score-text.n1{color:#B42318}
+.review-score-text.n2,.ep .pk-steps .review-score-text.n2{color:#B54708}
+.review-score-text.n3,.ep .pk-steps .review-score-text.n3{color:#175CD3}
+.review-score-text.n4,.ep .pk-steps .review-score-text.n4{color:#0E7090}
+.review-score-text.n5,.ep .pk-steps .review-score-text.n5{color:#039855}
 /* the cycle's rating in place of the type tile (cdCycScore → cdScoreBadge "cd-tile-rating"): the shared .rating-badge at the tile's 40×40, 8px corners */
 .pk-cyc-hd__main .cd-tile-rating{flex:none;box-sizing:border-box;width:40px;height:40px;border-radius:8px;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;cursor:default}
 .pk-cyc-hd__main .cd-tile-rating:focus-visible{outline:2px solid #2970FF;outline-offset:2px}

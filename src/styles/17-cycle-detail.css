@@ -26,7 +26,10 @@
 /* notes under a value (Repeats schedule, rating scale) and the 3-line description */
 .cs-kv-note{margin-top:8px;font-weight:400}
 .cs-kv-note .lb-banner{margin:0}
-.cs-kv-note .cs-lvl{color:var(--text-tertiary)}   /* detail page: rating labels under the format name in tertiary text */
+/* detail page: rating levels under the format name as tags in one wrapping row, 8px apart —
+   white tag, 1px #D0D5DD border, 6px corners, 2px 8px 2px 2px in, the 20px number badge then the label (14/20 medium, secondary), 6px apart */
+.cs-kv-note .cs-scale{flex-direction:row;flex-wrap:wrap;gap:8px}
+.cs-kv-note .cs-lvl{gap:6px;padding:2px 8px 2px 2px;border:1px solid #D0D5DD;border-radius:6px;background:#fff;color:var(--text-secondary);white-space:nowrap}
 .cs-desc-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;white-space:pre-line}
 .cs-desc.open .cs-desc-t{display:inline;-webkit-line-clamp:unset;line-clamp:none}
 .cs-desc .cd-more{margin-top:4px;border:0;background:none;padding:0;font:inherit;font-weight:600;color:#344054;cursor:pointer}
@@ -57,18 +60,18 @@
 /* Reviewers: plain chips — no leading icon, no remove button */
 .cs-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
 .cs-chip{padding:2px 12px;border:1px solid #EAECF0;border-radius:999px;background:#F9FAFB;font-size:12px;font-weight:500;line-height:18px;color:var(--text-secondary)}
-.cs-kv:has(.cs-wt){align-items:start}
-.cs-wt{display:flex;flex-direction:column;gap:12px;min-width:0}
-.cs-wt-bar{display:flex;gap:2px;width:100%;height:12px}   /* one stacked bar; 2px surface gap between segments, rounded ends */
-.cs-wt-seg{min-width:4px;border-radius:2px;transition:opacity .12s}
-.cs-wt-seg:first-child{border-radius:4px 2px 2px 4px}.cs-wt-seg:last-child{border-radius:2px 4px 4px 2px}.cs-wt-seg:only-child{border-radius:4px}
-.cs-wt-bar:hover .cs-wt-seg{opacity:.55}.cs-wt-bar .cs-wt-seg:hover{opacity:1}
-.cs-wt-rest{border-radius:2px 4px 4px 2px;background:#F2F4F7}   /* unassigned share when weights total under 100% */
-.cs-wt-leg{display:grid;grid-template-columns:8px minmax(0,1fr) max-content;align-items:center;gap:8px;min-width:0;margin:0;padding:0;list-style:none}   /* one reviewer per line; names left, % at the right end (under the bar's end) */
-.cs-wt-leg li{display:contents}
-.cs-wt-dot{flex-shrink:0;width:8px;height:8px;border-radius:50%}
-.cs-wt-n{min-width:0;font-weight:500;color:#475467;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cs-wt-v{padding-left:16px;text-align:right;font-weight:600;color:#101828;font-variant-numeric:tabular-nums}
+.cs-kv:has(.weight-chart){align-items:start}
+/* Weightage: always one row — 160px donut on the left, 40px gap, fixed 240px legend on the right (never squeezed, never wraps under) */
+.weight-chart{display:flex;flex-wrap:nowrap;align-items:center;gap:40px;min-width:0}
+.weight-chart__donut{flex:none;display:block;width:160px;height:160px;overflow:visible}
+.weight-chart__slice{stroke:#fff;stroke-width:4;stroke-linejoin:round;transition:opacity .12s}   /* centered 4px white stroke = Figma's 2px inside stroke on each slice */
+.weight-chart__donut:hover .weight-chart__slice{opacity:.55}.weight-chart__donut .weight-chart__slice:hover{opacity:1}
+.weight-chart__legend{flex:0 0 240px;display:flex;flex-direction:column;gap:8px;width:240px;max-width:100%;margin:0;padding:0;list-style:none}
+.weight-chart__item{display:flex;align-items:center;gap:8px}
+.weight-chart__swatch{flex:none;width:12px;height:12px;border-radius:50%}   /* 12px circle */
+.weight-chart__name{flex:1 0 0;min-width:0;font-size:14px;font-weight:400;line-height:1.5;letter-spacing:.07px;color:#344054;overflow-wrap:break-word}
+/* percentage: medium, primary text */
+.weight-chart__value{flex:none;font-size:14px;font-weight:500;line-height:1.4;letter-spacing:-.28px;color:var(--text-primary);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 /* Questionnaire: template name + View eye, reviewers using it underneath */
 .cs-qs{display:flex;flex-direction:column;gap:10px}
 .cs-q-n{display:flex;align-items:center;gap:6px}
@@ -76,6 +79,10 @@
 .cs-rv-eye{width:20px;height:20px;padding:0;border:0;border-radius:4px;background:none;color:#667085;cursor:pointer;display:grid;place-content:center}
 .cs-rv-eye .i{width:20px;height:20px}
 .cs-rv-eye:hover{color:#101828}
+/* Questionnaires: hovering the form name or its eye turns both blue and underlines the name; the name opens the preview too */
+.cs-q-n__name{cursor:pointer}
+.cs-q-n:has(.cs-q-n__name:hover,.cs-rv-eye:hover) .cs-q-n__name{color:var(--blue,#155EEF);text-decoration:underline;text-underline-offset:2px}
+.cs-q-n:has(.cs-q-n__name:hover,.cs-rv-eye:hover) .cs-rv-eye{color:var(--blue,#155EEF)}
 .cs-rv-eye:focus-visible{outline:2px solid var(--link);outline-offset:1px}
 .cs-q-tip .cs-rv-eye:focus-visible+.hint__box{opacity:1;visibility:visible;transform:translate(-50%,0)}
 /* em dash for anything not configured */
@@ -96,14 +103,14 @@
 .rating-dist{margin:4px 0 0;padding:0}
 .rating-dist__summary{margin:0 0 12px;font-size:14px;font-weight:400;line-height:1.4;color:var(--text-tertiary)}
 .rating-dist__plot,.rating-dist__axis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin-left:28px}
-.rating-dist__plot{position:relative;grid-template-rows:140px;align-items:end;border-bottom:1px solid #EAECF0}   /* tallest bar 100px + count above */
+.rating-dist__plot{position:relative;grid-template-rows:140px;align-items:end;border-bottom:1px solid #EAECF0}   /* bar area = plot height − 24px (count line 20px + 4px gap) */
 .rating-dist__grids{position:absolute;inset:0;pointer-events:none}
-.rating-dist__grid{position:absolute;left:0;right:0;height:1px;background:linear-gradient(to right,#EAECF0 2px,transparent 2px) 0 0/4px 1px repeat-x}
+.rating-dist__grid{position:absolute;left:0;right:0;bottom:calc((100% - 24px) * var(--h) / 100);height:1px;background:linear-gradient(to right,#EAECF0 2px,transparent 2px) 0 0/4px 1px repeat-x}
 .rating-dist__grid--zero{background:none}
 .rating-dist__tick{position:absolute;right:100%;bottom:-8px;width:28px;padding-right:8px;text-align:right;font-size:12px;font-weight:400;line-height:16px;color:var(--text-tertiary);font-variant-numeric:tabular-nums}
 .rating-dist__col{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%;min-width:0}
 .rating-dist__count{font-size:14px;font-weight:500;line-height:20px;color:var(--text-secondary);font-variant-numeric:tabular-nums}
-.rating-dist__bar{display:block;width:100%;max-width:80px;border-radius:4px 4px 0 0;background:var(--bar);cursor:default;outline:none;transition:filter .12s}
+.rating-dist__bar{display:block;width:100%;max-width:80px;height:calc((100% - 24px) * var(--h) / 100);min-height:4px;border-radius:4px 4px 0 0;background:var(--bar);cursor:default;outline:none;transition:filter .12s}
 .rating-dist__bar.n1{--bar:#B42318}
 .rating-dist__bar.n2{--bar:#B54708}
 .rating-dist__bar.n3{--bar:#175CD3}

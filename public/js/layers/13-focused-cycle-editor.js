@@ -42,6 +42,8 @@ function fcPeriodClear(){const w=W();fcPeriodClose();Object.assign(w,{start:"",e
 document.addEventListener("keydown",e=>{if(FCP.open&&e.key==="Escape"){fcPeriodClose();const f=$("#fcPeriod");if(f)f.focus()}});
 /* ---- Review Type: General Review (Cycle Period + Repeats) · New Hire Review / Project Completion Review (own Review Schedule) ---- */
 const FC_TYPES=["General Review","New Hire Review","Project Completion Review"];
+/* Review Type options: Project Completion Review only with Scenarios › Features › Project Completion Review (off by default); a cycle that already is one keeps it */
+function fcTypeOpts(cur){return FC_TYPES.filter(t=>t!=="Project Completion Review"||(window.FEATURES&&FEATURES.project)||t===cur)}
 /* one-time option per type; "At regular intervals" is shared. New Hire adds "till [end of probation | N months after the start date]" */
 const FC_SCHED_END={"New Hire Review":"At the end of probation","Project Completion Review":"One-time review at project completion"};
 const FC_TILL={probation:"end of probation period",period:"specific period from start date",none:"no end date"};   // lowercase: reads on from "months till …"; none = keep reviewing at that interval until the cycle is closed
@@ -88,7 +90,7 @@ function fcDetails(w){
   <div class="setting">${fcQ("Cycle name"+FC_REQ,{for:"wName"})}
    <input class="input ${fcErr(w,"name")?"bad":""}" id="wName" aria-required="true" maxlength="100" placeholder="Enter cycle name" value="${esc(w.name)}" oninput="fcName(this)" autocomplete="off">${fcMsg(w,"name")}</div>
   <div class="setting">${fcQ("Review type"+FC_REQ,{id:"fcTypeSelQ"})}
-   ${fcSel({id:"fcTypeSel",value:w.ctype,options:FC_TYPES.map(o=>({v:o,t:o})),ph:"Select",pick:"fcTypePick"})}</div>
+   ${fcSel({id:"fcTypeSel",value:w.ctype,options:fcTypeOpts(w.ctype).map(o=>({v:o,t:o})),ph:"Select",pick:"fcTypePick"})}</div>
   ${w.ctype==="New Hire Review"?fcProbation(w):""}
   ${w.ctype==="General Review"?`<div class="setting">${fcQ("Cycle period"+FC_REQ,{id:"fcPeriodQ"})}
    <div class="date-range clearable ${s&&e?"has":""}" id="fcPeriodWrap"><button type="button" class="input input--date-range ${s&&e?"":"empty"} ${fcErr(w,"period")?"bad":""}" id="fcPeriod" aria-haspopup="dialog" aria-expanded="false" aria-required="true" aria-labelledby="fcPeriodQ fcPeriodV" onclick="fcPeriodOpen()"><span id="fcPeriodV">${s&&e?`${fcMDY(s)} – ${fcMDY(e)}`:"MM/DD/YYYY – MM/DD/YYYY"}</span><img src="/assets/calendar.svg" width="20" height="20" alt=""></button>${s&&e?`<button type="button" class="clearable__button" aria-label="Clear cycle period" data-tip="Remove" data-tip-delay="300" onclick="fcPeriodClear()"><span class="clearable__icon" aria-hidden="true"></span></button>`:""}</div>${fcMsg(w,"period")}</div>

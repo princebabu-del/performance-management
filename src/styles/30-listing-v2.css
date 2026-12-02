@@ -123,12 +123,12 @@ body.cd-v2 .cd-head__back{align-self:flex-start;margin-bottom:8px;color:var(--te
 .breadcrumb__link:focus-visible{outline:2px solid #2970FF;outline-offset:2px}
 .breadcrumb__current{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-tertiary)}   /* current page in tertiary (#667085), like the separator */
 
-/* Employees tab: the Review Cycles tab body — white page, toolbar above the card, 24px top, 16px apart */
+/* Participants tab: white page, like the Review Cycles tab body (Overview stays on the gray page) */
 html:has(body.cd-people-v2),body.cd-people-v2{background:#fff}
 /* Review Details (V2), every tab: 24px top and bottom padding in the body container */
 body.cd-v2 .cd-body{padding-top:24px;padding-bottom:24px}
 body.cd-people-v2 .cd-body{padding-top:24px;gap:16px}
-body.cd-people-v2 .cd-body>.cd-tools{padding:0;flex-wrap:wrap}   /* narrow screens: Search + Filters drop under the segmented control */
+body.cd-people-v2 .cd-body>.cd-tools{padding:0;flex-wrap:wrap}   /* toolbar above the card, no container; narrow screens: Search + Filters drop under the segmented control */
 
 /* search: 320px, tertiary-gray border on hover, blue border + 4px ring while typing; "x" at the right end when it has text */
 body.cd-people-v2 .cd-tools .cd-srch{transition:border-color .12s,box-shadow .12s}
@@ -140,21 +140,19 @@ body.cd-people-v2 .cd-tools .cd-btn{white-space:nowrap}
 /* card holds only the table: 12px radius; the card's border is the top edge, so the header row drops its top stroke;
    header and last-row corners round to the card's inner radius (12px - 1px border) */
 body.cd-people-v2 .cd-card{border-radius:12px}
-body.cd-people-v2 .cd-card .cd-tbl thead th{border-top:0}
+body.cd-people-v2 .cd-card>.tw:first-child .cd-tbl thead th{border-top:0}
 body.cd-people-v2 .cd-card>.tw:first-child thead tr:first-child th:first-child{border-top-left-radius:11px}
 body.cd-people-v2 .cd-card>.tw:first-child thead tr:first-child th:last-child{border-top-right-radius:11px}
 body.cd-people-v2 .cd-card>.tw:last-child tbody tr:last-child td:first-child{border-bottom-left-radius:11px}
 body.cd-people-v2 .cd-card>.tw:last-child tbody tr:last-child td:last-child{border-bottom-right-radius:11px}
 
 /* cells: 16px left/right padding (V1 is 24px); the 20px expand-chevron column keeps no padding; actions 8px */
-body.cd-people-v2 .cd-card .cd-tbl :is(th,td):not(.cd-chev-c){padding-left:16px;padding-right:16px}
+body.cd-people-v2 .cd-card .cd-tbl :is(th,td):not(.cd-chev-c,.cd-dot-c){padding-left:16px;padding-right:16px}
 body.cd-people-v2 .cd-card .cd-tbl :is(th,td).cd-act{padding-left:8px;padding-right:8px}
 body.cd-people-v2 .cd-card .cd-tbl :is(th,td).cbx{width:52px}
 body.cd-people-v2 .cd-tbl-fixed .c-cbx{width:52px}
 body.cd-people-v2 .cd-card .cd-tbl th.ls-th{padding:0}
 body.cd-people-v2 .cd-card .cd-tbl th .ls-sort{padding:0 16px}
-/* needs-attention dot: inside the 16px padding, clear of the name */
-body.cd-people-v2 .cd-card .cd-tbl td.cd-emp-c>.rdot{left:4px}
 /* row actions: 36x36 with a 20px icon (V1 is 40x40), like the Review Cycles table */
 body.cd-people-v2 .cd-card .cd-tbl .cd-kb{width:36px;height:36px;padding:8px}
 /* status badges in the table: the header status badge's box (.cd-name .pill, 18-cycle-detail-layout.css) — 2px x 12px,
@@ -169,9 +167,8 @@ body.cd-people-v2 .cd-card .cd-tbl th .ls-sort{min-width:0;overflow:hidden;white
 body.listpage-v2 .cyctbl .cl-sub{display:block;margin-top:2px;font-size:12px;font-weight:500;line-height:18px;color:var(--text-tertiary);white-space:nowrap}
 
 /* Employees tab: Reject on a pending peer nomination */
-/* peer pending approval (reviewer rows): Approve = tertiary-blue icon button (check), Reject = tertiary icon button (x) in error red */
-.lb-icon-btn.peer-approval__reject{color:#D92D20}
-.lb-icon-btn.peer-approval__reject:hover:not(:disabled){background:#FEF3F2;color:#B42318}
+/* peer pending approval (reviewer rows, employee profile): Approve = primary icon button (check), Reject = tertiary icon button (x) — gray at rest, error red on hover */
+.lb-icon-btn.peer-approval__reject:hover:not(:disabled){background:#FEF3F2;color:#D92D20}
 .cd-tert.cd-tert--danger{color:#D92D20}
 .cd-tert.cd-tert--danger:hover{background:#FEF3F2}
 

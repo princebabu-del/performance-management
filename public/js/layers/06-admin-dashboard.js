@@ -73,6 +73,8 @@ function myAdminTasks(){
 function mtCycOpen(c){return !!c&&["Active","Paused","Scheduled"].includes(c.status)}
 /* a reviewer role still needs filling while the cycle's manager-review phase isn't done */
 function mtCycNeedsReviewers(c){return mtCycOpen(c)&&!(c.phases||[]).some(ph=>/manager/i.test(ph.n)&&ph.st==="done")}
+/* employee name as a link button: opens the employee profile (Performance tab, filtered to the cycle); blue + underlined on hover */
+function mtName(e,c){return `<button type="button" class="task-row__name" title="View employee profile" onclick="openProfile(${e.id},'Performance & Skills','${c.id}')">${esc(e.name)}</button>`}
 function mtJs(v){return esc(JSON.stringify(v))}
 function mtDue(d){return mdy(/\d{4}/.test(d||"")?d:(d||"")+", 2026")}   // packet due dates are stored as "Oct 12" (prototype year 2026)
 function mtTasks(){
@@ -96,37 +98,53 @@ function myTaskCount(){return mtTasks().length}
 const MT_TILE={review:"edit",assign:"useradd",nominee:"users",remind:"bell"};
 /* the cycle's reviewee role (Worker, Project Manager…), not the person's job title; clReviewee lives in layer 12 (load-time renders run before it) */
 function mtRole(c){const r=typeof clReviewee==="function"?clReviewee(c):"";return r&&r!=="—"?esc(r):""}
+/* in-progress review: how much of the form is answered. Real answers when the draft has any, else a stable made-up 20–80% per review (the seed data has no answers) */
+function mtPct(t){const p=t.p;
+ try{if(typeof answered==="function"&&(p.ans||{})[t.k]){const a=answered(p,t.k);if(a.tot&&a.done)return Math.round(a.done/a.tot*100)}}catch(err){}
+ let h=(typeof p.id==="number"?p.id:String(p.id).length)*31;for(const ch of String(t.k||"")+String(p.eid||""))h=(h*7+ch.charCodeAt(0))%997;return 20+(h%7)*10}
+/* 24×24 donut (gray track, green arc from 12 o'clock) + "N%" label, left of Continue */
+function mtProgress(pct){const r=10,C=2*Math.PI*r;
+ return `<span class="task-row__progress" role="img" aria-label="${pct}% complete"><svg class="task-row__donut" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle class="task-row__donut-track" cx="12" cy="12" r="${r}"/><circle class="task-row__donut-arc" cx="12" cy="12" r="${r}" stroke-dasharray="${(C*pct/100).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 12 12)"/></svg><span class="task-row__percent" aria-hidden="true">${pct}%</span></span>`}
 function mtRow(t){const p=t.p,e=E(p.eid),c=C(p.cid),pid=typeof p.id==="number"?p.id:"'"+p.id+"'";
- let label,meta,acts;
+ let label,meta,acts,prog="";
  if(t.kind==="review"){const ip=t.st==="In progress";
-  label=`Review ${esc(e.name)}`;meta=[mtRole(c),t.k==="peer"?"Peer review":"Manager review",t.due?`Due ${t.due}`:""];
-  acts=[[ip?"Continue":"Start review",`openWrite(${pid},'${t.k}')`]]}
+  label=mtName(e,c);meta=[mtRole(c),esc(c.name),t.due?`Due ${t.due}`:""];
+  acts=[[ip?"Continue":"Start Review",`openWrite(${pid},'${t.k}')`]];if(ip)prog=mtProgress(mtPct(t))}
  else if(t.kind==="remind"){const ps=t.ps,n=ps.length,sent=ps.every(x=>x.remindedAt),due=[...new Set(ps.map(x=>mtDue(x.due)))];
   label=`${n} self-evaluation${n>1?"s are":" is"} overdue`;meta=[esc(c.name),mtRole(c),due.length===1?`Due ${due[0]}`:"Multiple due dates",sent?"Reminded today":""];
-  acts=[[sent?"Remind again":n>1?"Remind all":"Remind",`mtRemindDlg('${c.id}')`]]}
+  acts=[[sent?"Remind Again":n>1?"Remind All":"Remind",`mtRemindDlg('${c.id}')`]]}
  else if(t.kind==="assign"){
-  label=`Assign ${esc(t.role)} reviewer for ${esc(e.name)}`;meta=[esc(c.name),mtRole(c),p.noReviewer?"Their manager left on 10/09/2026":`No ${esc(t.role)} assigned`];
-  acts=[["Assign reviewer",`mtAssignDlg(${pid},${mtJs(t.role)})`]]}
+  const due=phaseEnd(p.cid,/manager/i)||(p.due?mtDue(p.due):"");
+  label=`Missing ${esc(t.role||"Reviewer")} for ${mtName(e,c)}`;meta=[esc(c.name),due?`Due ${due}`:""];
+  acts=[["Assign Reviewer",`mtAssignDlg(${pid},${mtJs(t.role)})`]]}
  else{const u=D.emps.find(x=>x.name===t.peer);
-  label=`Approve ${esc(t.peer)} as a peer reviewer`;meta=[`Nominated by ${esc(e.name)}`,esc(c.name),u&&u.title?esc(u.title):""];
-  acts=[["Reject",`cdPeerReject(${pid},${mtJs(t.peer)})`],["Approve",`cdPeerApprove(${pid},${mtJs(t.peer)})`]]}
- return `<div class="task-row"><span class="task-row__tile task-row__tile--${t.kind}" aria-hidden="true">${ic(MT_TILE[t.kind])}</span>
+  label=`Approve ${u?mtName(u,c):esc(t.peer)} as a peer reviewer`;meta=[`Nominated by ${mtName(e,c)}`,esc(c.name)];
+  acts=[["Reject",`cdPeerReject(${pid},${mtJs(t.peer)})`,"lb-btn lb-btn--tertiary task-row__reject"],["Approve",`cdPeerApprove(${pid},${mtJs(t.peer)})`]]}
+ /* people tasks (missing reviewer, review to give) lead with the reviewee's gray avatar; the rest keep their icon tile */
+ const lead=t.kind==="assign"||t.kind==="review"?av(e.name,40).replace('class="avatar"','class="avatar task-row__avatar" aria-hidden="true"'):`<span class="task-row__tile task-row__tile--${t.kind}" aria-hidden="true">${ic(MT_TILE[t.kind])}</span>`;
+ return `<div class="task-row">${lead}
   <div class="task-row__text"><div class="task-row__label">${label}</div><div class="task-row__meta">${meta.filter(Boolean).join(SEP)}</div></div>
-  <div class="task-row__actions">${acts.map(a=>`<button type="button" class="btn s" onclick="${a[1]}">${a[0]}</button>`).join("")}</div></div>`}
+  <div class="task-row__actions">${prog}${acts.map(a=>`<button type="button" class="${a[2]||"btn s"}" onclick="${a[1]}">${a[0]}</button>`).join("")}</div></div>`}
 /* My Tasks card: one list of every open task. Own function so the V2 "My Tasks" tab (layers/34-listing-v2.js) can render it on its own. */
 /* filter (small segmented control) under the heading: All + one chip per task kind that has tasks (S.mtFilter; a filter with nothing left falls back to All) */
 const MT_FILTERS=[["remind","Overdue"],["assign","Missing reviewer"],["nominee","Peer nominations"],["review","My reviews"]];
 /* subheader over each category in the list (all categories, or the one picked by a chip) */
 const MT_GROUPS=[["remind","Overdue reviews"],["assign","Missing reviewers"],["nominee","Peer nominations to approve"],["review","Reviews to give"]];
 function mtFilterSet(k){S.mtFilter=k;render(true)}
+/* each section shows its first MT_PAGE tasks; Show More / Show Less toggles the rest (S.mtMore = {kind:true}) */
+const MT_PAGE=5;
+function mtMoreToggle(k){S.mtMore={...(S.mtMore||{}),[k]:!(S.mtMore||{})[k]};render(true)}
+function mtGroup(T,k,l){const rows=T.filter(t=>t.kind===k),open=!!(S.mtMore||{})[k],extra=rows.length>MT_PAGE;
+ const more=extra?`<button type="button" class="link-button tasks-card__more${open?" tasks-card__more--less":""}" aria-expanded="${open}" onclick="mtMoreToggle('${k}')">${open?"Show Less":`Show ${rows.length-MT_PAGE} More`}${ic(open?"caretup":"caretdown")}</button>`:"";
+ return `<div class="tasks-card__group"><div class="tasks-card__subheader">${l}<span class="tasks-card__subcount">${rows.length}</span></div>${(open?rows:rows.slice(0,MT_PAGE)).map(mtRow).join("")}${more}</div>`}
 function adminTasksCard(){
  const T=mtTasks(),n=k=>T.filter(t=>t.kind===k).length;
  if(S.mtFilter&&S.mtFilter!=="all"&&!n(S.mtFilter))S.mtFilter="all";
  const f=S.mtFilter||"all";
- const shown=MT_GROUPS.filter(([k])=>(f==="all"||f===k)&&n(k)).map(([k,l])=>`<div class="tasks-card__group"><div class="tasks-card__subheader">${l}<span class="tasks-card__subcount">${n(k)}</span></div>${T.filter(t=>t.kind===k).map(mtRow).join("")}</div>`);
+ const shown=MT_GROUPS.filter(([k])=>(f==="all"||f===k)&&n(k)).map(([k,l])=>mtGroup(T,k,l));
  /* small segmented control (public/components/button-group, variant segmented · size sm) */
  const chips=T.length?`<div class="task-filter">${btnGroup([{id:"all",label:"All",count:T.length},...MT_FILTERS.filter(([k])=>n(k)).map(([k,l])=>({id:k,label:l,count:n(k)}))],{active:f,label:"Filter tasks",variant:"segmented",size:"sm",onSelect:k=>`mtFilterSet('${k}')`})}</div>`:"";
- return `<div class="card tasks-card"><div class="tasks-card__header"><h3>My Tasks</h3></div>${chips}
+ return `<div class="card tasks-card"><div class="tasks-card__header"><h3>My Tasks</h3>${chips}</div>
   ${T.length?`<div class="tasks-card__list">${shown.join("")}</div>`:emptyState("You're all caught up","Reviews you owe and issues that need you will show up here.")}</div>`}
 
 /* ---- Dialogs (shared .dialog component: public/js/layers/36-review-write-editor.js exit dialog) ---- */

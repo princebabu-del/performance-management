@@ -4,7 +4,7 @@
    Selection lives in S.sel (cycle ids are strings, so they never clash with packet ids); nav() clears it on tab change. ===== */
 function clBulkActs(tab,sel){const ids=sel.map(id=>`'${id}'`).join(","),cs=sel.map(C);
  if(tab==="Active"){const A=[];
-  if(cs.some(c=>c.status==="Active"))A.push(["send","Send reminders",`clBulkRemind([${ids}])`]);
+  if(cs.some(c=>c.status==="Active"))A.push(["bell","Send reminders",`clBulkRemind([${ids}])`]);
   if(window.FEATURES&&FEATURES.pause&&cs.some(c=>c.status==="Active"))A.push(["pause","Pause",`clBulkPause([${ids}])`]);
   if(cs.some(c=>c.status==="Paused"))A.push(["play","Resume",`clBulkResume([${ids}])`]);
   A.push(["copy","Duplicate",`clBulkDup([${ids}])`]);return A}
