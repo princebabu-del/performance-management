@@ -3,8 +3,8 @@ ROLE_NAV.worker=[["checkin","Worker app"]];
 const PEERQ=[Q("Does Jose work safely?","¿Jose trabaja con seguridad?","Single select",{o:[["Always","Siempre"],["Most of the time","Casi siempre"],["Needs reminders","Necesita recordatorios"]]}),
  Q("Does Jose help the crew?","¿Jose ayuda a la cuadrilla?","Single select",{o:[["Yes, a lot","Sí, mucho"],["Sometimes","A veces"],["Not much","Poco"]]}),
  Q("Anything else? (anonymous)","¿Algo más? (anónimo)","Paragraph",{req:false})];
-const WX={EN:{menu:"Menu",docs:"Documents",tasks:"My Tasks",courses:"My Courses",perf:"Performance Reviews",perfMenu:"Performance",settings:"Settings",sub:"Complete your reviews to stay on track.",done:"Completed",submit:"Submit",req:"Required",todo:"To do",past:"Completed reviews",res:"Your results",ack:"Acknowledge",acked:"Acknowledged",note:"Type or hold the mic to talk",work:"Work Time",brk:"Break Time",tc:"Time Card",cin:"Clock In",cout:"Clock Out"},
- ES:{menu:"Menú",docs:"Documentos",tasks:"Mis tareas",courses:"Mis cursos",perf:"Evaluaciones",perfMenu:"Desempeño",settings:"Ajustes",sub:"Complete sus evaluaciones a tiempo.",done:"Completadas",submit:"Enviar",req:"Obligatorio",todo:"Pendientes",past:"Evaluaciones completadas",res:"Sus resultados",ack:"Confirmar recibido",acked:"Recibido",note:"Escriba o mantenga el micrófono",work:"Tiempo de trabajo",brk:"Descanso",tc:"Tarjeta de tiempo",cin:"Entrada",cout:"Salida"}};
+const WX={EN:{menu:"Menu",docs:"Documents",tasks:"My Tasks",courses:"My Courses",perf:"Performance Reviews",perfMenu:"Performance",settings:"Settings",sub:"Complete your reviews to stay on track.",done:"Completed",submit:"Submit",draft:"Save as Draft",drafted:"Draft saved",req:"Required",todo:"To do",past:"Completed reviews",res:"Your results",ack:"Acknowledge",acked:"Acknowledged",note:"Type or hold the mic to talk",work:"Work Time",brk:"Break Time",tc:"Time Card",cin:"Clock In",cout:"Clock Out"},
+ ES:{menu:"Menú",docs:"Documentos",tasks:"Mis tareas",courses:"Mis cursos",perf:"Evaluaciones",perfMenu:"Desempeño",settings:"Ajustes",sub:"Complete sus evaluaciones a tiempo.",done:"Completadas",submit:"Enviar",draft:"Guardar borrador",drafted:"Borrador guardado",req:"Obligatorio",todo:"Pendientes",past:"Evaluaciones completadas",res:"Sus resultados",ack:"Confirmar recibido",acked:"Recibido",note:"Escriba o mantenga el micrófono",work:"Tiempo de trabajo",brk:"Descanso",tc:"Tarjeta de tiempo",cin:"Entrada",cout:"Salida"}};
 function WA(){return S.wa=S.wa||{scr:"home",item:null,ans:{},lang:"EN",clock:false}}
 D.wdone=D.wdone||{};
 /* Same questionnaire object the admin edits in the builder, so changes there show up here */
@@ -26,6 +26,7 @@ function waChange(){const a=WA();if(a.err&&a.err.size){waCollect();const it=wIte
 function waErrors(it,ans){const err=new Set();it.tpl.sections.forEach((s,si)=>s.qs.forEach((q,qi)=>{const k=si+"_"+qi,v=ans[k];
   if(q.req&&(v===undefined||v===""||v===false||(Array.isArray(v)&&!v.length)))err.add(k);
   if(q.low&&v&&+v<=2&&!(ans["c"+k]||"").trim())err.add(k)}));return err}
+function wDraft(){waCollect();toast(L("drafted"))}
 function wSubmit(){waCollect();const a=WA(),it=wItems().find(x=>x.id===a.item);a.err=waErrors(it,a.ans);
  if(a.err.size){waRender();const f=document.querySelector(".wa-body .qerr");if(f)f.scrollIntoView({block:"center",behavior:"smooth"});toast(a.lang==="ES"?"Responda las preguntas obligatorias.":`${a.err.size} question${a.err.size>1?"s":""} to finish before submitting.`);return}
  a.scr="saving";render();setTimeout(()=>{D.wdone[it.id]={on:"Nov 3, 2026",ans:JSON.parse(JSON.stringify(a.ans))};
@@ -63,7 +64,7 @@ function wForm(loading){const a=WA(),it=wItems().find(x=>x.id===a.item),es=a.lan
  const res=it.res?`<div class="wa-res"><div class="wa-rh">${L("res")}</div><div class="wa-stars">${"★".repeat(it.res.r)}${"☆".repeat(5-it.res.r)} <b>${D.settings.levels[it.res.r-1]}</b></div><div class="wa-sub">${es?"De":"From"} ${esc(it.res.by)}</div><p>“${esc(it.res.c)}”</p>${it.res.ack?`<span class="wa-chip g">✓ ${L("acked")}</span>`:`<button class="wa-ackb" onclick="D.wack=true;toast('${es?"Confirmado":"Acknowledged. This means you saw it, not that you agree."}');render()">${L("ack")}</button>`}</div>`:"";
  return `<div class="wa-page"><div class="wa-fh"><div class="row" style="justify-content:space-between"><button class="wa-back" onclick="wGo('list')">${back}</button>${langT()}</div><h1>${esc(es?it.tes:it.t)}</h1><div class="wa-sub2">${es?it.ses:it.sub}</div>${it.done?`<span class="wa-chip g">${es?"Completada":"Completed"} ${it.done.on}</span>`:chip(it)}</div>
  <div class="wa-scroll wa-body">${loading?'<div class="wa-spin"></div>':res+form}</div>
- ${ro?"":`<div class="wa-foot"><button class="wa-submit" ${loading||a.scr==="saving"?"disabled":""} onclick="wSubmit()">${a.scr==="saving"?"…":L("submit")}</button></div>`}</div>`}
+ ${ro?"":`<div class="wa-foot"><button class="wa-draft" onclick="wDraft()">${L("draft")}</button><button class="wa-submit" ${loading||a.scr==="saving"?"disabled":""} onclick="wSubmit()">${a.scr==="saving"?"…":L("submit")}</button></div>`}</div>`}
 /* iPhone-style device mockup: side buttons, Dynamic Island, real status bar icons, home indicator */
 const PM_SBAR=`<span class="pm-time">9:41</span><span class="pm-icons" aria-hidden="true">
  <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
