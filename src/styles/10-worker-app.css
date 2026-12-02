@@ -29,9 +29,9 @@
 .wa-prog span{font-size:12px;color:#6B7280}.wa-bar{height:8px;background:#E5E7EB;border-radius:4px;margin-top:8px;overflow:hidden}.wa-bar i{display:block;height:100%;background:#4CB86A;border-radius:4px}
 .wa-scroll{flex:1;min-height:0;overflow:auto}
 .wa-sec{padding:14px 16px 4px;font-size:12px;font-weight:600;color:#6B7280;text-transform:uppercase;letter-spacing:.04em}
-.wa-task{display:flex;align-items:center;gap:12px;width:calc(100% - 32px);margin:0 16px;padding:14px 0;border:0;border-bottom:1px solid #E5E7EB;background:none;text-align:left;font:inherit;cursor:pointer;color:inherit}
-.wa-task b{display:block;font-size:16px;font-weight:600;color:#111827}.wa-task svg{color:#6B7280;flex:none}
-.wa-ck{width:28px;height:28px;border-radius:50%;border:1.5px solid #D1D5DB;flex:none;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px}.wa-ck.on{background:#4CB86A;border-color:#4CB86A}
+.wa-task{display:flex;align-items:flex-start;gap:12px;width:calc(100% - 32px);margin:0 16px;padding:14px 0;border:0;border-bottom:1px solid #E5E7EB;background:none;text-align:left;font:inherit;cursor:pointer;color:inherit}
+.wa-task__icon{flex:none;height:44px;display:flex;align-items:center}.wa-task b{display:block;font-size:16px;font-weight:600;color:#111827}.wa-task svg{color:#6B7280;flex:none}
+.wa-ck{width:28px;height:44px;border:0;flex:none;font-size:0;color:transparent;background:url(/assets/icons/circle-empty-32.svg) center/30.545px 30.545px no-repeat}.wa-ck.on{background-image:url(/assets/icons/check-circle-32.svg)}
 .wa-sub{display:block;font-size:12px;color:#6B7280;margin-top:2px}
 .wa-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:4px;font-size:12px;color:#6B7280}.wa-meta .wa-chip{margin-top:0}.wa-meta__dot{color:#9CA3AF}.wa-task .wa-meta,.wa-task .wa-sub{font-weight:500}.wa-meta__over{display:inline-flex;align-items:center;gap:4px;color:#B42318;font-weight:500}.wa-task .wa-meta__over svg{color:currentColor}
 .wa-chip{display:inline-block;margin-top:6px;font-size:12px;font-weight:500;padding:3px 10px;border-radius:999px;border:1px solid #E5E7EB;background:#F9FAFB;color:#374151}

@@ -1,8 +1,8 @@
 /* ===== Worker app: "About me" tab — reviews others wrote about the worker (manager + contributing foremen).
    A review only shows once HR shares it (Shared / Acknowledged / Disputed, or the cycle is closed).
    While a cycle is still running, it shows as a locked row with the date results are shared. ===== */
-Object.assign(WX.EN,{tTodo:"My tasks",tMe:"About me",meSub:"Reviews your foreman wrote about you. They show up here after HR shares them.",fromF:"From your foreman",contrib:"Other foremen you worked with",byArea:"By area",overall:"Overall rating",ackNote:"Acknowledging means you saw it, not that you agree.",ask:"Questions? Talk to HR",notYet:"Results shared",newR:"New",view:"See your foreman's review",empty:"No reviews about you yet."});
-Object.assign(WX.ES,{tTodo:"Mis tareas",tMe:"Sobre mí",meSub:"Evaluaciones que su capataz escribió sobre usted. Aparecen aquí cuando RR. HH. las comparte.",fromF:"De su capataz",contrib:"Otros capataces con los que trabajó",byArea:"Por área",overall:"Calificación general",ackNote:"Confirmar significa que la vio, no que esté de acuerdo.",ask:"¿Preguntas? Hable con RR. HH.",notYet:"Resultados el",newR:"Nueva",view:"Ver la evaluación de su capataz",empty:"Aún no hay evaluaciones sobre usted."});
+Object.assign(WX.EN,{tTodo:"To-do",tMe:"For me",meSub:"Reviews your foreman wrote about you. They show up here after HR shares them.",fromF:"From your foreman",contrib:"Other foremen you worked with",byArea:"By area",overall:"Overall rating",ackNote:"Acknowledging means you saw it, not that you agree.",ask:"Questions? Talk to HR",notYet:"Results shared",newR:"New",view:"See your foreman's review",empty:"No reviews about you yet."});
+Object.assign(WX.ES,{tTodo:"Pendientes",tMe:"Para mí",meSub:"Evaluaciones que su capataz escribió sobre usted. Aparecen aquí cuando RR. HH. las comparte.",fromF:"De su capataz",contrib:"Otros capataces con los que trabajó",byArea:"Por área",overall:"Calificación general",ackNote:"Confirmar significa que la vio, no que esté de acuerdo.",ask:"¿Preguntas? Hable con RR. HH.",notYet:"Resultados el",newR:"Nueva",view:"Ver la evaluación de su capataz",empty:"Aún no hay evaluaciones sobre usted."});
 
 const WR_VISIBLE=["Shared","Acknowledged","Disputed","Closed"];
 const WR_AREAS=[["Trade skill","Habilidad del oficio"],["Safety","Seguridad"],["Quality and rework","Calidad y retrabajo"],["Attendance and reliability","Asistencia y confiabilidad"],["Teamwork","Trabajo en equipo"]];
@@ -47,7 +47,7 @@ function wrList(){const a=WA(),es=a.lang==="ES",items=wReceived();
  const row=x=>{const st=wrStatus(x),lab=ST[st],by=x.locked?x.p.mgr.by:x.by;
   const meta=`<span class="wa-meta"><span>${es?"De":"From"} ${esc(by)}</span><span class="wa-meta__dot">·</span><span class="wa-chip ${lab[2]}">${es?lab[1]:lab[0]}</span></span>`;
   return st==="sub"
-   ?`<button class="wa-task" onclick="wrOpen('${x.cid}')"><span class="wa-rbadge">${x.r}<small>/5</small></span><span class="grow"><b>${esc(wrTitle(x.cid,es))}</b>${meta}</span>${chev}</button>`
+   ?`<button class="wa-task" onclick="wrOpen('${x.cid}')">${cdScoreBadge(x.r,"Rating","wa-rbadge")}<span class="grow"><b>${esc(wrTitle(x.cid,es))}</b>${meta}</span>${chev}</button>`
    :`<div class="wa-task locked" aria-disabled="true"><span class="wa-ck" aria-hidden="true"></span><span class="grow"><b>${esc(wrTitle(x.cid,es))}</b>${meta}</span></div>`};
  return `<div class="wa-intro"><p>${L("meSub")}</p></div><div class="wa-scroll">${items.length?items.map(row).join(""):`<div class="wa-empty">${L("empty")}</div>`}</div>`}
 
@@ -88,7 +88,7 @@ wForm=function(loading){const a=WA(),it=wItems().find(x=>x.id===a.item);
  let html=_wForm(loading);
  const cid=Object.keys(WR_DATA).find(k=>WR_DATA[k].self===a.item),x=cid&&wReceived().find(i=>i.cid===cid&&!i.locked);
  if(it&&it.res){const s=html.indexOf(`<div class="wa-res">`),e=html.indexOf(`<form id="waForm"`);if(s>-1&&e>s)html=html.slice(0,s)+html.slice(e)}
- if(x&&!loading)html=html.replace(`<div class="wa-scroll wa-body">`,`<div class="wa-scroll wa-body"><button class="wa-link card" onclick="WA().tab='me';wrOpen('${cid}')"><span class="wa-rbadge">${x.r}<small>/5</small></span><span class="grow">${L("view")}${x.ack?"":` <i class="wa-chip b" style="margin:0 0 0 6px">${L("newR")}</i>`}</span>${chev}</button>`);
+ if(x&&!loading)html=html.replace(`<div class="wa-scroll wa-body">`,`<div class="wa-scroll wa-body"><button class="wa-link card" onclick="WA().tab='me';wrOpen('${cid}')">${cdScoreBadge(x.r,"Rating","wa-rbadge")}<span class="grow">${L("view")}${x.ack?"":` <i class="wa-chip b" style="margin:0 0 0 6px">${L("newR")}</i>`}</span>${chev}</button>`);
  return html};
 
 workerPhone=function(){const a=WA();const scr=a.scr==="home"?wHome():a.scr==="menu"?wMenu():a.scr==="list"?wList():a.scr==="result"?wResult():wForm(a.scr==="loading");
