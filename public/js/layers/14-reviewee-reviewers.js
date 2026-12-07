@@ -62,7 +62,8 @@ const rxReady=(w,x)=>!!x.reviewee;
 const rxRevOpts=x=>RX_REV_ROLES.filter(r=>!(r==="Worker"&&x.reviewee==="Worker"));
 function rxSetReviewee(v){const x=rxInit(W());x.reviewee=v;rxClear("reviewee");x.revs=x.revs.filter(r=>rxRevOpts(x).includes(r));
  rxChanged(x)}
-function rxToggle(r,on){const x=rxInit(W());x.revs=x.revs.filter(k=>k!==r);if(on)x.revs.push(r);rxChanged(x)}
+const RX_SELF_OPT="Self Review";   // reviewer option; stored as x.self
+function rxToggle(r,on){const x=rxInit(W());if(r===RX_SELF_OPT){x.self=on;rxChanged(x);return}x.revs=x.revs.filter(k=>k!==r);if(on)x.revs.push(r);rxChanged(x)}
 function rxSet(f,v){const x=rxInit(W());x[f]=v;rxChanged(x)}
 function rxRowSet(k,f,v){const x=rxInit(W());rxRow(x,k)[f]=v;if(f==="seeSelf")rxNotePaint(x)}
 /* repaint only the Review-defaults note so the checkbox keeps focus */
@@ -134,11 +135,11 @@ function rxAddTpl(k){RXP.id=null;wzCollect();S.returnTo="wizard";openBuilder(nul
 const rxTpls=()=>D.templates.filter(t=>!["Archived","Draft"].includes(t.status));
 /* Multi-select chips (reviewers, projects, auto-assign values, who can reopen) show in pick order: first picked = first chip */
 function rxRevsField(w,x){const open=RXP.id==="revs",bad=fcErr(w,"revs");
- const tags=x.revs.length?x.revs.filter(r=>RX_REV_ROLES.includes(r)).map(r=>`<span class="chip"><span class="chip__label">${r}</span><button type="button" class="chip__remove" aria-label="Remove ${r}" onclick="rxToggle('${r}',false)"><img src="/assets/icons/x-close-badge.svg" width="20" height="20" alt=""></button></span>`).join(""):`<span class="multiselect__placeholder">Select</span>`;
+ const chosen=[...x.revs.filter(r=>RX_REV_ROLES.includes(r)),...(x.self?[RX_SELF_OPT]:[])],tags=chosen.length?chosen.map(r=>`<span class="chip"><span class="chip__label">${r}</span><button type="button" class="chip__remove" aria-label="Remove ${r}" onclick="rxToggle('${r}',false)"><img src="/assets/icons/x-close-badge.svg" width="20" height="20" alt=""></button></span>`).join(""):`<span class="multiselect__placeholder">Select</span>`;
  return `<div class="dropdown">
   <div class="input multiselect ${bad?"bad":""} ${open?"open":""}" onclick="rxOpen('revs',event)">${tags}
-   <button type="button" class="dropdown__trigger multiselect__toggle" data-for="revs" id="rxRevs" aria-haspopup="true" aria-required="true" aria-expanded="${open}" aria-label="Choose reviewer roles${x.revs.length?`, ${x.revs.length} selected`:""}"></button></div>
-  ${open?`<div class="dropdown__menu" data-for="revs" role="group" aria-label="Reviewer roles">${rxRevOpts(x).reverse().map((r,i)=>`<label class="dropdown__option"><input class="checkbox" type="checkbox" id="rxOpt${i}" ${x.revs.includes(r)?"checked":""} onchange="rxPick('${r}',this.checked,${i})"><span>${r}</span>${r===x.reviewee?`<span class="dropdown__meta">Same role</span>`:""}</label>`).join("")}</div>`:""}
+   <button type="button" class="dropdown__trigger multiselect__toggle" data-for="revs" id="rxRevs" aria-haspopup="true" aria-required="true" aria-expanded="${open}" aria-label="Choose reviewer roles${chosen.length?`, ${chosen.length} selected`:""}"></button></div>
+  ${open?`<div class="dropdown__menu" data-for="revs" role="group" aria-label="Reviewer roles">${[RX_SELF_OPT,...rxRevOpts(x).reverse()].map((r,i)=>`<label class="dropdown__option"><input class="checkbox" type="checkbox" id="rxOpt${i}" ${(r===RX_SELF_OPT?x.self:x.revs.includes(r))?"checked":""} onchange="rxPick('${r}',this.checked,${i})"><span>${r}</span>${r===x.reviewee?`<span class="dropdown__meta">Same role</span>`:""}</label>${r===RX_REPORTING?`<div class="dropdown__divider" role="separator"></div>`:""}`).join("")}</div>`:""}
  </div>`}
 function rxTplFilter(el){const q=el.value.trim().toLowerCase(),pop=el.closest(".questionnaire-picker__menu");let n=0;
  pop.querySelectorAll(".questionnaire-picker__option").forEach(i=>{const hit=!q||i.dataset.n.includes(q);i.hidden=!hit;if(hit)n++});
@@ -290,7 +291,6 @@ function rxParticipants(w,x){const ready=rxReady(w,x),proj=rxAllInProject(w);
    ${rxProjects(w)}
    <div class="setting">${fcQ("Who is going to be reviewed?"+FC_REQ,{id:"rxWhoQ"})}
     ${fcSel({id:"rxWho",value:x.reviewee||"",options:[...RX_ROLES].reverse().map(r=>({v:r,t:r})),ph:"Select",pick:"fcWhoPick",bad:fcErr(w,"reviewee"),cls:x.reviewee?"":"select--up"}).replace('aria-haspopup="listbox"','aria-haspopup="listbox" aria-required="true"')}${fcMsg(w,"reviewee")}
-    ${x.reviewee?`<label class="choice-item choice--self-eval"><input class="checkbox" type="checkbox" ${x.self?"checked":""} onchange="rxSet('self',this.checked)"><span>Allow self-evaluation</span></label>`:""}
    </div>
    ${ready?`<div class="setting">${fcQ("Who should review them?"+FC_REQ,{for:"rxRevs"})}${rxRevsField(w,x)}${fcMsg(w,"revs")}</div>`:""}
   </div>
@@ -539,10 +539,10 @@ function rxReopenDesc(){return "Reopen the cycle after the end date to collect l
    Repeats shows once picked (empty select, focused) or once it has a value; Cycle reopening shows while it's on.
    Trash: Repeats → clears it; Cycle reopening → turns it off. Both go back into the menu. ---- */
 function fcRecurShown(w){return !!(w.recur||(S.fcAddRecur||{})[w.id])}
-function fcMoreRows(w,x){const rep=fcRecurShown(w)?fcRepeatsRow(w,moreRemoveBtn("fcMoreRemove('recur')","Repeats")):"";
+function fcMoreRows(w,x){const rep=fcRecurShown(w)?fcRepeatsRow(w,moreRemoveBtn("fcMoreRemove('recur')","Recurring Cycles")):"";
  const reo=x.reopen?rxAddedOpt("Cycle reopening",rxReopenDesc(),rxReopenFields(w,x,moreRemoveBtn("fcMoreRemove('reopen')","Cycle reopening"))):"";
  return rep+reo}
-function fcMoreItems(w,x){return [fcRecurShown(w)?null:{t:"Repeats",act:"fcMoreAdd('recur')"},x.reopen?null:{t:"Cycle reopening",act:"fcMoreAdd('reopen')"}].filter(Boolean)}
+function fcMoreItems(w,x){return [fcRecurShown(w)?null:{t:"Recurring Cycles",act:"fcMoreAdd('recur')"},x.reopen?null:{t:"Cycle reopening",act:"fcMoreAdd('reopen')"}].filter(Boolean)}
 function fcMoreAdd(k){RXP.id=null;const w=W();
  if(k==="recur"){S.fcAddRecur={...(S.fcAddRecur||{}),[w.id]:true};render();const b=$("#fcRepeats");if(b)b.focus({preventScroll:true})}
  else rxReopenSet(true)}

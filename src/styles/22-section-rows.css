@@ -259,3 +259,6 @@ html.is-keyboard .input.bad:is(:focus,:focus-visible,.open){border-color:#DC2626
 .setting__remove:hover{background:#FEF3F2;color:#D92D20}
 .setting__remove:focus-visible{outline:2px solid #2970FF;outline-offset:2px}
 .setting__remove-icon{width:20px;height:20px;background:currentColor;-webkit-mask:url(/assets/icons/trash-04.svg) center/20px 20px no-repeat;mask:url(/assets/icons/trash-04.svg) center/20px 20px no-repeat}
+
+/* reviewer menu: 1px divider under Reporting Manager, inside the menu padding like the options */
+.dropdown__divider{height:1px;margin:4px 0;background:var(--fc-card-line)}
