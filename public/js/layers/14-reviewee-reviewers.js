@@ -302,12 +302,12 @@ function rxParticipants(w,x){const ready=rxReady(w,x),proj=rxAllInProject(w);
 function rxMoreOpen(w,x){if(fcErr(w,"peerMax")||fcErr(w,"autoVals"))return true;const m=S.rxMore||{};
  return w.id in m?m[w.id]:!!(x.peers||aaInit(x).on)}
 function rxMore(w,x){if(editorWhite())return rxMoreMenu(w,x);const open=rxMoreOpen(w,x);
- return `${open?`<div class="setting-list" id="rxMoreList">${rxPeerOpt(w,x)}${rxOpt(aaInit(x).on,"aaOn(this.checked)","Eligibility criteria",AA_DESC,aaFields(w,x))}</div>`:""}
+ return `${open?`<div class="setting-list" id="rxMoreList">${rxOpt(aaInit(x).on,"aaOn(this.checked)","Eligibility criteria",AA_DESC,aaFields(w,x))}${rxPeerOpt(w,x)}</div>`:""}
   <button type="button" class="lb-btn lb-btn--link-blue lb-btn--sm more-options" aria-expanded="${open}" ${open?'aria-controls="rxMoreList"':""} onclick="rxMoreToggle()"><span class="lb-btn__icon more-options__icon${open?" is-open":""}" aria-hidden="true"></span><span class="lb-btn__label">${open?"Hide Additional Options":"Additional Options"}</span></button>`}
 /* V2 White: Additional Options is a menu (as the PTO prototype). Picking a setting adds it (= turns it on) and leaves the menu;
    an added setting has no checkbox, just its fields and a trash "Remove" button (turns it off, back into the menu).
    Nothing left to add → no button. While the menu is open the button's icon + label go tertiary (22-section-rows.css). */
-const RX_MORE_OPTS=[{k:"peers",t:"Peer nomination"},{k:"aa",t:"Eligibility criteria"}];
+const RX_MORE_OPTS=[{k:"aa",t:"Eligibility criteria"},{k:"peers",t:"Peer nomination"}];
 function rxMoreOn(x,k){return k==="peers"?!!x.peers:!!aaInit(x).on}
 /* added setting: question + its fields; the trash sits inside the fields' own row (rm), 12px after the last field */
 function rxRemoveBtn(k,t){return moreRemoveBtn(`rxMoreRemove('${k}')`,t)}
@@ -319,8 +319,8 @@ function moreMenu(id,items){if(!items.length)return"";const open=RXP.id===id;
 function rxAddedOpt(t,d,body){const id="rxRow"+(++rxRowN);
  return `<div class="setting" role="group" aria-labelledby="${id}t">${fcQ(t,{id:id+"t",d,did:id+"d"})}<div class="setting__options setting__options--added">${body}</div></div>`}
 function rxMoreMenu(w,x){const left=RX_MORE_OPTS.filter(o=>!rxMoreOn(x,o.k)).map(o=>({t:o.t,act:`rxMoreAdd('${o.k}')`}));
- const rows=(x.peers?rxAddedOpt("Peer nomination","Reviewees nominate peers for their manager to approve.",rxPeerNest(w,x,rxRemoveBtn("peers","Peer nomination"))):"")
-  +(aaInit(x).on?rxAddedOpt("Eligibility criteria",AA_DESC,aaFields(w,x,rxRemoveBtn("aa","Eligibility criteria"))):"");
+ const rows=(aaInit(x).on?rxAddedOpt("Eligibility criteria",AA_DESC,aaFields(w,x,rxRemoveBtn("aa","Eligibility criteria"))):"")
+  +(x.peers?rxAddedOpt("Peer nomination","Reviewees nominate peers for their manager to approve.",rxPeerNest(w,x,rxRemoveBtn("peers","Peer nomination"))):"");
  return `${rows?`<div class="setting-list" id="rxMoreList">${rows}</div>`:""}${moreMenu("rxMore",left)}`}
 function rxMoreAdd(k){RXP.id=null;
  if(k==="peers")rxPeersSet(true);else{aaOn(true);const f=document.querySelector("#rxMoreList .setting:last-child .setting__options :is(input,button)");if(f)f.focus({preventScroll:true})}}

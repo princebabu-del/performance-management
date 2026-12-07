@@ -104,10 +104,11 @@ function csRatingDist(c,key){
    · Review Guidance (additional notes · credentials). */
 function csSections(c){const x=csRx(c),type=clType(c),rev=clReviewee(c),rep=clRepeats(c),per=clPeriod(c),gen=type==="General Review",proj=type==="Project Completion Review";
  const peerN=x.peerMax||3,peerTxt=(!x.peers?"Not allowed":x.peerMode==="any"?"Unlimited":`${peerN} peer${peerN===1?"":"s"}`)+(x.peers&&rxV2()?(x.peerAuto?" · Auto-approved":" · Needs approval"):"");
- const reopen=!x.reopen?"Not allowed":`${x.reopenWin==="any"?"Any time after the end date":`Up to ${x.reopenMonths} month${x.reopenMonths>1?"s":""} after the end date`} · ${(x.reopenBy||[]).join(", ")||"Admin"}`;
+ const reopen=!x.reopen?"Not allowed":`${x.reopenWin==="any"?"Any time after the end date":`Up to ${x.reopenMonths} month${x.reopenMonths>1?"s":""} after the end date`}`;
+ const reopenBy=(x.reopenBy||[]).length?x.reopenBy:["Admin"],reopenWho={k:"Who can reopen it",html:`<div class="cs-chips">${reopenBy.map(r=>`<span class="chip"><span class="chip__label">${esc(r)}</span></span>`).join("")}</div>`};
  const visT=(L,v)=>(L.find(o=>o.v===v)||{}).t||v,K=rxKeys(x);
  const details=[csRow("Cycle Name",c.name),csRow("Review Type",type)];
- if(gen)details.push(csRow("Cycle Period",per==="—"?c.period:per),csRow("Repeats",rep==="—"?"":rep,csRepeatLink(c)),csRow("Cycle Reopening",reopen));
+ if(gen)details.push(csRow("Cycle Period",per==="—"?c.period:per),csRow("Repeats",rep==="—"?"":rep,csRepeatLink(c)),csRow("Cycle Reopening",reopen),...(x.reopen?[reopenWho]:[]));
  else details.push(csRow("Review Schedule",clProbSched(c)));
  const people=[...(proj?[csRow("Projects",clProjects(c))]:[]),csRow("Who is reviewed",rev),csRow("Self-evaluation",x.self?"Allowed":"Not allowed"),
   csRow("Reviewers",K.map(rxName).join(", "))];

@@ -128,3 +128,6 @@
 .rating-dist__range.n3{color:#175CD3}
 .rating-dist__range.n4{color:#0E7090}
 .rating-dist__range.n5{color:#039855}
+
+/* Settings page: chips in a key/value row (Who can reopen it) */
+.cs-chips{display:flex;flex-wrap:wrap;gap:8px}
