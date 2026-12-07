@@ -23,8 +23,6 @@ function rxInit(w){const x=w.rx||(w.rx={reviewee:"",revs:[],self:false,peers:fal
  /* visibility is set per cycle now (moved out of Settings › Performance); new and older cycles start from the old company default */
  if(!RX_SELFVIS.some(o=>o.v===x.selfVis))x.selfVis=RX_SELFVIS.some(o=>o.v===D.settings.selfVis)?D.settings.selfVis:"After reviewer submits";
  if(!RX_RESULTS.some(o=>o.v===x.results))x.results=RX_RESULTS.some(o=>o.v===D.settings.results)?D.settings.results:"After cycle closes";
- if(!Array.isArray(x.reopenBy))x.reopenBy=["Admin"];
- x.reopenBy=[...new Set(x.reopenBy.map(o=>({Admins:"Admin","HR Managers":"HR Manager"})[o]||o).filter(o=>RX_REOPEN_BY.includes(o)))];RX_REOPEN_LOCKED.slice().reverse().forEach(r=>{if(!x.reopenBy.includes(r))x.reopenBy.unshift(r)});   // admins can always reopen
  return x}
 /* table rows, in a stable order: roles low → high, then peers, then self */
 const rxKeys=x=>[...RX_REV_ROLES.filter(r=>x.revs.includes(r)),...(x.peers?["Peers"]:[]),...(x.self?["Self"]:[])];
@@ -509,30 +507,31 @@ function rxRating(w){if(!RX_FMTS.some(f=>f.k===w.rating))w.rating="Numeric 1–5
 const RX_REOPEN_BY=["Admin","HR Admin","HR Manager",...Object.keys(RX_MGR_TYPE)];
 /* Admin and HR Admin can always reopen: ticked, can't be removed */
 const RX_REOPEN_LOCKED=["Admin","HR Admin"];
-function rxReopenBy(v,on,i){const x=rxInit(W());if(RX_REOPEN_LOCKED.includes(v))return;x.reopenBy=x.reopenBy.filter(o=>o!==v);if(on)x.reopenBy.push(v);rxClear("reopenBy");render();
- const c=i===undefined?null:$("#rxRbOpt"+i);if(c)c.focus({preventScroll:true})}
+/* Company-level (Settings › Performance › Cycle reopening): D.settings.reopenBy. Admin and HR Admin are always in it. */
+function setReopenBy(){const st=D.settings;if(!Array.isArray(st.reopenBy))st.reopenBy=[];st.reopenBy=st.reopenBy.filter(o=>RX_REOPEN_BY.includes(o));RX_REOPEN_LOCKED.slice().reverse().forEach(r=>{if(!st.reopenBy.includes(r))st.reopenBy.unshift(r)});return st.reopenBy}
+function setReopenByPick(v,on,i){if(RX_REOPEN_LOCKED.includes(v))return;const st=D.settings;setReopenBy();st.reopenBy=st.reopenBy.filter(o=>o!==v);if(on)st.reopenBy.push(v);render();
+ const c=i===undefined?null:$("#rxRbOpt"+i);if(c)c.focus({preventScroll:true});toast("Saved. Applies to all cycles.")}
 /* shared single-select pick: "Specific period" puts the cursor in the months field */
 function rxReopenWinPick(v){if(!v)return;rxReopenWin(v);if(v==="period")setTimeout(()=>{const n=$("#rxReopenMonths");if(n)n.focus()},0)}
 function rxReopenWin(v){const x=rxInit(W());x.reopenWin=v;if(v==="period"&&!(x.reopenMonths>=1))x.reopenMonths=3;rxClear("reopenMonths");render()}
 function rxReopenMonths(el){const x=rxInit(W()),v=parseInt(el.value,10);x.reopenMonths=isNaN(v)?"":v;rxClear("reopenMonths");el.classList.remove("bad");
  const m=el.closest(".field").querySelector(".error-text");if(m)m.remove()}
-function rxReopenByField(w,x){const open=RXP.id==="reopenBy",bad=fcErr(w,"reopenBy"),sel=x.reopenBy.filter(o=>RX_REOPEN_BY.includes(o));
- const tags=sel.length?sel.map(o=>`<span class="chip"><span class="chip__label">${o}</span>${RX_REOPEN_LOCKED.includes(o)?"":`<button type="button" class="chip__remove" aria-label="Remove ${o}" onclick="rxReopenBy('${o}',false)"><img src="/assets/icons/x-close-badge.svg" width="20" height="20" alt=""></button>`}</span>`).join(""):`<span class="multiselect__placeholder">Select</span>`;
+function setReopenByField(){const open=RXP.id==="reopenBy",sel=setReopenBy();
+ const tags=sel.map(o=>`<span class="chip"><span class="chip__label">${o}</span>${RX_REOPEN_LOCKED.includes(o)?"":`<button type="button" class="chip__remove" aria-label="Remove ${o}" onclick="setReopenByPick('${o}',false)"><img src="/assets/icons/x-close-badge.svg" width="20" height="20" alt=""></button>`}</span>`).join("");
  return `<div class="dropdown">
-  <div class="input multiselect ${bad?"bad":""} ${open?"open":""}" onclick="rxOpen('reopenBy',event)">${tags}
-   <button type="button" class="dropdown__trigger multiselect__toggle" data-for="reopenBy" id="rxReopenBy" aria-haspopup="true" aria-expanded="${open}" aria-label="Who can reopen the cycle${sel.length?`, ${sel.length} selected`:""}"></button></div>
-  ${open?`<div class="dropdown__menu" data-for="reopenBy" role="group" aria-label="Who can reopen the cycle">${RX_REOPEN_BY.map((o,i)=>`<label class="dropdown__option"><input class="checkbox" type="checkbox" id="rxRbOpt${i}" ${sel.includes(o)?"checked":""} ${RX_REOPEN_LOCKED.includes(o)?`disabled title="${o}s can always reopen a cycle"`:""} onchange="rxReopenBy('${o}',this.checked,${i})"><span>${o}</span></label>`).join("")}</div>`:""}
+  <div class="input multiselect ${open?"open":""}" onclick="rxOpen('reopenBy',event)">${tags}
+   <button type="button" class="dropdown__trigger multiselect__toggle" data-for="reopenBy" id="rxReopenBy" aria-haspopup="true" aria-expanded="${open}" aria-label="Who can reopen a cycle, ${sel.length} selected"></button></div>
+  ${open?`<div class="dropdown__menu" data-for="reopenBy" role="group" aria-label="Who can reopen a cycle">${RX_REOPEN_BY.map((o,i)=>`<label class="dropdown__option"><input class="checkbox" type="checkbox" id="rxRbOpt${i}" ${sel.includes(o)?"checked":""} ${RX_REOPEN_LOCKED.includes(o)?`disabled title="${o}s can always reopen a cycle"`:""} onchange="setReopenByPick('${o}',this.checked,${i})"><span>${o}</span></label>`).join("")}</div>`:""}
  </div>`}
 /* Cycle reopening: a row in the Cycle Details card, under Repeats.
    Checking it starts on "Specific period" with the months field empty and the cursor in it (it's required: fcCreate flags it if left empty) */
-function rxReopenSet(on){const x=rxInit(W());x.reopen=on;if(on){x.reopenWin="period";x.reopenMonths=""}rxClear("reopenMonths","reopenBy");render();
+function rxReopenSet(on){const x=rxInit(W());x.reopen=on;if(on){x.reopenWin="period";x.reopenMonths=""}rxClear("reopenMonths");render();
  if(on){const i=$("#rxReopenMonths");if(i)i.focus({preventScroll:true})}}
 function rxReopenOpt(w,x){return rxOpt(x.reopen,"rxReopenSet(this.checked)","Cycle reopening",rxReopenDesc(),rxReopenFields(w,x))}
 function rxReopenFields(w,x,rm=""){const badM=fcErr(w,"reopenMonths"),per=x.reopenWin==="period";
  const reopen=x.reopen?`<div class="sub-settings sub-settings--column reopen-settings">
    <div class="field"><div class="inline-fields">${fcSel({id:"rxReopenWin",value:per?"period":"any",options:[{v:"period",t:"Specific period"},{v:"any",t:"Anytime"}],ph:"Select",pick:"rxReopenWinPick",label:"How long after the end date it can be reopened",cls:"reopen-settings__select"})}
-     ${per?`<span class="number-stepper number-stepper--fluid"><input class="input input--number ${badM?"bad":""}" id="rxReopenMonths" type="number" inputmode="numeric" min="1" max="24" value="${x.reopenMonths}" aria-label="Months after the end date that the cycle can be reopened" oninput="rxReopenMonths(this)">${rxStepB}</span><span class="choice-item__text">months</span>`:""}${rm}</div>${fcMsg(w,"reopenMonths")}</div>
-   <div class="field"><label class="field__label" for="rxReopenBy">Who can reopen it?</label>${rxReopenByField(w,x)}${fcMsg(w,"reopenBy")}</div></div>`:"";
+     ${per?`<span class="number-stepper number-stepper--fluid"><input class="input input--number ${badM?"bad":""}" id="rxReopenMonths" type="number" inputmode="numeric" min="1" max="24" value="${x.reopenMonths}" aria-label="Months after the end date that the cycle can be reopened" oninput="rxReopenMonths(this)">${rxStepB}</span><span class="choice-item__text">months</span>`:""}${rm}</div>${fcMsg(w,"reopenMonths")}</div></div>`:"";
  return reopen}
 function rxReopenDesc(){return "Reopen the cycle after the end date to collect late or missed reviews."}
 /* ---- V2 White › Cycle Details: Repeats + Cycle reopening (General Review only) live behind Additional Options.
@@ -547,8 +546,8 @@ function fcMoreAdd(k){RXP.id=null;const w=W();
  if(k==="recur"){S.fcAddRecur={...(S.fcAddRecur||{}),[w.id]:true};render();const b=$("#fcRepeats");if(b)b.focus({preventScroll:true})}
  else rxReopenSet(true)}
 function fcMoreRemove(k){const w=W();
- if(k==="recur"){const a={...(S.fcAddRecur||{})};delete a[w.id];S.fcAddRecur=a;w.recur="";w.recurN="";if(w.errs)delete w.errs.recurN;render()}
- else{rxClear("reopenMonths","reopenBy");rxInit(w).reopen=false;render()}
+ if(k==="recur"){const a={...(S.fcAddRecur||{})};delete a[w.id];S.fcAddRecur=a;w.recur="";w.recurN="";w.recurEnd="";if(w.errs)delete w.errs.recurN;render()}
+ else{rxClear("reopenMonths");rxInit(w).reopen=false;render()}
  const b=document.querySelector('.more-options[data-for="fcMore"]');if(b)b.focus({preventScroll:true})}
 /* ---- top bar (Figma Exploration – Lumber Web App 785:34380): Exit | title on the left, Save as Draft + Create on the right.
    Styles: src/styles/23-cycle-header.css. The Edit flow (16-edit-cycle.js) swaps the actions for Cancel / Save. ---- */
@@ -595,7 +594,7 @@ const _navFc=nav;nav=function(v,...a){const was=S.view;if(v==="wizard")fcOn=0;co
 fcCreate=function(){wzCollect();RXP.id=null;const w=W(),x=rxInit(w),s=toISO(w.start),e=toISO(w.end),errs={},K=rxKeys(x),t=rxTotal(x);
  if(!w.name.trim())errs.name="Enter a cycle name";
  if(w.ctype==="General Review"&&(!s||!e))errs.period="Select a cycle period";
- if(w.ctype==="General Review"&&w.recur&&!fcRecurEmpty(w.recurN)&&!fcRecurOk(w.recurN))errs.recurN=`Enter 1 to ${FC_RECUR_MAX} occurrences`;
+ if(w.ctype==="General Review"&&w.recur&&fcRecurEnd(w)==="upto"&&!fcRecurOk(w.recurN))errs.recurN=`Enter 1 to ${FC_RECUR_MAX} occurrences`;
  if(w.ctype!=="General Review"&&w.probSched==="interval"){fcTypeInit(w);
   if(!(w.probEvery>=1&&w.probEvery<=12))errs.probEvery="Enter a number of months from 1 to 12";
   if(w.ctype==="New Hire Review"&&w.probTill==="period"&&!(w.probTillN>=1&&w.probTillN<=36))errs.probTillN="Enter 1 to 36 months after the start date";
@@ -613,13 +612,13 @@ fcCreate=function(){wzCollect();RXP.id=null;const w=W(),x=rxInit(w),s=toISO(w.st
  const aa=aaInit(x);if(!rxAllInProject(w)&&aa.on&&aa.mode==="groups"&&(!aaLive(aa).length||aa.groups.some(g=>!g.by||!g.vals.length)))errs.autoVals="Pick a category and at least one value for each group, or remove the empty group";
  if(x.peers&&x.peerMode==="count"&&!(x.peerMax>=1&&x.peerMax<=50))errs.peerMax="Enter 1 to 50 peers, or choose Unlimited";
  if(x.reopen){if(x.reopenWin==="period"&&!(x.reopenMonths>=1&&x.reopenMonths<=24))errs.reopenMonths="Enter 1 to 24 months";
-  if(!x.reopenBy.length)errs.reopenBy="Pick at least one role who can reopen the cycle"}
+}
  w.errs=errs;rxSync(w);const n=Object.keys(errs).length;   // only the inline field errors block Create
  if(n){render();const f=document.querySelector(".editor .bad");if(f){f.scrollIntoView({block:"center",behavior:"smooth"});if(f.focus)f.focus({preventScroll:true})}toast(`Fix ${n} item${n>1?"s":""} first.`);return}
  createCycle()};
 /* drafts keep the participant setup */
 const fcCopy=v=>Array.isArray(v)?[...v]:v;
-const FC_TYPE_KEYS=["recurN","ctype","probSched","probEvery","probTill","probTillN","projTillN","projMode","projs"];
+const FC_TYPE_KEYS=["recurN","recurEnd","ctype","probSched","probEvery","probTill","probTillN","projTillN","projMode","projs"];
 const _wzSaveRx=wzSave;wzSave=function(...a){_wzSaveRx(...a);const w=W(),c=w&&w.id&&C(w.id);if(!c)return;if(w.rx)c.rx=JSON.parse(JSON.stringify(w.rx));FC_TYPE_KEYS.forEach(k=>c[k]=fcCopy(w[k]))};
 const _editDraftRx=editDraft;editDraft=function(cid){_editDraftRx(cid);const c=C(cid);if(!c||!S.wz)return;if(c.rx)S.wz.rx=JSON.parse(JSON.stringify(c.rx));FC_TYPE_KEYS.forEach(k=>{if(c[k]!=null)S.wz[k]=fcCopy(c[k])});render()};
 /* sidebar red dot: a section whose card shows an inline error (unfilled mandatory field) gets an 8px red dot at the

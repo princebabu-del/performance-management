@@ -192,6 +192,9 @@ html.is-keyboard .input.bad:is(:focus,:focus-visible,.open){border-color:#DC2626
 /* Repeats note (warning / info): inside the Repeats answer column, under the fields. One 12px gap (the column's own gap, no margin) */
 .editor__main .setting-list>.setting>.setting__control:has(>.repeat-note){gap:12px}
 .editor__main .repeat-note[hidden]{display:none}
+/* numbered list of upcoming cycles inside the note */
+.repeat-note__list{margin:4px 0 8px;padding:0;list-style:none}
+.repeat-note__list:last-child{margin-bottom:0}
 
 /* disabled checkbox: gray fill (#F2F4F7) with the normal #D0D5DD border, not faded */
 .checkbox:disabled:not(:checked){opacity:1;background:#F2F4F7;border-color:#D0D5DD}
@@ -213,7 +216,7 @@ html.is-keyboard .input.bad:is(:focus,:focus-visible,.open){border-color:#DC2626
 /* Repeats: the select, then "[N] occurrences" beside it once an option is picked */
 .inline-fields{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .inline-fields__text{font-size:14px;font-weight:400;color:#101828}   /* "occurrences": same 14px regular as the other rule-based setting text */
-.inline-fields__optional{color:var(--text-tertiary)}   /* "(optional)" after occurrences: tertiary #667085 */
+.inline-fields__select{width:200px;flex:0 0 200px}   /* Repeats: Repeat and Up to / Unlimited selects, 200px each */
 .editor__main .inline-fields .input--number{font-size:14px;font-weight:400;color:#101828}
 /* mandatory questions: "*" right after the text, same color as the question (PTO prototype .req) */
 .required-mark{color:inherit;margin-left:2px}

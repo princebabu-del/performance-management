@@ -16,4 +16,4 @@ function banner(type,content,opts={}){
  const role=opts.live?t.role:"note";
  return `<div class="lb-banner lb-banner--${k}${opts.cls?" "+opts.cls:""}"${opts.id?` id="${opts.id}"`:""} role="${role}">`+
   `<span class="lb-banner__icon"><img src="/components/banners/icons/${opts.icon||t.icon}" width="16" height="16" alt=""></span>`+
-  `<p class="lb-banner__text">${content}</p>${opts.action||""}</div>`}
+  `<div class="lb-banner__text">${content}</div>${opts.action||""}</div>`}

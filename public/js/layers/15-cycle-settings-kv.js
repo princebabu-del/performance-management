@@ -14,7 +14,7 @@ function csSeedRx(c){const types=c.types||[],tpls=c.tpls||[],rev=clReviewee(c),m
  return x}
 const csRx=c=>clRx(c)||csSeedRx(c);
 /* Reopen a closed cycle: allowed when the cycle's "Reopen after end date" setting is on, the viewer's role is one of
-   "Who can reopen it?", and today is inside the window (any time, or up to N months after the end date). */
+   company setting "Who can reopen it?" (Settings › Performance), and today is inside the window (any time, or up to N months after the end date). */
 const CS_ROLE_NAME={admin:"Admin",hr:"HR Manager"};
 function cycReopenUntil(c){const x=csRx(c),e=cycDates(c)[1];if(!x.reopen||!e)return null;if(x.reopenWin==="any")return"any";
  const d=new Date(e+"T12:00:00");d.setMonth(d.getMonth()+(+x.reopenMonths||0));return d.toISOString().slice(0,10)}
@@ -22,7 +22,7 @@ function cycReopenUntil(c){const x=csRx(c),e=cycDates(c)[1];if(!x.reopen||!e)ret
 function cycCancelled(c){return !!c&&c.status==="Closed"&&/^Cancelled/.test(c.closed||"")}
 function cycArchStatus(c){return cycCancelled(c)?"Cancelled":"Closed"}
 function cycCanReopen(c){if(!c||c.status!=="Closed"||cycCancelled(c))return false;const x=csRx(c),until=cycReopenUntil(c);
- if(!until||!(x.reopenBy||[]).includes(CS_ROLE_NAME[S.role||"admin"]))return false;
+ if(!until||!setReopenBy().includes(CS_ROLE_NAME[S.role||"admin"]))return false;
  return until==="any"||toISO(TODAY)<=until}
 function cycReopen(cid){const c=C(cid);if(!cycCanReopen(c))return;const until=cycReopenUntil(c);
  cycleActionDialog({reason:true,title:`Reopen ${c.name}?`,desc:`Reviewers can open and edit their reviews again. Employees aren't notified until results are re-shared.${until==="any"?"":` You can reopen this cycle until ${isoMDY(until)}.`}`,confirm:"Reopen cycle",
@@ -105,10 +105,9 @@ function csRatingDist(c,key){
 function csSections(c){const x=csRx(c),type=clType(c),rev=clReviewee(c),rep=clRepeats(c),per=clPeriod(c),gen=type==="General Review",proj=type==="Project Completion Review";
  const peerN=x.peerMax||3,peerTxt=(!x.peers?"Not allowed":x.peerMode==="any"?"Unlimited":`${peerN} peer${peerN===1?"":"s"}`)+(x.peers&&rxV2()?(x.peerAuto?" · Auto-approved":" · Needs approval"):"");
  const reopen=!x.reopen?"Not allowed":`${x.reopenWin==="any"?"Any time after the end date":`Up to ${x.reopenMonths} month${x.reopenMonths>1?"s":""} after the end date`}`;
- const reopenBy=(x.reopenBy||[]).length?x.reopenBy:["Admin"],reopenWho={k:"Who can reopen it",html:`<div class="cs-chips">${reopenBy.map(r=>`<span class="chip"><span class="chip__label">${esc(r)}</span></span>`).join("")}</div>`};
  const visT=(L,v)=>(L.find(o=>o.v===v)||{}).t||v,K=rxKeys(x);
  const details=[csRow("Cycle Name",c.name),csRow("Review Type",type)];
- if(gen)details.push(csRow("Cycle Period",per==="—"?c.period:per),csRow("Repeats",rep==="—"?"":rep,csRepeatLink(c)),csRow("Cycle Reopening",reopen),...(x.reopen?[reopenWho]:[]));
+ if(gen)details.push(csRow("Cycle Period",per==="—"?c.period:per),csRow("Repeats",rep==="—"?"":rep,csRepeatLink(c)),csRow("Cycle Reopening",reopen));
  else details.push(csRow("Review Schedule",clProbSched(c)));
  const people=[...(proj?[csRow("Projects",clProjects(c))]:[]),csRow("Who is reviewed",rev),csRow("Self-evaluation",x.self?"Allowed":"Not allowed"),
   csRow("Reviewers",K.map(rxName).join(", "))];

@@ -30,9 +30,8 @@ document.addEventListener("keydown",e=>{const o=e.target.closest&&e.target.close
  if(j>=0){e.preventDefault();L[j].focus()}else if(e.key==="Tab")rxClose()});
 /* the three fields' picks */
 function fcTypePick(v){if(v)fcType(v)}
-/* Repeats: picking an option shows the empty Occurrences field and puts the cursor in it (after fcSelPick's own focus) */
-function fcRepeatPick(v){const w=W(),was=w.recur;w.recur=v;if(!v){w.recurN="";if(w.errs)delete w.errs.recurN}render();
- if(v&&!was)setTimeout(()=>{const n=$("#fcRecurN");if(n)n.focus()},0)}
+/* Repeats: picking an option shows the Up to / Unlimited select (Unlimited by default) */
+function fcRepeatPick(v){const w=W();w.recur=v;if(!v){w.recurN="";w.recurEnd="";if(w.errs)delete w.errs.recurN}render()}
 function fcWhoPick(v){if(v)rxSetReviewee(v)}
 /* truncated value in any select-style field on this page (single-selects, Questionnaire, Cycle period): hovering the field shows
    the full text in the shared tooltip (bubble above, pointer bottom center). Re-checked after every render and on resize. */

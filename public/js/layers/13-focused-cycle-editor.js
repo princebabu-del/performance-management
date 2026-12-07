@@ -101,9 +101,10 @@ function fcDetails(w){
  </div>${w.ctype==="General Review"&&white?moreMenu("fcMore",fcMoreItems(w,rxInit(w))):""}</section>`}   // Cycle reopening sits under Repeats (defined in 14-reviewee-reviewers.js); V2 White: both behind Additional Options (fcMoreRows / fcMoreItems there)
 /* Repeats row (General Review). rm: the White editor's Remove button, last in the fields row */
 function fcRepeatsRow(w,rm=""){
- return `  <div class="setting">${fcQ("Recurring Cycles",{id:"fcRepeatsQ"})}
-   <div class="inline-fields"><span class="inline-fields__text">Repeat</span>${fcSel({id:"fcRepeats",value:w.recur||"",options:FC_REPEATS.map(o=>({v:o,t:o})),ph:"Select",pick:"fcRepeatPick",clear:"Clear repeats"})}
-    ${w.recur?`${fcNumIn("fcRecurN",w.recurN,fcErr(w,"recurN"),"Number of occurrences, including this cycle","fcRecurNIn(this)",FC_RECUR_MAX).replace('<input ','<input onkeydown="if([\'-\',\'+\',\'e\',\'E\',\'.\',\',\'].includes(event.key))event.preventDefault()" ')}<span class="inline-fields__text">occurrences <span class="inline-fields__optional">(optional)</span></span>`:""}${rm}</div>
+ return `  <div class="setting">${fcQ("Recurring Cycles",{id:"fcRepeatsQ",d:"Recurrence can't be edited once the second cycle starts."})}
+   <div class="inline-fields"><span class="inline-fields__text">Repeats</span>${fcSel({id:"fcRepeats",cls:"inline-fields__select",value:w.recur||"",options:FC_REPEATS.map(o=>({v:o,t:o})),ph:"Select",pick:"fcRepeatPick",clear:"Clear repeats"})}
+    ${w.recur?fcSel({id:"fcRecurEnd",cls:"inline-fields__select",value:fcRecurEnd(w),options:[{v:"upto",t:"Up to"},{v:"unlimited",t:"Unlimited"}],ph:"Select",pick:"fcRecurEndPick"}):""}
+    ${w.recur&&fcRecurEnd(w)==="upto"?`${fcNumIn("fcRecurN",w.recurN,fcErr(w,"recurN"),"Number of occurrences, including this cycle","fcRecurNIn(this)",FC_RECUR_MAX).replace('<input ','<input onkeydown="if([\'-\',\'+\',\'e\',\'E\',\'.\',\',\'].includes(event.key))event.preventDefault()" ')}<span class="inline-fields__text">occurrences</span>`:""}${rm}</div>
    ${fcMsg(w,"recurN")}
    <div class="repeat-note" id="fcRepeatInfo" ${fcRepeatNoteOn(w)?"":"hidden"}>${fcRepeatInfo(w)}</div></div>`}
 /* ---- Repeats: explain what happens after this cycle, using the chosen period ---- */
@@ -122,30 +123,30 @@ const FC_RECUR_MAX=24;
 const fcRecurOk=v=>v>=1&&v<=FC_RECUR_MAX;
 function fcRecurEmpty(v){return v===""||v==null}
 /* the note shows once Repeats is picked, with Occurrences empty (open-ended) or valid */
-function fcRepeatNoteOn(w){return !!w.recur&&(fcRecurEmpty(w.recurN)||fcRecurOk(w.recurN))}   // function declarations: safe if a render runs before this line (layer TDZ)
+function fcRecurEnd(w){return w.recurEnd||"unlimited"}   // Unlimited (default), or Up to N occurrences
+function fcRecurEndPick(v){if(!v)return;const w=W();w.recurEnd=v;if(v==="unlimited"){w.recurN="";if(w.errs)delete w.errs.recurN}render();
+ if(v==="upto")setTimeout(()=>{const n=$("#fcRecurN");if(n)n.focus()},0)}
+function fcRepeatNoteOn(w){return !!w.recur&&(fcRecurEnd(w)==="unlimited"||fcRecurOk(w.recurN))}   // function declarations: safe if a render runs before this line (layer TDZ)
 function fcRecurNIn(el){const w=W();let v=parseInt(el.value,10);if(!isNaN(v)&&v<1){v=1;el.value="1"}w.recurN=isNaN(v)?"":v;
  if(w.errs&&w.errs.recurN&&fcRecurOk(w.recurN)){delete w.errs.recurN;el.classList.remove("bad");const m=el.closest(".setting").querySelector(".error-text");if(m)m.remove()}
  fcRepeatDraw()}
 /* New Review Cycle info notes: info banner with the filled info icon (16px reads better filled). Also used by 14-reviewee-reviewers.js */
 function fcInfo(content,opts={}){return banner("info",content,{icon:"info-blue-fill.svg",...opts})}
+/* numbered list of the cycles after this one: up to 5, then "and so on" when more follow. Overlapping cycles → yellow warning banner that asks to confirm */
+function fcOrd(n){const v=n%100;return n+(["th","st","nd","rd"][(v-20)%10]||["th","st","nd","rd"][v]||"th")}
+function fcRepeatList(items,more){return `<ul class="repeat-note__list">${items.map((r,i)=>`<li>${fcOrd(i+1)}: <b>${r}</b>${i===0?" (Current)":""}${more&&i===items.length-1?", and so on":""}</li>`).join("")}</ul>`}
 function fcRepeatInfo(w){
  const n=FC_STEP[w.recur];if(!n)return"";
- const every=FC_EVERY[w.recur],s=toISO(w.start),e=toISO(w.end),N=fcRecurOk(w.recurN)?w.recurN:0;
- if(!N){   // Occurrences empty: open-ended, repeats until Repeats is turned off
-  if(!s||!e)return fcInfo(`Cycles with the same setup start ${every}, until you turn off Repeats. Pick a cycle period to see the dates.`);
-  const next=[1,2,3].map(k=>`<b>${fcRange(fcAddMonths(s,n*k),fcAddMonths(e,n*k))}</b>`);
-  return fcInfo(`This cycle runs <b>${fcRange(s,e)}</b>. Repeating ${every}, the next cycles run ${next.join(", ")}, and so on, until you turn off Repeats.`)}
- if(!s||!e)return fcInfo(N===1?`Runs once: with 1 occurrence, this cycle doesn't repeat. Pick a cycle period to see the dates.`:`${N} cycles with the same setup, one starting ${every}. Pick a cycle period to see the dates.`);
+ const every=FC_EVERY[w.recur],s=toISO(w.start),e=toISO(w.end),N=fcRecurOk(w.recurN)?w.recurN:0,open=!N;
+ if(open&&(!s||!e))return fcInfo(`Cycles with the same setup start ${every}, until you turn off Repeats. Pick a cycle period to see the dates.`);
+ if(!open&&(!s||!e))return fcInfo(N===1?`Runs once: with 1 occurrence, this cycle doesn't repeat. Pick a cycle period to see the dates.`:`${N} cycles with the same setup, one starting ${every}. Pick a cycle period to see the dates.`);
  if(N===1)return fcInfo(`This cycle runs <b>${fcRange(s,e)}</b>. With <b>1 occurrence</b>, it doesn't repeat.`);
- const runs=Array.from({length:N},(_,k)=>[fcAddMonths(s,n*k),fcAddMonths(e,n*k)]),R=r=>`<b>${fcRange(...r)}</b>`;
- const next=runs.slice(1),overlap=next[0][0]<=e;
-/* up to 5 occurrences: every period after this one; more than 5: the first 4 after this one, then "and so on" */
- const shown=next.slice(0,4).map(R),more=N>5;
- const list=more?`${shown.join(", ")}, and so on`
-  :shown.length===1?shown[0]:shown.length===2?shown.join(" and "):`${shown.slice(0,-1).join(", ")}, and ${shown[shown.length-1]}`;
- const txt=`This cycle runs <b>${fcRange(s,e)}</b>. Repeating ${every}, <b>${N} cycles</b> run in total: after this one, ${list}.`;
- return overlap?fcInfo(`${txt} Each cycle starts before the previous one ends, so they'll overlap. Shorten the cycle period or repeat less often.`)
-  :fcInfo(txt)}
+ const total=open?6:N,runs=Array.from({length:Math.min(total,5)},(_,k)=>[fcAddMonths(s,n*k),fcAddMonths(e,n*k)]),
+  shown=runs.map(r=>fcRange(...r)),more=total>5,overlap=fcAddMonths(s,n)<=e;
+ const lead=`This cycle repeats ${every}${open?", until you turn off Repeats":`, for <b>${N} cycles</b> in total`}. Here's when they run:`;
+ const body=`<div>${lead}</div>${fcRepeatList(shown,more)}`;
+ return overlap?banner("warning",`${body}<div><b>Please Note:</b> Each cycle starts before the previous one ends, so they'll overlap.</div>`,{icon:"alert-warning-fill.svg"})
+  :fcInfo(body)}
 function fcRepeatClear(){W().recur="";const el=$("#fcRepeats");if(el){el.value="";el.classList.add("empty");el.parentNode.classList.remove("has");el.focus()}fcRepeatDraw()}
 function fcRepeatDraw(){const el=$("#fcRepeatInfo");if(!el)return;const w=W();el.hidden=!fcRepeatNoteOn(w);el.innerHTML=fcRepeatInfo(w)}
 /* Reuse the Reviews step, one card per section (who reviews · missing managers · overall rating) */
