@@ -1,7 +1,7 @@
 /* ===== Worker app: "About me" tab — reviews others wrote about the worker (manager + contributing foremen).
    A review only shows once HR shares it (Shared / Acknowledged / Disputed, or the cycle is closed).
    While a cycle is still running, it shows as a locked row with the date results are shared. ===== */
-Object.assign(WX.EN,{tTodo:"To-do",tMe:"For me",meSub:"Reviews your foreman wrote about you. They show up here after HR shares them.",fromF:"From your foreman",contrib:"Other foremen you worked with",byArea:"By area",overall:"Overall rating",ackNote:"Acknowledging means you saw it, not that you agree.",ask:"Questions? Talk to HR",notYet:"Results shared",newR:"New",view:"See your foreman's review",empty:"No reviews about you yet."});
+Object.assign(WX.EN,{tTodo:"To-do",tMe:"For me",meSub:"Reviews your foreman wrote about you. They show up here after HR shares them.",fromF:"From your foreman",contrib:"Other foremen you worked with",byArea:"By area",overall:"Overall rating",ackNote:"Acknowledging means you saw it, not that you agree.",ask:"Questions? Talk to HR",notYet:"Results shared",newR:"New",view:"See Your Foreman's Review",empty:"No reviews about you yet."});
 Object.assign(WX.ES,{tTodo:"Pendientes",tMe:"Para mí",meSub:"Evaluaciones que su capataz escribió sobre usted. Aparecen aquí cuando RR. HH. las comparte.",fromF:"De su capataz",contrib:"Otros capataces con los que trabajó",byArea:"Por área",overall:"Calificación general",ackNote:"Confirmar significa que la vio, no que esté de acuerdo.",ask:"¿Preguntas? Hable con RR. HH.",notYet:"Resultados el",newR:"Nueva",view:"Ver la evaluación de su capataz",empty:"Aún no hay evaluaciones sobre usted."});
 
 const WR_VISIBLE=["Shared","Acknowledged","Disputed","Closed"];
@@ -77,7 +77,7 @@ function wResult(){const a=WA(),es=a.lang==="ES",x=wReceived().find(i=>i.cid===a
    <div class="wa-sub">${L("fromF")} · ${esc(x.by)}</div><p>“${esc(tr(d.c[0],d.c[1]))}”</p></div>
   <div class="wa-sec flush">${L("byArea")}</div>${areas}
   ${cn?`<div class="wa-sec flush">${L("contrib")}</div><div class="wa-res"><div class="wa-sub" style="margin-top:0"><b style="color:#111827">${esc(cn.by)}</b> · ${cn.hrs} ${es?"h juntos":"hrs together"} · ${esc(d.contrib.site)}</div><p>“${esc(tr(d.contrib.c[0],d.contrib.c[1]))}”</p></div>`:""}
-  ${d.self?`<button class="wa-link" onclick="wGo('form','${d.self}')">${es?"Ver su autoevaluación":"See your self-evaluation"} ${chev}</button>`:""}
+  ${d.self?`<button class="wa-link" onclick="wGo('form','${d.self}')">${es?"Ver su autoevaluación":"See Your Self-Evaluation"} ${chev}</button>`:""}
   <button class="wa-link" onclick="toast('${es?"Mensaje enviado a RR. HH.":"Message sent to HR. They will reach out."}')">${L("ask")} ${chev}</button>
  </div>
  ${x.ack?"":`<div class="wa-foot"><div class="wa-sub" style="text-align:center;margin:0 0 8px">${L("ackNote")}</div><button class="wa-submit" onclick="wrAck('${x.cid}')">${L("ack")}</button></div>`}</div>`}

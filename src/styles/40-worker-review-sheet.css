@@ -1,6 +1,6 @@
 /* Worker app: "Review details" button on the review form + bottom sheet (41-worker-review-sheet.js). Mobile only. */
 .wa-page{position:relative}
-.wa-detailsbar{padding:0 16px 12px;border-bottom:1px solid #EAECF0}
+.wa-detailsbar{padding:0 16px 12px}
 .wa-detailsbar__btn{width:100%}
 .wa-sheet__scrim{position:absolute;inset:0;background:rgba(16,24,40,.6);z-index:20;animation:waSheetFade .2s ease}
 .wa-sheet{position:absolute;left:0;right:0;bottom:0;max-height:calc(100% - 44px);z-index:21;display:flex;flex-direction:column;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -8px 24px rgba(16,24,40,.16);animation:waSheetUp .25s ease}
@@ -17,3 +17,26 @@
 /* status bar dims under the sheet scrim (same colour and opacity as .wa-sheet__scrim) */
 .phone2.wa--sheet .sbar{position:relative}
 .phone2.wa--sheet .sbar::after{content:"";position:absolute;inset:0;background:rgba(16,24,40,.6);pointer-events:none;animation:waSheetFade .2s ease}
+/* Review form: only the slim top bar is sticky; heading, cycle line, due chip and Review Details scroll with the form */
+.wa-body.wa-body--form{padding:0 0 20px}
+.wa-body--form>:not(.wa-fbar):not(.wa-fh):not(.wa-detailsbar):not(.wa-spin){margin-left:18px;margin-right:18px}
+.wa-body--form>.wa-fh{padding-top:0}
+.wa-fbar{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;min-height:56px;box-sizing:border-box;padding:6px 16px;background:#fff}
+.wa-fbar .wa-back{flex:none}
+.wa-fbar__title{display:block;flex:1 1 0;min-width:0;max-width:100%;visibility:hidden;opacity:0;transition:opacity .15s;font-size:16px;font-weight:600;line-height:24px;color:#101828;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wa-fbar.is-scrolled .wa-fbar__title{visibility:visible;opacity:1}
+.wa-fbar .wa-lang,.wa-fbar>:last-child:not(.wa-fbar__title){margin-left:auto;flex:none}
+/* language picker sheet */
+.wa-sheet__body--lang{padding:16px 16px 0;overflow-y:auto}
+.wa-sheet__text{margin:0 0 16px;font-size:14px;line-height:20px;color:#667085}
+.wa-sheet__foot{flex:none;padding:24px 16px 34px}
+.wa-sheet__foot .wa-submit{width:100%}
+.wa-sheet__body--lang .answer-box--choice{position:relative;cursor:pointer;transition:border-color .12s,background-color .12s}
+.wa-sheet__body--lang .answer-box--choice:hover{border-color:#98A2B3}
+.wa-sheet__body--lang .answer-box__control{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:inherit}
+.wa-sheet__body--lang .answer-box--choice:has(.answer-box__control:checked){border-color:#2970FF;background:#F5F8FF;color:#004EEB}
+.wa-sheet__body--lang .answer-box--choice:has(.answer-box__control:focus-visible){box-shadow:0 0 0 4px rgba(41,112,255,.16)}
+.wa-sheet__body--lang .answer-box--option:has(.answer-box__control:checked) .answer-box__marker{border-color:#2970FF;background-color:#2970FF}
+.wa-sheet__body--lang .answer-box--option:has(.answer-box__control:checked) .answer-box__marker--radio{background:radial-gradient(circle,#fff 0 3px,#2970FF 3.5px)}
+.wa-sheet__body--lang .answer-boxes{padding-left:0;gap:12px}   /* options line up with the text and the button (16px gutters) */
+.wa-sheet__body--lang .answer-box{width:100%;height:48px;margin:0}
