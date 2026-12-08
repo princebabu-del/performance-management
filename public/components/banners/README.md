@@ -19,10 +19,10 @@ Both files are linked from `index.html` (CSS in `<head>`, JS before the feature 
 
 | Type | Use it for | Background | Border | Icon |
 | --- | --- | --- | --- | --- |
-| `info` | Rules and explanations the user should know | `#F5F8FF` | `#D1E0FF` | `icons/info-blue.svg` |
+| `info` | Rules and explanations the user should know | `#F5F8FF` | `#D1E0FF` | `icons/info-blue-fill.svg` |
 | `warning` | Something that needs attention but doesn't block | `#FFFAEB` | `#FEDF89` | `icons/alert-warning.svg` |
 | `error` | Something that blocks saving or launching | `#FEF3F2` | `#FECDCA` | `icons/alert-error.svg` |
-| `gray` | Neutral hints and secondary notes | `#F9FAFB` | `#EAECF0` | `icons/info-gray.svg` |
+| `gray` | Neutral hints and secondary notes | `#F9FAFB` | `#EAECF0` | `icons/info-gray-fill.svg` |
 
 All variants share the same layout:
 

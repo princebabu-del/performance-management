@@ -97,8 +97,8 @@
 .cd-card .cd-tbl td.cd-emp-c{position:relative}
 /* needs-attention dot: its own 20px column between the chevron and the reviewee, dot centered */
 .cd-tbl-fixed .c-dot{width:20px}
-.cd-card .cd-tbl :is(th,td).cd-dot-c{width:20px;padding:0;text-align:center;line-height:0}
-.cd-card .cd-tbl td.cd-dot-c>.rdot{margin:0;vertical-align:middle}
+.cd-card .cd-tbl :is(th,td).cd-dot-c,body.listpage .card .cyctbl :is(th,td).cd-dot-c{width:20px;min-width:20px;max-width:20px;padding:0;text-align:center;line-height:0}
+.cd-card .cd-tbl td.cd-dot-c>.rdot,.cyctbl td.cd-dot-c>.rdot{margin:0;vertical-align:middle;background:#F79009}
 
 /* row actions: 40px ghost icon button (10px in, 8px corners), #475467 dots-vertical icon, #EAECF0 while hovered / open */
 .cd-card .cd-tbl .cd-kb{width:40px;height:40px;padding:10px;border:0;border-radius:8px;background:transparent;color:#475467}
@@ -136,11 +136,14 @@
 .ov-card{display:flex;flex-direction:column;gap:20px;padding:24px;overflow:visible}
 .ov-card--subs{min-width:0}   /* full width; the role cards scroll inside it */
 .ov-card__header{display:flex;flex-direction:column;gap:4px}
-/* Reviewer Summary header: title left, arrow-left / arrow-right (only with more than 3 roles) right */
+/* Reviewer Summary header: title only; previous / next buttons sit on the card row (see .sub-nav) */
 .ov-card__header--row{flex-direction:row;align-items:center;justify-content:space-between;gap:16px}
-.ov-card__nav{display:flex;gap:8px;flex:none;margin-block:-6px}   /* 40px buttons inside the 28px title line: the header stays 28px tall */
-.ov-card__nav .lb-icon-btn .i{width:20px;height:20px;fill:currentColor}
-.ov-card__nav .lb-icon-btn:disabled{color:#D0D5DD;cursor:not-allowed;box-shadow:none}
+.sub-cards-wrap{position:relative}
+.sub-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:1}   /* secondary gray, centred vertically on the card row */
+.sub-nav--prev{left:-20px}
+.sub-nav--next{right:-20px}
+.sub-nav .i{width:20px;height:20px;fill:currentColor}
+.sub-nav[hidden]{display:none}
 .ov-card__title{margin:0;font-size:18px;font-weight:600;line-height:28px;color:var(--text-primary)}
 /* Rating Summary section card: same header as the other section cards, with the "6 reviews rated · 2 not submitted yet" line 4px under the title */
 .cs-card__titles{display:flex;flex-direction:column;gap:4px;min-width:0}
@@ -152,28 +155,30 @@
 /* one row of fixed 320px cards at every breakpoint; when they overflow, the header arrows appear and scroll it, snapping card by card.
    The row runs out through the card's 24px side padding (-24px margin, 24px padding) so cards scroll to the card edge instead of being cut
    at the padding; snapping still lines a card up with the content edge. The active border and focus ring are inset shadows, so nothing clips them */
-.sub-cards{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-inline:-24px;padding-inline:24px;scroll-padding-inline:24px}
+.ov-subs{min-width:0}   /* no parent card: just the role cards, full width */
+.sub-cards{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .sub-cards::-webkit-scrollbar{display:none}
 .sub-cards>.sub-card{flex:0 0 320px;scroll-snap-align:start}
-.ov-card__nav[hidden]{display:none}
 .sub-card{position:relative;display:flex;flex-direction:column;gap:12px;padding:20px;border:1px solid #EAECF0;border-radius:12px;background:#fff;min-width:0;transition:background .12s,border-color .12s}
-.sub-card:hover{background:#F9FAFB}
+.sub-card:not(.is-active):hover{border-color:var(--text-tertiary)}
 .sub-card.is-active{border-color:#2970FF;background:#F5F8FF;box-shadow:inset 0 0 0 1px #2970FF}
 .sub-card__link{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:0;border:0;background:none;font:inherit;text-align:left;cursor:pointer;color:inherit}
 .sub-card__link::after{content:"";position:absolute;inset:0;border-radius:inherit}
 .sub-card__link:focus-visible{outline:none}
 .sub-card:has(.sub-card__link:focus-visible){box-shadow:inset 0 0 0 3px rgba(41,112,255,.24)}
 .sub-card__label{font-size:12px;font-weight:600;line-height:18px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-tertiary);min-width:0;overflow-wrap:anywhere}
-.sub-card__arrow{flex:none;width:20px;height:20px;fill:currentColor;color:var(--text-tertiary)}
+svg.sub-card__arrow{flex:none;width:16px;height:16px;fill:currentColor;color:var(--text-tertiary)}
 .sub-card__stat{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .sub-card__pct{font-size:30px;font-weight:600;line-height:38px;color:var(--text-primary);font-variant-numeric:tabular-nums}
-.sub-card__bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:#F2F4F7}
+.sub-card__pct-lbl{font-size:14px;font-weight:400;line-height:20px;color:var(--text-tertiary)}
+.sub-card__bar{display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden}   /* 2px gaps between segments, like the weightage donut */
+.sub-card__bar:empty{background:#F2F4F7}
 .sub-card__seg{position:relative;z-index:1;display:block;min-width:4px}
-.sub-card__seg--todo{background:#FDA29B}
-.sub-card__seg--prog{background:#FEC84B}
-.sub-card__seg--done{background:#47CD89}
+.sub-card__seg--todo{background:#98A2B3}
+.sub-card__seg--prog{background:#84ADFF}
+.sub-card__seg--done{background:#75E0A7}
 .sub-card__foot{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
-.sub-card__due{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:500;line-height:20px;color:var(--text-tertiary);font-variant-numeric:tabular-nums}
+.sub-card__due{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:400;line-height:20px;color:var(--text-tertiary);font-variant-numeric:tabular-nums}
 .sub-card__dot{color:#D0D5DD}
 
 /* Employees card: segmented control and Search · Filters on one 24px-padded row above the table */
@@ -187,3 +192,7 @@
 .cd .listing-empty .es{padding:96px 20px}
 .ov-card .es,.cs-card .es{padding:40px 20px}
 .cd-emp.cd-emp--empty{border:0;background:none}
+
+/* Participants table, reviewer rows: status pill + the My Tasks progress donut (.task-row__progress) of an in-progress review */
+.cd-tbl .cd-st{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px}
+.cd-tbl .cd-st .task-row__progress{margin-right:0}

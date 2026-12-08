@@ -69,7 +69,21 @@ const clRx=c=>c.rx||(c.wz||{}).rx||null;
    anything else to Worker. Only drafts can still be missing them. */
 const clReviewee=c=>{const x=clRx(c);if(x&&x.reviewee)return x.reviewee;const a=c.aud||"";
  if(/field|new hire|worker/i.test(a))return "Worker";if(/office/i.test(a))return "Project Manager";return c.status==="Draft"?"—":"Worker"};
+/* Active tab: the Reviewee role is followed by how many people are in the cycle, e.g. "Worker (24)" (removed ones excluded) */
+const clReviewees=c=>c.status==="Scheduled"?(c.id==="c5"?14:24):D.packets.filter(p=>p.cid===c.id&&p.exc!=="Removed").length;   /* scheduled cycles have no packets yet: expected headcount, same figure the old table showed as ~24 */
+const clRevieweeN=c=>S.view==="cycles"&&["Active","Scheduled"].includes(S.cycTab)&&clReviewee(c)!=="—"?`${clReviewee(c)} (${clReviewees(c)})`:clReviewee(c);
+/* Needs attention dot (Active tab): any person in the cycle that the cycle detail table would flag (cdNeedsAttn, layer 17) */
+const clAttn=c=>D.packets.some(p=>p.cid===c.id&&(typeof cdNeedsAttn==="function"?cdNeedsAttn(c,p):needsAttn(p)));
+const clDotOn=()=>S.view==="cycles"&&S.cycTab==="Active"&&!(typeof PR==="function"&&PR());
+const clDotCell=c=>clDotOn()?`<td class="cd-dot-c">${clAttn(c)?`<span class="rdot" role="img" aria-label="Needs attention" ${cdAttnTip(c,D.packets.filter(p=>p.cid===c.id))}></span>`:""}</td>`:"";
+const clDotTh=()=>clDotOn()?'<th class="cd-dot-c"><span class="cd-vh">Needs attention</span></th>':"";
 const clReviewers=c=>{const x=clRx(c);if(x&&(x.revs.length||x.self||x.peers))return x.revs.length+(x.peers?1:0)+(x.self?1:0);return (c.types||[]).length||(c.status==="Draft"?"—":1)};
+/* Reviewers column: first reviewer role, then a gray "+N" badge for the rest. Clicking the badge (or hover / focus) lists the other roles in the shared tooltip */
+function clReviewerRoleNames(c){const x=clRx(c);if(x&&(x.revs.length||x.self||x.peers))return rxKeys(x).map(rxName);
+ const M={Manager:RX_REPORTING,Peer:"Peer nominees",Self:"Self Review"},o=k=>k==="Self Review"?2:k==="Peer nominees"?1:0,t=[...new Set((c.types||[]).map(k=>M[k]).filter(Boolean))].sort((a,b)=>o(a)-o(b));   /* only what New Review Cycle offers (Reporting Manager, Peer nominees, Self Review); old seed types like Contributor are dropped */
+ return t.length?t:c.status==="Draft"?[]:[RX_REPORTING]}
+function clReviewerRoles(c){const r=clReviewerRoleNames(c);if(!r.length)return clT("—");
+ return `<div class="cl-roles">${clT(esc(r[0]))}${r.length>1?`<button type="button" class="cl-roles__more" data-tip="${esc(r.slice(1).join(", "))}" aria-label="${r.length-1} more reviewer roles: ${esc(r.slice(1).join(", "))}" onclick="event.stopPropagation();tipShow(this)">+${r.length-1}</button>`:""}</div>`}
 /* Rating System = the editor's Overall Rating options only (Stars (1–5) · Numbers (1–5) · No rating). Like the editor, any older/unknown value falls back to Numbers (1–5) */
 const clRating=c=>{const r=c.rating||(c.wz||{}).rating||"";return r==="Stars"?"Stars (1–5)":/^(No rating|Written answers only)$/.test(r)?"No rating":"Numbers (1–5)"};
 /* Created Date / Created By: seeded cycles carry fixed values; any other cycle is stamped the first time it's listed
@@ -86,24 +100,24 @@ function clStamp(c){if(c.createdISO)return c;const seed=CL_SEED_CREATED[c.id],d=
    so every column is the same width on all three. Drafts has its own columns and isn't sized this way. */
 const clSizer=cols=>{if(clDraftTab())return"";const pool=D.cycles.filter(c=>!["Draft","Archived"].includes(c.status));if(!pool.length)return"";
  const len=(x,c)=>String(x.sv?x.sv(c)??"":"").length;
- return `<tfoot class="cl-sizer" aria-hidden="true"><tr><td class="cbx"></td>${cols.map(x=>x.td(pool.reduce((a,b)=>len(x,b)>len(x,a)?b:a),0,false)).join("")}<td class="act"><span class="cl-sizer-act"></span></td></tr></tfoot>`};
+ return `<tfoot class="cl-sizer" aria-hidden="true"><tr><td class="cbx"></td>${clDotOn()?'<td class="cd-dot-c"></td>':""}${cols.map(x=>x.td(pool.reduce((a,b)=>len(x,b)>len(x,a)?b:a),0,false)).join("")}<td class="act"><span class="cl-sizer-act${S.cycTab==="Archive"?" cl-sizer-act--kebab":""}"></span></td></tr></tfoot>`};
 const clSortVal=(c,k)=>{const x=clCols().find(x=>x.k===k);return x&&x.sv?x.sv(c):""};
 const clT=t=>`<span class="cl-t" title="${t}">${t}</span>`;
 const CL_COLS=[
  {k:"name",l:"Cycle Name",lock:true,sv:c=>c.name,td:c=>`<td>${clT(esc(c.name))}</td>`},
- {k:"status",l:"Status",archive:true,sv:c=>cycArchStatus(c),td:c=>`<td><span class="pill n cl-status">${cycArchStatus(c)}</span></td>`},
+ {k:"status",l:"Status",archive:true,sv:c=>cycArchStatus(c),td:c=>`<td><span class="pill ${cycCancelled(c)?"r":"n"} cl-status">${cycArchStatus(c)}</span></td>`},
  {k:"type",l:"Review Type",sv:c=>clType(c),td:c=>`<td>${clT(esc(clType(c)))}</td>`},
  {k:"period",l:"Cycle Period",sv:c=>clType(c)!=="General Review"?clSchedWindow(c):clPeriod(c),td:c=>`<td>${clT(esc(clType(c)!=="General Review"?clSchedWindow(c):clPeriod(c)))}</td>`},
  {k:"repeats",l:"Repeats",off:true,sv:c=>clType(c)!=="General Review"?clSchedEvery(c):clRepeats(c),td:c=>`<td>${clT(esc(clType(c)!=="General Review"?clSchedEvery(c):clRepeats(c)))}</td>`},
- {k:"reviewee",l:"Reviewee",sv:c=>clReviewee(c),td:c=>`<td>${clT(esc(clReviewee(c)))}</td>`},
- {k:"reviewers",l:"Reviewers",num:true,sv:c=>Number(clReviewers(c))||0,td:c=>`<td class="num">${clReviewers(c)}</td>`},
+ {k:"reviewee",l:"Reviewee",sv:c=>clReviewee(c),td:c=>`<td>${clT(esc(clRevieweeN(c)))}</td>`},
+ {k:"reviewers",l:"Reviewers",sv:c=>Number(clReviewers(c))||0,td:c=>`<td>${clReviewerRoles(c)}</td>`},
  {k:"rating",l:"Rating System",sv:c=>clRating(c),td:c=>`<td>${clT(esc(clRating(c)))}</td>`},
  {k:"createdBy",l:"Created By",off:true,sv:c=>clStamp(c).createdBy,td:c=>`<td>${clT(esc(clStamp(c).createdBy))}</td>`},
  {k:"created",l:"Created Date",off:true,sv:c=>clStamp(c).createdISO,td:c=>`<td class="nw">${isoMDY(clStamp(c).createdISO)}</td>`}];
-/* Drafts tab: Cycle Name · Review Type · Last Modified By · Last Modified Date. Last modified falls back to created
+/* Drafts tab: Cycle Name · Last Modified By · Last Modified Date. Last modified falls back to created
    until the draft is saved again (wzSave stamps modBy / modISO, layer 31). */
 const clMod=c=>{clStamp(c);return {by:c.modBy||c.createdBy,iso:c.modISO||c.createdISO}};
-const CL_DRAFT_COLS=[CL_COLS[0],CL_COLS[1],
+const CL_DRAFT_COLS=[CL_COLS[0],
  {k:"modBy",l:"Last Modified By",sv:c=>clMod(c).by,td:c=>`<td>${clT(esc(clMod(c).by))}</td>`},
  {k:"modified",l:"Last Modified Date",sv:c=>clMod(c).iso,td:c=>`<td class="nw">${isoMDY(clMod(c).iso)}</td>`}];
 const clDraftTab=()=>S.view==="cycles"&&S.cycTab==="Drafts"&&!(typeof PR==="function"&&PR());
@@ -130,10 +144,10 @@ V.cycles=()=>{
  ${tabBar(tabs.map(t=>({id:t[0],label:t[0],count:D.cycles.filter(t[1]).length})),{active:S.cycTab,label:"Review cycle status",onSelect:id=>`nav('cycles',{cycTab:'${id}'})`})}
  <div class="card">${list.length||S.q||fltOn("cycles")?toolbar(`<div class="cl-tools-l"><label class="srch">${ic("search")}<input id="cq" placeholder="Search cycle" value="${esc(S.q)}" oninput="S.q=this.value;render();const i=$('#cq');i.focus();i.setSelectionRange(i.value.length,i.value.length)"></label>${sel.length?bulkBar(sel.length,clBulkActs(S.cycTab,sel)):""}</div>`):""}
  ${list.length?`<div class="tw"><table class="tbl cyctbl"><thead><tr><th class="cbx"><input type="checkbox" aria-label="Select all cycles" ${all?"checked":""} ${some?'data-indet="1" aria-checked="mixed"':""} onchange="S.sel=new Set(this.checked&&!this.hasAttribute('data-indet')?[${list.map(c=>`'${c.id}'`)}]:[]);S.menu=null;render()"></th>${cols.map(x=>lsTh("cycles",x.k,x.l,x.num?"num":"")).join("")}<th class="act"></th></tr></thead><tbody>${pgRows(list,"cycles-"+S.cycTab).map(c=>{const n=D.packets.filter(p=>p.cid===c.id&&p.exc!=="Removed").length,draft=c.status==="Draft";
-  const act=draft?`<button type="button" class="cd-tert" onclick="editDraft('${c.id}')">Continue setup</button>`:c.status==="Closed"?(cycCanReopen(c)?`<button type="button" class="cd-tert" onclick="cycReopen('${c.id}')">Reopen</button>`:""):`<button class="btn ghost s" aria-label="Assign review cycle" data-tip="Assign Review Cycle" onclick="assignCycle('${c.id}')">${ic("userplus")}</button>`;
+  const act=draft?`<button type="button" class="cd-tert" onclick="editDraft('${c.id}')">Continue setup</button>`:c.status==="Closed"?"":`<button class="btn ghost s" aria-label="Assign review cycle" data-tip="Assign Review Cycle" onclick="assignCycle('${c.id}')">${ic("userplus")}</button>`;
   const on=S.sel.has(c.id);
   return `<tr class="click ${S.hl===c.id?"hl":""} ${on?"sel":""}" onclick="${draft?`editDraft('${c.id}')`:`nav('cycle',{cid:'${c.id}',tab:'overview'})`}"><td class="cbx" onclick="event.stopPropagation()"><input type="checkbox" aria-label="Select ${esc(c.name)}" ${on?"checked":""} onchange="this.checked?S.sel.add('${c.id}'):S.sel.delete('${c.id}');S.menu=null;render()"></td>${cols.map(x=>x.td(c,n,draft)).join("")}
-  <td class="act" onclick="event.stopPropagation()"><div class="cyc-act">${act}${cycleMenu(c,false,true)}</div></td></tr>`}).join("")}</tbody>${clSizer(cols)}</table></div>${pgFoot(list.length,"cycles-"+S.cycTab)}`:clEmpty()}</div>`};
+  <td class="act" onclick="event.stopPropagation()"><div class="cyc-act">${act}${cycleMenu(c,false)}</div></td></tr>`}).join("")}</tbody>${clSizer(cols)}</table></div>${pgFoot(list.length,"cycles-"+S.cycTab)}`:clEmpty()}</div>`};
 /* empty table: the Overview card empty state (heading + gray description), no button. A search with no hits gets its own message. */
 const CL_EMPTY={Active:["No active cycles","Cycles show up here once they start. Scheduled cycles move here on their start date."],
  Scheduled:["No scheduled cycles","Cycles with a future start date wait here until they begin."],
@@ -156,7 +170,7 @@ const tplEmpty=()=>{const flt=fltOn("templates");
   :emptyState(...(TPL_EMPTY[S.tplTab]||TPL_EMPTY.Active))};
 /* pinned columns: measure the checkbox column for the name column's left offset, and show the edge shadows
    only when there's content scrolled under them (pin-l: scrolled right of the start · pin-r: more to the right) */
-function clPinSync(tw){if(!tw)return;const t=tw.querySelector(".cyctbl");if(!t)return;const cb=t.querySelector("th.cbx");if(cb)t.style.setProperty("--cl-cbx",cb.offsetWidth+"px");
+function clPinSync(tw){if(!tw)return;const t=tw.querySelector(".cyctbl");if(!t)return;const cb=t.querySelector("th.cbx");if(cb)t.style.setProperty("--cl-cbx",cb.offsetWidth+"px");const dc=t.querySelector("th.cd-dot-c");t.style.setProperty("--cl-dot",(dc?dc.offsetWidth:0)+"px");
  tw.classList.toggle("pin-l",tw.scrollLeft>0);tw.classList.toggle("pin-r",tw.scrollLeft+tw.clientWidth<tw.scrollWidth-1)}
 const clPinAll=()=>document.querySelectorAll(".tw").forEach(tw=>{if(tw.querySelector(".cyctbl"))clPinSync(tw)});
 document.addEventListener("scroll",e=>{const t=e.target;if(t.classList&&t.classList.contains("tw")&&t.querySelector(".cyctbl"))clPinSync(t)},true);

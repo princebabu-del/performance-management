@@ -6,7 +6,8 @@
 .editor__body{display:grid;grid-template-columns:240px minmax(0,1200px) 320px;justify-content:center;align-items:start;column-gap:16px;row-gap:24px}
 .editor__main{min-width:0}
 
-.summary{position:sticky;top:99px;box-sizing:border-box;display:flex;flex-direction:column;padding:1px;border-radius:8px;background:#D1E0FF;overflow:hidden}
+.summary-rail{position:sticky;top:99px;display:flex;flex-direction:column;gap:12px;min-width:0}   /* summary + caution card, one sticky column */
+.summary{box-sizing:border-box;display:flex;flex-direction:column;padding:1px;border-radius:8px;background:#D1E0FF;overflow:hidden}
 .summary__header{padding:12px 16px}
 .summary__header h2{margin:0;font-size:12px;font-weight:600;line-height:1.35;letter-spacing:.08em;text-transform:uppercase;color:#344054}
 .summary__body{display:flex;flex-direction:column;gap:8px;margin:0;padding:16px;list-style:none;border-radius:8px;background:#fff}
@@ -18,10 +19,19 @@
 /* not enough room for three columns: the summary moves under the cards */
 @media (max-width:1400px){
   .editor__body{grid-template-columns:240px minmax(0,1200px)}
-  .summary{grid-column:2;position:static}
+  .summary-rail{grid-column:2;position:static}
 }
 /* the section nav is hidden at this width (15-focused-editor.css): one column */
 @media (max-width:1000px){
   .editor__body{grid-template-columns:minmax(0,1fr)}
-  .summary{grid-column:1}
+  .summary-rail{grid-column:1}
 }
+
+/* Caution card under the summary — PTO prototype V5 .caution: #FFFAEB fill, 1px #FEDF89, 8px corners, 16px in, 12px gap;
+   header = 16px filled #DC6803 warning (2px from the top) · 8px · 14/600 lh 1.4 -0.28px; list = disc bullets, 18px indent,
+   8px between items, 14/400 lh 1.4, #344054. Markup: 29-cycle-summary.js › fcCaution */
+.caution{display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid #FEDF89;border-radius:8px;background:#FFFAEB;color:var(--text-secondary)}
+.caution__header{display:flex;align-items:flex-start;gap:8px}
+.caution__header img{flex:none;display:block;margin-top:2px}
+.caution__header p{flex:1;min-width:0;margin:0;font-size:14px;font-weight:600;line-height:1.4;letter-spacing:-.28px}
+.caution__list{display:flex;flex-direction:column;gap:8px;margin:0;padding-left:18px;list-style:disc;font-size:14px;font-weight:400;line-height:1.4;letter-spacing:0}

@@ -190,3 +190,12 @@ body.listpage .card .cyctbl:not(.ls-fixed) th[data-k=reviewers]{width:140px;min-
 .tbl .cl-sizer{visibility:collapse}   /* Review Cycles and Questionnaires */
 .tbl .cl-sizer td{height:0!important;padding-top:0!important;padding-bottom:0!important;border:0!important}
 .cl-sizer-act{display:inline-block;width:88px;height:0}
+
+/* Active tab (.has-dot): the pinned name column is the 3rd, the dot column is the 2nd */
+body.listpage .card .cyctbl.has-dot :where(th.cd-dot-c,th:nth-child(3)){background:#F9FAFB}
+body.listpage .card .cyctbl.has-dot th.ls-th:nth-child(3){position:sticky}
+body.listpage .card .cyctbl.has-dot th.ls-th:nth-child(3):hover{background:#F2F4F7}
+body.listpage .card .cyctbl.has-dot tr.click:hover td:nth-child(3) .cl-t{color:#2970FF}
+body.listpage .card .cyctbl.has-dot tr.click:hover td:nth-child(2) .cl-t{color:inherit}
+.tw.pin-l .cyctbl.has-dot td:nth-child(2),.tw.pin-l .cyctbl.has-dot th:nth-child(2){box-shadow:none}
+.tw.pin-l .cyctbl.has-dot td:nth-child(3),.tw.pin-l .cyctbl.has-dot th:nth-child(3){box-shadow:inset -1px 0 0 #EAECF0,6px 0 6px -4px rgba(16,24,40,.12)}

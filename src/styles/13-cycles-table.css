@@ -4,6 +4,12 @@
 /* fixed 56px rows: one line per cell, overflowing text truncates with "…" */
 .cyctbl tbody td{height:56px;padding-top:0;padding-bottom:0;white-space:nowrap;box-sizing:border-box}
 .cl-t{display:block;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Reviewers column: first role + gray "+N" badge (click lists the rest in the shared tooltip) */
+.cl-roles{display:flex;align-items:center;gap:8px}
+.cl-roles .cl-t{min-width:0}
+.cl-roles__more{flex:none;border:0;border-radius:999px;background:#F2F4F7;color:#344054;font:inherit;font-size:12px;font-weight:500;line-height:18px;padding:2px 8px;cursor:pointer}
+.cl-roles__more:hover{background:#EAECF0}
+.cl-roles__more:focus-visible{outline:2px solid #2970FF;outline-offset:1px}
 .cyctbl td:nth-child(2) .cl-t{max-width:340px}   /* Cycle Name gets more room */
 /* pinned columns: checkbox + Cycle Name stick left, actions stick right while the table scrolls sideways.
    :where() keeps the white fill at zero specificity so hover / selected / highlighted row colours still win.
@@ -129,3 +135,17 @@
 .ov .att.task+.att.task::before,.ov .hrow+.hrow::before{content:"";position:absolute;top:0;left:20px;right:20px;border-top:1px solid var(--line)}
 /* Archive tab Status column: Closed / Cancelled, both gray (same pill box as the cycle detail header, 18-cycle-detail-layout.css) */
 .cyctbl .cl-status{gap:8px;box-sizing:border-box;padding:2px 12px;border:1px solid #EAECF0;border-radius:16px;background:#F9FAFB;color:#344054;font-size:14px;font-weight:500;line-height:20px}
+.cyctbl .cl-status.r{border-color:#FECDCA;background:#FEF3F2;color:#B42318}
+
+/* Active tab: needs-attention dot column (like the cycle detail table) between the checkbox and Cycle Name. It pins with the
+   checkbox, so the pinned Cycle Name column moves from 2nd to 3rd. --cl-dot = its measured width (clPinSync). */
+.cyctbl.has-dot :is(th,td).cd-dot-c{position:sticky;left:var(--cl-cbx,48px);z-index:2;box-shadow:none}
+.cyctbl.has-dot td.cd-dot-c{background:var(--surface)}
+.cyctbl.has-dot th.cd-dot-c{background:var(--head)}
+.cyctbl.has-dot tr.sel td.cd-dot-c,.cyctbl.has-dot tr.hl td.cd-dot-c{background:#F5F8FF}
+.cyctbl.has-dot :is(th,td):nth-child(3){position:sticky;left:calc(var(--cl-cbx,48px) + var(--cl-dot,20px));z-index:2;transition:box-shadow .15s}
+.cyctbl.has-dot td:nth-child(3){background:var(--surface)}
+.cyctbl.has-dot th:nth-child(3){background:var(--head)}
+.cyctbl.has-dot tr.sel td:nth-child(3),.cyctbl.has-dot tr.hl td:nth-child(3){background:#F5F8FF}
+.cyctbl.has-dot td:nth-child(3) .cl-t{max-width:340px}
+.cyctbl.has-dot td:nth-child(2) .cl-t{max-width:none}

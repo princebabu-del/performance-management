@@ -20,7 +20,7 @@
  * ─────────────────────────────────────────────────────────────────────────────
  *   .lb-tip                 role="tooltip", id="lbTip", position:fixed on <body>, lg drop shadow
  *   ├ .lb-tip__bubble       the text: Inter 12/18 (1.5), weight 500, +0.12px, #FFFFFF, one line, max 320px
- *   │ ├ .lb-tip__dot        optional 6×6 color circle (data-tip-dot / `dot`), 6px gap: before the sub line, else before the text
+ *   │ ├ .lb-tip__dot        optional 8×8 color circle (data-tip-dot / `dot`), 6px gap: before the sub line, else before the text
  *   │ └ .lb-tip__sub        optional second line (data-tip-sub / `sub`): same size, weight 400, #D0D5DD (Gray/300)
  *   └ .lb-tip__arrow        16×8.5 pointer (/assets/icons/tooltip-pointer.svg), overlaps the bubble by 2.5px
  *
@@ -90,7 +90,7 @@ export const TOOLTIP_TOKENS = {
     maxWidth: 320,
   },
   sub: { color: "#D0D5DD", fontWeight: 400 },   // optional second line
-  dot: { size: 6, gap: 6 },                       // optional color circle before the text
+  dot: { size: 8, gap: 6 },                       // optional color circle before the text
   arrow: { width: 16, height: 8.5, overlap: 2.5, inset: 12 },
   gap: 4, // element edge → pointer tip
   viewportEdge: 8,
@@ -112,7 +112,7 @@ export interface TooltipProps {
   content: string;
   /** optional second line under the text, muted */
   sub?: string;
-  /** optional 6×6 color circle (CSS color): before the sub line if there is one, else before the text */
+  /** optional 8×8 color circle (CSS color): before the sub line if there is one, else before the text */
   dot?: string;
   /** where the bubble sits; the pointer is on the opposite side. Default "top" (pointer bottom center) */
   placement?: TooltipPlacement;
@@ -370,3 +370,8 @@ export function TooltipStates() {
 }
 
 export default Tooltip;
+
+/* Light card variant (data-tip-list in tooltip.js, Figma Blockers 4584:38427)
+   bubble: #FFFFFF, 1px #D0D5DD border, 8px radius, 16px padding, 12px gap between rows, drop shadow 0 4 4 rgba(16,24,40,.1) + 0 2 2 rgba(16,24,40,.06)
+   title: 14/20 medium #667085 · row: 8px dot #F04438 (6px down) + label 14/20 medium #101828 + caption 12/14.4 medium #667085, 8px apart
+   pointer: /assets/icons/tooltip-pointer-light.svg, on the left (pos "right"), 16×30, tucked 1px under the bubble border. Keep in sync with tooltip.css. */

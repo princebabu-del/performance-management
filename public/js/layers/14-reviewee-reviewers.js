@@ -33,7 +33,7 @@ function rxDefTpl(x,k){if(k==="Self")return "t1";if(k==="Peers")return "t4";if(k
 function rxRow(x,k){const ed=S.view==="wizard",r=x.rows[k]||(x.rows[k]={w:0,seeSelf:rxIsRole(k)&&k!=="Worker",anon:k==="Peers"||k==="Worker",...(ed?{tpl:""}:{})});
  if(r.revSees===undefined)r.revSees=true;if(!r.revSees)r.anon=false;
  if(r.tpl===undefined||(r.tpl&&(!T(r.tpl)||T(r.tpl).status==="Archived")))r.tpl=ed?"":rxDefTpl(x,k);else if(!r.tpl&&!ed)r.tpl=rxDefTpl(x,k);return r}
-const rxName=k=>k==="Self"?"Reviewee":k==="Peers"?"Peer nominees":k;
+const rxName=k=>k==="Self"?"Self Review":k==="Peers"?"Peer nominees":k;
 /* ---- weightage ---- */
 const rxTotal=x=>rxKeys(x).reduce((a,k)=>a+(+rxRow(x,k).w||0),0);
 function rxSplitRows(x){const K=rxKeys(x);if(!K.length)return;const b=Math.floor(100/K.length);let extra=100-b*K.length;K.forEach(k=>{rxRow(x,k).w=b+(extra-->0?1:0)})}
@@ -170,10 +170,10 @@ document.addEventListener("keydown",e=>{if(e.key==="Tab")document.documentElemen
 document.addEventListener("pointerdown",()=>document.documentElement.classList.remove("is-keyboard"),true);
 const rxCk=(on,act,label,cls="")=>`<label class="reviewer-table__check ${cls}"><input class="checkbox sm" type="checkbox" ${on?"checked":""} onchange="${act}"><span class="sr-only">${label}</span></label>`;
 /* Due date: "[count] days [After assignment | Before end date]".
-   r.dueN = count ("" = not set, it's optional) · r.dueRef = "assign" (default) | "end" · r.due = resolved ISO date when it can be known. */
+   r.dueN = count ("" = not set, it's optional) · r.dueRef = "assign" (default) | "start" | "end" · r.due = resolved ISO date when it can be known. */
 const rxCycleLen=w=>{if(w.ctype&&w.ctype!=="General Review")return 0;const s=toISO(w.start),e=toISO(w.end);return s&&e?Math.round((new Date(e)-new Date(s))/864e5)+1:0};
 function rxDueMig(r){if(r.dueN===undefined){const old=r.dueDays==null?"":r.dueDays;r.dueN=old;r.dueRef=old===""?"assign":"end"}if(!r.dueRef)r.dueRef="assign";if(r.dueN!==""&&r.dueN<1)r.dueN=1;return r}   // older 0-day values become 1
-const rxDueISO=(w,r)=>{const e=toISO(w.end);if(r.dueRef!=="end"||!e||r.dueN==="")return"";const d=new Date(e+"T12:00:00");d.setDate(d.getDate()-r.dueN);return d.toISOString().slice(0,10)};
+const rxDueISO=(w,r)=>{const e=toISO(r.dueRef==="start"?w.start:w.end);if((r.dueRef!=="end"&&r.dueRef!=="start")||!e||r.dueN==="")return"";const d=new Date(e+"T12:00:00");d.setDate(d.getDate()+(r.dueRef==="start"?+r.dueN:-r.dueN));return d.toISOString().slice(0,10)};
 /* the assigned date is inside the cycle, so either way the count has to be shorter than the cycle */
 const rxDueBad=(w,r)=>{rxDueMig(r);const len=rxCycleLen(w);return r.dueN!==""&&len>0&&r.dueN>=len};
 function rxDuePaint(k,cell){const w=W(),r=rxRow(rxInit(w),k);r.due=rxDueISO(w,r);
@@ -195,7 +195,7 @@ function rxDueCell(w,k,r){rxDueMig(r);r.due=rxDueISO(w,r);
   <div class="number-stepper"><input class="input due-date__days" type="number" inputmode="numeric" min="1" max="365" step="1" value="${r.dueN===0?1:r.dueN}" onkeydown="if(['-','+','e','E','.',','].includes(event.key))event.preventDefault()" aria-label="Due date for ${rxName(k)}: number of days" oninput="rxDueN('${k}',this)">
    ${rxStepB}</div>
   <span class="due-date__unit" aria-hidden="true">days</span>
-  ${fcSel({id:`rxDref${rxKeys(rxInit(w)).indexOf(k)}`,value:r.dueRef,options:[{v:"assign",t:"after assignment"},{v:"end",t:"before end date"}],ph:"Select",pick:"rxDrefPick",cls:"due-date__from",label:`Due date for ${rxName(k)}: days counted from`,
+  ${fcSel({id:`rxDref${rxKeys(rxInit(w)).indexOf(k)}`,value:r.dueRef,options:[{v:"assign",t:"after assignment"},{v:"start",t:"after cycle starts"},{v:"end",t:"before cycle ends"}],ph:"Select",pick:"rxDrefPick",cls:"due-date__from",label:`Due date for ${rxName(k)}: days counted from`,
    head:rxKeys(rxInit(w)).length>1?`<label class="dropdown__option dropdown__apply-all"><input class="checkbox" type="checkbox" ${RXP.dueAll?"checked":""} onchange="rxDueAll('${k}',this.checked)"><span>Apply to all reviewers</span></label>`:""})}</div>`}
 /* reviewer table header: every column has a resize handle on its right edge (1px #EAECF0 stroke, none on the last column,
    blue while hovered / dragged), same as the Review Cycles table. View self-evaluation and Visible to reviewee show a dark
@@ -210,7 +210,7 @@ const RX_COL_MIN=80;   // narrowest a column can be dragged
 /* V2 (layers/34-listing-v2.js) wording for the cycle's Overview › Settings (15-cycle-settings-kv.js); the editor is the same on V1 and V2 */
 const rxV2=()=>typeof perfV2==="function"&&perfV2();
 const rxLayoutKey=g=>g.classList.contains("noself")?"noself":"self";   // saved column widths per layout
-const rxResultsLbl=()=>rxV2()?"Reviewee view reviews":"Reviewee view final results";
+const rxResultsLbl=()=>"Reviewee view reviews";
 function rxColApply(){document.querySelectorAll(".editor__main .reviewer-table__frame").forEach(g=>{const key=rxLayoutKey(g),W=(S.rxColW||{})[key],sc=g.querySelector(".reviewer-table__scroll");
  if(!W||!sc){g.style.removeProperty("--rx-cols");g.style.removeProperty("--rx-min");return}
  const ws=W.slice(),sum=ws.reduce((a,b)=>a+b,0),avail=sc.clientWidth;
@@ -227,7 +227,7 @@ function rxRzStart(e,i){e.preventDefault();e.stopPropagation();if(typeof lpTipHi
  addEventListener("mousemove",move);addEventListener("mouseup",up)}
 /* Reviewee sees results = Never: the reviewee sees no reviews, so "Visible to reviewee" and "Anonymous" show unchecked and disabled.
    Each row's own choices (r.revSees / r.anon) are kept and come back when another option is picked. */
-function rxTable(w,x){const K=rxKeys(x),t=rxTotal(x),sv=x.self,s=toISO(w.start),e=toISO(w.end),never=x.results==="Never",RX_NEVER_TIP="Reviewee view final results is set to Never";
+function rxTable(w,x){const K=rxKeys(x),t=rxTotal(x),sv=x.self,s=toISO(w.start),e=toISO(w.end),never=x.results==="Never",RX_NEVER_TIP="Reviewee view reviews is set to Never";
  if(!K.length)return "";
  const na=`<span class="reviewer-table__na"><span class="sr-only">Not applicable</span></span>`;   // visually empty; screen readers still hear "Not applicable"
  const rows=K.map(k=>{const r=rxRow(x,k),self=k==="Self";
@@ -266,11 +266,11 @@ function rxGoSettings(){wzSave(true);nav("settings");toast("Cycle saved as a dra
 function rxDefaultsNote(){return ""}   // visibility is now chosen in this cycle (Reviewers section), so no "change it in settings" note
 function rxDefaultsNoteOld(x,K){const st=D.settings,others=K.filter(k=>k!=="Self").map(k=>rxRow(x,k)),lines=[];
  if(x.self&&others.some(r=>r.seeSelf))lines.push(`Reviewers can view the self-evaluation <b>${RX_SELFVIS_TXT[st.selfVis]||esc(String(st.selfVis).toLowerCase())}</b>.`);
- if(others.some(r=>r.revSees))lines.push(st.results==="Never"?`Reviewees <b>don't see</b> their results.`:`Reviewees see their results <b>${RX_RESULTS_TXT[st.results]||esc(String(st.results).toLowerCase())}</b>.`);
+ if(others.some(r=>r.revSees))lines.push(st.results==="Never"?`Reviewees <b>don't see</b> their reviews.`:`Reviewees see their reviews <b>${RX_RESULTS_TXT[st.results]||esc(String(st.results).toLowerCase())}</b>.`);
   return `<div id="rxDefNote">${lines.length?fcInfo(`${lines.join(" ")} This applies to all cycles and can only be changed in settings. <button type="button" class="inline-link" onclick="rxGoSettings()">Go to Performance settings</button>`,{cls:"defaults-note"}):""}</div>`}
 /* ---- Peer nomination row (Reviewers section, above the reviewer table): on/off + how many peers ---- */
 function rxPeerOpt(w,x){
- return rxOpt(x.peers,"rxPeersSet(this.checked)","Peer nomination","Reviewees nominate peers for their manager to approve.",rxPeerNest(w,x))}
+ return rxOpt(x.peers,"rxPeersSet(this.checked)","Peer nomination","Reviewees suggest their peers, and an admin or reporting manager approves or rejects them.",rxPeerNest(w,x))}
 function rxPeerNest(w,x,rm=""){   // rm: the White editor's Remove button, last in the fields row
  const peerErr=fcErr(w,"peerMax");
  /* edits to a submitted self-evaluation follow Reviewers › Allow edits after submission (no separate option here) */
@@ -318,7 +318,7 @@ function rxAddedOpt(t,d,body){const id="rxRow"+(++rxRowN);
  return `<div class="setting" role="group" aria-labelledby="${id}t">${fcQ(t,{id:id+"t",d,did:id+"d"})}<div class="setting__options setting__options--added">${body}</div></div>`}
 function rxMoreMenu(w,x){const left=RX_MORE_OPTS.filter(o=>!rxMoreOn(x,o.k)).map(o=>({t:o.t,act:`rxMoreAdd('${o.k}')`}));
  const rows=(aaInit(x).on?rxAddedOpt("Eligibility criteria",AA_DESC,aaFields(w,x,rxRemoveBtn("aa","Eligibility criteria"))):"")
-  +(x.peers?rxAddedOpt("Peer nomination","Reviewees nominate peers for their manager to approve.",rxPeerNest(w,x,rxRemoveBtn("peers","Peer nomination"))):"");
+  +(x.peers?rxAddedOpt("Peer nomination","Reviewees suggest their peers, and an admin or reporting manager approves or rejects them.",rxPeerNest(w,x,rxRemoveBtn("peers","Peer nomination"))):"");
  return `${rows?`<div class="setting-list" id="rxMoreList">${rows}</div>`:""}${moreMenu("rxMore",left)}`}
 function rxMoreAdd(k){RXP.id=null;
  if(k==="peers")rxPeersSet(true);else{aaOn(true);const f=document.querySelector("#rxMoreList .setting:last-child .setting__options :is(input,button)");if(f)f.focus({preventScroll:true})}}
@@ -356,13 +356,13 @@ function rxEvaluation(w,x){
   <div class="setting-list">
    ${x.self?`<div class="setting">${fcQ("Reviewers view self-evaluation"+FC_REQ,{id:"rxSelfVisQ",d:"When reviewers can read the reviewee's self-evaluation.",did:"rxSelfVisD"})}
     ${fcSel({id:"rxSelfVis",value:x.selfVis,options:RX_SELFVIS.map(o=>({v:o.v,t:o.t})),ph:"Select",pick:"rxVisPick"}).replace('aria-haspopup="listbox"','aria-haspopup="listbox" aria-describedby="rxSelfVisD"')}</div>`:""}
-   <div class="setting">${fcQ("Reviewee view final results"+FC_REQ,{id:"rxResultsQ",d:"When reviewees can see their reviews and rating.",did:"rxResultsD"})}
+   <div class="setting">${fcQ("Reviewee view reviews"+FC_REQ,{id:"rxResultsQ",d:"When reviewees can see their reviewers' reviews.",did:"rxResultsD"})}
     ${fcSel({id:"rxResults",value:x.results,options:RX_RESULTS.map(o=>({v:o.v,t:o.t})),ph:"Select",pick:"rxVisPick"}).replace('aria-haspopup="listbox"','aria-haspopup="listbox" aria-describedby="rxResultsD"')}</div>
    ${rxKeys(x).length?rxOpt(x.revEdit.on,"rxEditSet('revEdit','on',this.checked)","Editing submissions",rxEditDesc()):""}
   </div>
   ${rating}
 </section>`}
-function rxEditDesc(){return "Reviewers can edit a submission until it's due, or until the cycle ends if there's no due date."}
+function rxEditDesc(){return "Reviewers can edit their submission until the due date, or the cycle end if there's no due date. Only the latest version counts."}
 /* ---- Review Guidance (last card): what reviewers get alongside the questionnaire — additional notes (18-cycle-description.js) · credentials ---- */
 function rxGuidance(w,x){
  return `<section class="section">${rxHd("Review Guidance")}
@@ -374,7 +374,7 @@ function rxGuidance(w,x){
 /* checkbox setting: an ordinary .setting row (question + description left; short checkbox label right, nested settings
    under it). It must sit directly in a .setting-list so fcWrapAnswers (27-section-rows.js) moves .setting__options into the answer column. */
 const RX_OPT_SHORT={"Editing submissions":"Allow edits after submission","Eligibility criteria":"Allow",
- "Credentials":"Include credentials in review","Cycle reopening":"Allow reopening after the end date",
+ "Credentials":"Include credentials in review","Reopen cycle":"Allow reopening after the end date",
  "Self-evaluation":"Allow","Peer nomination":"Allow"};
 let rxRowN=0;
 function rxOpt(on,act,t,d,extra=""){const id="rxRow"+(++rxRowN);
@@ -431,17 +431,17 @@ function aaGroupRow(w,a,g,i){const used=a.groups.map(x=>x.by),c=AA_CAT[g.by],bad
    options:AA_CATS.map(([k,o])=>({v:k,t:o,dis:k!==g.by&&used.includes(k),title:"Already used in another group"}))})}
   ${aaMulti("v"+i,g.vals,"Select",c?c.pl:`Group ${i+1} values`,bad&&g.by&&!g.vals.length,!c)}
   <button type="button" class="lb-icon-btn lb-icon-btn--tertiary auto-assign__remove" aria-label="Remove group ${i+1}" ${a.groups.length>1?'data-tip="Remove"':""} onclick="aaDelGroup(${i})" ${a.groups.length>1?"":"disabled"}><span class="lb-icon-btn__icon lb-icon-btn__icon--trash" aria-hidden="true"></span></button></div>`}
-const AA_DESC="Add all reviewees or only those in specific groups automatically. You can also assign people to the cycle manually.";
+const AA_DESC="Add all reviewees or only those in specific groups automatically.";
 function aaFields(w,x,rm=""){const a=aaInit(x),role=x.reviewee?(x.reviewee+"s").replace(/\b([A-Z])(?=[a-z])/g,c=>c.toLowerCase()):"employees",   // "workers", "project managers" (acronyms like HR stay)
  n=aaMatch(a).filter(e=>!a.excl.includes(e.id)).length,
  ready=a.mode==="all"||aaLive(a).length>0,more=a.groups.length<AA_CATS.length;
  const rad=(m,t)=>`<label class="choice-item"><input class="radio" type="radio" name="aaMode" value="${m}" ${a.mode===m?"checked":""} onchange="aaMode('${m}')"><span>${t}</span></label>`;
  const body=a.on?`<div class="auto-assign">
-  <div class="choice-list" role="radiogroup" aria-label="Employees to auto-assign">${rad("all",`All ${esc(role)}`)}${rad("groups",`Only ${esc(role)} from selected groups`)}${rm}</div>
+  <div class="choice-list" role="radiogroup" aria-label="Employees to auto-assign">${rad("all",`All ${esc(role)}`)}${rad("groups",`Only ${esc(role)} from specific groups`)}${rm}</div>
   ${a.mode==="groups"?`<div class="auto-assign__groups">${a.groups.map((g,i)=>aaGroupRow(w,a,g,i)).join("")}${fcMsg(w,"autoVals")}
    ${more?`<button type="button" class="lb-btn lb-btn--tertiary-blue lb-btn--sm auto-assign__add" onclick="aaAddGroup()"><span class="lb-btn__icon lb-btn__icon--plus" aria-hidden="true"></span><span class="lb-btn__label">Add Criteria</span></button>`:""}</div>`:""}
   <div class="field"><label class="field__label" for="aa_excl">Exclude</label>${aaMulti("excl",a.excl,"Select","Employees to exclude",false)}</div>
-  ${ready?fcInfo(`<b>${n} employee${n===1?"":"s"}</b> will be added when the cycle starts${a.excl.length?` (${a.excl.length} excluded)`:""}. Anyone who joins later and matches will be added automatically.`):""}</div>`:"";
+  ${ready?fcInfo(`<b>${n} employee${n===1?"":"s"}</b> will be added when the cycle starts${a.excl.length?` (${a.excl.length} excluded)`:""}. Anyone who joins later and matches will be added automatically. You can also assign people to the cycle manually.`):""}</div>`:"";
  return body}
 function aaOn(on){const a=aaInit(rxInit(W()));a.on=on;rxClear("autoVals");RXP.id=null;render()}
 /* ---- Save as Draft → "Saved" until something changes ---- */
@@ -511,7 +511,7 @@ const RX_REOPEN_LOCKED=["Admin","HR Admin"];
 function setReopenBy(){const st=D.settings;if(!Array.isArray(st.reopenBy))st.reopenBy=[];st.reopenBy=st.reopenBy.filter(o=>RX_REOPEN_BY.includes(o));RX_REOPEN_LOCKED.slice().reverse().forEach(r=>{if(!st.reopenBy.includes(r))st.reopenBy.unshift(r)});return st.reopenBy}
 function setReopenByPick(v,on,i){if(RX_REOPEN_LOCKED.includes(v))return;const st=D.settings;setReopenBy();st.reopenBy=st.reopenBy.filter(o=>o!==v);if(on)st.reopenBy.push(v);render();
  const c=i===undefined?null:$("#rxRbOpt"+i);if(c)c.focus({preventScroll:true});toast("Saved. Applies to all cycles.")}
-/* shared single-select pick: "Specific period" puts the cursor in the months field */
+/* shared single-select pick: "Up to" puts the cursor in the months field */
 function rxReopenWinPick(v){if(!v)return;rxReopenWin(v);if(v==="period")setTimeout(()=>{const n=$("#rxReopenMonths");if(n)n.focus()},0)}
 function rxReopenWin(v){const x=rxInit(W());x.reopenWin=v;if(v==="period"&&!(x.reopenMonths>=1))x.reopenMonths=3;rxClear("reopenMonths");render()}
 function rxReopenMonths(el){const x=rxInit(W()),v=parseInt(el.value,10);x.reopenMonths=isNaN(v)?"":v;rxClear("reopenMonths");el.classList.remove("bad");
@@ -524,24 +524,24 @@ function setReopenByField(){const open=RXP.id==="reopenBy",sel=setReopenBy();
   ${open?`<div class="dropdown__menu" data-for="reopenBy" role="group" aria-label="Who can reopen a cycle">${RX_REOPEN_BY.map((o,i)=>`<label class="dropdown__option"><input class="checkbox" type="checkbox" id="rxRbOpt${i}" ${sel.includes(o)?"checked":""} ${RX_REOPEN_LOCKED.includes(o)?`disabled title="${o}s can always reopen a cycle"`:""} onchange="setReopenByPick('${o}',this.checked,${i})"><span>${o}</span></label>`).join("")}</div>`:""}
  </div>`}
 /* Cycle reopening: a row in the Cycle Details card, under Repeats.
-   Checking it starts on "Specific period" with the months field empty and the cursor in it (it's required: fcCreate flags it if left empty) */
+   Checking it starts on "Up to" with the months field empty and the cursor in it (it's required: fcCreate flags it if left empty) */
 function rxReopenSet(on){const x=rxInit(W());x.reopen=on;if(on){x.reopenWin="period";x.reopenMonths=""}rxClear("reopenMonths");render();
  if(on){const i=$("#rxReopenMonths");if(i)i.focus({preventScroll:true})}}
-function rxReopenOpt(w,x){return rxOpt(x.reopen,"rxReopenSet(this.checked)","Cycle reopening",rxReopenDesc(),rxReopenFields(w,x))}
+function rxReopenOpt(w,x){return rxOpt(x.reopen,"rxReopenSet(this.checked)","Reopen cycle",rxReopenDesc(),rxReopenFields(w,x))}
 function rxReopenFields(w,x,rm=""){const badM=fcErr(w,"reopenMonths"),per=x.reopenWin==="period";
  const reopen=x.reopen?`<div class="sub-settings sub-settings--column reopen-settings">
-   <div class="field"><div class="inline-fields">${fcSel({id:"rxReopenWin",value:per?"period":"any",options:[{v:"period",t:"Specific period"},{v:"any",t:"Anytime"}],ph:"Select",pick:"rxReopenWinPick",label:"How long after the end date it can be reopened",cls:"reopen-settings__select"})}
-     ${per?`<span class="number-stepper number-stepper--fluid"><input class="input input--number ${badM?"bad":""}" id="rxReopenMonths" type="number" inputmode="numeric" min="1" max="24" value="${x.reopenMonths}" aria-label="Months after the end date that the cycle can be reopened" oninput="rxReopenMonths(this)">${rxStepB}</span><span class="choice-item__text">months</span>`:""}${rm}</div>${fcMsg(w,"reopenMonths")}</div></div>`:"";
+   <div class="field"><div class="inline-fields">${fcSel({id:"rxReopenWin",value:per?"period":"any",options:[{v:"period",t:"Up to"},{v:"any",t:"Anytime"}],ph:"Select",pick:"rxReopenWinPick",label:"How long after the end date it can be reopened",cls:"reopen-settings__select"})}
+     ${per?`<span class="number-stepper number-stepper--fluid"><input class="input input--number ${badM?"bad":""}" id="rxReopenMonths" type="number" inputmode="numeric" min="1" max="24" value="${x.reopenMonths}" aria-label="Months after the end date that the cycle can be reopened" oninput="rxReopenMonths(this)">${rxStepB}</span><span class="choice-item__text">months after end date</span>`:""}${rm}</div>${fcMsg(w,"reopenMonths")}</div></div>`:"";
  return reopen}
-function rxReopenDesc(){return "Reopen the cycle after the end date to collect late or missed reviews."}
+function rxReopenDesc(){return ""}
 /* ---- V2 White › Cycle Details: Repeats + Cycle reopening (General Review only) live behind Additional Options.
    Repeats shows once picked (empty select, focused) or once it has a value; Cycle reopening shows while it's on.
    Trash: Repeats → clears it; Cycle reopening → turns it off. Both go back into the menu. ---- */
 function fcRecurShown(w){return !!(w.recur||(S.fcAddRecur||{})[w.id])}
-function fcMoreRows(w,x){const rep=fcRecurShown(w)?fcRepeatsRow(w,moreRemoveBtn("fcMoreRemove('recur')","Recurring Cycles")):"";
- const reo=x.reopen?rxAddedOpt("Cycle reopening",rxReopenDesc(),rxReopenFields(w,x,moreRemoveBtn("fcMoreRemove('reopen')","Cycle reopening"))):"";
+function fcMoreRows(w,x){const rep=fcRecurShown(w)?fcRepeatsRow(w,moreRemoveBtn("fcMoreRemove('recur')","Recurring cycles")):"";
+ const reo=x.reopen?rxAddedOpt("Reopen cycle",rxReopenDesc(),rxReopenFields(w,x,moreRemoveBtn("fcMoreRemove('reopen')","Reopen cycle"))):"";
  return rep+reo}
-function fcMoreItems(w,x){return [fcRecurShown(w)?null:{t:"Recurring Cycles",act:"fcMoreAdd('recur')"},x.reopen?null:{t:"Cycle reopening",act:"fcMoreAdd('reopen')"}].filter(Boolean)}
+function fcMoreItems(w,x){return [fcRecurShown(w)?null:{t:"Recurring cycles",act:"fcMoreAdd('recur')"},x.reopen?null:{t:"Reopen cycle",act:"fcMoreAdd('reopen')"}].filter(Boolean)}
 function fcMoreAdd(k){RXP.id=null;const w=W();
  if(k==="recur"){S.fcAddRecur={...(S.fcAddRecur||{}),[w.id]:true};render();const b=$("#fcRepeats");if(b)b.focus({preventScroll:true})}
  else rxReopenSet(true)}

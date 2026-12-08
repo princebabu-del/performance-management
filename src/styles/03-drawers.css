@@ -4,3 +4,12 @@
 @media (max-width:1600px){.topnav{gap:20px}.tm{font-size:16px}.brand{font-size:20px}.cobox{min-width:0}}
 @media (max-width:1500px){.tm.on{margin:0 -6px;padding:8px 10px}.topnav{gap:14px}.tright{gap:14px}.cobox{padding:0 10px}}
 @media (max-width:1400px){.topnav{gap:12px}.tm{font-size:14px}.tm .cv{width:6px;height:6px}}
+
+/* Assign drawer motion: in from the right, out to the right (JS: layer 11 openAssign / closeLayer) */
+.dbg.dr-push{animation:ep-fade .24s ease-out both}
+.dbg.dr-push .drawer{animation:ep-push .32s cubic-bezier(.22,1,.36,1) both}
+.dbg.dr-push.dr-leave{animation:dr-fade-out .24s ease-in both;pointer-events:none}
+.dbg.dr-push.dr-leave .drawer{animation:dr-push-out .24s cubic-bezier(.4,0,1,1) both}
+@keyframes dr-fade-out{to{background:rgba(17,24,39,0)}}
+@keyframes dr-push-out{to{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){.dbg.dr-push,.dbg.dr-push .drawer,.dbg.dr-push.dr-leave,.dbg.dr-push.dr-leave .drawer{animation:none}}

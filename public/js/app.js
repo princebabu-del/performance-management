@@ -124,7 +124,7 @@ function seed(){
  const packets=[];let pid=1;
  const field=emps.filter(e=>e.type==="Field"&&!e.isMgr);
  const H=(t,who,txt,c="")=>({t,who,txt,c});
- // c1: in-flight statuses
+ // c1: in-flight statuses (every status)
  const c1st=["Not started","In progress","Submitted","Manager in progress","Manager in progress","Manager submitted","Submitted","In progress","Not started","Manager in progress","Submitted","Manager in progress","In progress","Manager submitted","Not started","Manager in progress","Submitted","Not started","Manager in progress","In progress","Manager in progress","Submitted","Manager in progress","In progress"];
  field.forEach((e,i)=>{
   let st=c1st[i%c1st.length],exc=null;
@@ -156,10 +156,17 @@ function seed(){
   if(st==="Abandoned")p.hist.push(H("Aug 1, 12:00 AM","System","Manager review missing at phase close · marked abandoned","r"));
   packets.push(p);
  });
- // c3 office
- emps.filter(e=>e.type==="Office"&&e.name!=="Dana Whitfield").forEach((e,i)=>packets.push({id:pid++,cid:"c3",eid:e.id,st:["In progress","Submitted","Not started","In progress","Submitted","In progress","Not started","Submitted"][i],exc:null,due:"Oct 24",self:{st:["In progress","Submitted","Not started","In progress","Submitted","In progress","Not started","Submitted"][i]},mgr:{st:"Not started",by:e.mgr},contrib:[],peers:[{by:"Peer reviewer 1",st:i%2?"Submitted":"In progress"},{by:"Peer reviewer 2",st:"Not started"},{by:"Peer reviewer 3",st:i%3?"Submitted":"Not started"}],rating:null,ver:1,hist:[H("Oct 8, 9:00 AM","System","Packet created","b")]}));
- // c4 new hires
+ // c3 office: every status (overdue, no reviewer, removed, peer nomination waiting for approval)
+ emps.filter(e=>e.type==="Office"&&e.name!=="Dana Whitfield").forEach((e,i)=>{
+  const sst=["In progress","Submitted","Not started","In progress","Submitted","In progress","Not started","Submitted"][i],late=i===2||i===5,gone=i===7,nor=i===4;
+  packets.push({id:pid++,cid:"c3",eid:e.id,st:sst,exc:gone?"Removed":late?"Overdue":null,prev:gone?sst:null,due:late?"Oct 10":"Oct 24",self:{st:late?"Overdue":sst},mgr:{st:"Not started",by:nor?null:e.mgr},noReviewer:nor,contrib:[],peers:[{by:"Peer reviewer 1",st:i%2?"Submitted":"In progress"},{by:"Peer reviewer 2",st:"Not started"},i===0?{by:"Peer reviewer 3",st:"Not started",ap:"pending"}:{by:"Peer reviewer 3",st:i%3?"Submitted":"Not started"}],rating:null,ver:1,hist:[H("Oct 8, 9:00 AM","System","Packet created","b")].concat(gone?[H("Oct 10, 2:15 PM","Anshika R.","Removed from cycle · Reason: On leave until January","r")]:[])})});
+ // c4 new hires: happy flow — only good statuses, nothing overdue, removed or blocked
  field.filter(e=>e.hire==="Feb 2026"||e.hire==="May 2024").slice(0,4).forEach((e,i)=>packets.push({id:pid++,cid:"c4",eid:e.id,st:["Manager in progress","Not started","Manager submitted","Manager in progress"][i],exc:null,due:["Oct 20","Oct 28","Oct 14","Nov 3"][i],self:{st:"Off"},mgr:{st:["In progress","Not started","Submitted","In progress"][i],by:e.mgr},contrib:[],peers:[],rating:i===2?4:null,ver:1,hist:[H("Sep 25","System","Enrolled automatically · hire date","b")]}));
+ // c5 project closeout: every status
+ field.slice(0,7).forEach((e,i)=>{
+  const st=["Not started","In progress","Submitted","Manager in progress","Not started","Submitted","In progress"][i],late=i===4,gone=i===6,nor=i===5,sSt=late?"Overdue":({"Not started":"Not started","In progress":"In progress"}[st]||"Submitted");
+  packets.push({id:pid++,cid:"c5",eid:e.id,st,exc:gone?"Removed":late?"Overdue":null,prev:gone?st:null,due:late?"Oct 10":"Oct 21",self:{st:sSt},mgr:{st:st==="Manager in progress"?"In progress":"Not started",by:nor?null:e.mgr},noReviewer:nor,contrib:[],peers:[],rating:null,ver:1,
+   hist:[H("Oct 5, 9:00 AM","System","Packet created at project completion","b")].concat(gone?[H("Oct 10, 2:15 PM","Anshika R.","Removed from cycle · Reason: Left the project early","r")]:[])})});
  // c6 closed
  field.slice(0,22).forEach((e,i)=>packets.push({id:pid++,cid:"c6",eid:e.id,st:"Closed",exc:null,due:"Aug 7",self:{st:"Submitted"},mgr:{st:"Submitted",by:e.mgr},contrib:[],peers:[],rating:[4,3,4,5,3,4,2,4][i%8],ver:1,hist:[H("Aug 10","Anshika R.","Cycle closed","n")]}));
 
@@ -572,7 +579,7 @@ function cycleMenu(c,big,noReopen){
  const id="cm"+c.id+(big?"b":"");
  const items=[];
  if(["Scheduled","Active","Paused"].includes(c.status))items.push(["edit","Edit",`cycEdit('${c.id}')`]);
- if(!["Draft","Active","Paused","Closed"].includes(c.status))items.push(["eye","Open",`nav('cycle',{cid:'${c.id}',tab:'overview'})`]);
+ if(!["Draft","Active","Paused","Closed","Scheduled"].includes(c.status))items.push(["eye","Open",`nav('cycle',{cid:'${c.id}',tab:'overview'})`]);
  if(!noReopen&&c.status==="Closed"&&typeof cycCanReopen==="function"&&cycCanReopen(c))items.push(["undo","Reopen",`cycReopen('${c.id}')`]);   // active cycles open from the row click, so no Open item
  if(c.status==="Active"){items.push(["bell","Send reminders",`cycRemind('${c.id}')`]);if(typeof clType!=="function"||clType(c)==="General Review")items.push(["clock","Extend a phase",`cycExtend('${c.id}')`]);if(window.FEATURES&&FEATURES.pause)items.push(["pause","Pause cycle",`cycPause('${c.id}')`])}   // Pause cycle: Scenarios › Features (off by default). probation period and project end cycles have no cycle period to extend
  if(c.status==="Paused")items.push(["play","Resume cycle",`cycResume('${c.id}')`]);
@@ -1080,7 +1087,8 @@ function newTemplate(){
  openModal(`<h3>Create questionnaire</h3><p class="dim" style="margin:0 0 12px">Starters are built for construction roles. Each comes in English and Spanish.</p>
  <div class="chgrid">${[["t1","Field worker self-evaluation","8 questions · 3 min"],["t2","Foreman crew review","12 questions · 5 min"],["t7","90-day new hire","10 questions · 4 min"],["t4","Peer review","5 questions · 2 min"],["t5","Upward review","6 questions · 3 min"],["t6","Office employee","18 questions · 12 min"],["","Blank questionnaire","Start from nothing"]].map(x=>`<button class="ch" style="text-align:left" onclick="closeModal();openBuilder(null,'${x[0]}')"><div><div class="t">${x[1]}</div><div class="d">${x[2]}</div></div></button>`).join("")}</div>
  <div class="mf"><button class="btn" onclick="closeModal()">Cancel</button></div>`,640)}
-const QT=["Numeric scale","Star rating","Named-level scale","Short text","Paragraph","Number","Single select","Multi-select","Date","Checkbox","E-signature","Attachment"];
+/* answer types a review form offers: 1–5 scale with level names, single select, multi-select, short answer, paragraph, number, date picker, checkbox, e-signature */
+const QT=["Numeric scale","Single select","Multi-select","Short text","Paragraph","Number","Date","Checkbox","E-signature"];
 function sampleSections(kind){
  const Q=(t,type="Numeric scale",o={})=>({t,es:o.es||"",type,req:o.req!==false,help:o.help||"",cond:o.cond||"Everyone",low:o.low||false,data:o.data||""});
  if(kind==="t1")return[{n:"How did this quarter go?",qs:[Q("How safe did you work this quarter?","Numeric scale",{es:"¿Qué tan seguro trabajó este trimestre?"}),Q("How was the quality of your work?","Numeric scale",{es:"¿Cómo fue la calidad de su trabajo?"}),Q("Did you show up on time and ready?","Numeric scale",{es:"¿Llegó a tiempo y listo?",data:"Attendance this period"}),Q("How well did your crew work together?","Numeric scale",{es:"¿Qué tan bien trabajó su cuadrilla?"})]},{n:"Looking ahead",qs:[Q("What do you want to learn next?","Paragraph",{req:false,es:"¿Qué quiere aprender después?",help:"Tap the mic to answer by voice"}),Q("Any certification you want to get?","Single select",{req:false,es:"¿Alguna certificación que quiera obtener?"}),Q("Anything your foreman should know?","Paragraph",{req:false,es:"¿Algo que su capataz deba saber?"}),Q("Sign to submit","E-signature",{es:"Firme para enviar"})]}];
@@ -1159,7 +1167,7 @@ function previewTpl(id){
 }
 /* ================= V3 LEAN LAYER: review-cycle flow only ================= */
 PMNAV.splice(0,PMNAV.length,["home","Overview"],["cycles","Review Cycles"],["templates","Questionnaires"]);
-const KEEP=["c1","c2","c3","c4","c5","c6","c7","c9","c10"];
+const KEEP=["c1","c2","c3","c4","c5","c6","c7","c9","c10","c11"];
 PILL["No reviewer"]="r";PILL["Not shared"]="n";
 function init(newCo){
  D=seed();
@@ -1492,6 +1500,41 @@ const lvl=(i,L)=>(L==="ES"?LV_ES:D.settings.levels)[i];
 /* "From Lumber: …" data notes aren't shown anywhere (no such feature yet) — kept as a no-op so callers stay valid */
 function dataNote(){return ""}
 const qText=(q,L,e)=>(L==="ES"&&q.es?q.es:q.t).replace("{name}",e?e.name.split(" ")[0]:"them");
+/* Number answer: the same input + stacked stepper buttons the settings use (.number-stepper, rxStepB in layer 14); attrs = name / value / disabled. Function declaration so earlier layers can call it. */
+function numStepper(attrs){return `<span class="number-stepper number-stepper--fluid" style="max-width:200px"><input class="input input--number" type="number" inputmode="numeric" ${attrs}>${typeof rxStepB==="string"?rxStepB:""}</span>`}
+/* ---------- E-signature: an inline field in the form (Type · Draw · Upload tabs over a 132px box, no dialog) ----------
+   The answer is a hidden <input name="q{k}">: typed → the name, drawn / uploaded → an image data URL (readForm picks it up like any answer).
+   Each field keeps its own state in SIGS[name]; every edit writes straight to the hidden input. */
+var SIG_TX={EN:{label:"Signature",type:"Type",draw:"Draw",up:"Upload",typeH:"Type here",drawH:"Draw here",upH:"Click to upload an image",clear:"Clear"},
+ ES:{label:"Firma",type:"Escribir",draw:"Dibujar",up:"Subir",typeH:"Escriba aquí",drawH:"Dibuje aquí",upH:"Haga clic para subir una imagen",clear:"Borrar"}};
+var SIGS={};
+function sigIsImg(v){return /^data:image\//.test(v||"")}
+function sigCur(st){return st.tab==="type"?st.txt.trim():st.tab==="draw"?st.draw:st.img}
+function sigSet(nm){const st=SIGS[nm],h=document.querySelector(`input[name="${nm}"]`);if(!st||!h)return;h.value=sigCur(st);
+ const c=document.getElementById("sigClr_"+nm);if(c)c.hidden=!h.value;h.dispatchEvent(new Event("input",{bubbles:true}))}
+function sigInner(nm){const st=SIGS[nm],T=SIG_TX[st.es?"ES":"EN"];
+ const tabs=tabBar([{id:"type",label:T.type},{id:"draw",label:T.draw},{id:"up",label:T.up}],{active:st.tab,label:T.label,onSelect:id=>`sigTab('${nm}','${id}')`});
+ const box=st.tab==="type"?`<div class="sig-box"><input class="sig-box__in" id="sigIn_${nm}" placeholder="${T.typeH}" value="${esc(st.txt)}" autocomplete="off" aria-label="${T.type}" oninput="SIGS['${nm}'].txt=this.value;sigSet('${nm}')"></div>`
+  :st.tab==="draw"?`<div class="sig-box"><canvas id="sigCv_${nm}" aria-label="${T.draw}"></canvas><span class="sig-box__hint" id="sigHint_${nm}" ${st.draw?"hidden":""}>${T.drawH}</span></div>`
+  :`<label class="sig-box sig-box--up"><input type="file" accept="image/*" onchange="sigPick('${nm}',this)"><span>${st.img?`<img src="${st.img}" alt="">`:T.upH}</span></label>`;
+ return `${tabs}${box}<div class="sig-inline__actions"><button type="button" class="lb-btn lb-btn--secondary lb-btn--sm" id="sigClr_${nm}" ${sigCur(st)?"":"hidden"} onclick="sigClear('${nm}')">${T.clear}</button></div>`}
+function sigField(nm,v,{ro=false,es=false}={}){
+ if(ro)return `<div class="sig-field is-signed" aria-label="${es?"Firma":"Signature"}">${v?(sigIsImg(v)?`<img src="${v}" alt="">`:esc(v)):""}</div><input type="hidden" name="${nm}" value="${esc(v||"")}">`;
+ SIGS[nm]={tab:sigIsImg(v)?"up":"type",txt:sigIsImg(v)?"":(v||""),draw:"",img:sigIsImg(v)?v:"",es:!!es};
+ return `<div class="sig-inline" id="sigW_${nm}">${sigInner(nm)}</div><input type="hidden" name="${nm}" value="${esc(v||"")}">`}
+function sigRender(nm){const w=document.getElementById("sigW_"+nm);if(!w)return;w.innerHTML=sigInner(nm);if(SIGS[nm].tab==="draw")sigCanvas(nm)}
+function sigTab(nm,id){SIGS[nm].tab=id;sigRender(nm);sigSet(nm);if(id==="type"){const i=document.getElementById("sigIn_"+nm);if(i)i.focus()}}
+function sigClear(nm){const st=SIGS[nm];st.txt=st.draw=st.img="";sigRender(nm);sigSet(nm);if(st.tab==="type"){const i=document.getElementById("sigIn_"+nm);if(i)i.focus()}}
+function sigCanvas(nm){const cv=document.getElementById("sigCv_"+nm),st=SIGS[nm];if(!cv)return;
+ const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;
+ const g=cv.getContext("2d");g.scale(d,d);g.lineWidth=2.5;g.lineCap="round";g.lineJoin="round";g.strokeStyle="#000";
+ if(st.draw){const im=new Image();im.onload=()=>g.drawImage(im,0,0,r.width,r.height);im.src=st.draw}
+ let on=false,ink=!!st.draw;const pt=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+ cv.onpointerdown=e=>{on=true;cv.setPointerCapture(e.pointerId);const[x,y]=pt(e);g.beginPath();g.moveTo(x,y);g.lineTo(x+.01,y+.01);g.stroke()};
+ cv.onpointermove=e=>{if(!on)return;const[x,y]=pt(e);g.lineTo(x,y);g.stroke();if(!ink){ink=true;const h=document.getElementById("sigHint_"+nm);if(h)h.hidden=true}};
+ cv.onpointerup=cv.onpointercancel=()=>{if(!on)return;on=false;st.draw=ink?cv.toDataURL("image/png"):"";sigSet(nm)}}
+function sigPick(nm,inp){const f=inp.files&&inp.files[0];if(!f)return;const rd=new FileReader();
+ rd.onload=()=>{SIGS[nm].img=rd.result;sigRender(nm);sigSet(nm)};rd.readAsDataURL(f)}
 function field(q,k,v,{L="EN",mode="web",ro=false,e=null}={}){
  const dis=ro?"disabled":"",nm=`q${k}`;
  if(/scale|rating/i.test(q.type)){
@@ -1501,10 +1544,10 @@ function field(q,k,v,{L="EN",mode="web",ro=false,e=null}={}){
  if(q.type==="Multi-select"){const pre=v||(q.data==="Job sites worked"&&e?e.sites.map(s=>String((q.o||[]).findIndex(o=>o[0]===s))):[]);return `<div class="mrad ${mode==="web"?"row3":""}">${(q.o||[]).map((o,i)=>`<label><input type="checkbox" name="${nm}" value="${i}" ${pre.includes(String(i))?"checked":""} ${dis}> ${esc(L==="ES"?o[1]:o[0])}</label>`).join("")}</div>`}
  if(q.type==="Paragraph")return `<div class="tawrap"><textarea class="finp ta" name="${nm}" ${dis} placeholder="${L==="ES"?"Escriba su respuesta":"Type your answer"}">${esc(v||"")}</textarea></div>`;
  if(q.type==="Short text")return `<input class="finp" name="${nm}" value="${esc(v||"")}" ${dis}>`;
- if(q.type==="Number")return `<input class="finp" type="number" name="${nm}" value="${esc(v||"")}" ${dis} style="max-width:200px">`;
+ if(q.type==="Number")return numStepper(`name="${nm}" value="${esc(v||"")}" ${dis}`);
  if(q.type==="Date")return `<div style="max-width:240px">${dateField({value:v||"",name:nm,cls:"finp",disabled:!!ro,aria:"Date"})}</div>`;
  if(q.type==="Checkbox")return `<label class="opt"><input type="checkbox" name="${nm}" ${v?"checked":""} ${dis}> ${L==="ES"?"Sí":"Yes"}</label>`;
- if(q.type==="E-signature")return mode==="mobile"?`<div class="sigbox">${v?`<span class="sig">${esc(v)}</span>`:L==="ES"?"Toque para firmar":"Tap to sign"}</div>`:`<input class="finp sigin" name="${nm}" value="${esc(v||"")}" placeholder="Type your full name to sign" ${dis}>`;
+ if(q.type==="E-signature")return sigField(nm,v,{ro,es:L==="ES"});
  if(q.type==="Attachment")return `<input type="file" class="finp" ${dis}>`;
  return `<input class="finp" name="${nm}" ${dis}>`;
 }
@@ -1535,7 +1578,7 @@ function formBody(t,ans,{L="EN",e,ro=false,err=new Set(),preview=false,self=fals
  let n=0;
  return t.sections.map((s,si)=>`<div class="wsec"><h3>${esc((ES&&s.nes?s.nes:s.n).replace("{name}",e?e.name.split(" ")[0]:""))}</h3>${s.qs.map((q,qi)=>{n++;const k=si+"_"+qi,v=ans[k];const showLow=q.low&&v&&+v<=2;
   return `<div class="wq ${err.has(k)?"qerr":""}" id="wq${k}"><div class="lbl"><span class="qn">${n}</span>${esc(qText(q,L,e))}${q.req?' <span class="req">*</span>':""}${q.cond!=="Everyone"?` <span class="tag">${q.cond}</span>`:""}</div>${q.help?`<div class="hlp">${esc(ES&&q.hes?q.hes:q.help)}</div>`:""}${e?dataNote(q,e):""}${field(q,k,v,{L,mode:"web",ro:ro,e})}
-  ${showLow?`<div class="lowc"><label class="fl">${ES?"¿Por qué esta calificación?":"Why this rating?"} <span class="req">*</span></label><textarea class="finp ta" name="c${k}" ${ro?"disabled":""} placeholder="${ES?"Obligatorio para calificaciones de 2 o menos.":`Required for ratings of 2 or lower.${self?"":" The employee sees this."}`}">${esc(ans["c"+k]||"")}</textarea></div>`:""}
+  ${showLow?`<div class="lowc"><label class="fl">${ES?"Explique su calificación":"Explain your rating"} <span class="req">*</span></label><textarea class="finp ta" name="c${k}" ${ro?"disabled":""} placeholder="${ES?"Describa qué motivó esta calificación. Obligatorio para calificaciones de 2 o menos.":`Describe what led to this rating. Required for ratings of 2 or lower.${self?"":" The employee will see this."}`}">${esc(ans["c"+k]||"")}</textarea></div>`:""}
   ${err.has(k)?`<div class="err">${showLow&&!ans["c"+k]&&v?(ES?"Agregue el motivo de esta calificación.":"Add a reason for this rating."):(ES?"Responda esta pregunta para enviar.":"Answer this question to submit.")}</div>`:""}</div>`}).join("")}</div>`).join("");
 }
 

@@ -53,11 +53,11 @@ const phaseEnd=(cid,re)=>{const c=C(cid),ph=c&&(c.phases||[]).find(x=>re.test(x.
 attention=function(){
  if(S.newCo)return[];const P=D.packets,it=[];
  const nr=P.filter(p=>p.noReviewer&&p.exc!=="Removed");
- if(nr.length)it.push(["r",`${nr.length} worker${nr.length>1?"s have":" has"} no manager reviewer`,"Q4 2026 Field Crew Check-in · Their manager left on 10/09/2026","Assign reviewer","nr_fix()"]);
+ if(nr.length)it.push(["r",`${nr.length} worker${nr.length>1?"s have":" has"} no manager reviewer`,`${C(nr[0].cid).name} · Their manager left on 10/09/2026`,"Assign reviewer","nr_fix()"]);
  const od=P.filter(p=>p.exc==="Overdue");
- if(od.length)it.push(["a",`${od.length} self-evaluation${od.length>1?"s are":" is"} overdue`,`Q4 2026 Field Crew Check-in · Closed ${phaseEnd("c1",/self/i)}, late submissions still accepted`,"Remind all",`actRemind([${od.map(p=>p.id)}])`]);
+ if(od.length)it.push(["a",`${od.length} self-evaluation${od.length>1?"s are":" is"} overdue`,`${C(od[0].cid).name} · Closed ${phaseEnd(od[0].cid,/self/i)}, late submissions still accepted`,"Remind all",`actRemind([${od.map(p=>p.id)}])`]);
  const nc=P.filter(p=>p.cid==="c1"&&p.exc!=="Removed"&&!E(p.eid).phone&&!E(p.eid).email);
- if(nc.length)it.push(["a",`${nc.length} worker${nc.length>1?"s":""} can't be reached`,`Q4 2026 Field Crew Check-in · No phone or email on file`,"Update contact",`actContact(${nc[0].id})`]);
+ if(nc.length)it.push(["a",`${nc.length} worker${nc.length>1?"s":""} can't be reached`,`${C("c1").name} · No phone or email on file`,"Update contact",`actContact(${nc[0].id})`]);
  if(D.reopenReqs.length){const r=D.reopenReqs[0],p=PK(r.pid);if(p)it.push(["a",`${r.by} asked to reopen a review`,`${E(p.eid).name} · Q2 2026 · “${r.reason}”`,"Review request","openReopenReq(0)"])}
  return it;
 };

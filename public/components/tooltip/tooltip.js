@@ -4,12 +4,15 @@
 
      data-tip="Remove"          the text (required)
      data-tip-sub="3.0 – 3.9"   optional second line under it, muted (#D0D5DD, weight 400)
-     data-tip-dot="#175CD3"     optional 6×6 color circle (e.g. a chart series' color): before the sub line if there is one, else before the text
+     data-tip-dot="#175CD3"     optional 8×8 color circle (e.g. a chart series' color): before the sub line if there is one, else before the text
      data-tip-pos="top"         where the bubble sits; the pointer is on the opposite side:
                                   top (default)  → pointer bottom center    bottom       → pointer top center
                                   top-start      → pointer bottom left      bottom-start → pointer top left
                                   top-end        → pointer bottom right     bottom-end   → pointer top right
                                   left           → pointer right            right        → pointer left
+     data-tip-list='[{"t":"Overdue reviews","s":"3 reviewees"}]'
+                                light card instead of the dark bubble (Figma Blockers 4584:38427): data-tip is its title, each item has a red dot, a
+                                label (t) and a muted caption (s). Pointer on the left, so use data-tip-pos="right". Hover only, nothing to click
      data-tip-arrow="none"      no pointer
      data-tip-delay="300"       hover waits this many ms before showing (keyboard focus shows at once)
 
@@ -34,7 +37,7 @@ function tipPlace(el,pos){
   arrow.style.top="";arrow.style.left=Math.max(TIP_EDGE,Math.min(cx-x-TIP_ARROW_W/2,W-TIP_ARROW_W-TIP_EDGE))+"px";
  }else{
   y=clampY(cy-H/2);x=side==="left"?r.left-W-TIP_GAP:r.right+TIP_GAP;
-  arrow.style.left="";arrow.style.top=Math.max(TIP_EDGE,Math.min(cy-y-TIP_ARROW_W/2,H-TIP_ARROW_W-TIP_EDGE))+"px";
+  const ah=arrow.offsetHeight||TIP_ARROW_W;arrow.style.left="";arrow.style.top=Math.max(TIP_EDGE,Math.min(cy-y-ah/2,H-ah-TIP_EDGE))+"px";
  }
  tipEl.style.left=x+"px";tipEl.style.top=y+"px";
  return {side,y}}
@@ -45,8 +48,15 @@ function tipShow(el){
  clearTimeout(tipWait);tipWaitFor=null;tipFor=el;
  let pos=TIP_POS.includes(el.dataset.tipPos)?el.dataset.tipPos:"top";
  const bub=tipEl.querySelector(".lb-tip__bubble");bub.textContent=el.dataset.tip;
- let sub=null;if(el.dataset.tipSub){sub=document.createElement("span");sub.className="lb-tip__sub";sub.textContent=el.dataset.tipSub;bub.appendChild(sub)}
- if(el.dataset.tipDot){const dot=document.createElement("span");dot.className="lb-tip__dot";dot.setAttribute("aria-hidden","true");dot.style.background=el.dataset.tipDot;(sub||bub).prepend(dot)}
+ let list=null;try{list=el.dataset.tipList?JSON.parse(el.dataset.tipList):null}catch(_){}
+ const light=Array.isArray(list)&&list.length>0;tipEl.dataset.theme=light?"light":"";
+ tipEl.querySelector(".lb-tip__arrow img").src=light?"/assets/icons/tooltip-pointer-light.svg":"/assets/icons/tooltip-pointer.svg";
+ if(light){bub.textContent="";const h=document.createElement("div");h.className="lb-tip__title";h.textContent=el.dataset.tip;bub.appendChild(h);
+  list.forEach(o=>{const row=document.createElement("div");row.className="lb-tip__item";
+   row.innerHTML='<span class="lb-tip__bullet" aria-hidden="true"></span><span class="lb-tip__text"><span class="lb-tip__label"></span><span class="lb-tip__cap"></span></span>';
+   row.querySelector(".lb-tip__label").textContent=o.t||"";row.querySelector(".lb-tip__cap").textContent=o.s||"";bub.appendChild(row)})}
+ let sub=null;if(!light&&el.dataset.tipSub){sub=document.createElement("span");sub.className="lb-tip__sub";sub.textContent=el.dataset.tipSub;bub.appendChild(sub)}
+ if(!light&&el.dataset.tipDot){const dot=document.createElement("span");dot.className="lb-tip__dot";dot.setAttribute("aria-hidden","true");dot.style.background=el.dataset.tipDot;(sub||bub).prepend(dot)}
  tipEl.dataset.arrow=el.dataset.tipArrow==="none"?"none":"";tipEl.dataset.pos=pos;tipEl.hidden=false;
  el.setAttribute("aria-describedby",[el.getAttribute("aria-describedby"),"lbTip"].filter(Boolean).join(" "));
  const p=tipPlace(el,pos),H=tipEl.offsetHeight;

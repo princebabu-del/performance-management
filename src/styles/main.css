@@ -39,3 +39,4 @@
 @import "./34-review-form.css"; /* Review form standard: how a form looks when it's answered or previewed (web + mobile) — public/components/review-form/README.md */
 @import "./35-my-tasks.css"; /* My Tasks card: flat task list + Assign reviewer / Remind dialogs (06-admin-dashboard.js) */
 @import "./36-confirm-dialog.css"; /* Confirm dialog (Figma Exploration 966:6002): Close / Cancel / Reopen cycle, Send reminders */
+@import "./38-signature.css"; /* Inline e-signature field (Type / Draw / Upload tabs) — sigField in app.js */

@@ -299,10 +299,11 @@
 .question-card__type-button svg{color:#667085}
 .question-card__type-button:hover,.question-card__type-button[aria-expanded="true"]{background:#F2F4F7}
 .question-card__type-button:focus-visible{outline:2px solid #2970FF;outline-offset:2px}
-.type-menu.type-menu--card{left:auto;right:0;transform:none}
-.type-menu__item.is-active{background:#F9FAFB}
+.type-menu.type-menu--card{left:auto;right:0;transform:none;width:320px}
+.type-menu__item.is-active,.type-menu__item.is-active:hover,.type-menu__item.is-active:focus-visible{background:#EFF4FF}
+.type-menu__item.is-active .type-menu__title{color:#0040C1}
+.type-menu__check{display:block;flex:none;width:20px;height:20px;margin-left:auto}
 /* Required: 16px checkbox + 14/500 #344054, 8px apart */
-.question-card__required{flex:none;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;line-height:1.4;letter-spacing:-.28px;color:#344054;cursor:pointer;white-space:nowrap}
 /* block: white, 1px #EAECF0, 8px corners, 16px in, 12px gaps */
 .question-card__block{display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid #EAECF0;border-radius:8px;background:#fff}
 .perf-v2 .question-card--v2 .question-card__input{flex:none;width:100%;box-sizing:border-box;margin:0;padding:6px 8px;border:1px solid transparent;border-radius:8px;background:#fff;outline:none;
@@ -549,7 +550,6 @@
 .perf-v2 .question-card--v2 .question-card__type-button svg,
 .perf-v2 .question-card--v2 .question-card__label{color:var(--text-tertiary)}
 .perf-v2 .question-card--v2 .question-card__type-button,
-.perf-v2 .question-card--v2 .question-card__required{color:var(--text-secondary)}
 .perf-v2 .question-card--v2 .question-card__bar{gap:12px}   /* question card top bar: 12px between [grip + label] · answer type · Required · kebab */
 /* ===== Module actions (V2 Edit, qeItemActions in 33-questionnaire-editor.js); questions keep the grip + kebab in the card's top bar =====
    The reorder grip sits in the sheet's left gutter (4px in from the module edge, 36px); under it, a column of 36px tertiary

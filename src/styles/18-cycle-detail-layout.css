@@ -127,6 +127,8 @@
 .cd-avs .cd-av{width:28px;height:28px;font-size:11px;letter-spacing:0}
 .cd-tbl tr.cd-sub-row td{height:48px;background:#FCFCFD}
 .cd-tbl tr.cd-sub-row:hover td{background:#F9FAFB}
+.cd-tbl tr.cd-sub-row.cd-flat-row td{background:#fff}
+.cd-tbl tr.cd-sub-row.cd-flat-row:hover td{background:#F9FAFB}
 /* role label lines up with the reviewee's name: chevron 24 − 10 margin + gap 12 + dot 9 − 6 + gap 12 + avatar 32 + gap 12 */
 .cd-role{padding-left:85px;font-size:14px;font-weight:400;color:#475467;white-space:nowrap}
 /* row actions: vertical kebab, no border */

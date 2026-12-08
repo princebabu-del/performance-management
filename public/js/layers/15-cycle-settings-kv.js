@@ -36,11 +36,14 @@ function csRuns(c,count){const n=(typeof FC_STEP==="object"&&FC_STEP[clRepeats(c
  return [...Array(count)].map((_,k)=>[fcAddMonths(s,n*k),fcAddMonths(e,n*k)])}
 function csRepeatLink(c){return csRuns(c,2).length?`<button type="button" class="cs-link" onclick="csCyclesDlg('${c.id}')">View Cycles</button>`:""}
 function csCyclesDlg(cid){const c=C(cid),runs=csRuns(c,5);if(!runs.length)return;const [,e]=cycDates(c),overlap=runs[1][0]<=e;
- openModal(`<div class="cs-dlg"><h3 id="csDlgT">Repeating cycles</h3><p class="cs-dlg-sub">${esc(c.name)} repeats ${esc(clRepeats(c).toLowerCase())} with the same setup.</p>
-  <div class="cs-cycles${overlap?" is-overlap":""}"><ol>${runs.map((r,k)=>`<li><span>${csOrd(k+1)} cycle:</span> ${fcRange(...r)}</li>`).join("")}<li class="cs-cycles-more">and so on</li></ol>
-  ${overlap?`<p class="cs-cycles-warn">Each cycle starts before the previous one ends, so they overlap.</p>`:""}</div>
-  <div class="mf"><button type="button" class="btn" id="csDlgClose" onclick="closeModal()">Close</button></div></div>`,440);
- const d=document.querySelector("#layer .modal");if(d)d.setAttribute("aria-labelledby","csDlgT");const b=document.getElementById("csDlgClose");if(b)b.focus()}
+ /* same shell as the Cancel / Close cycle dialogs (cycleActionDialog, 36-confirm-dialog.css): header, body, right-aligned actions */
+ const ex=$("#layer .mbg");if(ex)ex.remove();
+ $("#layer").insertAdjacentHTML("beforeend",`<div class="mbg" onclick="if(event.target===this)closeModal()" onkeydown="if(event.key==='Escape')closeModal()"><div class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="csDlgT" aria-describedby="csDlgD">
+  <div class="confirm-dialog__header"><h2 class="confirm-dialog__title" id="csDlgT">Repeating cycles</h2><p class="confirm-dialog__description" id="csDlgD">${esc(c.name)} repeats ${esc(clRepeats(c).toLowerCase())} with the same setup.</p></div>
+  <div class="confirm-dialog__body"><div class="cs-cycles${overlap?" is-overlap":""}"><ol>${runs.map((r,k)=>`<li><span>${csOrd(k+1)} cycle:</span> ${fcRange(...r)}</li>`).join("")}<li class="cs-cycles-more">and so on</li></ol>
+  ${overlap?`<p class="cs-cycles-warn">Each cycle starts before the previous one ends, so they overlap.</p>`:""}</div></div>
+  <div class="confirm-dialog__actions"><button type="button" class="lb-btn lb-btn--secondary" id="csDlgClose" onclick="closeModal()">Close</button></div></div></div>`);
+ const b=document.getElementById("csDlgClose");if(b)b.focus()}
 /* Rating scale, shared by Overview › Overall Rating and the New / Edit Review Cycle editor:
    one level per line, highest first: colored number badge (or gold stars) + level name. Plain list, no tags or banner. */
 const CS_NO_RATING="No overall rating for this cycle. Reviewers only answer the questionnaire, and employees see the written feedback without a score.";
@@ -53,8 +56,8 @@ const csRatingKey=r=>r==="Stars"?"Stars":/^(No rating|Written answers only)$/.te
 /* editor › Overall Rating: same card, with the scale row in place of the blue "What employees see" banner */
 rxRating=function(w){if(!RX_FMTS.some(f=>f.k===w.rating))w.rating="Numeric 1–5 with definitions";
  return `<section class="section">${rxHd("Overall Rating","One overall rating format for everyone in this cycle, or no overall rating. Questionnaires can still ask their own questions.")}
-  <div class="setting-list"><div class="setting">${fcQ("Rating format"+FC_REQ,{id:"rxFmtQ",d:"One rating format or no rating for this cycle.",did:"rxFmtD"})}
-   ${fcSel({id:"rxFmt",value:w.rating,options:RX_FMTS.map(o=>({v:o.k,t:RX_FMT_LBL[o.k]||o.n})),ph:"Select",pick:"rxFmtPick"}).replace('aria-haspopup="listbox"','aria-haspopup="listbox" aria-describedby="rxFmtD"')}
+  <div class="setting-list"><div class="setting">${fcQ("Rating format"+FC_REQ,{id:"rxFmtQ"})}
+   ${fcSel({id:"rxFmt",value:w.rating,options:RX_FMTS.map(o=>({v:o.k,t:RX_FMT_LBL[o.k]||o.n})),ph:"Select",pick:"rxFmtPick"})}
   </div></div><!--fc-rate-->
   ${w.rating==="No rating"?banner("info",`Employees see the written feedback only, without a score.`,{cls:"rating-none"}):csScale(w.rating)}</section>`};
 /* Rating format pick (same single-select dropdown as Review type / Repeats, 30-single-select.js) */
@@ -100,29 +103,30 @@ function csRatingDist(c,key){
 /* Sections, their order and their rows follow the New / Edit Review Cycle editor (V.wizard in 14-reviewee-reviewers.js):
    Cycle Details (name · type · review schedule, or period + repeats · cycle reopening)
    · Participants (projects · who is reviewed · self-evaluation · reviewers · peer nomination · auto-assign)
-   · Evaluation & Scoring (reviewer table · reviewee view final results · reviewers view self-evaluation · editing submissions · rating format)
+   · Evaluation & Scoring (reviewer table · reviewee view reviews · reviewers view self-evaluation · editing submissions · rating format)
    · Review Guidance (additional notes · credentials). */
 function csSections(c){const x=csRx(c),type=clType(c),rev=clReviewee(c),rep=clRepeats(c),per=clPeriod(c),gen=type==="General Review",proj=type==="Project Completion Review";
  const peerN=x.peerMax||3,peerTxt=(!x.peers?"Not allowed":x.peerMode==="any"?"Unlimited":`${peerN} peer${peerN===1?"":"s"}`)+(x.peers&&rxV2()?(x.peerAuto?" · Auto-approved":" · Needs approval"):"");
  const reopen=!x.reopen?"Not allowed":`${x.reopenWin==="any"?"Any time after the end date":`Up to ${x.reopenMonths} month${x.reopenMonths>1?"s":""} after the end date`}`;
  const visT=(L,v)=>(L.find(o=>o.v===v)||{}).t||v,K=rxKeys(x);
- const details=[csRow("Cycle Name",c.name),csRow("Review Type",type)];
- if(gen)details.push(csRow("Cycle Period",per==="—"?c.period:per),csRow("Repeats",rep==="—"?"":rep,csRepeatLink(c)),csRow("Cycle Reopening",reopen));
- else details.push(csRow("Review Schedule",clProbSched(c)));
+ const details=[csRow("Cycle name",c.name),csRow("Review type",type)];
+ if(gen)details.push(csRow("Cycle period",per==="—"?c.period:per),csRow("Recurring cycles",rep==="—"?"":rep,csRepeatLink(c)),csRow("Reopen cycle",reopen));
+ else details.push(csRow("Review schedule",clProbSched(c)));
  const people=[...(proj?[csRow("Projects",clProjects(c))]:[]),csRow("Who is reviewed",rev),csRow("Self-evaluation",x.self?"Allowed":"Not allowed"),
   csRow("Reviewers",K.map(rxName).join(", "))];
- if(!proj)people.push(csRow("Peer nomination",peerTxt),{k:"Auto-assign",html:csAutoAssign(x,rev)||"Off"});
+ if(!proj)people.push(csRow("Peer nomination",peerTxt),{k:"Eligibility criteria",html:csAutoAssign(x,rev)||"Off"});
  const evals=csReviewerRows(c,x);
  if(x.self)evals.push(csRow("Reviewers view self-evaluation",visT(rxSelfVisOpts(),rxSelfVisVal({selfVis:x.selfVis||D.settings.selfVis}))));
  evals.push(csRow(rxResultsLbl(),visT(rxResultsOpts(),x.results||D.settings.results)));
  if(K.length)evals.push(csRow("Editing submissions",x.revEdit&&x.revEdit.on?"Allowed until the due date, or the cycle end date if there's no due date":"Not allowed"));
- const rk=csRatingKey(c.rating||(c.wz||{}).rating||"");   // value = the format's name (as in the editor's Rating format dropdown), its scale underneath
- evals.push(csRow("Rating Format",RX_FMT_LBL[rk]||rk,csScale(rk)));   // the ratings chart lives in Overview › Rating Summary
- const guide=[{k:"Additional Notes",html:cdDescBlock(c)},csRow("Credentials",x.creds?"Shown on the review":"Not included")];
+ const rk=csRatingKey(c.rating||(c.wz||{}).rating||"");   // just the scale (the format's name isn't repeated)
+ evals.push({k:"Rating format",html:`<div class="cs-kv-note">${csScale(rk)}</div>`});   // the ratings chart lives in Overview › Rating Summary
+ const guide=[{k:"Additional notes",html:cdDescBlock(c)},csRow("Credentials",x.creds?"Shown on the review":"Not included")];
  return [["Cycle Details",details],["Participants",people],["Evaluation & Scoring",evals],["Review Guidance",guide]]}
 /* Evaluation & Scoring: everything set in the editor's reviewer table, per reviewer —
    Weightage (stacked bar + legend below) · Questionnaire (each questionnaire with a View eye → side drawer, reviewers using it below) · View Self-Evaluation · Visible to Reviewee (Anonymous in brackets) · Edits after submission. */
 function csDueText(c,r){r={...r};rxDueMig(r);if(r.dueN===""||r.dueN==null)return"No due date";const n=+r.dueN,d=`${n} day${n===1?"":"s"}`;
+ if(r.dueRef==="start"){const s=cycDates(c)[0];if(!s)return `Due ${d} after the start date`;const t=new Date(s+"T12:00:00");t.setDate(t.getDate()+n);return `Due ${d} after the start date (${isoMDY(t.toISOString().slice(0,10))})`}
  if(r.dueRef!=="end")return `Due ${d} after assignment`;const e=cycDates(c)[1];if(!e)return `Due ${d} before the end date`;
  const t=new Date(e+"T12:00:00");t.setDate(t.getDate()-n);return `Due ${d} before the end date (${isoMDY(t.toISOString().slice(0,10))})`}
 /* donut ring: 232px, inner radius 60% of the outer (Figma 969:6068); slices = [{v,col,tip}], drawn clockwise from the top */

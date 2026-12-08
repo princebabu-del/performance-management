@@ -1,0 +1,18 @@
+/* E-signature answer (sigField in app.js): inline in the form — Type · Draw · Upload tabs over a 132px box, a Clear button once something is signed. No dialog. */
+.sig-field{background:#F9FAFB;box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;min-height:72px;padding:8px 16px;border:1px solid #D0D5DD;border-radius:8px;font:400 14px/20px var(--f,'Inter',sans-serif);color:#667085;text-align:center}
+.sig-field.is-signed{color:#101828;font-size:14px;line-height:20px}
+.sig-field img{display:block;max-width:100%;max-height:56px}
+.sig-inline{width:100%}
+.sig-inline .lb-tabs{margin-bottom:16px}
+.sig-inline__actions{display:flex;justify-content:flex-end;margin-top:12px}
+.sig-inline__actions:has(>[hidden]){display:none}
+.sig-box{position:relative;box-sizing:border-box;display:flex;align-items:center;justify-content:center;height:132px;background:#fff;border:1px solid #D0D5DD;border-radius:12px;overflow:hidden;color:#667085;font-size:14px;line-height:20px}
+.sig-box[hidden]{display:none}
+.sig-box__in{width:100%;height:100%;padding:0 16px;border:0;background:transparent;outline:none;text-align:center;font:400 14px/20px var(--f,'Inter',sans-serif);color:#101828}
+.sig-box__in::placeholder{color:#667085}
+.sig-box canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.sig-box__hint{pointer-events:none}
+.sig-box--up{flex-direction:column;gap:4px;cursor:pointer;border-style:dashed}
+.sig-box--up:hover{border-color:#98A2B3}
+.sig-box--up img{max-width:calc(100% - 32px);max-height:100px}
+.sig-box--up input{display:none}

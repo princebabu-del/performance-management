@@ -11,10 +11,10 @@
 
 /* answer types: short description + 24px stroke icon, used by the Add Question menu and the Question Settings type row */
 const QE_TYPES={
- "Numeric scale":["Rate from 1 to 5",'<path d="M224,200h-8V40a8,8,0,0,0-8-8H152a8,8,0,0,0-8,8V80H96a8,8,0,0,0-8,8v40H48a8,8,0,0,0-8,8v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16ZM160,48h40V200H160ZM104,96h40V200H104ZM56,144H88v56H56Z"/>'],
+ "Numeric scale":["1–5 scale with level names",'<path d="M224,200h-8V40a8,8,0,0,0-8-8H152a8,8,0,0,0-8,8V80H96a8,8,0,0,0-8,8v40H48a8,8,0,0,0-8,8v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16ZM160,48h40V200H160ZM104,96h40V200H104ZM56,144H88v56H56Z"/>'],
  "Star rating":["1 to 5 stars",'<path d="M239.18,97.26A16.38,16.38,0,0,0,224.92,86l-59-4.76L143.14,26.15a16.36,16.36,0,0,0-30.27,0L90.11,81.23,31.08,86a16.46,16.46,0,0,0-9.37,28.86l45,38.83L53,211.75a16.38,16.38,0,0,0,24.5,17.82L128,198.49l50.53,31.08A16.4,16.4,0,0,0,203,211.75l-13.76-58.07,45-38.83A16.43,16.43,0,0,0,239.18,97.26Zm-15.34,5.47-48.7,42a8,8,0,0,0-2.56,7.91l14.88,62.8a.37.37,0,0,1-.17.48c-.18.14-.23.11-.38,0l-54.72-33.65a8,8,0,0,0-8.38,0L69.09,215.94c-.15.09-.19.12-.38,0a.37.37,0,0,1-.17-.48l14.88-62.8a8,8,0,0,0-2.56-7.91l-48.7-42c-.12-.1-.23-.19-.13-.5s.18-.27.33-.29l63.92-5.16A8,8,0,0,0,103,91.86l24.62-59.61c.08-.17.11-.25.35-.25s.27.08.35.25L153,91.86a8,8,0,0,0,6.75,4.92l63.92,5.16c.15,0,.24,0,.33.29S224,102.63,223.84,102.73Z"/>'],
  "Named-level scale":["Below, Meets, Exceeds",'<path d="M224,128a8,8,0,0,1-8,8H104a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM104,72H216a8,8,0,0,0,0-16H104a8,8,0,0,0,0,16ZM216,184H104a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16ZM43.58,55.16,48,52.94V104a8,8,0,0,0,16,0V40a8,8,0,0,0-11.58-7.16l-16,8a8,8,0,0,0,7.16,14.32ZM79.77,156.72a23.73,23.73,0,0,0-9.6-15.95,24.86,24.86,0,0,0-34.11,4.7,23.63,23.63,0,0,0-3.57,6.46,8,8,0,1,0,15,5.47,7.84,7.84,0,0,1,1.18-2.13,8.76,8.76,0,0,1,12-1.59A7.91,7.91,0,0,1,63.93,159a7.64,7.64,0,0,1-1.57,5.78,1,1,0,0,0-.08.11L33.59,203.21A8,8,0,0,0,40,216H72a8,8,0,0,0,0-16H56l19.08-25.53A23.47,23.47,0,0,0,79.77,156.72Z"/>'],
- "Short text":["One-line answer",'<path d="M208,56V88a8,8,0,0,1-16,0V64H136V192h24a8,8,0,0,1,0,16H96a8,8,0,0,1,0-16h24V64H64V88a8,8,0,0,1-16,0V56a8,8,0,0,1,8-8H200A8,8,0,0,1,208,56Z"/>'],
+ "Short text":["A short typed answer",'<path d="M208,56V88a8,8,0,0,1-16,0V64H136V192h24a8,8,0,0,1,0,16H96a8,8,0,0,1,0-16h24V64H64V88a8,8,0,0,1-16,0V56a8,8,0,0,1,8-8H200A8,8,0,0,1,208,56Z"/>'],
  "Paragraph":["Longer written answer",'<path d="M32,64a8,8,0,0,1,8-8H216a8,8,0,0,1,0,16H40A8,8,0,0,1,32,64Zm8,48H168a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16Zm176,24H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Zm-48,40H40a8,8,0,0,0,0,16H168a8,8,0,0,0,0-16Z"/>'],
  "Number":["A number, like hours or a count",'<path d="M224,88H175.4l8.47-46.57a8,8,0,0,0-15.74-2.86l-9,49.43H111.4l8.47-46.57a8,8,0,0,0-15.74-2.86L95.14,88H48a8,8,0,0,0,0,16H92.23L83.5,152H32a8,8,0,0,0,0,16H80.6l-8.47,46.57a8,8,0,0,0,6.44,9.3A7.79,7.79,0,0,0,80,224a8,8,0,0,0,7.86-6.57l9-49.43H144.6l-8.47,46.57a8,8,0,0,0,6.44,9.3A7.79,7.79,0,0,0,144,224a8,8,0,0,0,7.86-6.57l9-49.43H208a8,8,0,0,0,0-16H163.77l8.73-48H224a8,8,0,0,0,0-16Zm-76.5,64H99.77l8.73-48h47.73Z"/>'],
  "Single select":["Pick one option",'<path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm0-144a56,56,0,1,0,56,56A56.06,56.06,0,0,0,128,72Zm0,96a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z"/>'],
@@ -55,12 +55,12 @@ const qeMaxAttr=k=>qeV2()?` maxlength="${QE_MAX[k]}"`:"";
    qeL(en, es) picks by the sheet language; QE_ES holds answer types (name + menu description) and standard modules. */
 function qeEsOn(){return qeV2()&&!!S.bld&&S.bld.lang==="ES"}
 function qeL(en,es){return qeEsOn()?es:en}
-var QE_ES={types:{"Numeric scale":["Escala numérica","Califique del 1 al 5"],"Star rating":["Calificación con estrellas","De 1 a 5 estrellas"],"Named-level scale":["Escala por niveles","Por debajo, Cumple, Supera"],
- "Short text":["Texto corto","Respuesta de una línea"],"Paragraph":["Párrafo","Respuesta escrita más larga"],"Number":["Número","Un número, como horas o una cantidad"],
- "Single select":["Selección única","Elija una opción"],"Multi-select":["Selección múltiple","Elija una o más opciones"],"Date":["Fecha","Una fecha del calendario"],
+var QE_ES={types:{"Numeric scale":["Escala numérica","Escala de 1 a 5 con nombres de nivel"],"Star rating":["Calificación con estrellas","De 1 a 5 estrellas"],"Named-level scale":["Escala por niveles","Por debajo, Cumple, Supera"],
+ "Short text":["Respuesta corta","Una respuesta escrita breve"],"Paragraph":["Párrafo","Respuesta escrita más larga"],"Number":["Número","Un número, como horas o una cantidad"],
+ "Single select":["Selección única","Elija una opción"],"Multi-select":["Selección múltiple","Elija una o más opciones"],"Date":["Selector de fecha","Una fecha del calendario"],
  "Checkbox":["Casilla","Confirmación de sí o no"],"E-signature":["Firma electrónica","Firme para confirmar las respuestas"],"Attachment":["Archivo adjunto","Suba un archivo o foto"]},
  std:{"Safety":"Seguridad","Quality and rework":"Calidad y retrabajo","Attendance and reliability":"Asistencia y confiabilidad","Leadership":"Liderazgo"}};
-function qeTypeName(x){return qeEsOn()&&QE_ES.types[x]?QE_ES.types[x][0]:x}
+function qeTypeName(x){return qeEsOn()&&QE_ES.types[x]?QE_ES.types[x][0]:x==="Short text"?"Short answer":x==="Date"?"Date picker":x}
 function qeTypeDesc(x){return qeEsOn()&&QE_ES.types[x]?QE_ES.types[x][1]:(QE_TYPES[x]||[""])[0]}
 /* Spanish for the app's own default texts (shown as the Spanish placeholder until someone types the real Spanish) */
 function qeEsDefault(en){en=(en||"").trim();const std=QE_ES.std;let m;
@@ -185,6 +185,8 @@ function qeCard(q,si,qi,num,count){if(qeV2())return S.bld.preview?qeCardV2Static
   :q.type==="Paragraph"?`<div class="finp ta question-card__field question-card__field--tall"></div>`
   :q.type==="E-signature"?`<div class="sigbox question-card__gap">${qeL("Sign here","Firme aquí")}</div>`
   :q.type==="Checkbox"?`<label class="check-option question-card__gap"><input class="checkbox" type="checkbox" disabled><span class="check-option__title">${qeL("Yes","Sí")}</span></label>`
+  :q.type==="Number"?`<div class="question-card__gap">${numStepper("disabled")}</div>`
+  :q.type==="Date"?`<div class="question-card__gap" style="max-width:240px">${dateField({disabled:true,cls:"input",aria:"Date"})}</div>`
   :`<div class="finp question-card__field ${q.type==="Number"||q.type==="Date"?"question-card__field--short":""}">${q.type==="Date"?`<span class="dim">${qeL("MM/DD/YYYY","MM/DD/AAAA")}</span>`:q.type==="Attachment"?`<span class="dim">${qeL("Upload a file or photo","Suba un archivo o foto")}</span>`:""}</div>`;
  /* card actions behind a kebab (shared .kebab / S.menu / toggleMenu — outside click and Escape close it); items stop the click so the card isn't selected */
  const menuId=`qe-q-${si}-${qi}`,open=S.menu===menuId;
@@ -343,12 +345,11 @@ function qeCardV2(q,si,qi,num,count){const on=!!(S.bld.sel&&S.bld.sel[0]===si&&S
   qeMenuItem(qeMenuMask("trash-04.svg"),qeL("Delete","Eliminar"),`qeDelete(${si},${qi})`,true)]);   // the only question can be deleted too
  const grip=`<span class="question-card__handle" aria-hidden="true" data-tip="Drag to Reorder" onmousedown="this.closest('.question-card').draggable=true" onclick="event.stopPropagation()">${QE_LIST_GRIP}</span>`;   /* mask grip: takes the bar's tertiary icon colour */
  const type=`<div class="question-card__type"><button type="button" class="question-card__type-button" aria-haspopup="menu" aria-expanded="${typeOpen}" onclick="event.stopPropagation();qeToggleType(${si},${qi})"><span>${qeTypeName(q.type)}</span>${typeOpen?QE_CARET_UP:QE_CARET}</button>
-  ${typeOpen?`<div class="type-menu type-menu--card" role="menu" aria-label="Answer type">${QT.map(x=>`<button type="button" role="menuitem" class="type-menu__item${x===q.type?" is-active":""}" onclick="event.stopPropagation();qeSetType(${si},${qi},'${x}')">${qeFeatured(x)}<span class="type-menu__text"><span class="type-menu__title">${qeTypeName(x)}</span><span class="type-menu__description">${qeTypeDesc(x)}</span></span></button>`).join("")}</div>`:""}</div>`;
- const req=`<label class="question-card__required" onclick="event.stopPropagation()"><input class="checkbox" type="checkbox" ${q.req?"checked":""} onchange="bT().sections[${si}].qs[${qi}].req=this.checked;qeRenderKeep()"><span>${qeL("Required","Obligatorio")}</span></label>`;
+  ${typeOpen?`<div class="type-menu type-menu--card" role="menu" aria-label="Answer type">${QT.map(x=>`<button type="button" class="type-menu__item${x===q.type?" is-active":""}" role="menuitemradio" aria-checked="${x===q.type}" onclick="event.stopPropagation();qeSetType(${si},${qi},'${x}')">${qeFeatured(x)}<span class="type-menu__text"><span class="type-menu__title">${qeTypeName(x)}</span><span class="type-menu__description">${qeTypeDesc(x)}</span></span>${x===q.type?`<img class="type-menu__check" src="/assets/check-blue-16.svg" width="20" height="20" alt="">`:""}</button>`).join("")}</div>`:""}</div>`;
  return `<div class="question-card question-card--v2 ${on?"is-selected":""}" data-si="${si}" data-qi="${qi}" role="group" aria-label="${qeL("Question","Pregunta")} ${num}" onclick="qeSelect(${si},${qi})">
   <div class="question-card__bar" onmousedown="qeArmDrag(event,this)">
    <div class="question-card__bar-start">${grip}<span class="question-card__label">${qeL("Question","Pregunta")} ${num}</span>${aiTag}${q.cond!=="Everyone"?`<span class="tag">${qeL("Only","Solo")}: ${esc(q.cond)}</span>`:""}</div>
-   ${type}${req}${menu}
+   ${type}${menu}
   </div>
   <div class="question-card__block">
    <div class="field-group"><input class="question-card__input${!es&&qeErr(`q${si}_${qi}`)?" bad":""}" id="qt${si}_${qi}" maxlength="${QE_MAX.q}" value="${esc(es?q.es||"":q.t)}" placeholder="${es?esc(qeEsDefault(q.t)||"Ingrese la pregunta"):"Enter your question"}" aria-label="Question ${num}${es?" in Spanish":""}" onclick="event.stopPropagation()" onfocus="qeFocusQ(${si},${qi})" onkeydown="event.stopPropagation()" oninput="${es?`qeEsInput(${si},${qi},'es',this.value)`:`bTxt(${si},${qi},'t',this.value)`}" autocomplete="off">${es?"":qeErrMsg(`q${si}_${qi}`)}</div>
@@ -362,6 +363,8 @@ function qeCardBody(q,es,si,qi){const ph=qeHasPh(q)?esc(qePh(q,es)):"",phEl=`<sp
  return q.type==="Paragraph"?`<div class="finp ta question-card__field question-card__field--tall">${phEl}</div>`
   :q.type==="E-signature"?`<div class="sigbox question-card__gap">${qeL("Sign here","Firme aquí")}</div>`
   :q.type==="Checkbox"?`<label class="check-option question-card__gap"><input class="checkbox" type="checkbox" disabled><span class="check-option__title">${qeL("Yes","Sí")}</span></label>`
+  :q.type==="Number"?`<div class="question-card__gap">${numStepper("disabled")}</div>`
+  :q.type==="Date"?`<div class="question-card__gap" style="max-width:240px">${dateField({disabled:true,cls:"input",aria:"Date"})}</div>`
   :`<div class="finp question-card__field ${q.type==="Number"||q.type==="Date"?"question-card__field--short":""}">${q.type==="Short text"?phEl:q.type==="Date"?`<span class="dim">${qeL("MM/DD/YYYY","MM/DD/AAAA")}</span>`:q.type==="Attachment"?`<span class="dim">${qeL("Upload a file or photo","Suba un archivo o foto")}</span>`:""}</div>`}
 /* the whole top bar is the drag handle: pressing anywhere on it (except its controls) arms the card for dragging */
 function qeArmDrag(e,bar){if(e.button!==0||e.target.closest("button,label,input,.type-menu,.action-menu"))return;bar.closest(".question-card").draggable=true}
@@ -508,13 +511,13 @@ function qeQSettings(x){const {si,qi,q}=x,set=(k,v)=>`bT().sections[${si}].qs[${
    ${qeEsField("Help Text · Spanish","qeHelpEs","hes",q.help,q,si,qi,false)}`)}
   ${qeV2()?"":`${QE_DIVIDER}
   ${qeGroup("Answer",`
-   ${qeField("Answer Type"+QE_REQ,"qeAns",fcSel({id:"qeAns",value:q.type,options:QT.map(v=>({v,t:v,s:(QE_TYPES[v]||[""])[0]})),ph:"Select",pick:"qePickAnswer"}))}
+   ${qeField("Answer Type"+QE_REQ,"qeAns",fcSel({id:"qeAns",value:q.type,options:QT.map(v=>({v,t:qeTypeName(v),s:(QE_TYPES[v]||[""])[0]})),ph:"Select",pick:"qePickAnswer"}))}
    ${qeOptions(q,si,qi)}
-   ${/scale|rating/i.test(q.type)?qeCheck(q.low,`${set("low","this.checked")};render()`,"Require a comment on low ratings","Ratings of 2 or lower need a comment"):""}`)}`}
+   ${/scale|rating/i.test(q.type)?qeCheck(q.low,`${set("low","this.checked")};render()`,"Require a comment on ratings of 2 or lower"):""}`)}`}
   ${QE_DIVIDER}
-  ${qeV2()?qeGroup("Additional Settings",`${/scale|rating/i.test(q.type)?qeCheck(q.low,`${set("low","this.checked")};render()`,"Require a comment on low ratings","Ratings of 2 or lower need a comment"):""}
-   ${qeCheck(q.req,`${set("req","this.checked")};render()`,"Required","Reviewers must answer this question")}`)   /* V2: both question checkboxes live here */
-  :qeGroup("Access",qeCheck(q.req,`${set("req","this.checked")};render()`,"Required","Reviewers must answer this question"))}
+  ${qeV2()?qeGroup("Additional Settings",`${/scale|rating/i.test(q.type)?qeCheck(q.low,`${set("low","this.checked")};render()`,"Require a comment on ratings of 2 or lower"):""}
+   ${qeCheck(q.req,`${set("req","this.checked")};render()`,"Required")}`)   /* V2: both question checkboxes live here */
+  :qeGroup("Access",qeCheck(q.req,`${set("req","this.checked")};render()`,"Required"))}
  </div>`}
 /* Answer Options (Question Settings › Answer): English + Spanish side by side.
    Single select / Multi-select: editable rows (q.o = [[en, es], …]), at least 2, Add Option below.

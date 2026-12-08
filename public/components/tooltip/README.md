@@ -24,8 +24,9 @@ Both runtime files are linked from `index.html`.
 | Attribute | What it does |
 | --- | --- |
 | `data-tip` | The text. Required |
-| `data-tip-dot` | Optional 6×6 color circle before the `data-tip-sub` line (or before the text when there's no sub line), e.g. `data-tip-dot="#175CD3"` for a chart bar's color |
+| `data-tip-dot` | Optional 8×8 color circle before the `data-tip-sub` line (or before the text when there's no sub line), e.g. `data-tip-dot="#175CD3"` for a chart bar's color |
 | `data-tip-sub` | Optional second line under the text, muted (#D0D5DD, weight 400). E.g. `data-tip="6 reviews (100%)" data-tip-sub="Meets expectations (3.0 – 3.9)"` |
+| `data-tip-list` | JSON array `[{"t":"Overdue reviews","s":"3 reviewees"}]`. Turns the tooltip into the **light card** (Figma Blockers 4584:38427): `data-tip` is the gray title, each item is a red 8px dot + label (`t`, 14 medium #101828) + caption (`s`, 12 medium #667085). White, 1px #D0D5DD border, 16px padding, 12px between rows, pointer on the left (use `data-tip-pos="right"`). Hover only. Used by the needs-attention dots in Review Cycles › Active and the Participants table |
 | `data-tip-pos` | Where the bubble sits. The pointer is on the opposite side. `top` (default, pointer bottom center), `top-start` (bottom left), `top-end` (bottom right), `bottom` (pointer top center), `bottom-start` (top left), `bottom-end` (top right), `left` (pointer right), `right` (pointer left) |
 | `data-tip-arrow="none"` | No pointer |
 | `data-tip-delay` | Milliseconds to wait on hover before showing. Keyboard focus shows it at once |

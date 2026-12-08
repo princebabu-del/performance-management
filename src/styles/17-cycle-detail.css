@@ -26,10 +26,14 @@
 /* notes under a value (Repeats schedule, rating scale) and the 3-line description */
 .cs-kv-note{margin-top:8px;font-weight:400}
 .cs-kv-note .lb-banner{margin:0}
-/* detail page: rating levels under the format name as tags in one wrapping row, 8px apart —
-   white tag, 1px #D0D5DD border, 6px corners, 2px 8px 2px 2px in, the 20px number badge then the label (14/20 medium, secondary), 6px apart */
-.cs-kv-note .cs-scale{flex-direction:row;flex-wrap:wrap;gap:8px}
-.cs-kv-note .cs-lvl{gap:6px;padding:2px 8px 2px 2px;border:1px solid #D0D5DD;border-radius:6px;background:#fff;color:var(--text-secondary);white-space:nowrap}
+.cs-kv-v>.cs-kv-note:first-child{margin-top:0}   /* nothing above it (Rating Format: the scale is the whole value) */
+/* rating scale in the settings list: one level per line (stacked, no tags), solid number tile + label in primary text */
+.cs-kv-note .cs-lvl .rating-badge{color:#fff}
+.cs-kv-note .cs-lvl .rating-badge.n1{background:#D92D20}
+.cs-kv-note .cs-lvl .rating-badge.n2{background:#DC6803}
+.cs-kv-note .cs-lvl .rating-badge.n3{background:#1570EF}
+.cs-kv-note .cs-lvl .rating-badge.n4{background:#088AB2}
+.cs-kv-note .cs-lvl .rating-badge.n5{background:#039855}
 .cs-desc-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;white-space:pre-line}
 .cs-desc.open .cs-desc-t{display:inline;-webkit-line-clamp:unset;line-clamp:none}
 .cs-desc .cd-more{margin-top:4px;border:0;background:none;padding:0;font:inherit;font-weight:600;color:#344054;cursor:pointer}
@@ -54,8 +58,6 @@
 .cs-link{border:0;background:none;padding:0;font:inherit;font-size:14px;font-weight:600;color:var(--link);cursor:pointer}
 .cs-link:hover{text-decoration:underline}
 .cs-link:focus-visible{outline:2px solid var(--link);outline-offset:2px;border-radius:2px}
-.cs-dlg h3{margin:0;font-size:18px;font-weight:600;color:#101828}
-.cs-dlg-sub{margin:4px 0 16px;font-size:14px;color:#667085}
 /* Reviewers: weightage bar meter (one hue, thin, 4px rounded ends on a recessive track) + details */
 /* Reviewers: plain chips — no leading icon, no remove button */
 .cs-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}

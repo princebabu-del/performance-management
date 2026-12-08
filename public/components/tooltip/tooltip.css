@@ -6,8 +6,8 @@
 .lb-tip[hidden]{display:none}
 /* optional second line (data-tip-sub): same size, muted Gray/300, regular weight */
 .lb-tip__sub{display:block;color:#D0D5DD;font-weight:400}
-/* optional color dot (data-tip-dot): 6×6 circle, 6px gap, centered on its line: before the sub line if there is one, else before the text */
-.lb-tip__dot{display:inline-block;width:6px;height:6px;margin:0 6px 1px 0;border-radius:50%;vertical-align:middle}
+/* optional color dot (data-tip-dot): 8×8 circle, 6px gap, centered on its line: before the sub line if there is one, else before the text */
+.lb-tip__dot{display:inline-block;width:8px;height:8px;margin:0 6px 1px 0;border-radius:50%;vertical-align:middle}
 .lb-tip__bubble{width:max-content;max-width:320px;box-sizing:border-box;background:#101828;color:#fff;padding:8px 12px;border-radius:8px;font:500 12px/1.5 var(--f,Inter,sans-serif);letter-spacing:.12px;white-space:normal;overflow-wrap:break-word;text-align:center}   /* short tips stay on one line; long ones wrap inside the 320px bubble instead of spilling out of it */
 
 /* pointer: the SVG points down; it's rotated for the other sides. Its offset along the edge is set by tooltip.js */
@@ -28,3 +28,17 @@
 .lb-tip[data-pos="right"] .lb-tip__arrow img{transform:translate(-50%,-50%) rotate(90deg)}
 /* no pointer */
 .lb-tip[data-arrow="none"] .lb-tip__arrow{display:none}
+
+/* Light card (data-tip-list, Figma Blockers 4584:38427): white, 1px #D0D5DD, 8px radius, 16px padding, 12px between rows, pointer on the left.
+   Row = 8px red dot (6px down so it centers on the first line) + 14/20 medium #101828 label + 12/14 medium #667085 caption. */
+.lb-tip[data-theme="light"]{filter:drop-shadow(0 4px 4px rgba(16,24,40,.1)) drop-shadow(0 2px 2px rgba(16,24,40,.06))}
+.lb-tip[data-theme="light"] .lb-tip__bubble{position:relative;z-index:1;display:flex;flex-direction:column;gap:12px;min-width:200px;max-width:360px;padding:16px;background:#fff;color:#101828;border:1px solid #D0D5DD;border-radius:8px;text-align:left;letter-spacing:-.28px;font:500 14px/1.4 var(--f,Inter,sans-serif);white-space:nowrap}
+.lb-tip__title{font-size:14px;line-height:20px;font-weight:500;letter-spacing:-.28px;color:#667085}
+.lb-tip__item{display:flex;align-items:flex-start;gap:8px}
+.lb-tip__bullet{flex:none;width:8px;height:8px;margin-top:6px;border-radius:50%;background:#F04438}
+.lb-tip__text{display:flex;flex-direction:column}
+.lb-tip__label{font-size:14px;line-height:20px;font-weight:500;letter-spacing:-.28px;color:#101828}
+.lb-tip__cap{font-size:12px;line-height:14.4px;font-weight:500;letter-spacing:-.24px;color:#667085}
+/* light pointer: the Figma polygon already points left (17×31.75), sits under the bubble's 1px border */
+.lb-tip[data-theme="light"][data-pos="right"] .lb-tip__arrow{width:16px;height:30px;margin:0 -1px 0 0}
+.lb-tip[data-theme="light"][data-pos="right"] .lb-tip__arrow img{width:16.98px;height:31.75px;transform:translate(-50%,-50%)}

@@ -101,7 +101,7 @@ function fcDetails(w){
  </div>${w.ctype==="General Review"&&white?moreMenu("fcMore",fcMoreItems(w,rxInit(w))):""}</section>`}   // Cycle reopening sits under Repeats (defined in 14-reviewee-reviewers.js); V2 White: both behind Additional Options (fcMoreRows / fcMoreItems there)
 /* Repeats row (General Review). rm: the White editor's Remove button, last in the fields row */
 function fcRepeatsRow(w,rm=""){
- return `  <div class="setting">${fcQ("Recurring Cycles",{id:"fcRepeatsQ",d:"Recurrence can't be edited once the second cycle starts."})}
+ return `  <div class="setting">${fcQ("Recurring cycles",{id:"fcRepeatsQ",d:"This can't be edited once the second cycle starts."})}
    <div class="inline-fields"><span class="inline-fields__text">Repeats</span>${fcSel({id:"fcRepeats",cls:"inline-fields__select",value:w.recur||"",options:FC_REPEATS.map(o=>({v:o,t:o})),ph:"Select",pick:"fcRepeatPick",clear:"Clear repeats"})}
     ${w.recur?fcSel({id:"fcRecurEnd",cls:"inline-fields__select",value:fcRecurEnd(w),options:[{v:"upto",t:"Up to"},{v:"unlimited",t:"Unlimited"}],ph:"Select",pick:"fcRecurEndPick"}):""}
     ${w.recur&&fcRecurEnd(w)==="upto"?`${fcNumIn("fcRecurN",w.recurN,fcErr(w,"recurN"),"Number of occurrences, including this cycle","fcRecurNIn(this)",FC_RECUR_MAX).replace('<input ','<input onkeydown="if([\'-\',\'+\',\'e\',\'E\',\'.\',\',\'].includes(event.key))event.preventDefault()" ')}<span class="inline-fields__text">occurrences</span>`:""}${rm}</div>

@@ -230,10 +230,10 @@ html.is-keyboard .input.bad:is(:focus,:focus-visible,.open){border-color:#DC2626
 
 /* Apply to all reviewers: checkbox row at the top of the Questionnaire menu (under the search) and of the Due Date
    "counted from" menu, above the options, since it's ticked before picking. 1px divider below it. */
-:is(.questionnaire-picker__apply-all,.dropdown__apply-all){display:flex;align-items:center;gap:8px;margin:0;padding:10px 16px;border-bottom:1px solid var(--fc-card-line);border-radius:0;
+:is(.questionnaire-picker__apply-all,.dropdown__apply-all){display:flex;align-items:center;gap:8px;margin:0;padding:12px;border-bottom:1px solid var(--fc-card-line);border-radius:0;
  font-size:14px;font-weight:500;line-height:20px;color:#101828;cursor:pointer}
 :is(.questionnaire-picker__apply-all,.dropdown__apply-all):hover{background:#F9FAFB}
-.dropdown__menu>.dropdown__apply-all{margin:0 0 4px;border-radius:8px 8px 0 0}   /* stays inside the menu's 4px padding, like the options, so the divider never reaches the border */
+.dropdown__menu>.dropdown__apply-all{padding:12px;margin:0;border-radius:8px 8px 0 0}   /* no margin: the row sits directly above the options */
 
 /* Rule-based settings ("Every [2] months till […]", "[3] occurrences", "[1] peers", "[3] months"): the text between the
    fields is regular weight (400). Steppers, line breaks and hidden labels are left alone. */

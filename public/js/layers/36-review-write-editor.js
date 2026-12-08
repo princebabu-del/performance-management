@@ -232,7 +232,7 @@ function rwCard(q,k,num,a,{ro,e,err,L}){const v=a[k],low=q.low&&v&&+v<=2,bad=err
    <p class="question-card__question">${esc(qText(q,L||"EN",e))}${q.req?`<span class="required-mark" aria-label="${es?"Obligatorio":"Required"}">*</span>`:""}</p>
    ${rwAnswer(q,k,v,{ro,e,L})}
    ${help?`<p class="question-card__help">${esc(help)}</p>`:""}
-   ${low?`<div class="answer-field review-question__why"><label class="field__label">${es?"¿Por qué esta calificación?":"Why this rating?"} <span class="required-mark">*</span></label><textarea class="input input--textarea" name="c${k}" ${ro?"disabled":""} placeholder="${es?"Obligatorio para calificaciones de 2 o menos.":"Required for ratings of 2 or lower. The employee sees this."}">${esc(a["c"+k]||"")}</textarea></div>`:""}
+   ${low?`<div class="answer-field review-question__why"><label class="field__label">${es?"Explique su calificación":"Explain your rating"} <span class="required-mark">*</span></label><textarea class="input input--textarea" name="c${k}" ${ro?"disabled":""} placeholder="${es?"Describa qué motivó esta calificación. Obligatorio para calificaciones de 2 o menos.":"Describe what led to this rating. Required for ratings of 2 or lower. The employee will see this."}">${esc(a["c"+k]||"")}</textarea></div>`:""}
    ${bad?`<p class="error-text review-question__error" role="alert">${low&&!a["c"+k]?(es?"Agregue el motivo de esta calificación.":"Add a reason for this rating."):(es?"Responda esta pregunta para enviar.":"Answer this question to submit.")}</p>`:""}
   </div>
  </div>`}

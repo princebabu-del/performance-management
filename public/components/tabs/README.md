@@ -42,3 +42,8 @@ tabBar(
 | `cls`, `id` | Extra class names / element id |
 
 States, colours and keyboard behaviour are documented in `Tabs.tsx`.
+
+
+## Label case
+
+Labels render in **Title Case** automatically ("Needs attention" → "Needs Attention"; small words like "of", "in" stay lower case; words with inner capitals such as "EN" and labels with accented letters are left as written). Pass `raw: true` to show a label exactly as given.

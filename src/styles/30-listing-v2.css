@@ -83,6 +83,7 @@ body.listpage-v2 .listing-toolbar .lb-btn.col-open,body.listpage-v2 .listing-too
 
 /* Action buttons: assign / reopen + more options; the sizing row reserves two 36px buttons + 8px gap (V1 is 88px) */
 body.listpage-v2 .cl-sizer-act{width:80px}
+body.listpage-v2 .cl-sizer-act--kebab{width:36px}   /* Archive rows have only the kebab: column = 36px button + 8px padding each side */
 
 /* ---------- Overview (V2): same "Performance" header as the listing tabs — 24/32/0 padding, 16px to the tabs ---------- */
 body.perf-head .pagehead{display:flex;flex-direction:column;gap:16px;padding-top:24px}

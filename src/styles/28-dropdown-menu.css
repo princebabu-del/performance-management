@@ -33,6 +33,8 @@
 
 /* options: 12px left / right padding, one 20px text line */
 .dropdown__option,.select__option,.questionnaire-picker__menu .questionnaire-picker__option{padding:8px 12px;line-height:20px}
+/* checkbox options (multi-selects, "Apply to all …" rows, form languages): 12px padding on every side */
+.dropdown__option:has(>.checkbox),.dropdown__menu>.dropdown__apply-all,.questionnaire-picker__apply-all{padding:12px}
 
 /* two-line options: primary + secondary, 2px apart */
 .dropdown__text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left}

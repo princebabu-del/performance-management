@@ -5,7 +5,7 @@ const amPool=()=>D.emps.filter(e=>!e.isMgr||e.title==="Foreman");
 function amInit(){const w=W();if(!w.asgInit){w.picked=wzCount().map(e=>e.id);w.mode="people";w.asgInit=true}}
 function openAssign(cfg){if(!cfg){const w=W();amInit();cfg={name:w.name,sel:w.picked,onSave:ids=>{w.picked=ids;w.mode="people";w.excl=[];closeLayer();render();toast(`${ids.length} ${ids.length===1?"person":"people"} assigned.`)}}}
  S.am={cfg,tab:"un",crew:"",q:"",f:Object.fromEntries(AM_F.map(f=>[f[0],[]])),dd:null,sel:new Set(cfg.sel||[])};
- openDrawer({title:"Assign Workers",w:620,bodyCls:"am-db",body:`<div id="amBody"></div>`,foot:`<button class="btn" onclick="closeLayer()">Cancel</button><button class="btn p" id="amNext" onclick="amSave()">Next</button>`});amRender()}
+ openDrawer({title:"Assign Workers",w:620,bodyCls:"am-db",body:`<div id="amBody"></div>`,foot:`<button class="btn" onclick="closeLayer()">Cancel</button><button class="btn p" id="amNext" onclick="amSave()">Next</button>`});const bg=document.querySelector("#layer .dbg");if(bg)bg.classList.add("dr-push");amRender()}
 function amFiltered(){const a=S.am,hide=a.cfg.hide||new Set();return amPool().filter(e=>!hide.has(e.id)&&AM_F.every(f=>!a.f[f[0]].length||a.f[f[0]].includes(f[3](e)))&&(!a.crew||e.crew===a.crew)&&(!a.q||(e.name+" "+e.code).toLowerCase().includes(a.q.toLowerCase())))}
 function amRender(){const a=S.am,el=document.getElementById("amBody");if(!el)return;const foc=document.activeElement&&document.activeElement.id==="amQ";
  const list=amFiltered().filter(e=>a.tab==="un"?!a.sel.has(e.id):a.sel.has(e.id)),allOn=list.length&&a.tab==="un"&&false;
@@ -36,3 +36,12 @@ const _assignTpl22=assignTpl;assignTpl=function(id){_assignTpl22(id);if(S.view==
 function asgStepBody(w){amInit();const pool=wzCount();
  return `<div class="sec"><div class="row" style="justify-content:space-between;gap:12px"><div style="min-width:0"><h4>Assign employees</h4><div class="sd" style="margin:0">Pick workers in the assignment modal by department, class, job title, union, branch, project, workplace or crew.</div></div><button class="btn p" onclick="openAssign()">${ic("plus","s")} ${pool.length?"Edit assignment":"Assign workers"}</button></div></div><div class="sec">${asgView(pool)}</div>`}
 render();
+
+/* Assign drawer: pushes in from the right (CSS .dr-push) and pushes back out on close. closeLayer waits for the exit
+   motion, then clears the layer, unless something else has replaced it in the meantime. Other drawers close instantly as before. */
+const _closeLayerPush=closeLayer;
+closeLayer=function(...a){const bg=document.querySelector("#layer .dbg.dr-push");
+ if(!bg)return _closeLayerPush(...a);
+ if(bg.classList.contains("dr-leave"))return;
+ bg.classList.add("dr-leave");document.body.style.overflow="";
+ setTimeout(()=>{if(document.querySelector("#layer .dbg")===bg)_closeLayerPush()},240)};

@@ -17,7 +17,7 @@
 .perf-v2 .questionnaire-sheet.review-sheet>.questionnaire-sheet__header{gap:4px;padding:40px;box-sizing:border-box}
 .perf-v2 .questionnaire-sheet.review-sheet>.questionnaire-sheet__header .lb-banner{margin-top:8px}   /* banners 12px under what's above them (8px + the header's 4px gap) */
 .perf-v2 .review-sheet .questionnaire-sheet__title{margin:0;padding:0;font-size:32px;font-weight:600;line-height:1.2;letter-spacing:-.64px;color:#000;overflow-wrap:anywhere}
-.perf-v2 .review-sheet .questionnaire-sheet__description{margin:0;padding:0;font-size:14px;font-weight:400;line-height:1.4;letter-spacing:0;color:#344054;overflow-wrap:anywhere}
+.perf-v2 .review-sheet .questionnaire-sheet__description{margin:0;padding:0;font-size:14px;font-weight:400;line-height:1.4;letter-spacing:0;color:var(--text-tertiary);overflow-wrap:anywhere}
 .perf-v2 .review-sheet>.questionnaire-sheet__divider{width:100%;max-width:none;margin:0}
 
 /* modules: 40px in, a full-width rule between modules */
@@ -28,7 +28,7 @@
 .perf-v2 .review-sheet .question-section__header--v2{align-items:baseline;gap:8px}
 .perf-v2 .review-sheet .question-section__titles{gap:4px}
 .perf-v2 .review-sheet .question-section__titles>.question-section__name--preview{margin:0;padding:0;border:0;font-size:20px;font-weight:600;line-height:1.2;color:#000;overflow-wrap:anywhere}
-.perf-v2 .review-sheet .question-section__titles>.question-section__description{margin:0;padding:0;font-size:14px;font-weight:400;line-height:1.4;color:#344054;overflow-wrap:anywhere}
+.perf-v2 .review-sheet .question-section__titles>.question-section__description{margin:0;padding:0;font-size:14px;font-weight:400;line-height:1.4;color:var(--text-tertiary);overflow-wrap:anywhere}
 .perf-v2 .review-sheet .question-section__header--v2 .question-section__count{height:auto;font-size:14px;font-weight:400;line-height:1.4;color:#344054;white-space:nowrap}
 
 /* questions: no card, no "QUESTION n" bar — the number leads the question (spacing: 24px, set at the end) */

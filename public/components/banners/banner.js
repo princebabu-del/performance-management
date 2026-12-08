@@ -7,10 +7,10 @@
      opts.icon another icon file in ./icons (e.g. "alert-error-fill.svg") instead of the type's default
    See README.md in this folder. ===== */
 const BANNER_TYPES={
- info:{icon:"info-blue.svg",role:"note"},
+ info:{icon:"info-blue-fill.svg",role:"note"},
  warning:{icon:"alert-warning.svg",role:"alert"},
  error:{icon:"alert-error.svg",role:"alert"},
- gray:{icon:"info-gray.svg",role:"note"}};
+ gray:{icon:"info-gray-fill.svg",role:"note"}};
 function banner(type,content,opts={}){
  const t=BANNER_TYPES[type]||BANNER_TYPES.info,k=BANNER_TYPES[type]?type:"info";
  const role=opts.live?t.role:"note";

@@ -187,7 +187,7 @@ input.radio:checked{border:5px solid var(--fc-blue)}
 input.radio:focus-visible{outline:2px solid var(--fc-blue);outline-offset:2px}
 /* nested under Auto-assign: guide line under the 20px checkbox's centre, content stays aligned with the label text */
 .auto-assign{display:flex;flex-direction:column;gap:16px;margin:16px 0 0 -19px;padding:4px 0 4px 17px;border-left:2px solid #EAECF0}
-/* category groups hang off the "Only … from selected groups" radio on a 2px #EAECF0 line, centred under the 16px radio
+/* category groups hang off the "Only … from specific groups" radio on a 2px #EAECF0 line, centred under the 16px radio
    (same nested-line style as the Review schedule interval row) */
 .auto-assign__groups{display:flex;flex-direction:column;gap:8px;margin:-8px 0 0 7px;padding:12px 0 0 15px;border-left:2px solid #EAECF0}
 .auto-assign__group{display:grid;grid-template-columns:200px minmax(0,1fr) 40px;gap:12px;align-items:center}   /* category 200px, values fill the rest, 40px trash flush with the right end (same edge as Exclude); all share one centre line */
@@ -215,6 +215,10 @@ input.radio:focus-visible{outline:2px solid var(--fc-blue);outline-offset:2px}
 .sub-settings>.field{max-width:480px}
 .inline-fields{display:flex;align-items:center;flex-wrap:wrap;gap:12px}   /* rule-based settings: 12px between fields and the text beside them (the reviewer table's due date uses 8px) */
 .reopen-settings__select{width:200px;flex:0 0 200px}
+/* reopen row: Up to · months · "months after end date" · trash stay on one line; in a narrow column the text wraps inside its own span instead */
+.reopen-settings .inline-fields{flex-wrap:nowrap}
+.reopen-settings .choice-item__text{white-space:nowrap;flex:0 0 auto}   /* "months after end date" never wraps; the select and months field give up width instead */
+.reopen-settings .reopen-settings__select{flex:0 1 200px;min-width:0}
 /* New Hire Review › At regular intervals: "till [End of probation | Specific period]" select */
 .till-select{width:300px;flex:0 0 300px;max-width:100%}
 /* Review Schedule › At regular intervals: number boxes and the "till" select share one 40px height */
