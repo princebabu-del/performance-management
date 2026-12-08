@@ -113,12 +113,15 @@ function cdRevs(c,p){const x=csRx(c),rev=x.revs||[],mgrRole=rev.find(r=>/Manager
 const cdPeerPending=(x,r)=>typeof perfV2==="function"&&perfV2()&&!x.peerAuto&&r.ap==="pending";
 function cdPeerEntry(p,name){return (p.peers||[]).find(x=>(x.by||x.name)===name)}
 function cdPeerApprove(id,name){const p=PK(id),r=cdPeerEntry(p,name);if(!r)return;delete r.ap;r.st="Not started";log(p,`${name} approved as peer reviewer`,"g");render(true);toast(`${name} approved. They can now review ${E(p.eid).name}.`)}
-/* Reject asks for a reason first (shared confirm dialog, required Reason); the reason goes in the review's history */
+/* Reject drops the nomination right away (rejected nominations aren't kept, so no reason is recorded). Scenarios › Features › Reject reason (off, locked)
+   turns on the shared confirm dialog with a required Reason first */
 function cdPeerReject(id,name,after){const p=PK(id);if(!p||!cdPeerEntry(p,name))return;
- cycleActionDialog({title:"Reject Nomination?",desc:`<b>${esc(name)}</b> was nominated to review <b>${esc(E(p.eid).name)}</b>. Rejecting drops the nomination, and the reason is saved in the review's history.`,
-  danger:true,confirm:"Reject",reason:true,onOk:r=>{const i=(p.peers||[]).findIndex(x=>(x.by||x.name)===name);if(i<0){closeModal();return}
-   const n=p.peers[i];p.peers.splice(i,1);log(p,`${name}'s nomination rejected · Reason: ${r}`,"r");closeModal();render(true);if(after)after();
-   toast(`${name}'s nomination rejected.`,()=>{p.peers.splice(i,0,n);log(p,"Nomination rejection undone","g");render(true);if(after)after()})}})}
+ const run=r=>{const i=(p.peers||[]).findIndex(x=>(x.by||x.name)===name);if(i<0)return;
+  const n=p.peers[i];p.peers.splice(i,1);log(p,`${name}'s nomination rejected${r?` · Reason: ${r}`:""}`,"r");render(true);if(after)after();
+  toast(`${name}'s nomination rejected.`,()=>{p.peers.splice(i,0,n);log(p,"Nomination rejection undone","g");render(true);if(after)after()})};
+ if(!(window.FEATURES&&FEATURES.rejectReason))return run("");
+ cycleActionDialog({title:"Reject Nomination?",desc:`<b>${esc(name)}</b> was nominated to review <b>${esc(E(p.eid).name)}</b>. Rejecting drops the nomination.`,
+  danger:true,confirm:"Reject",reason:true,onOk:r=>{closeModal();run(r)}})}
 function cdKebab(id,label,items){return `<div class="kebab"><button type="button" class="cd-kb" aria-label="${esc(label)}" aria-haspopup="menu" aria-expanded="${S.menu===id}" onclick="toggleMenu('${id}',event)">${ic("kebab")}</button>${S.menu===id?`<div class="action-menu cd-kb-menu" role="menu">${items.map(i=>`<button type="button" role="menuitem" class="action-menu__item${i[3]?" action-menu__item--danger":""}" onclick="S.menu=null;${i[2].replace(/"/g,"&quot;")}">${ic(i[0],"action-menu__icon")}${esc(i[1])}</button>`).join("")}</div>`:""}</div>`}
 /* reviewers still owing a review (have a person, not done) */
 const cdOpenRevs=(c,p)=>cdRevs(c,p).filter(r=>r.by&&!CD_REV_DONE.has(r.st));
