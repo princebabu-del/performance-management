@@ -27,4 +27,10 @@
 .version-view{display:block}
 .version-view[inert]{user-select:none}
 .version-history__viewing{margin:0 0 16px;padding:12px 16px;border:1px solid #D1E0FF;border-radius:8px;background:#F5F8FF;font-size:14px;line-height:20px;color:#004EEB}
-.editor__actions .editor__history.is-on{background:#F2F4F7}
+
+
+/* header: Edit / Preview / Publish live in .editor__push; while Version History is open they sit off to the right (vhHeadAnim slides them out / in) */
+.editor__push{display:flex;align-items:flex-start;gap:12px}
+.editor__actions{position:relative;min-height:40px}   /* keeps its height when everything inside is pushed out, so nothing drops down */
+.editor__push.is-pushed{position:absolute;top:0;right:0;visibility:hidden;pointer-events:none}
+.editor__header{overflow-x:clip}

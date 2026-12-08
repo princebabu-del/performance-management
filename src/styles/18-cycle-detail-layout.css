@@ -194,7 +194,7 @@ td:hover>.cd-tpl .cs-q-tip,.cd-tpl .cs-q-tip:focus-within{opacity:1}
 /* Bulk Action Panel (Figma 7729:20740) */
 .cd-bulk-wrap{position:relative;flex:1 1 0;min-width:0}
 .cd-bulk{display:inline-flex;align-items:stretch;max-width:100%;height:40px;box-sizing:border-box;border:1px solid #D0D5DD;border-radius:8px;background:#fff;overflow:hidden;vertical-align:top}
-.cd-bulk-n{display:flex;align-items:center;flex-shrink:0;padding:0 20px;background:#F9FAFB;font-size:14px;line-height:20px;font-weight:500;color:#667085;white-space:nowrap}
+.cd-bulk-n{display:flex;align-items:center;flex-shrink:0;padding:0 16px;background:#F9FAFB;font-size:14px;line-height:20px;font-weight:500;color:#667085;white-space:nowrap}
 .cd-bulk-acts{display:flex;min-width:0;border-left:1px solid #D0D5DD;border-right:1px solid #D0D5DD}
 .cd-bulk-a{display:inline-flex;align-items:center;gap:8px;flex-shrink:0;height:38px;padding:0 16px;border:0;background:#fff;font:inherit;font-size:14px;line-height:20px;font-weight:600;color:#344054;white-space:nowrap;cursor:pointer}
 .cd-bulk-a[hidden]{display:none}

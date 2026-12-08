@@ -77,9 +77,9 @@ const qeNewQ=type=>({t:qeV2()?"":"New question",   /* V2: a new question starts 
 function qeHeader(t){
  return `<header class="editor__header">
   <div class="editor__heading"><button type="button" class="lb-btn lb-btn--link-gray editor__exit" onclick="qeExit()"><span class="lb-btn__icon lb-btn__icon--close" aria-hidden="true"></span><span class="lb-btn__label">Exit</span></button><span class="editor__divider" aria-hidden="true"></span>${qeV2()&&t.status==="Draft"&&!(t.isNew&&!t.saved)?`<div class="editor__title-group"><h1 class="editor__title" id="qeTitle">${esc(qeNameOr(t))}</h1>${pill("Draft")}</div>`:`<h1 class="editor__title" id="qeTitle">${esc(qeNameOr(t))}</h1>`}</div>
-  <div class="editor__actions">${qeV2()?`<button type="button" class="lb-icon-btn lb-icon-btn--secondary editor__history${typeof vhOn==="function"&&vhOn()?" is-on":""}" aria-label="Version History" aria-pressed="${typeof vhOn==="function"&&vhOn()}" data-tip="Version History" onclick="vhToggle()"><span class="lb-icon-btn__icon icon-mask" style="--lb-icon:url(/assets/icons/clock-counter-clockwise.svg)" aria-hidden="true"></span></button>`:""}${qeV2()&&typeof vhOn==="function"&&vhOn()?"":`${btnGroup([{id:"Edit",label:"Edit"},{id:"Preview",label:"Preview"}],{active:S.bld.preview?"Preview":"Edit",label:"Editor mode",variant:"segmented",onSelect:id=>`qeMode(${id==="Preview"})`})}
-   <button type="button" class="lb-btn lb-btn--secondary editor__save" id="qeSaveBtn" onclick="qeSave()">Save as Draft</button>
-   <button type="button" class="lb-btn lb-btn--primary" onclick="bPublish()">${t.status==="Active"?"Publish Changes":qeV2()?"Create Form":"Publish"}</button>`}</div>
+  <div class="editor__actions"><div class="editor__push${typeof vhOn==="function"&&vhOn()?" is-pushed":""}"${typeof vhOn==="function"&&vhOn()?" inert aria-hidden=\"true\"":""}>${typeof vhAvail==="function"&&vhAvail(t)?`<button type="button" class="lb-icon-btn lb-icon-btn--secondary editor__history" aria-label="Version History" data-tip="Version History" onclick="vhOpen()"><span class="lb-icon-btn__icon icon-mask" style="--lb-icon:url(/assets/icons/clock-counter-clockwise.svg)" aria-hidden="true"></span></button>`:""}${btnGroup([{id:"Edit",label:"Edit"},{id:"Preview",label:"Preview"}],{active:S.bld.preview?"Preview":"Edit",label:"Editor mode",variant:"segmented",onSelect:id=>`qeMode(${id==="Preview"})`})}
+   ${qeV2()&&t.status==="Active"?"":`<button type="button" class="lb-btn lb-btn--secondary editor__save" id="qeSaveBtn" onclick="qeSave()">Save as Draft</button>`}
+   <button type="button" class="lb-btn lb-btn--primary" onclick="bPublish()">${t.status==="Active"?(qeV2()?"Publish":"Publish Changes"):qeV2()?"Create Form":"Publish"}</button></div></div>
  </header>`}
 /* fallback title while the name field is empty: V2 says "New Review Form", V1 keeps "Untitled questionnaire" */
 function qeNameOr(t){return (t&&t.name)||(qeV2()?"New Review Form":"Untitled questionnaire")}
@@ -768,7 +768,7 @@ function qeModeGo(preview){if(!!S.bld.preview===preview)return;
   viewGhost.classList.add("canvas-view--ghost");Object.assign(viewGhost.style,{top:r.top+"px",left:r.left+"px",width:r.width+"px",margin:0})}
  if(oldBar&&!preview){const r=oldBar.getBoundingClientRect();barGhost=oldBar.cloneNode(true);barGhost.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"));   /* leaving Preview: the bar lifts away */
   barGhost.classList.add("canvas-toolbar--ghost");Object.assign(barGhost.style,{top:r.top+"px",left:r.left+"px",right:"auto",bottom:"auto",width:r.width+"px",margin:0})}
- let ghost=null;const oldPanel=anim&&preview&&q(".settings-panel");
+ let ghost=null;const oldPanel=anim&&preview&&!window.VH_SWAP&&q(".settings-panel");   /* Version History swaps the panel instantly (VH_SWAP) */
  if(oldPanel){const r=oldPanel.getBoundingClientRect();ghost=oldPanel.cloneNode(true);ghost.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"));
   ghost.classList.add("settings-panel--ghost");Object.assign(ghost.style,{top:r.top+"px",left:r.left+"px",width:r.width+"px",height:r.height+"px"});ghost.scrollTop=oldPanel.scrollTop}
  S.bld.preview=preview;S.bld.pvAns={};S.bld.add=null;   /* dummy Preview answers never survive a trip to Edit */
@@ -778,7 +778,7 @@ function qeModeGo(preview){if(!!S.bld.preview===preview)return;
  const tr=`transform ${QE_MODE_MS}ms ${QE_EASE},opacity ${QE_MODE_MS}ms ${QE_EASE}`,later=fn=>requestAnimationFrame(()=>requestAnimationFrame(fn));
  /* panel: the copy slides away (to Preview) / the real one slides in (to Edit) */
  if(ghost){document.body.appendChild(ghost);later(()=>{ghost.style.transition=tr;ghost.style.transform="translateX(100%)";ghost.style.opacity="0"});setTimeout(()=>ghost.remove(),QE_MODE_MS+60)}
- const panel=!preview&&q(".settings-panel");
+ const panel=!preview&&!window.VH_SWAP&&q(".settings-panel");
  const back=!!barGhost,wait=0;   /* leaving Preview: the bar sinks away while everything else moves at the same time (no waiting for it) */
  if(panel){panel.style.transition="none";panel.style.transform="translateX(100%)";panel.style.opacity="0";
   later(()=>{panel.style.transition=`transform ${QE_MODE_MS}ms ${QE_EASE} ${wait}ms,opacity ${QE_MODE_MS}ms ${QE_EASE} ${wait}ms`;panel.style.transform="";panel.style.opacity=""});setTimeout(()=>{panel.style.transition=""},QE_MODE_MS+wait+60)}
