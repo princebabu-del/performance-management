@@ -40,3 +40,4 @@
 @import "./35-my-tasks.css"; /* My Tasks card: flat task list + Assign reviewer / Remind dialogs (06-admin-dashboard.js) */
 @import "./36-confirm-dialog.css"; /* Confirm dialog (Figma Exploration 966:6002): Close / Cancel / Reopen cycle, Send reminders */
 @import "./38-signature.css"; /* Inline e-signature field (Type / Draw / Upload tabs) — sigField in app.js */
+@import "./39-version-history.css"; /* Review Form › Version History side panel (timeline) */

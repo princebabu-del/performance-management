@@ -1,0 +1,30 @@
+/* Review Form › Version History (V2): 480px side panel with a timeline, no modal. Markup: public/js/layers/40-version-history.js
+   Reuses the settings panel shell (.settings-panel, header, body). */
+.version-history .settings-panel__body{padding:24px}
+.version-history__list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.version-history__item{position:relative}
+/* the line runs through every dot; the first and last row only draw half of it */
+.version-history__item::before{content:"";position:absolute;left:19px;top:0;bottom:0;width:2px;background:#EAECF0}
+.version-history__item:first-child::before{top:26px}
+.version-history__item:last-child::before{bottom:calc(100% - 26px)}
+.version-history__item:only-child::before{display:none}
+.version-item{position:relative;display:flex;align-items:flex-start;gap:12px;width:100%;margin:0;padding:12px 12px 12px 0;border:1px solid transparent;border-radius:8px;background:none;text-align:left;font:inherit;cursor:pointer;transition:background-color .12s,border-color .12s}
+.version-item:hover{background:#F9FAFB}
+.version-item:focus-visible{outline:2px solid #2970FF;outline-offset:0}
+.version-history__item.is-selected .version-item{background:#F5F8FF;border-color:#D1E0FF}
+.version-item__rail{flex:none;width:40px;align-self:stretch;display:flex;justify-content:center;padding-top:6px}
+.version-item__dot{position:relative;z-index:1;width:12px;height:12px;box-sizing:border-box;border-radius:50%;background:#fff;border:2px solid #98A2B3}
+.version-history__item.is-selected .version-item__dot{border-color:#2970FF;background:#2970FF;box-shadow:0 0 0 4px rgba(41,112,255,.16)}
+.version-item__body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.version-item__head{display:flex;align-items:center;gap:8px}
+.version-item__title{font-size:14px;font-weight:600;line-height:20px;color:var(--text-primary)}
+.version-item__badge{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:#ECFDF3;color:#067647;font-size:12px;font-weight:500;line-height:18px}
+.version-item__badge--gray{background:#F2F4F7;color:#344054}
+.version-item__meta{font-size:14px;font-weight:400;line-height:20px;color:var(--text-tertiary);font-variant-numeric:tabular-nums}
+.version-item__note{font-size:14px;font-weight:400;line-height:20px;color:var(--text-secondary)}
+.version-item__by{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:14px;font-weight:500;line-height:20px;color:var(--text-primary)}
+/* the read-only version on the canvas */
+.version-view{display:block}
+.version-view[inert]{user-select:none}
+.version-history__viewing{margin:0 0 16px;padding:12px 16px;border:1px solid #D1E0FF;border-radius:8px;background:#F5F8FF;font-size:14px;line-height:20px;color:#004EEB}
+.editor__actions .editor__history.is-on{background:#F2F4F7}

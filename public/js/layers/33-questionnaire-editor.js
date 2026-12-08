@@ -77,9 +77,9 @@ const qeNewQ=type=>({t:qeV2()?"":"New question",   /* V2: a new question starts 
 function qeHeader(t){
  return `<header class="editor__header">
   <div class="editor__heading"><button type="button" class="lb-btn lb-btn--link-gray editor__exit" onclick="qeExit()"><span class="lb-btn__icon lb-btn__icon--close" aria-hidden="true"></span><span class="lb-btn__label">Exit</span></button><span class="editor__divider" aria-hidden="true"></span>${qeV2()&&t.status==="Draft"&&!(t.isNew&&!t.saved)?`<div class="editor__title-group"><h1 class="editor__title" id="qeTitle">${esc(qeNameOr(t))}</h1>${pill("Draft")}</div>`:`<h1 class="editor__title" id="qeTitle">${esc(qeNameOr(t))}</h1>`}</div>
-  <div class="editor__actions">${btnGroup([{id:"Edit",label:"Edit"},{id:"Preview",label:"Preview"}],{active:S.bld.preview?"Preview":"Edit",label:"Editor mode",variant:"segmented",onSelect:id=>`qeMode(${id==="Preview"})`})}
+  <div class="editor__actions">${qeV2()?`<button type="button" class="lb-icon-btn lb-icon-btn--secondary editor__history${typeof vhOn==="function"&&vhOn()?" is-on":""}" aria-label="Version History" aria-pressed="${typeof vhOn==="function"&&vhOn()}" data-tip="Version History" onclick="vhToggle()"><span class="lb-icon-btn__icon icon-mask" style="--lb-icon:url(/assets/icons/clock-counter-clockwise.svg)" aria-hidden="true"></span></button>`:""}${qeV2()&&typeof vhOn==="function"&&vhOn()?"":`${btnGroup([{id:"Edit",label:"Edit"},{id:"Preview",label:"Preview"}],{active:S.bld.preview?"Preview":"Edit",label:"Editor mode",variant:"segmented",onSelect:id=>`qeMode(${id==="Preview"})`})}
    <button type="button" class="lb-btn lb-btn--secondary editor__save" id="qeSaveBtn" onclick="qeSave()">Save as Draft</button>
-   <button type="button" class="lb-btn lb-btn--primary" onclick="bPublish()">${t.status==="Active"?"Publish Changes":qeV2()?"Create Form":"Publish"}</button></div>
+   <button type="button" class="lb-btn lb-btn--primary" onclick="bPublish()">${t.status==="Active"?"Publish Changes":qeV2()?"Create Form":"Publish"}</button>`}</div>
  </header>`}
 /* fallback title while the name field is empty: V2 says "New Review Form", V1 keeps "Untitled questionnaire" */
 function qeNameOr(t){return (t&&t.name)||(qeV2()?"New Review Form":"Untitled questionnaire")}
@@ -572,13 +572,13 @@ function qeOptDel(si,qi,i){const o=bT().sections[si].qs[qi].o;if(o.length<=2)ret
 V.builder=()=>{
  const t=bT();if(!t)return V.templates();const {n,m}=bStats(t);
  if(S.bld.sel&&!qeSel())S.bld.sel=null;
- const pv=!!S.bld.preview,x=pv?null:qeSel(),panel=!pv&&(S.bld.panel!==false||!!x);
+ const vh=typeof vhOn==="function"&&vhOn(),pv=!!S.bld.preview&&!vh,x=pv||vh?null:qeSel(),panel=!pv&&(S.bld.panel!==false||!!x);
  if(qeV2()&&!pv)S.bld.lang="EN";   // V2 Edit has no English / Español switch: the sheet is English, Spanish is edited in the settings panel's Content group
  return `<div class="editor editor--questionnaire${pv?" editor--preview":""}">
   ${qeHeader(t)}
   <div class="editor__body">
-   <div class="editor__canvas">${qeToolbar(t,pv,panel)}${pv&&qeV2()?(S.bld.device==="mobile"?qePhone(t):qeWebPreview(t)):qeSheet(t,n,m)}</div>
-   ${panel?`<aside class="settings-panel" aria-label="${x?"Question Settings":qeModSel()?"Module Settings":"Questionnaire Settings"}">${x?qeQSettings(x):qeModSel()?qeModSettings(qeModSel()):qeTplSettings(t)}</aside>`:""}
+   <div class="editor__canvas">${vh?vhCanvas(t):`${qeToolbar(t,pv,panel)}${pv&&qeV2()?(S.bld.device==="mobile"?qePhone(t):qeWebPreview(t)):qeSheet(t,n,m)}`}</div>
+   ${vh?vhPanel(t):panel?`<aside class="settings-panel" aria-label="${x?"Question Settings":qeModSel()?"Module Settings":"Questionnaire Settings"}">${x?qeQSettings(x):qeModSel()?qeModSettings(qeModSel()):qeTplSettings(t)}</aside>`:""}
   </div>
  </div>`};
 
