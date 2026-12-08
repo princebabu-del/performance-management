@@ -45,6 +45,7 @@ V.cycle=()=>{
  const rv=clReviewee(c),sub=[rv==="—"?"":rv,clType(c),clType(c)!=="General Review"?clProbSched(c):per==="—"?c.period:per,`Created by ${c.createdBy} on ${isoMDY(c.createdISO)}`].filter(Boolean);
  const canAssign=!["Closed","Archived","Draft"].includes(c.status);
  const body=S.tab==="participants"?cdParticipants(c,ps,attn):S.tab==="calibration"?cycCalibration(c,ps):S.tab==="audit"?cycAudit(c):cdOverview(c,ps,attn);
+ const acts=`${c.status==="Paused"?`<button type="button" class="cd-btn" onclick="cycResume('${c.id}')">Resume</button>`:""}${cycCanReopen(c)?`<button type="button" class="cd-btn" onclick="cycReopen('${c.id}')">${ic("undo")} Reopen</button>`:""}${cycKebab(c)}${canAssign?`<button type="button" class="cd-btn p" onclick="assignCycle('${c.id}')">${ic("useradd")} Assign</button>`:""}`;
  return `<div class="cd">
 ${cdBackV2()?"":`<div class="cd-sub"><button type="button" class="cd-back" onclick="nav('cycles')"><img src="/assets/arrow-left-24.svg" width="24" height="24" alt="">Back</button></div>`}
  <div class="cd-head">
@@ -52,9 +53,11 @@ ${cdBackV2()?"":`<div class="cd-sub"><button type="button" class="cd-back" oncli
   <div class="cd-top">
    <div class="cd-info cd-info--tile">${cdTypeTile(c)}<div class="cd-title"><div class="cd-name"><h1>${esc(c.name)}</h1>${pill(c.status==="Paused"?"Paused":c.status)}</div>
     <p class="cd-desc">${sub.map(esc).join('<span class="cd-dot" aria-hidden="true"> • </span>')}</p></div></div>
-   <div class="cd-acts">${c.status==="Paused"?`<button type="button" class="cd-btn" onclick="cycResume('${c.id}')">Resume</button>`:""}${cycCanReopen(c)?`<button type="button" class="cd-btn" onclick="cycReopen('${c.id}')">${ic("undo")} Reopen</button>`:""}${cycKebab(c)}${canAssign?`<button type="button" class="cd-btn p" onclick="assignCycle('${c.id}')">${ic("useradd")} Assign</button>`:""}</div>
+   <div class="cd-acts">${acts}</div>
   </div>
-  ${tabBar(tabs.map(t=>({id:t[0],label:t[1],count:t[2]===""?undefined:t[2]})),{active:S.tab,label:"Cycle sections",cls:"cd-tabs",onSelect:id=>`nav('cycle',{cid:'${c.id}',tab:'${id}',quick:'All'})`})}
+  <div class="cd-tabwrap">
+  <div class="cd-stuck"><button type="button" class="lb-icon-btn lb-icon-btn--tertiary" aria-label="Back to Review Cycles" onclick="nav('cycles')"><span class="lb-icon-btn__icon lb-icon-btn__icon--arrow-left" aria-hidden="true"></span></button><span class="cd-stuck__name">${esc(c.name)}</span>${pill(c.status)}</div>
+  ${tabBar(tabs.map(t=>({id:t[0],label:t[1],count:t[2]===""?undefined:t[2]})),{active:S.tab,label:"Cycle sections",cls:"cd-tabs",onSelect:id=>`nav('cycle',{cid:'${c.id}',tab:'${id}',quick:'All'})`})}</div>
  </div>
  <div class="cd-body">${body}</div></div>`};
 /* stage progress as stat cards */
@@ -161,7 +164,7 @@ function cdRowProg(p,r){const n=r.by&&!r.missing&&!r.pending?cdRevProg(p,r):null
 function cdRevRow(c,p,r,i,R,gid,flat){const e=E(p.eid),q=s=>esc(s).replace(/'/g,"\\'");const items=[];
    if(r.by&&!r.pending&&!CD_REV_DONE.has(r.st)&&!cdRemUntil(p,r.role==="Reviewee"?"__self":r.by))items.push(["bell","Send reminder",r.role==="Reviewee"?`actRemind([${p.id}])`:`cdRemind(${p.id},'${q(r.by)}')`]);
    if(CD_REV_DONE.has(r.st))items.push(["eye","View Review",`openPacket(${p.id})`]);
-   if(r.missing||r.st==="Not started")items.push(["x","Remove",r.missing?`cdRoleSkip(${p.id},'${q(r.role)}')`:`cdRevRemove(${p.id},'${q(r.role)}','${q(r.by)}')`,1]);
+   items.push(["x","Remove",r.missing?`cdRoleSkip(${p.id},'${q(r.role)}')`:`cdRevRemove(${p.id},'${q(r.role)}','${q(r.by)}')`,1]);
   return `<tr class="cd-sub-row${flat?" cd-flat-row":""}${r.missing?" is-missing":""}${!flat&&i===R.length-1?" last":""}" ${!flat&&!i?`id="${gid}"`:""}>${flat?cdFlatLead(c,p,e):'<td class="cbx"></td><td class="cd-chev-c"></td><td class="cd-dot-c"></td><td></td>'}
   <td>${r.by?`<div class="cd-who">${cdAv(r.by)}<div style="min-width:0"><div class="cd-n">${esc(r.by)}</div><div class="cd-s">${esc(r.role)}</div></div></div>`:`<div class="cd-who"><span class="cd-av cd-av-empty" aria-hidden="true">${ic("user")}</span><div style="min-width:0"><div class="cd-miss">Not assigned</div><div class="cd-s">${esc(r.role)}</div></div></div>`}</td>
   <td>${cdTplCell(r.tpl)}</td>
@@ -186,7 +189,7 @@ function cdEmpGroup(c,p){const e=E(p.eid),at=cdNeedsAttn(c,p),open=S.empOpen.has
   <td>${(n=>`<span class="cd-n tab-num" title="${n} questionnaire${n===1?"":"s"}">${n}</span>`)(new Set(R.map(r=>r.tpl).filter(Boolean)).size)}</td>
   <td class="tab-num">${cdDueSum(c,p,R)}</td>
   <td>${cdPill(p.exc==="Removed"?"Removed":allDone?"Completed":"In progress")}</td>
-  <td class="cd-act" onclick="event.stopPropagation()">${cdKebab("eg-"+p.id,`Actions for ${e.name}`,[["user","View employee profile",`openProfile(${e.id},'Performance & Skills','${c.id}')`],["bell","Send reminder for all",`cdRemindAll('${c.id}',${p.id})`],["down","Download PDF",`toast('PDF downloaded for ${q(e.name)}.')`],["x","Remove",`actRemove([${p.id}])`,1]])}</td></tr>`;
+  <td class="cd-act" onclick="event.stopPropagation()">${cdKebab("eg-"+p.id,`Actions for ${e.name}`,[["user","View employee profile",`openProfile(${e.id},'Performance & Skills','${c.id}')`],["bell","Send reminder for all",`cdRemindAll('${c.id}',${p.id})`],["x","Remove",`actRemove([${p.id}])`,1]])}</td></tr>`;
  if(!open)return head;
  return head+R.map((r,i)=>cdRevRow(c,p,r,i,R,gid)).join("")}
 /* Bulk action bar (Figma: Bulk Action Panel): "N selected" · actions · ✕, 12px after the segmented control.
@@ -233,7 +236,8 @@ cycPeople=function(c,ps,attn){
  <div class="cd-card">
   <div class="cd-tools"><div class="cd-tools-l">${btnGroup(Q.map(q=>({id:q,label:q,count:cnt(q)})),{active:S.quick,label:"Show employees",variant:"segmented",onSelect:q=>`S.quick='${q}';S.sel=new Set();render()`})}${sel.length?cdBulkBar(sel,selP):""}</div>
    <div class="cd-tools-r"><label class="cd-srch">${ic("search")}<input id="rq" placeholder="Search participants" aria-label="Search participants" value="${esc(S.q)}" oninput="S.q=this.value;render();const i=$('#rq');i.focus();i.setSelectionRange(i.value.length,i.value.length)"></label>
-   <button type="button" class="cd-btn" onclick="openFilters()">${ic("filter")} Filters${fCount()?` · ${fCount()}`:""}</button></div></div>
+   <button type="button" class="cd-btn" onclick="openFilters()">${ic("filter")} Filters${fCount()?` · ${fCount()}`:""}</button>
+   <button type="button" class="cd-btn" onclick="toast('Participants exported.')">${ic("down","s")} Export</button></div></div>
 
   ${fr.length?`<div class="tw"><table class="tbl cd-tbl cd-tbl-fixed"><colgroup><col class="c-cbx"><col class="c-chev"><col class="c-dot"><col class="c-emp"><col class="c-rev"><col class="c-tpl"><col class="c-due"><col class="c-st"><col class="c-act"></colgroup><thead><tr><th class="cbx"><input type="checkbox" aria-label="Select all" ${sel.length&&sel.length===rows.length?"checked":""} ${sel.length&&sel.length<rows.length?'data-indet="1" aria-checked="mixed"':""} onchange="S.sel=new Set(this.checked&&!this.hasAttribute('data-indet')?[${rows.map(p=>p.id)}]:[]);render()"></th><th class="cd-chev-c"><span class="cd-vh">Expand</span></th><th class="cd-dot-c"><span class="cd-vh">Needs attention</span></th>${cdSortTh("Employee","Reviewee")}${cdSortTh("Reviewer","Reviewer")}${cdSortTh("Questionnaire","Questionnaire")}${cdSortTh("Due","Due Date")}${cdSortTh("Status","Status")}<th class="cd-act"><span class="cd-vh">Actions</span></th></tr></thead><tbody>
   ${flat?pgRows(fr,pk).map(x=>cdRevRow(c,x.p,x.r,0,[],"",true)).join(""):pgRows(rows,pk).map(p=>cdEmpGroup(c,p)).join("")}
@@ -299,9 +303,9 @@ function cdRoleStats(c,k){const o={tot:0,done:0,prog:0,todo:0,due:new Set(),by:n
   if(CD_REV_DONE.has(r.st)){o.done++;return}
   if(/progress/i.test(r.st||""))o.prog++;else o.todo++;o.open.push({p,r})}));
  return o}
-/* role's due date: one date → "Due 06/01/2026"; several → earliest – latest; none → "No due date" */
+/* role's due date: a role has one due date → "Due 06/01/2026" (if the data ever holds several, the latest); none → "No due date" */
 function cdRoleDue(o){const d=[...o.due].sort((a,b)=>(a.slice(6)+a.slice(0,5)).localeCompare(b.slice(6)+b.slice(0,5)));
- return !d.length?"No due date":d.length===1?`Due ${d[0]}`:`Due ${d[0]} – ${d[d.length-1]}`}
+ return d.length?`Due ${d[d.length-1]}`:"No due date"}
 /* Filters › Pending Reviews: options = this cycle's reviewer roles (card labels); keep employees with an unsubmitted review from any picked role */
 const CD_PEND="Pending Reviews";
 FCATS.cycle[CD_PEND]=()=>{const c=C(S.cid);return c?rxKeys(csRx(c)).map(cdRoleLbl):[]};
@@ -439,8 +443,13 @@ render();
 /* Header + tabs are one block (.cd-head), like the Review Cycles page header. The block is sticky, pulled up by the height of
    everything above the tab row, so while the page scrolls the title slides under the main nav and only the tab row stays pinned
    beneath it. cdHeadStick() measures that offset after each render and on resize. */
-function cdHeadStick(){const h=document.querySelector(".cd-head"),t=h&&h.querySelector(".cd-tabs");if(!h||!t)return;
+function cdHeadStick(){const h=document.querySelector(".cd-head"),t=h&&h.querySelector(".cd-tabwrap");if(!h||!t)return;
  const nav=document.querySelector(".lt-bar"),navH=nav&&getComputedStyle(nav).display!=="none"?nav.offsetHeight:0;
- h.style.top=(navH-t.offsetTop)+"px"}
+ const bar=h.querySelector(".cd-stuck"),bh=bar?bar.offsetHeight:0;
+ h.style.top=(navH+bh-t.offsetTop)+"px";cdStuckSync()}
+/* the name bar only shows once the header is pinned (page scrolled) */
+function cdStuckSync(){const h=document.querySelector(".cd-head");if(!h)return;
+ h.classList.toggle("is-stuck",h.getBoundingClientRect().top<=parseFloat(h.style.top||0)+0.5&&scrollY+(document.querySelector(".cd-body")?.scrollTop||0)>0)}
+addEventListener("scroll",()=>{if(S.view==="cycle")cdStuckSync()},true);
 const _renderStick=render;render=function(...a){const r=_renderStick(...a);if(S.view==="cycle"){cdHeadStick();cdSubsNav(document.querySelector(".sub-cards"))}return r};
 addEventListener("resize",()=>{if(S.view==="cycle"){cdHeadStick();cdSubsNav(document.querySelector(".sub-cards"))}});

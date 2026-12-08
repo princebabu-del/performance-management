@@ -2,6 +2,17 @@
 
 /* options pane header: "N selected" (14px medium) on the left, the category's Reset as a link button (14px semibold) on the right */
 .lf-pane{gap:16px}
+/* searchable lists (participants table): search bar under the header, groups split by a divider */
+.lf-srch.cd-srch{width:auto;height:40px;box-sizing:border-box;margin:0 8px;padding:0 14px;gap:8px;border:1px solid #D0D5DD;border-radius:8px;background:#fff;color:#667085;transition:border-color .12s,box-shadow .12s}
+.lf-srch.cd-srch:hover{border-color:var(--text-tertiary)}
+.lf-srch.cd-srch:focus-within{border-color:#2970FF;box-shadow:0 0 0 4px rgba(41,112,255,.16)}
+.lf-srch .i{width:20px;height:20px;flex-shrink:0}
+.lf-srch input{flex:1 1 auto;min-width:0;height:20px;border:0;outline:0;background:transparent;font:400 14px/20px var(--f);color:#101828}
+.lf-srch input::placeholder{color:#7D89B0;opacity:1}
+.lf-grp{display:flex;flex-direction:column;gap:0}
+.lf-opt[hidden],.lf-grp[hidden],.lf-div[hidden],.lf-none[hidden]{display:none!important}
+.lf-div{border:0;border-top:1px solid #EAECF0;margin:16px 0}
+.lf-none{margin:0;padding:0 8px;font-size:14px;line-height:20px;color:#667085}
 .lf-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:0 8px}   /* 8px sides: lines up with the option rows' 8px padding */
 .lf-n{font-size:14px;font-weight:500;line-height:20px;color:#344054}
 .lf-reset{margin-left:auto;border:0;background:none;padding:0;font:600 14px/20px var(--f);color:#2970FF;cursor:pointer}
@@ -72,10 +83,8 @@
 .fpane .fopt{padding:24px 16px;gap:16px}
 @media (max-width:640px){.fpane{grid-template-columns:1fr}}
 
-/* Filters drawer opens by sliding in from the right (same motion as the employee profile panel) */
-.dbg.lf-enter{animation:ep-fade .24s ease-out both}
-.dbg.lf-enter .drawer{animation:ep-push .32s cubic-bezier(.22,1,.36,1) both}
-@media (prefers-reduced-motion:reduce){.dbg.lf-enter,.dbg.lf-enter .drawer{animation:none}}
+/* Filters drawer: push in / push out come from .dr-push (03-drawers.css); .dr-still skips the slide-in on a redraw inside the open drawer */
+.dbg.dr-push.dr-still:not(.dr-leave),.dbg.dr-push.dr-still:not(.dr-leave) .drawer{animation:none}
 /* category items: 12px padding all round · option rows (checkbox containers): 8px padding all round, no margin */
 .fpane .fcat button,.fpane .fcat button.on{height:44px;box-sizing:border-box;align-items:center;padding:12px;font-size:14px;font-weight:500;line-height:20px;color:#344054}
 .fpane .fopt .opt{padding:8px;margin:0}
@@ -91,6 +100,7 @@
 
 /* Delete confirmation (Figma 1342:27783): red featured icon + red Delete button on the shared .dialog dialog */
 .dialog__icon.del{background:#FEE4E2;box-shadow:0 0 0 8px #FEF3F2}
+.dialog__icon.warn{background:#FEF0C7;box-shadow:0 0 0 8px #FFFAEB}   /* warning: amber featured icon (unsaved changes) */
 .button--danger{background:#D92D20;border-color:#D92D20;color:#fff;font-weight:600;box-shadow:0 1px 2px rgba(16,24,40,.05)}
 .button--danger:hover{background:#B42318;border-color:#B42318}
 .button--danger:focus-visible{outline:2px solid #D92D20;outline-offset:2px}

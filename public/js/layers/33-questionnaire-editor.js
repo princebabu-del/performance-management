@@ -47,7 +47,7 @@ const qeCount=(id,v,max)=>qeV2()?`<span class="field__count" id="${id}Count" ari
 const qeFieldCount=(label,id,control,count)=>`<div class="field"><div class="field__label-row"><label class="field__label" for="${id}" id="${id}Q">${label}</label>${count}</div>${control}</div>`;
 /* new select options: V2 starts them empty (placeholder "Enter option text"), V1 keeps "Option 1", "Option 2" */
 function qeNewOpts(){return qeV2()?[["",""],["",""]]:[["Option 1",""],["Option 2",""]]}
-/* V2 character limits: questionnaire name 200 · description 500 · question 200 · help text 300 · module name 200 (V1 keeps name 100, no limit on the rest) */
+/* V2 character limits: questionnaire name 200 · description 500 · question 200 · helper text 300 · module name 200 (V1 keeps name 100, no limit on the rest) */
 const QE_MAX={name:200,desc:500,q:200,mod:200,help:300};
 const qeMaxName=()=>qeV2()?QE_MAX.name:100;
 const qeMaxAttr=k=>qeV2()?` maxlength="${QE_MAX[k]}"`:"";
@@ -176,7 +176,7 @@ function qeCard(q,si,qi,num,count){if(qeV2())return S.bld.preview?qeCardV2Static
   :es?(q.es?esc(q.es):`<span class="question-card__missing">Needs Spanish · ${esc(q.t)}</span>`):esc(q.t);
  const help=es&&q.hes?q.hes:q.help;
  const esLine=(v,id,none)=>`<p class="question-card__translation"><span class="lang-tag">ES</span><span ${id?`id="${id}"`:""}>${v?esc(v):`<span class="question-card__missing">${none}</span>`}</span></p>`;
- const trans=both?esLine(q.es,`qtes${si}_${qi}`,"No Spanish text yet")+(q.help?esLine(q.hes,"","No Spanish help text yet"):""):"";
+ const trans=both?esLine(q.es,`qtes${si}_${qi}`,"No Spanish text yet")+(q.help?esLine(q.hes,"","No Spanish helper text yet"):""):"";
  const aiTag=lang!=="EN"&&q.ai&&(q.ai.es||q.ai.hes)?`<span class="tag tag--ai">AI translation · Check</span>`:"";
  const body=/scale/i.test(q.type)&&q.type!=="Named-level scale"?`<div class="scale">${[1,2,3,4,5].map(n=>`<span title="${lvl(n-1,es?"ES":"EN")}">${n}<small>${lvl(n-1,es?"ES":"EN").split(" ")[0]}</small></span>`).join("")}</div>`
   :q.type==="Named-level scale"?`<div class="scale">${(qeEsOn()?["Por debajo","Cumple","Supera"]:["Below","Meets","Exceeds"]).map(s=>`<span>${s}</span>`).join("")}</div>`
@@ -344,7 +344,7 @@ function qeCardV2(q,si,qi,num,count){const on=!!(S.bld.sel&&S.bld.sel[0]===si&&S
   qeMenuItem(qeMenuMask("copy-03.svg"),qeL("Duplicate","Duplicar"),`qeDuplicate(${si},${qi})`),
   qeMenuItem(qeMenuMask("trash-04.svg"),qeL("Delete","Eliminar"),`qeDelete(${si},${qi})`,true)]);   // the only question can be deleted too
  const grip=`<span class="question-card__handle" aria-hidden="true" data-tip="Drag to Reorder" onmousedown="this.closest('.question-card').draggable=true" onclick="event.stopPropagation()">${QE_LIST_GRIP}</span>`;   /* mask grip: takes the bar's tertiary icon colour */
- const type=`<div class="question-card__type"><button type="button" class="question-card__type-button" aria-haspopup="menu" aria-expanded="${typeOpen}" onclick="event.stopPropagation();qeToggleType(${si},${qi})"><span>${qeTypeName(q.type)}</span>${typeOpen?QE_CARET_UP:QE_CARET}</button>
+ const type=`<div class="question-card__type"><button type="button" class="question-card__type-button" aria-haspopup="menu" aria-expanded="${typeOpen}" onclick="event.stopPropagation();qeToggleType(${si},${qi})">${qeIcon(q.type)}<span>${qeTypeName(q.type)}</span>${typeOpen?QE_CARET_UP:QE_CARET}</button>
   ${typeOpen?`<div class="type-menu type-menu--card" role="menu" aria-label="Answer type">${QT.map(x=>`<button type="button" class="type-menu__item${x===q.type?" is-active":""}" role="menuitemradio" aria-checked="${x===q.type}" onclick="event.stopPropagation();qeSetType(${si},${qi},'${x}')">${qeFeatured(x)}<span class="type-menu__text"><span class="type-menu__title">${qeTypeName(x)}</span><span class="type-menu__description">${qeTypeDesc(x)}</span></span>${x===q.type?`<img class="type-menu__check" src="/assets/check-blue-16.svg" width="20" height="20" alt="">`:""}</button>`).join("")}</div>`:""}</div>`;
  return `<div class="question-card question-card--v2 ${on?"is-selected":""}" data-si="${si}" data-qi="${qi}" role="group" aria-label="${qeL("Question","Pregunta")} ${num}" onclick="qeSelect(${si},${qi})">
   <div class="question-card__bar" onmousedown="qeArmDrag(event,this)">
@@ -359,7 +359,7 @@ function qeCardV2(q,si,qi,num,count){const on=!!(S.bld.sel&&S.bld.sel[0]===si&&S
   </div>
  </div>`}
 /* field previews for the non-option answer types (same as the classic card) */
-function qeCardBody(q,es,si,qi){const ph=qeHasPh(q)?esc(qePh(q,es)):"",phEl=`<span class="dim question-card__placeholder"${si!=null?` id="qph${si}_${qi}"`:""}>${ph}</span>`;   // si/qi let Question Settings update the placeholder live
+function qeCardBody(q,es,si,qi){const live=qeLiveField(q,si,qi,es);if(live)return live;const ph=qeHasPh(q)?esc(qePh(q,es)):"",phEl=`<span class="dim question-card__placeholder"${si!=null?` id="qph${si}_${qi}"`:""}>${ph}</span>`;   // si/qi let Question Settings update the placeholder live
  return q.type==="Paragraph"?`<div class="finp ta question-card__field question-card__field--tall">${phEl}</div>`
   :q.type==="E-signature"?`<div class="sigbox question-card__gap">${qeL("Sign here","Firme aquí")}</div>`
   :q.type==="Checkbox"?`<label class="check-option question-card__gap"><input class="checkbox" type="checkbox" disabled><span class="check-option__title">${qeL("Yes","Sí")}</span></label>`
@@ -444,7 +444,7 @@ async function qeAiGroup(ai){if(qeAiBusy)return;const jobs=qeAiJobs(ai);if(!jobs
  const res=await Promise.allSettled(jobs.map(([o,k,v])=>qeTranslate(v).then(es=>{if(es){o[k]=es;o.ai={...o.ai,[k]:true}}})));
  qeAiBusy=false;render();const bad=res.filter(r=>r.status==="rejected").length;
  toast(bad===jobs.length?"Couldn't translate right now. Try again or type the Spanish.":bad?`${jobs.length-bad} translated, ${bad} couldn't be translated. Try again or type the Spanish.`:"Translated by AI. Check it before publishing.")}
-/* V2 Question Settings › Content, after Question + Help Text: Answer Type, Answer Options, low-rating comment — in the Content language */
+/* V2 Question Settings › Content, after Question + Helper Text: Answer Type, Answer Options, low-rating comment — in the Content language */
 function qeAnswerFields(q,si,qi,set){const es=S.bld.setLang==="ES",tn=v=>es&&QE_ES.types[v]?QE_ES.types[v]:[v,(QE_TYPES[v]||[""])[0]];
  return `${qeField((es?"Tipo de respuesta":"Answer Type")+QE_REQ,"qeAns",fcSel({id:"qeAns",value:q.type,options:QT.map(v=>({v,t:tn(v)[0],s:tn(v)[1]})),ph:es?"Seleccione":"Select",pick:"qePickAnswer"}))}
    ${qeOptions(q,si,qi)}
@@ -460,9 +460,14 @@ function qeBoxesCls(q){return `answer-boxes${q.layout==="vertical"?" answer-boxe
 const QE_PH_MAX=100;
 function qeHasPh(q){return q.type==="Short text"||q.type==="Paragraph"}
 function qePh(q,es){return es?(q.phEs||q.ph||""):(q.ph||"")}
-function qePhField(q,si,qi){if(!qeHasPh(q))return "";const es=S.bld.setLang==="ES",k=es?"phEs":"ph";
- return qeFieldCount(es?"Texto de ejemplo":"Placeholder Text","qePh",`<input class="input" id="qePh" maxlength="${QE_PH_MAX}" value="${esc(q[k]||"")}" placeholder="${es?(q.ph?esc(q.ph):"Se muestra en el campo de respuesta vacío"):"Shown in the empty answer field"}" oninput="qePhInput(${si},${qi},'${k}',this.value)" autocomplete="off">`,qeCount("qePh",q[k],QE_PH_MAX))}
-function qePhInput(si,qi,k,v){const q=bT().sections[si].qs[qi];q[k]=v;const el=document.getElementById(`qph${si}_${qi}`);if(el)el.textContent=qePh(q,qeEsOn())}
+function qePhField(q,si,qi){if(!qeHasPh(q))return "";const es=S.bld.setLang==="ES",k=es?"phEs":"ph",
+ val=q[k]||(es&&q.ph?"":es?"Escriba su respuesta":"Type your answer");   /* empty = the default the card shows, so the field shows it as its text */
+ return qeFieldCount(es?"Texto de ejemplo":"Placeholder Text","qePh",`<input class="input" id="qePh" maxlength="${QE_PH_MAX}" value="${esc(val)}" placeholder="${es?(q.ph?esc(q.ph):"Se muestra en el campo de respuesta vacío"):"Shown in the empty answer field"}" oninput="qePhInput(${si},${qi},'${k}',this.value)" autocomplete="off">`,qeCount("qePh",val,QE_PH_MAX))}
+/* Edit: Short answer, Paragraph, E-signature, Checkbox, Number, Date and Attachment show the same field the reviewer gets (rwAnswer, layer 36),
+   with its placeholder — `inert` takes away every interaction (click, focus, typing) */
+function qeLiveField(q,si,qi,es){if(typeof rwAnswer!=="function"||!["Short text","Paragraph","E-signature","Checkbox","Number","Date","Attachment"].includes(q.type))return "";
+ return `<div class="question-card__live"${si!=null?` id="qph${si}_${qi}"`:""} inert>${rwAnswer(q,`e${si}_${qi}`,"",{ro:false,e:null,L:es?"ES":"EN"})}</div>`}
+function qePhInput(si,qi,k,v){const q=bT().sections[si].qs[qi];q[k]=v;const el=document.getElementById(`qph${si}_${qi}`),f=el&&el.querySelector("input,textarea");if(f)f.placeholder=qePh(q,qeEsOn())||(qeEsOn()?"Escriba su respuesta":"Type your answer")}
 /* put each Short text / Paragraph question's placeholder on its answer field in formBody() output (Preview › Web, Mobile App) */
 function qePhApply(html,t,es){t.sections.forEach((s,si)=>s.qs.forEach((q,qi)=>{const ph=qeHasPh(q)&&qePh(q,es);if(!ph)return;
  html=html.replace(new RegExp(`name="q${si}_${qi}"`),m=>`${m} placeholder="${esc(ph)}"`)}));return html}
@@ -470,8 +475,8 @@ function qeLayoutField(q){if(!qeHasBoxes(q))return "";const es=S.bld.setLang==="
  return qeField(es?"Disposición de las opciones":"Options Layout","qeLayout",fcSel({id:"qeLayout",value:q.layout==="vertical"?"vertical":"horizontal",
   options:[{v:"horizontal",t:es?"Apilar horizontalmente":"Stack horizontally"},{v:"vertical",t:es?"Apilar verticalmente":"Stack vertically"}],ph:es?"Seleccione":"Select",pick:"qePickLayout"}))}
 function qePickLayout(v){const x=qeSel();if(!x||!v)return;x.q.layout=v;render()}
-/* Help Text sits under Answer Options (it shows under the options on the card too) */
-function qeHelpField(q,si,qi,set){return S.bld.setLang==="ES"?`${qeEsField("Texto de ayuda","qeHelpEs","hes",q.help,q,si,qi,false,"Se muestra debajo de las opciones")}`:`${qeFieldCount("Help Text","qeHelp",`<textarea class="input input--textarea" id="qeHelp" maxlength="${QE_MAX.help}" placeholder="Shown under the answer options" oninput="${set("help","this.value")};qeLiveCard()">${esc(q.help)}</textarea>`,qeCount("qeHelp",q.help,QE_MAX.help))}`}
+/* Helper Text sits under Answer Options (it shows under the options on the card too) */
+function qeHelpField(q,si,qi,set){return S.bld.setLang==="ES"?`${qeEsField("Texto de ayuda","qeHelpEs","hes",q.help,q,si,qi,false,"Se muestra debajo de las opciones")}`:`${qeFieldCount("Helper Text","qeHelp",`<textarea class="input input--textarea" id="qeHelp" maxlength="${QE_MAX.help}" placeholder="Shown under the answer options" oninput="${set("help","this.value")};qeLiveCard()">${esc(q.help)}</textarea>`,qeCount("qeHelp",q.help,QE_MAX.help))}`}
 function qeSetLang(id){if(S.bld.setLang===id)return;S.bld.setLang=id;render()}
 function qeTplSettings(t){
  return `${qePanelHead("Questionnaire Settings")}<div class="settings-panel__body">
@@ -507,8 +512,8 @@ function qeQSettings(x){const {si,qi,q}=x,set=(k,v)=>`bT().sections[${si}].qs[${
   :qeGroup("Content",`
    ${qeField("Question · English"+QE_REQ,"qeQEn",`<input class="input" id="qeQEn" aria-required="true" value="${esc(q.t)}" oninput="bTxt(${si},${qi},'t',this.value)" autocomplete="off">`)}
    ${qeEsField("Question · Spanish","qeQEs","es",q.t,q,si,qi,true)}
-   ${qeField("Help Text · English","qeHelp",`<textarea class="input input--textarea" id="qeHelp" placeholder="Shown under the question" oninput="${set("help","this.value")};qeLiveCard()">${esc(q.help)}</textarea>`)}
-   ${qeEsField("Help Text · Spanish","qeHelpEs","hes",q.help,q,si,qi,false)}`)}
+   ${qeField("Helper Text · English","qeHelp",`<textarea class="input input--textarea" id="qeHelp" placeholder="Shown under the question" oninput="${set("help","this.value")};qeLiveCard()">${esc(q.help)}</textarea>`)}
+   ${qeEsField("Helper Text · Spanish","qeHelpEs","hes",q.help,q,si,qi,false)}`)}
   ${qeV2()?"":`${QE_DIVIDER}
   ${qeGroup("Answer",`
    ${qeField("Answer Type"+QE_REQ,"qeAns",fcSel({id:"qeAns",value:q.type,options:QT.map(v=>({v,t:qeTypeName(v),s:(QE_TYPES[v]||[""])[0]})),ph:"Select",pick:"qePickAnswer"}))}
@@ -735,7 +740,25 @@ function qeSelect(si,qi){S.bld.add=null;S.bld.mod=null;S.bld.sel=si==null?null:[
    and the canvas content glides from where the sheet was to where it now sits (centred when the panel is gone), fading the new view in.
    300ms, cubic-bezier(.2,0,0,1). Skipped for reduced motion. */
 var QE_MODE_MS=300,QE_EASE="cubic-bezier(.4,0,.2,1)",QE_BAR_DELAY=300;   /* Preview: the form glides to the centre first, then the bar drops in (and pushes the form down) */
-function qeMode(preview){if(!!S.bld.preview===preview)return;
+/* ---- Edit → Preview with unsaved changes: modal asks first (Save & Preview · Discard & Preview · close = stay in Edit) ----
+   "Saved" = the snapshot taken at the last save, or at open (S.bld.base, set in openBuilder). */
+function qeDirty(){const t=S.bld&&bT(),ref=S.bld&&(S.bld.snap||S.bld.base);return !!(t&&ref&&ref!==qeSnap(t))}
+function qeMode(preview){if(!S.bld||!!S.bld.preview===preview)return;
+ if(preview&&qeDirty())return qeUnsavedDialog();
+ qeModeGo(preview)}
+function qeUnsavedDialog(){const ex=$("#layer .mbg");if(ex)ex.remove();
+ $("#layer").insertAdjacentHTML("beforeend",`<div class="mbg" onclick="if(event.target===this)closeModal()"><div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="qeUnT" aria-describedby="qeUnD">
+  <div class="dialog__backdrop" aria-hidden="true"><img src="/assets/dlg-pattern.svg" width="336" height="336" alt=""></div>
+  <button type="button" class="lb-icon-btn lb-icon-btn--tertiary dialog__close" aria-label="Close" onclick="closeModal()"><span class="lb-icon-btn__icon lb-icon-btn__icon--close" aria-hidden="true"></span></button>
+  <div class="dialog__header"><span class="dialog__icon warn" aria-hidden="true"><img src="/assets/icons/warning.svg" width="24" height="24" alt=""></span>
+   <div class="dialog__title"><h2 id="qeUnT">You have unsaved changes</h2><p id="qeUnD">Save your changes before previewing, or discard them and preview the last saved version.</p></div></div>
+  <div class="dialog__actions"><button type="button" class="lb-btn lb-btn--secondary" onclick="qeUnsavedGo(false)">Discard &amp; Preview</button><button type="button" class="lb-btn lb-btn--primary" id="qeUnSave" onclick="qeUnsavedGo(true)">Save &amp; Preview</button></div></div></div>`);
+ const b=$("#qeUnSave");if(b)b.focus()}
+function qeUnsavedGo(save){closeModal();const t=bT();
+ if(save){t.upd="Today";t.saved=true;if(t.status==="Starter")t.status="Active";if(S.newCo)D.checklist[2]=true;S.bld.snap=qeSnap(t)}   // same as qeSave, without the "Saving…" pause
+ else{const r=JSON.parse(S.bld.snap||S.bld.base);Object.assign(t,{name:r.name,nameEs:r.nameEs,desc:r.desc,descEs:r.descEs,langs:r.langs,sections:r.sections});S.bld.sel=[0,0];S.bld.add=null}   // back to the last saved version
+ qeModeGo(true)}
+function qeModeGo(preview){if(!!S.bld.preview===preview)return;
  const anim=qeAnimOk(),q=sel=>document.querySelector(".editor--questionnaire "+sel);
  const centre=el=>{if(!el)return null;const r=el.getBoundingClientRect();return r.left+r.width/2};
  const oldView=anim?(q(".editor__canvas .questionnaire-sheet")||q(".editor__canvas .preview-phone")):null;

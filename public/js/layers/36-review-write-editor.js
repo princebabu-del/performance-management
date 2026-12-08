@@ -223,7 +223,7 @@ function rwAnswer(q,k,v,{ro,e,L}){const nm="q"+k,es=L==="ES",tx=x=>(es&&x[1])||x
  if(q.type==="Checkbox")return `<label class="check-option answer-field"><input class="checkbox" type="checkbox" name="${nm}" ${v?"checked":""} ${ro?"disabled":""}><span class="check-option__title">${es?"Sí":"Yes"}</span></label>`;
  const ph=esc(qeHasPh(q)?qePh(q,es):"");
  if(q.type==="Paragraph")return `<div class="answer-field"><textarea class="input input--textarea" name="${nm}" ${ro?"disabled":""} placeholder="${ph||(es?"Escriba su respuesta":"Type your answer")}">${esc(v||"")}</textarea></div>`;
- if(q.type==="Short text")return `<div class="answer-field"><input class="input" name="${nm}" value="${esc(v||"")}" ${ro?"disabled":""} placeholder="${ph}" autocomplete="off"></div>`;
+ if(q.type==="Short text")return `<div class="answer-field"><input class="input" name="${nm}" value="${esc(v||"")}" ${ro?"disabled":""} placeholder="${ph||(es?"Escriba su respuesta":"Type your answer")}" autocomplete="off"></div>`;
  return `<div class="answer-field answer-field--short">${field(q,k,v,{L:L||"EN",mode:"web",ro,e})}</div>`}
 function rwCard(q,k,num,a,{ro,e,err,L}){const v=a[k],low=q.low&&v&&+v<=2,bad=err.has(k),es=L==="ES",help=es?(q.hes||q.help):q.help;
  return `<div class="question-card question-card--v2 question-card--static review-question${bad?" qerr":""}" id="wq${k}" role="group" aria-label="${es?"Pregunta":"Question"} ${num}">

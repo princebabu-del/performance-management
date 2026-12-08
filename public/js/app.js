@@ -1099,7 +1099,7 @@ function openBuilder(id,from){
  let t=id?T(id):null;
  if(!t){const base=from?T(from):null;t={id:"t"+Date.now(),name:base?base.name+" (new)":"Untitled questionnaire",type:base?base.type:"Manager",aud:base?base.aud:"Field employees",q:0,min:0,langs:["EN","ES"],status:"Draft",ver:0,used:[],upd:"Today",isNew:true};D.templates.push(t)}
  if(!t.sections)t.sections=sampleSections(id||from||"");
- S.bld={id:t.id,sel:[0,0],lang:"EN",prev:false};S.tplTab={Starter:"Starter",Active:"Active",Draft:"Drafts",Archived:"Archive"}[t.status]||"Active";nav("builder");
+ S.bld={id:t.id,sel:[0,0],lang:"EN",prev:false,base:typeof qeSnap==="function"?qeSnap(t):""};S.tplTab={Starter:"Starter",Active:"Active",Draft:"Drafts",Archived:"Archive"}[t.status]||"Active";nav("builder");
 }
 function bT(){return T(S.bld.id)}
 function bStats(t){const n=t.sections.reduce((a,s)=>a+s.qs.length,0);const m=Math.max(1,Math.round(t.sections.reduce((a,s)=>a+s.qs.reduce((b,q)=>b+(q.type==="Paragraph"?.8:q.type==="E-signature"?.2:.35),0),0)));t.q=n;t.min=m;return{n,m}}
@@ -1134,7 +1134,7 @@ function qProps(q,si,qi){
  <div><label class="fl">Answer type</label><select class="inp" onchange="${set("type","this.value")};render()">${QT.map(x=>`<option ${q.type===x?"selected":""}>${x}</option>`).join("")}</select></div>
  <label class="opt"><span class="sw"><input type="checkbox" ${q.req?"checked":""} onchange="${set("req","this.checked")};render()"><span></span></span> Required</label>
  ${/scale|rating/i.test(q.type)?`<label class="opt"><input type="checkbox" ${q.low?"checked":""} onchange="${set("low","this.checked")};render()"> Require a comment on ratings of 2 or lower</label>`:""}
- <div><label class="fl">Help text</label><input class="inp" value="${esc(q.help)}" oninput="${set("help","this.value")}" placeholder="Shown under the question"></div>
+ <div><label class="fl">Helper text</label><input class="inp" value="${esc(q.help)}" oninput="${set("help","this.value")}" placeholder="Shown under the question"></div>
  <div><label class="fl">Show this question to</label><select class="inp" onchange="${set("cond","this.value")};render()">${["Everyone","Foremen and lead hands","Apprentices","Office employees","Union workers"].map(x=>`<option ${q.cond===x?"selected":""}>${x}</option>`).join("")}</select></div>
  <div class="row"><button class="btn xs" onclick="const s=bT().sections[${si}];s.qs.splice(${qi}+1,0,JSON.parse(JSON.stringify(s.qs[${qi}])));S.bld.sel=[${si},${qi+1}];render()">${ic("copy","s")} Duplicate</button>${bT().sections[si].qs.length>1?`<button class="btn xs d" onclick="bT().sections[${si}].qs.splice(${qi},1);S.bld.sel=[${si},0];render()">Delete</button>`:""}</div></div>`;
 }
@@ -1424,8 +1424,8 @@ V.settings=()=>{
  return `<div class="setwrap"><h1>Settings</h1><div class="setgrid">
  <nav class="setnav">${SN.map(x=>`<button class="${x==="Performance"?"on":""}" onclick="${x==="Performance"?"":`toast('${x} settings are unchanged.')`}">${x}${x==="Performance"?' <span class="new">NEW</span>':""}</button>`).join("")}</nav>
  <div class="setbody"><h2>Performance</h2><div class="sd0">Company defaults for review cycles. Saved changes apply to new cycles; live cycles are changed from each cycle's Settings tab.</div>
- <div class="setsec"><div><h3>Rating Scale</h3><div class="sd">Level names for each rating format. Used by every cycle and questionnaire that rates.</div></div><div class="set-scales">${(()=>{const F=[["levels","Numbers (1–5)",i=>`<span class="rating-badge n${i+1}">${i+1}</span>`],["starLevels","Stars (1–5)",i=>`<span class="cs-stars" aria-hidden="true">${[0,1,2,3,4].map(j=>`<span class="${j<=i?"on":""}">${j<=i?"★":"☆"}</span>`).join("")}</span>`]],[key,lbl,badge]=F.find(f=>f[0]===(S.setScale||"levels"));
-  return `${btnGroup(F.map(f=>({id:f[0],label:f[1]})),{active:key,label:"Rating format",onSelect:id=>`S.setScale='${id}';render()`})}
+ <div class="setsec"><div><h3>Rating Scale</h3><div class="sd">Level names for each rating format. Used by every cycle and questionnaire that rates.</div></div><div class="set-scales">${(()=>{const F=[["levels","Numbers (1–5)",i=>`<span class="rating-badge n${i+1}">${i+1}</span>`],["starLevels","Stars (1–5)",i=>`<span class="cs-stars" aria-hidden="true">${[0,1,2,3,4].map(j=>`<span class="${j<=i?"on":""}">${j<=i?"★":"☆"}</span>`).join("")}</span>`]],[key,lbl,badge]=F.find(f=>f[0]===((window.FEATURES&&FEATURES.stars?S.setScale:"levels")||"levels"));
+  return `${window.FEATURES&&FEATURES.stars?btnGroup(F.map(f=>({id:f[0],label:f[1]})),{active:key,label:"Rating format",onSelect:id=>`S.setScale='${id}';render()`}):""}
   <div class="card">${(st[key]||st.levels).map((l,i)=>`<div class="pol set-lvl">${badge(i)}<input class="inp" value="${esc(l)}" onchange="D.settings.${key}[${i}]=this.value;toast('Rating scale saved.')" aria-label="${lbl}, level ${i+1} name"></div>`).join("")}</div>`})()}</div></div>
  <div class="setsec"><div><h3>Cycle Reopening</h3><div class="sd">Roles that can reopen a closed cycle. Applies to every cycle that allows reopening.</div></div><div class="field"><label class="field__label" for="rxReopenBy">Who can reopen it?</label>${setReopenByField()}</div></div>
  ${POLS.map(g=>`<div class="setsec"><div><h3>${g[0]}</h3><div class="sd">${g[1]}</div></div><div><div class="card set-pols">${g[2].map(p=>`<div class="pol"><div class="t">${p[1]}</div><select class="inp" onchange="D.settings['${p[0]}']=this.value;toast('Saved. Applies to all cycles.')">${p[2].map(o=>`<option ${String(st[p[0]])===o?"selected":""}>${o}</option>`).join("")}</select></div>`).join("")}</div></div></div>`).join("")}
@@ -1505,26 +1505,52 @@ function numStepper(attrs){return `<span class="number-stepper number-stepper--f
 /* ---------- E-signature: an inline field in the form (Type · Draw · Upload tabs over a 132px box, no dialog) ----------
    The answer is a hidden <input name="q{k}">: typed → the name, drawn / uploaded → an image data URL (readForm picks it up like any answer).
    Each field keeps its own state in SIGS[name]; every edit writes straight to the hidden input. */
-var SIG_TX={EN:{label:"Signature",type:"Type",draw:"Draw",up:"Upload",typeH:"Type here",drawH:"Draw here",upH:"Click to upload an image",clear:"Clear"},
- ES:{label:"Firma",type:"Escribir",draw:"Dibujar",up:"Subir",typeH:"Escriba aquí",drawH:"Dibuje aquí",upH:"Haga clic para subir una imagen",clear:"Borrar"}};
+var SIG_TX={EN:{label:"Signature",type:"Type",draw:"Draw",up:"Upload",typeH:"Type here",drawH:"Draw here",dropT:"Drag & Drop your file",dropS:"PNG or JPG (Max. 2MB)",or:"or",browse:"browse files",onPc:"on your computer",clear:"Clear",view:"View",remove:"Remove",done:"100% uploaded",upl:"uploaded",badType:"Upload a PNG or JPG file.",tooBig:"The file is over 2MB."},
+ ES:{label:"Firma",type:"Escribir",draw:"Dibujar",up:"Subir",typeH:"Escriba aquí",drawH:"Dibuje aquí",dropT:"Arrastre y suelte su archivo",dropS:"PNG o JPG (máx. 2 MB)",or:"o",browse:"busque archivos",onPc:"en su computadora",clear:"Borrar",view:"Ver",remove:"Quitar",done:"100% cargado",upl:"cargado",badType:"Suba un archivo PNG o JPG.",tooBig:"El archivo supera los 2 MB."}};
 var SIGS={};
 function sigIsImg(v){return /^data:image\//.test(v||"")}
 function sigCur(st){return st.tab==="type"?st.txt.trim():st.tab==="draw"?st.draw:st.img}
 function sigSet(nm){const st=SIGS[nm],h=document.querySelector(`input[name="${nm}"]`);if(!st||!h)return;h.value=sigCur(st);
  const c=document.getElementById("sigClr_"+nm);if(c)c.hidden=!h.value;h.dispatchEvent(new Event("input",{bubbles:true}))}
+/* the uploaded file as a card (Figma Employee Onboarding 9932:12840): file icon, name + size, View and Remove */
+function sigFileCard(nm){const st=SIGS[nm],T=SIG_TX[st.es?"ES":"EN"],ext=/png/i.test(st.mime||st.img)?"PNG":"JPG";
+ return `<div class="sig-file"><span class="sig-file__icon" aria-hidden="true"><img src="/assets/icons/file-page.svg" alt=""><b>${ext}</b></span>
+  <span class="sig-file__text"><span class="sig-file__name">${esc(st.name||(es=>es?"Firma":"Signature")(st.es)+"."+ext.toLowerCase())}</span><span class="sig-file__meta">${st.size?esc(st.size)+" – ":""}${T.done}</span></span>
+  <span class="sig-file__actions"><button type="button" class="lb-icon-btn lb-icon-btn--tertiary lb-icon-btn--sm" aria-label="${T.view}" data-tip="${T.view}" onclick="sigView('${nm}')"><span class="action-menu__icon action-menu__icon--mask" style="--icon:url(/assets/icons/eye.svg)" aria-hidden="true"></span></button>
+  <button type="button" class="lb-icon-btn lb-icon-btn--tertiary lb-icon-btn--sm icon-button--danger" aria-label="${T.remove}" data-tip="${T.remove}" onclick="sigClear('${nm}')"><span class="lb-icon-btn__icon lb-icon-btn__icon--trash" aria-hidden="true"></span></button></span></div>`}
+/* uploading: same card with a progress fill behind it, "size – 70% uploaded", a progress ring and Remove (cancels) */
+function sigRing(pct){const c=2*Math.PI*10;return `<svg class="sig-file__ring" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="#EAECF0" stroke-width="3"/><circle id="sigRing_" cx="12" cy="12" r="10" fill="none" stroke="#808080" stroke-width="3" stroke-linecap="round" stroke-dasharray="${(c*pct/100).toFixed(2)} ${c.toFixed(2)}" transform="rotate(-90 12 12)"/></svg>`}
+function sigUploading(nm){const st=SIGS[nm],u=st.upl,T=SIG_TX[st.es?"ES":"EN"],ext=/png/i.test(u.mime)?"PNG":"JPG";
+ return `<div class="sig-file sig-file--uploading" id="sigUpl_${nm}" role="status"><span class="sig-file__fill" style="width:${u.pct}%"></span>
+  <span class="sig-file__icon" aria-hidden="true"><img src="/assets/icons/file-page.svg" alt=""><b>${ext}</b></span>
+  <span class="sig-file__text"><span class="sig-file__name">${esc(u.name)}</span><span class="sig-file__meta">${esc(u.size)} – <span class="sig-file__pct">${u.pct}</span>% ${T.upl}</span></span>
+  <span class="sig-file__actions">${sigRing(u.pct)}<button type="button" class="lb-icon-btn lb-icon-btn--tertiary lb-icon-btn--sm icon-button--danger" aria-label="${T.remove}" data-tip="${T.remove}" onclick="sigClear('${nm}')"><span class="lb-icon-btn__icon lb-icon-btn__icon--trash" aria-hidden="true"></span></button></span></div>`}
+function sigProg(nm){const st=SIGS[nm],u=st&&st.upl,w=document.getElementById("sigUpl_"+nm);if(!u||!w)return;
+ w.querySelector(".sig-file__fill").style.width=u.pct+"%";w.querySelector(".sig-file__pct").textContent=u.pct;
+ const c=2*Math.PI*10;w.querySelector("#sigRing_").setAttribute("stroke-dasharray",(c*u.pct/100).toFixed(2)+" "+c.toFixed(2))}
+/* the drop area (Figma Employee Onboarding 2098:7438): dashed box, 40px featured icon, title, format hint, "or browse files on your computer" */
+function sigDrop(nm){const st=SIGS[nm],T=SIG_TX[st.es?"ES":"EN"];
+ return `<label class="sig-drop" ondragover="event.preventDefault();this.classList.add('is-over')" ondragleave="this.classList.remove('is-over')" ondrop="event.preventDefault();this.classList.remove('is-over');sigPick('${nm}',event.dataTransfer)">
+  <input type="file" accept="image/png,image/jpeg" onchange="event.stopPropagation();sigPick('${nm}',this)">
+  <span class="featured-icon sig-drop__icon" aria-hidden="true"><span class="action-menu__icon action-menu__icon--mask" style="--icon:url(/assets/icons/cloud-arrow-up.svg)"></span></span>
+  <span class="sig-drop__title">${T.dropT}</span><span class="sig-drop__hint">${T.dropS}</span>
+  <span class="sig-drop__hint">${T.or} <u>${T.browse}</u> ${T.onPc}</span></label>${st.err?`<p class="error-text sig-inline__error" role="alert">${st.err}</p>`:""}`}
+function sigClearBtn(nm){const st=SIGS[nm],T=SIG_TX[st.es?"ES":"EN"];
+ return `<button type="button" class="lb-icon-btn lb-icon-btn--tertiary lb-icon-btn--sm sig-box__clear" id="sigClr_${nm}" ${sigCur(st)?"":"hidden"} aria-label="${T.clear}" data-tip="${T.clear}" onclick="sigClear('${nm}')"><span class="lb-icon-btn__icon lb-icon-btn__icon--close" aria-hidden="true"></span></button>`}
 function sigInner(nm){const st=SIGS[nm],T=SIG_TX[st.es?"ES":"EN"];
- const tabs=tabBar([{id:"type",label:T.type},{id:"draw",label:T.draw},{id:"up",label:T.up}],{active:st.tab,label:T.label,onSelect:id=>`sigTab('${nm}','${id}')`});
- const box=st.tab==="type"?`<div class="sig-box"><input class="sig-box__in" id="sigIn_${nm}" placeholder="${T.typeH}" value="${esc(st.txt)}" autocomplete="off" aria-label="${T.type}" oninput="SIGS['${nm}'].txt=this.value;sigSet('${nm}')"></div>`
-  :st.tab==="draw"?`<div class="sig-box"><canvas id="sigCv_${nm}" aria-label="${T.draw}"></canvas><span class="sig-box__hint" id="sigHint_${nm}" ${st.draw?"hidden":""}>${T.drawH}</span></div>`
-  :`<label class="sig-box sig-box--up"><input type="file" accept="image/*" onchange="sigPick('${nm}',this)"><span>${st.img?`<img src="${st.img}" alt="">`:T.upH}</span></label>`;
- return `${tabs}${box}<div class="sig-inline__actions"><button type="button" class="lb-btn lb-btn--secondary lb-btn--sm" id="sigClr_${nm}" ${sigCur(st)?"":"hidden"} onclick="sigClear('${nm}')">${T.clear}</button></div>`}
+ const tabs=`<div class="sig-inline__modes">${btnGroup([{id:"type",label:T.type},{id:"draw",label:T.draw},...(window.FEATURES&&FEATURES.sigUpload?[{id:"up",label:T.up}]:[])],{active:st.tab,variant:"segmented",size:"sm",label:T.label,onSelect:id=>`sigTab('${nm}','${id}')`})}</div>`;
+ const box=st.tab==="type"?`<div class="sig-box"><input class="sig-box__in" id="sigIn_${nm}" placeholder="${T.typeH}" value="${esc(st.txt)}" autocomplete="off" aria-label="${T.type}" oninput="SIGS['${nm}'].txt=this.value;sigSet('${nm}')">${sigClearBtn(nm)}</div>`
+  :st.tab==="draw"?`<div class="sig-box"><canvas id="sigCv_${nm}" aria-label="${T.draw}"></canvas><span class="sig-box__hint" id="sigHint_${nm}" ${st.draw?"hidden":""}>${T.drawH}</span>${sigClearBtn(nm)}</div>`
+  :st.upl?sigUploading(nm):st.img?sigFileCard(nm):sigDrop(nm);
+ return tabs+box}
 function sigField(nm,v,{ro=false,es=false}={}){
  if(ro)return `<div class="sig-field is-signed" aria-label="${es?"Firma":"Signature"}">${v?(sigIsImg(v)?`<img src="${v}" alt="">`:esc(v)):""}</div><input type="hidden" name="${nm}" value="${esc(v||"")}">`;
- SIGS[nm]={tab:sigIsImg(v)?"up":"type",txt:sigIsImg(v)?"":(v||""),draw:"",img:sigIsImg(v)?v:"",es:!!es};
+ SIGS[nm]={tab:sigIsImg(v)?"up":"type",txt:sigIsImg(v)?"":(v||""),draw:"",img:sigIsImg(v)?v:"",es:!!es,name:"",size:"",mime:"",err:"",upl:null};
  return `<div class="sig-inline" id="sigW_${nm}">${sigInner(nm)}</div><input type="hidden" name="${nm}" value="${esc(v||"")}">`}
 function sigRender(nm){const w=document.getElementById("sigW_"+nm);if(!w)return;w.innerHTML=sigInner(nm);if(SIGS[nm].tab==="draw")sigCanvas(nm)}
-function sigTab(nm,id){SIGS[nm].tab=id;sigRender(nm);sigSet(nm);if(id==="type"){const i=document.getElementById("sigIn_"+nm);if(i)i.focus()}}
-function sigClear(nm){const st=SIGS[nm];st.txt=st.draw=st.img="";sigRender(nm);sigSet(nm);if(st.tab==="type"){const i=document.getElementById("sigIn_"+nm);if(i)i.focus()}}
+function sigTab(nm,id){SIGS[nm].tab=id;SIGS[nm].err="";sigRender(nm);sigSet(nm);if(id==="type"){const i=document.getElementById("sigIn_"+nm);if(i)i.focus()}}
+function sigClear(nm){const st=SIGS[nm];if(st.upl){clearInterval(st.upl.t);st.upl=null}st.txt=st.draw=st.img=st.name=st.size=st.mime=st.err="";sigRender(nm);sigSet(nm);if(st.tab==="type"){const i=document.getElementById("sigIn_"+nm);if(i)i.focus()}}
+function sigView(nm){const u=SIGS[nm].img;if(u)fetch(u).then(r=>r.blob()).then(b=>window.open(URL.createObjectURL(b),"_blank"))}
 function sigCanvas(nm){const cv=document.getElementById("sigCv_"+nm),st=SIGS[nm];if(!cv)return;
  const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;
  const g=cv.getContext("2d");g.scale(d,d);g.lineWidth=2.5;g.lineCap="round";g.lineJoin="round";g.strokeStyle="#000";
@@ -1533,8 +1559,16 @@ function sigCanvas(nm){const cv=document.getElementById("sigCv_"+nm),st=SIGS[nm]
  cv.onpointerdown=e=>{on=true;cv.setPointerCapture(e.pointerId);const[x,y]=pt(e);g.beginPath();g.moveTo(x,y);g.lineTo(x+.01,y+.01);g.stroke()};
  cv.onpointermove=e=>{if(!on)return;const[x,y]=pt(e);g.lineTo(x,y);g.stroke();if(!ink){ink=true;const h=document.getElementById("sigHint_"+nm);if(h)h.hidden=true}};
  cv.onpointerup=cv.onpointercancel=()=>{if(!on)return;on=false;st.draw=ink?cv.toDataURL("image/png"):"";sigSet(nm)}}
-function sigPick(nm,inp){const f=inp.files&&inp.files[0];if(!f)return;const rd=new FileReader();
- rd.onload=()=>{SIGS[nm].img=rd.result;sigRender(nm);sigSet(nm)};rd.readAsDataURL(f)}
+function sigPick(nm,src){const f=src.files&&src.files[0],st=SIGS[nm],T=SIG_TX[st.es?"ES":"EN"];if(!f)return;
+ if(!/^image\/(png|jpeg)$/.test(f.type)){st.err=T.badType;sigRender(nm);return}
+ if(f.size>2*1024*1024){st.err=T.tooBig;sigRender(nm);return}
+ if(st.upl)clearInterval(st.upl.t);
+ const size=f.size<1024*1024?Math.max(1,Math.round(f.size/1024))+" KB":(f.size/1048576).toFixed(1)+" MB",u=st.upl={name:f.name,size,mime:f.type,pct:0,data:"",t:0};st.err="";sigRender(nm);
+ const rd=new FileReader();rd.onload=()=>{u.data=rd.result};rd.readAsDataURL(f);
+ const t0=Date.now();   // the file is local, so the progress is paced (about 1.4s) to show the upload state
+ u.t=setInterval(()=>{const c=SIGS[nm];if(!c||c.upl!==u){clearInterval(u.t);return}
+  u.pct=Math.min(100,Math.round((Date.now()-t0)/14));if(u.pct>=100&&!u.data)u.pct=99;sigProg(nm);
+  if(u.pct>=100){clearInterval(u.t);c.img=u.data;c.name=u.name;c.size=u.size;c.mime=u.mime;c.upl=null;sigRender(nm);sigSet(nm)}},60)}
 function field(q,k,v,{L="EN",mode="web",ro=false,e=null}={}){
  const dis=ro?"disabled":"",nm=`q${k}`;
  if(/scale|rating/i.test(q.type)){

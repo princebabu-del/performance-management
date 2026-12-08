@@ -21,7 +21,7 @@ const LF_CATS={
   "Cycle Period":{date:true,range:c=>clType(c)==="General Review"?cycDates(c):["",""]},   // new hire / project cycles have no fixed dates
   "Repeats":{opts:()=>lfUniq(["One-time","Every month","Every 3 months","Every 6 months","Every year",...D.cycles.map(c=>clSortVal(c,"repeats"))]),val:c=>clSortVal(c,"repeats")},
   "Reviewee":{opts:()=>RX_ROLES,val:c=>clReviewee(c)},
-  "Rating System":{opts:()=>["Numbers (1–5)","Stars (1–5)","No rating"],val:c=>clRating(c)},
+  "Rating System":{opts:()=>["Numbers (1–5)",...(window.FEATURES&&FEATURES.stars?["Stars (1–5)"]:[]),"No rating"],val:c=>clRating(c)},
   "Created By":{opts:()=>lfSorted(D.cycles.map(c=>clStamp(c).createdBy)),val:c=>clStamp(c).createdBy},
   "Created Date":{date:true,day:c=>clStamp(c).createdISO}},
  templates:{
@@ -29,6 +29,40 @@ const LF_CATS={
    match:(t,picked)=>t.used.map(C).filter(Boolean).some(c=>picked.includes(c.name))},
   "Created By":{opts:()=>lfSorted(D.templates.map(tplBy)),val:t=>tplBy(t)},
   "Created Date":{date:true,day:t=>lfMdyISO(tplCreated(t))}}};
+
+/* Participants table (Review Details): searchable lists built from the people in the table.
+   Crew / Department / Branch = the values the table's people have; Reviewer = this cycle's reviewer roles, a divider, then the reviewers in the table;
+   Status = every status. Crew, Job Site, Language, Certification and Pending Reviews are applied by filterPk / cdPendKeep; the rest by lfPartKeep. */
+const lfParts=()=>D.packets.filter(p=>p.cid===S.cid&&p.exc!=="Removed");
+const lfRoles=()=>{const c=C(S.cid);return c?rxKeys(csRx(c)):[]};
+const lfRevNames=()=>{const c=C(S.cid);return c?lfSorted(lfParts().flatMap(p=>cdRevs(c,p).filter(r=>!r.pending).map(r=>r.by))):[]};
+LF_CATS.cycle={
+ "Crew":{search:"Search crews",opts:()=>lfSorted(lfParts().map(p=>crewName(E(p.eid).crew)))},
+ "Department":{search:"Search departments",opts:()=>lfSorted(lfParts().map(p=>E(p.eid).dept))},
+ "Branch":{search:"Search branches",opts:()=>lfSorted(lfParts().map(p=>E(p.eid).branch))},
+ "Reviewer":{search:"Search reviewers",groups:()=>[lfRoles(),lfRevNames()]},
+ "Status":{opts:()=>MAIN},
+ "Job Site":{opts:()=>D.sites},
+ "Language":{opts:()=>["English","Spanish"]},
+ "Certification":{opts:()=>["Expired","Expiring","All valid"]},
+ "Pending Reviews":{opts:()=>FCATS.cycle["Pending Reviews"]()}};
+function lfPartKeep(c,p){const f=(S.flt||{}).cycle||{},e=E(p.eid),has=k=>f[k]&&f[k].length;
+ if(has("Department")&&!f.Department.includes(e.dept))return false;
+ if(has("Branch")&&!f.Branch.includes(e.branch))return false;
+ if(has("Status")&&!f.Status.includes(p.st))return false;
+ if(has("Reviewer")){const roles=lfRoles().filter(k=>f.Reviewer.includes(k)),names=f.Reviewer.filter(v=>!roles.includes(v));
+  if(!cdRevs(c,p).some(r=>r.by&&!r.pending&&(!roles.length||roles.some(k=>cdRoleMatch(k,r)))&&(!names.length||names.includes(r.by))))return false}
+ return true}
+const _cdSearchPkLF=cdSearchPk;
+cdSearchPk=function(c,ps){const f=((S.flt||{}).cycle)||{},rv=f.Reviewer;delete f.Reviewer;   // filterPk's old Reviewer filter is replaced by lfPartKeep
+ try{return _cdSearchPkLF(c,ps).filter(p=>{f.Reviewer=rv;const ok=lfPartKeep(c,p);delete f.Reviewer;return ok})}finally{if(rv)f.Reviewer=rv}};
+/* search box in a list: hides rows (and the divider when a side is empty) without redrawing, so typing keeps focus */
+function lfSearch(k,q){S.fQ=S.fQ||{};S.fQ[k]=q;lfSearchApply(q)}
+function lfSearchApply(q){q=(q||"").trim().toLowerCase();const box=document.querySelector("#layer .lf-opts");if(!box)return;
+ box.querySelectorAll(".lf-opt").forEach(l=>{l.hidden=!!q&&!l.textContent.toLowerCase().includes(q)});
+ const g=[...box.querySelectorAll(".lf-grp")];g.forEach(x=>{x.hidden=!x.querySelector(".lf-opt:not([hidden])")});
+ box.querySelectorAll(".lf-div").forEach(d=>{const a=d.previousElementSibling,b=d.nextElementSibling;d.hidden=!(a&&!a.hidden&&b&&!b.hidden)});
+ const none=box.querySelector(".lf-none");if(none)none.hidden=!!box.querySelector(".lf-opt:not([hidden])")}
 
 /* rows that pass every applied filter (called by V.cycles / V.templates before sorting) */
 function lsFilterRows(view,rows){const cats=LF_CATS[view],f=(S.flt||{})[view]||{};if(!cats)return rows;
@@ -42,28 +76,32 @@ fCount=function(){const f=(S.flt||{})[S.view]||{},cats=LF_CATS[S.view];
  return Object.entries(f).reduce((a,[k,v])=>a+(cats&&!cats[k]?0:lfCount(v)),0)};
 
 /* ---------- drawer ---------- */
-/* Every Filters drawer slides in from the right when it opens. It's redrawn on each click inside it, so the
-   slide only plays when no Filters drawer was open before. */
+/* Every Filters drawer pushes in from the right when it opens and pushes back out when it closes (Apply, X, backdrop). It's redrawn on each click inside it, so the slide-in
+   only plays when no Filters drawer was open before. */
 const _openFiltersLF=openFilters;
-openFilters=function(cat){const fresh=!document.querySelector("#layer .dbg .fpane");
+openFilters=function(cat){const fresh=!document.querySelector("#layer .dbg .fpane");if(fresh)S.fQ={};
  if(LF_CATS[S.view])lfOpenDrawer(cat);else _openFiltersLF(cat);
- const bg=fresh&&document.querySelector("#layer .dbg");if(bg)bg.classList.add("lf-enter")};
+ const bg=document.querySelector("#layer .dbg");if(bg)bg.classList.add("dr-push",...(fresh?[]:["dr-still"]))};   // dr-push: slides in and back out (03-drawers.css); dr-still: a redraw inside the open drawer doesn't replay the slide
 function lfOpenDrawer(cat){const cats=LF_CATS[S.view];
  S.flt=S.flt||{};const keys=Object.keys(cats);
  if(!S.fDraft)S.fDraft=JSON.parse(JSON.stringify(S.flt[S.view]||{}));
  S.fCat=cat||(S.fCatView===S.view&&keys.includes(S.fCat)?S.fCat:keys[0]);S.fCatView=S.view;   // last category is remembered per page
  const d=S.fDraft,k=S.fCat,c=cats[k],n=lfCount(d[k]);
- const pane=c.date?lfRange(k,d[k]):`<div class="lf-opts">${c.opts().map(v=>`<label class="opt lf-opt"><input type="checkbox" value="${esc(v)}" ${(d[k]||[]).includes(v)?"checked":""} onchange="fTog('${k}',this.value,this.checked)"> ${esc(v)}</label>`).join("")}</div>`;
+ const opt=v=>`<label class="opt lf-opt"><input type="checkbox" value="${esc(v)}" ${(d[k]||[]).includes(v)?"checked":""} onchange="fTog('${k}',this.value,this.checked)"> ${esc(v)}</label>`;
+ const groups=c.date?[]:(c.groups?c.groups():[c.opts()]).filter(g=>g.length),q=((S.fQ||{})[k]||"");
+ const list=groups.map(g=>`<div class="lf-grp">${g.map(opt).join("")}</div>`).join(`<hr class="lf-div">`);
+ const srch=c.search?`<label class="cd-srch lf-srch">${ic("search")}<input type="text" placeholder="${c.search}" aria-label="${c.search}" value="${esc(q)}" oninput="lfSearch('${k}',this.value)"></label>`:"";
+ const pane=c.date?lfRange(k,d[k]):`${srch}<div class="lf-opts">${list}<p class="lf-none" hidden>No results</p></div>`;
  const keep=S.fDraft;
  openDrawer({title:"Filters",w:640,bodyCls:"nopad",
   body:`<div class="fpane"><div class="fcat">${keys.map(x=>`<button class="${x===k?"on":""}" onclick="openFilters('${x}')">${x}${lfCount(d[x])?`<span class="cntpill n">${lfCount(d[x])}</span>`:""}</button>`).join("")}</div>
    <div class="fopt lf-pane"><div class="lf-head">${c.date?"":`<span class="lf-n" aria-live="polite">${n} selected</span>`}<button type="button" class="lf-reset" aria-label="Reset ${k}" ${n?"":"disabled"} onclick="lfResetCat('${k}')">Reset</button></div>${pane}</div></div>`,
   foot:`<button class="btn" onclick="S.fDraft={};S.fCal=null;openFilters()">Reset All</button><button class="btn p" onclick="lfApply()">Apply</button>`});
- S.fDraft=keep}
+ S.fDraft=keep;if(q)lfSearchApply(q)}
 function lfResetCat(k){delete S.fDraft[k];if(S.fCal&&S.fCal.k===k)S.fCal=null;openFilters(k)}
 function lfApply(){const d=S.fDraft||{};Object.keys(d).forEach(k=>{if(!lfActive(d[k]))delete d[k]});
  S.flt[S.view]=d;S.fDraft=null;S.fCal=null;
- Object.keys(S.pg||{}).filter(key=>key.startsWith(S.view)||key.startsWith("pr-"+S.view)).forEach(key=>S.pg[key].p=1);   // back to page 1
+ Object.keys(S.pg||{}).filter(key=>key.startsWith(S.view)||key.startsWith("pr-"+S.view)||(S.view==="cycle"&&key.startsWith("emp-"))).forEach(key=>S.pg[key].p=1);   // back to page 1
  closeLayer();render();toast("Filters applied.")}
 
 /* ---------- date range selector (Figma 4631:14697) ----------

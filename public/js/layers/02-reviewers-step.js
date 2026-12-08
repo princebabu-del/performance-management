@@ -22,7 +22,7 @@ function rolesInit(w){if(w.roles)return w.roles;const field=/crew|90-day|Project
   Manager:{on:!!w.types.Manager,who:field?2:0,tpl:"t2",alsoCrew:false},
   Admin:{on:false,who:0,tpl:"t2"},
   Peer:{on:!!w.types.Peer,who:0,tpl:tplOf("Peer")||"t4"}};
- if(!w.ratingSet){w.rating=field?"Stars":"Numeric 1–5 with definitions";w.ratingSet=true}
+ if(!w.ratingSet){w.rating=field&&window.FEATURES&&FEATURES.stars?"Stars":"Numeric 1–5 with definitions";w.ratingSet=true}
  w.overallBy=w.overallBy||OVERALL_BY[0];w.mgrFix=w.mgrFix||{};return w.roles}
 function rolesSync(w){const r=w.roles;
  w.types={Self:r.Self.on,Manager:r.Foreman.on||r.Manager.on||r.Admin.on,Contributor:r.Foreman.on&&!!r.Foreman.notes,Peer:r.Peer.on};

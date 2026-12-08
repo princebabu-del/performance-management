@@ -536,8 +536,8 @@
 .perf-v2 .question-card--v2 .question-card__field{box-sizing:border-box;padding:10px 14px}
 .perf-v2 .question-card--v2 .question-card__field--tall{height:96px}
 /* single select / multi-select options on the card: radio (circle) / checkbox (4px square), 16px, 1px #D0D5DD, then the option text — one row, 8px apart */
-.answer-box.answer-box--option{flex-direction:row;align-items:center;gap:8px}
-.answer-box__marker{flex:none;width:16px;height:16px;box-sizing:border-box;border:1px solid #D0D5DD;background:#fff}
+.answer-box.answer-box--option{flex-direction:row;align-items:center;gap:8px;height:40px;box-sizing:border-box;padding-top:0;padding-bottom:0}   /* 40px tall */
+.answer-box__marker{flex:none;width:20px;height:20px;box-sizing:border-box;border:1px solid #D0D5DD;background:#fff}
 .answer-box__marker--radio{border-radius:50%}
 .answer-box__marker--checkbox{border-radius:4px}
 /* Edit: always visible (not only on hover) — kebabs on panel list rows; the question card's grip and kebab in its top bar */
@@ -749,3 +749,34 @@ body:has(.drag-ghost) .question-insert{pointer-events:none}
 .perf-v2 .canvas-toolbar--card .lb-bgrp--segmented .lb-bgrp__btn.is-selected{background:#2970FF;color:#FFFFFF;box-shadow:none}
 .perf-v2 .canvas-toolbar--card .lb-bgrp--segmented .lb-bgrp__btn:focus-visible{outline:2px solid #FFFFFF;outline-offset:-2px}
 .perf-v2 .canvas-toolbar--card .lb-bgrp__badge{height:20px;padding:0 6px;line-height:18px}
+
+/* Edit: the real answer field on the card (rwAnswer, shown inert) — same spacing and sizes as the review form (32-review-write-editor.css) */
+.question-card__live{user-select:none}
+.question-card__live .answer-field{display:flex;flex-direction:column;gap:8px}
+.question-card__live .answer-field.check-option{flex-direction:row;align-items:center;gap:8px}   /* checkbox + "Yes" side by side, 8px apart */
+.question-card__live .answer-field--short .finp{max-width:320px}
+.question-card__live .input--textarea{height:96px;min-height:72px;font-size:14px;line-height:20px;font-weight:400}
+
+/* Question block (Figma Exploration 995:19700): one white card — 1px #EAECF0, 12px corners, no outer padding.
+   Top row 8px in, 8px gaps: grip (36px) · "QUESTION n" (12/600, #667085) · answer type (36px, no border, type icon + 14/500 #344054 + chevron) · kebab (36px).
+   Body: 4px top / 16px sides + bottom, 12px gaps — question field 36px, 4px in, 16px placeholder #98A2B3; answer boxes 8px apart.
+   Selected: 1px #2970FF border + 4px ring rgba(41,112,255,.1). */
+.perf-v2 .question-card.question-card--v2{gap:0;padding:0;border:1px solid #EAECF0;border-radius:12px;background:#fff}
+.perf-v2 .question-card.question-card--v2:hover{border:1px solid #EAECF0}
+.perf-v2 .question-card.question-card--v2.is-selected,.perf-v2 .question-card.question-card--v2.is-selected:hover{border-color:#2970FF;background:#fff;box-shadow:0 0 0 4px rgba(41,112,255,.1)}
+.perf-v2 .question-card--v2 .question-card__bar{gap:8px;padding:8px}
+.perf-v2 .question-card--v2 .question-card__bar-start{gap:8px}
+.perf-v2 .question-card--v2 .question-card__block{gap:12px;padding:4px 16px 16px;border:0;border-radius:0;background:none}
+.perf-v2 .question-card--v2 .question-card__type-button,
+.perf-v2 .question-card--v2.is-selected .question-card__type-button:not([aria-expanded="true"]){border-color:transparent;color:#344054;gap:8px}
+.perf-v2 .question-card--v2 .question-card__type-button:hover,
+.perf-v2 .question-card--v2.is-selected .question-card__type-button:not([aria-expanded="true"]):hover{background:#F9FAFB}
+.perf-v2 .question-card--v2 .question-card__type-button .ph{flex:none;width:20px;height:20px;color:#667085}
+.perf-v2 .question-card--v2 .question-card__input{height:36px;padding:4px;font-weight:400}
+.perf-v2 .question-card--v2 .question-card__input:not(:hover):not(:focus):not(.bad){border-color:#fff}
+.drag-ghost.question-card--v2{background:#fff}
+/* answer-type menu: the selected item's icon is blue */
+.type-menu__item.is-active .featured-icon{color:#2970FF}
+/* answer type button is a gray tertiary button: open / keyboard focus show a gray ring (4px #F2F4F7) and a #D0D5DD border, not blue */
+.perf-v2 .question-card--v2 .question-card__type-button[aria-expanded="true"],
+.perf-v2 .question-card--v2 .question-card__type-button:focus-visible{border-color:#D0D5DD;background:#fff;outline:none;box-shadow:0 0 0 4px #F2F4F7}

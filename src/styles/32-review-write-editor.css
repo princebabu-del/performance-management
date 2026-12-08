@@ -32,6 +32,7 @@
 .review-sheet .answer-box--choice:has(.answer-box__control:disabled:not(:checked)){opacity:.6}
 /* typed answers (text, paragraph, number, date, signature, file), checkbox and "Why this rating?": 8px in like the boxes */
 .review-sheet .answer-field{display:flex;flex-direction:column;gap:8px;padding-left:8px}
+.review-sheet .answer-field.check-option{flex-direction:row;align-items:center}   /* checkbox + "Yes" side by side, 8px apart */
 .review-sheet .answer-field--short .finp{max-width:320px}
 .review-sheet .answer-field .input--textarea{height:96px;min-height:72px;font-size:14px;line-height:20px;font-weight:400}
 .review-sheet .answer-field .field__label{font-size:14px;font-weight:500;color:var(--text-primary)}

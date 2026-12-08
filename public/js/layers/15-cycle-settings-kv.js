@@ -52,12 +52,12 @@ function csScale(key){
  const star=key==="Stars",badge=i=>star?`<span class="cs-stars" aria-label="${i+1} of 5 stars">${[0,1,2,3,4].map(j=>`<span class="${j<=i?"on":""}" aria-hidden="true">${j<=i?"★":"☆"}</span>`).join("")}</span>`:`<span class="rating-badge n${i+1}">${i+1}</span>`;
  const lv=((star&&D.settings.starLevels)||D.settings.levels).map((l,i)=>[l,i]).reverse();
  return `<ul class="cs-scale">${lv.map(([l,i])=>`<li class="cs-lvl">${badge(i)}<span>${esc(l)}</span></li>`).join("")}</ul>`}
-const csRatingKey=r=>r==="Stars"?"Stars":/^(No rating|Written answers only)$/.test(r||"")?"No rating":"Numeric 1–5 with definitions";
+const csRatingKey=r=>r==="Stars"&&window.FEATURES&&FEATURES.stars?"Stars":/^(No rating|Written answers only)$/.test(r||"")?"No rating":"Numeric 1–5 with definitions";
 /* editor › Overall Rating: same card, with the scale row in place of the blue "What employees see" banner */
-rxRating=function(w){if(!RX_FMTS.some(f=>f.k===w.rating))w.rating="Numeric 1–5 with definitions";
+rxRating=function(w){if(!RX_FMTS.some(f=>f.k===w.rating)||(w.rating==="Stars"&&!(window.FEATURES&&FEATURES.stars)))w.rating="Numeric 1–5 with definitions";
  return `<section class="section">${rxHd("Overall Rating","One overall rating format for everyone in this cycle, or no overall rating. Questionnaires can still ask their own questions.")}
   <div class="setting-list"><div class="setting">${fcQ("Rating format"+FC_REQ,{id:"rxFmtQ"})}
-   ${fcSel({id:"rxFmt",value:w.rating,options:RX_FMTS.map(o=>({v:o.k,t:RX_FMT_LBL[o.k]||o.n})),ph:"Select",pick:"rxFmtPick"})}
+   ${fcSel({id:"rxFmt",value:w.rating,options:RX_FMTS.filter(o=>o.k!=="Stars"||(window.FEATURES&&FEATURES.stars)).map(o=>({v:o.k,t:RX_FMT_LBL[o.k]||o.n})),ph:"Select",pick:"rxFmtPick"})}
   </div></div><!--fc-rate-->
   ${w.rating==="No rating"?banner("info",`Employees see the written feedback only, without a score.`,{cls:"rating-none"}):csScale(w.rating)}</section>`};
 /* Rating format pick (same single-select dropdown as Review type / Repeats, 30-single-select.js) */

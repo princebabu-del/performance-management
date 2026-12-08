@@ -12,12 +12,13 @@
 .lb-btn:disabled,.lb-btn[aria-disabled="true"]{cursor:not-allowed}
 /* 20px icons (svg / img / mask span), always currentColor */
 .lb-btn__icon,.lb-btn>svg,.lb-btn>img{display:block;flex:none;width:20px;height:20px}
-.lb-btn__icon--plus,.lb-btn__icon--close,.lb-btn__icon--arrow-left,.lb-btn__icon--chevron-down,.lb-btn__icon--chevron-up,.lb-icon-btn__icon--close,.lb-icon-btn__icon--trash{background:currentColor;-webkit-mask:var(--lb-icon) center/20px 20px no-repeat;mask:var(--lb-icon) center/20px 20px no-repeat}
+.lb-btn__icon--plus,.lb-btn__icon--close,.lb-btn__icon--arrow-left,.lb-btn__icon--chevron-down,.lb-btn__icon--chevron-up,.lb-icon-btn__icon--close,.lb-icon-btn__icon--trash,.lb-icon-btn__icon--arrow-left{background:currentColor;-webkit-mask:var(--lb-icon) center/20px 20px no-repeat;mask:var(--lb-icon) center/20px 20px no-repeat}
 .lb-btn__icon--plus{--lb-icon:url(/assets/icons/plus.svg)}
 .lb-btn__icon--close,.lb-icon-btn__icon--close{--lb-icon:url(/assets/x-close-20.svg)}
 .lb-btn__icon--arrow-left{--lb-icon:url(/assets/arrow-left-20.svg)}
 .lb-btn__icon--chevron-down{--lb-icon:url(/assets/chevron-down.svg)}   /* trailing: place after .lb-btn__label (menu buttons) */
 .lb-btn__icon--chevron-up{--lb-icon:url(/assets/chevron-up.svg)}   /* trailing, while the menu is open */
+.lb-btn__icon--arrow-left,.lb-icon-btn__icon--arrow-left{--lb-icon:url(/assets/arrow-left-20.svg)}
 .lb-icon-btn__icon--trash{--lb-icon:url(/assets/icons/trash-04.svg)}   /* trash-04: delete / remove a row */
 
 /* Primary */

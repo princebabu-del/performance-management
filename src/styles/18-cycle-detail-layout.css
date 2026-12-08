@@ -209,6 +209,10 @@ td:hover>.cd-tpl .cs-q-tip,.cd-tpl .cs-q-tip:focus-within{opacity:1}
 .cd-bulk-menu{top:52px;right:auto;min-width:240px}
 /* row kebab menu: fixed so it isn't clipped by the card or the table scroller (placed by cdKbPlace) */
 .cd-act .action-menu.cd-kb-menu{position:fixed;top:0;left:0;right:auto;z-index:44}
+/* Remove in the row menus: gray like the other items, red only on hover / focus */
+.cd-kb-menu .action-menu__item--danger{color:#101828}
+.cd-kb-menu .action-menu__item--danger .action-menu__icon{color:#344054}
+.cd-kb-menu .action-menu__item--danger:is(:hover,:focus-visible),.cd-kb-menu .action-menu__item--danger:is(:hover,:focus-visible) .action-menu__icon{color:#D92D20}
 
 /* employee name in a group row: opens the Resources profile; the rest of the row expands the group */
 .cd-n-link{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:0;border:0;background:none;font:inherit;font-size:14px;font-weight:500;color:#000;text-align:left;cursor:pointer}

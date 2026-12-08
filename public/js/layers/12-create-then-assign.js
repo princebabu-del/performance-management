@@ -85,7 +85,7 @@ function clReviewerRoleNames(c){const x=clRx(c);if(x&&(x.revs.length||x.self||x.
 function clReviewerRoles(c){const r=clReviewerRoleNames(c);if(!r.length)return clT("—");
  return `<div class="cl-roles">${clT(esc(r[0]))}${r.length>1?`<button type="button" class="cl-roles__more" data-tip="${esc(r.slice(1).join(", "))}" aria-label="${r.length-1} more reviewer roles: ${esc(r.slice(1).join(", "))}" onclick="event.stopPropagation();tipShow(this)">+${r.length-1}</button>`:""}</div>`}
 /* Rating System = the editor's Overall Rating options only (Stars (1–5) · Numbers (1–5) · No rating). Like the editor, any older/unknown value falls back to Numbers (1–5) */
-const clRating=c=>{const r=c.rating||(c.wz||{}).rating||"";return r==="Stars"?"Stars (1–5)":/^(No rating|Written answers only)$/.test(r)?"No rating":"Numbers (1–5)"};
+const clRating=c=>{const r=c.rating||(c.wz||{}).rating||"";return r==="Stars"&&window.FEATURES&&FEATURES.stars?"Stars (1–5)":/^(No rating|Written answers only)$/.test(r)?"No rating":"Numbers (1–5)"};
 /* Created Date / Created By: seeded cycles carry fixed values; any other cycle is stamped the first time it's listed
    (it was just created, duplicated or saved as a draft by the signed-in admin). */
 const CL_SEED_CREATED={c1:["2026-09-15","Rachel Kim"],c2:["2026-06-16","Rachel Kim"],c3:["2025-12-10","Dana Whitfield"],c4:["2026-03-02","Rachel Kim"],c6:["2026-03-17","Rachel Kim"],c11:["2026-06-22","Rachel Kim"],c7:["2026-11-02","Rachel Kim"],c9:["2026-10-20","Rachel Kim"],c10:["2026-10-28","Dana Whitfield"],c5:["2026-08-14","Rachel Kim"],c8:["2025-12-16","Rachel Kim"]};

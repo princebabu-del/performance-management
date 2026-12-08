@@ -31,6 +31,16 @@
    padding, full-width rule under the tabs. Sticky: its top is set by cdHeadStick() (17-cycle-detail-layout.js) so only the tab row stays pinned under the main nav. */
 .cd-head{padding-bottom:0;border-bottom:1px solid #EAECF0;position:sticky;top:0;z-index:15}
 
+/* Pinned name bar: back icon button + cycle name, sits right above the pinned tab row. Hidden (under the title) until the header sticks. */
+.cd-tabwrap{position:relative}   /* the pinned bar is anchored to the top of the tab row, so it always sits right above it */
+.cd-stuck{position:absolute;left:-32px;right:-32px;bottom:100%;height:60px;box-sizing:border-box;padding:16px 32px 4px;display:flex;align-items:center;gap:8px;background:#fff;opacity:0;visibility:hidden;pointer-events:none}
+.cd-head.is-stuck .cd-stuck{opacity:1;visibility:visible;pointer-events:auto}
+.cd-stuck .lb-icon-btn{margin-left:-8px}
+.cd-stuck{z-index:1}
+.cd-head.is-stuck .cd-top{visibility:hidden}   /* the pinned bar carries its own copy of the title, badge and buttons */
+.cd-stuck .pill,.cd-stuck .lb-badge{flex:none}
+.cd-stuck__name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:600;line-height:24px;color:var(--text-primary)}
+
 /* Back to Review Cycles: tertiary gray button — no border, transparent, 36px tall, 16px side padding, 8px corners, 14/20 semibold secondary text,
    20px arrow; light gray fill on hover. Pulled left by its padding so the arrow lines up with the header content below. */
 .cd-back{box-sizing:border-box;height:36px;margin-left:-16px;padding:0 16px;gap:8px;border-radius:8px;
@@ -152,13 +162,13 @@
 .cs-card--rating .rating-dist{margin:0}
 
 /* one card per reviewer role: 20px in, 12px corners; the whole card is the filter button (stretched ::after), the bar's tooltips sit above it */
-/* one row of fixed 320px cards at every breakpoint; when they overflow, the header arrows appear and scroll it, snapping card by card.
+/* one row of cards, each 3 of 12 columns wide at every breakpoint; when they overflow, the header arrows appear and scroll it, snapping card by card.
    The row runs out through the card's 24px side padding (-24px margin, 24px padding) so cards scroll to the card edge instead of being cut
    at the padding; snapping still lines a card up with the content edge. The active border and focus ring are inset shadows, so nothing clips them */
 .ov-subs{min-width:0}   /* no parent card: just the role cards, full width */
 .sub-cards{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .sub-cards::-webkit-scrollbar{display:none}
-.sub-cards>.sub-card{flex:0 0 320px;scroll-snap-align:start}
+.sub-cards>.sub-card{flex:0 0 calc(25% - 9px);scroll-snap-align:start}   /* 3 of 12 columns (12px gaps): 4 cards fill the row exactly */
 .sub-card{position:relative;display:flex;flex-direction:column;gap:12px;padding:20px;border:1px solid #EAECF0;border-radius:12px;background:#fff;min-width:0;transition:background .12s,border-color .12s}
 .sub-card:not(.is-active):hover{border-color:var(--text-tertiary)}
 .sub-card.is-active{border-color:#2970FF;background:#F5F8FF;box-shadow:inset 0 0 0 1px #2970FF}
