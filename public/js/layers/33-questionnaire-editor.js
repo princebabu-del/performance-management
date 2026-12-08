@@ -60,7 +60,8 @@ var QE_ES={types:{"Numeric scale":["Escala numérica","Escala de 1 a 5 con nombr
  "Single select":["Selección única","Elija una opción"],"Multi-select":["Selección múltiple","Elija una o más opciones"],"Date":["Selector de fecha","Una fecha del calendario"],
  "Checkbox":["Casilla","Confirmación de sí o no"],"E-signature":["Firma electrónica","Firme para confirmar las respuestas"],"Attachment":["Archivo adjunto","Suba un archivo o foto"]},
  std:{"Safety":"Seguridad","Quality and rework":"Calidad y retrabajo","Attendance and reliability":"Asistencia y confiabilidad","Leadership":"Liderazgo"}};
-function qeTypeName(x){return qeEsOn()&&QE_ES.types[x]?QE_ES.types[x][0]:x==="Short text"?"Short answer":x==="Date"?"Date picker":x}
+/* English type names are Title Case everywhere (Add Question menu, type picker, card tag, Question Settings): Numeric Scale, Multi-Select, Date Picker, E-Signature */
+function qeTypeName(x){return qeEsOn()&&QE_ES.types[x]?QE_ES.types[x][0]:(x==="Short text"?"Short answer":x==="Date"?"Date picker":x).replace(/(^|[\s-])([a-z])/g,(m,a,b)=>a+b.toUpperCase())}
 function qeTypeDesc(x){return qeEsOn()&&QE_ES.types[x]?QE_ES.types[x][1]:(QE_TYPES[x]||[""])[0]}
 /* Spanish for the app's own default texts (shown as the Spanish placeholder until someone types the real Spanish) */
 function qeEsDefault(en){en=(en||"").trim();const std=QE_ES.std;let m;
@@ -79,7 +80,7 @@ function qeHeader(t){
   <div class="editor__heading"><button type="button" class="lb-btn lb-btn--link-gray editor__exit" onclick="qeExit()"><span class="lb-btn__icon lb-btn__icon--close" aria-hidden="true"></span><span class="lb-btn__label">Exit</span></button><span class="editor__divider" aria-hidden="true"></span>${qeV2()&&t.status==="Draft"&&!(t.isNew&&!t.saved)?`<div class="editor__title-group"><h1 class="editor__title" id="qeTitle">${esc(qeNameOr(t))}</h1>${pill("Draft")}</div>`:`<h1 class="editor__title" id="qeTitle">${esc(qeNameOr(t))}</h1>`}</div>
   <div class="editor__actions"><div class="editor__push${typeof vhOn==="function"&&vhOn()?" is-pushed":""}"${typeof vhOn==="function"&&vhOn()?" inert aria-hidden=\"true\"":""}>${typeof vhAvail==="function"&&vhAvail(t)?`<button type="button" class="lb-icon-btn lb-icon-btn--secondary editor__history" aria-label="Version History" data-tip="Version History" onclick="vhOpen()"><span class="lb-icon-btn__icon icon-mask" style="--lb-icon:url(/assets/icons/clock-counter-clockwise.svg)" aria-hidden="true"></span></button>`:""}${btnGroup([{id:"Edit",label:"Edit"},{id:"Preview",label:"Preview"}],{active:S.bld.preview?"Preview":"Edit",label:"Editor mode",variant:"segmented",onSelect:id=>`qeMode(${id==="Preview"})`})}
    ${qeV2()&&t.status==="Active"?"":`<button type="button" class="lb-btn lb-btn--secondary editor__save" id="qeSaveBtn" onclick="qeSave()">Save as Draft</button>`}
-   <button type="button" class="lb-btn lb-btn--primary" onclick="bPublish()">${t.status==="Active"?(qeV2()?"Publish":"Publish Changes"):qeV2()?"Create Form":"Publish"}</button></div></div>
+   <button type="button" class="lb-btn lb-btn--primary" onclick="bPublish()">${t.status==="Active"?(qeV2()?"Save Changes":"Publish Changes"):qeV2()&&t.status!=="Archived"?"Create Form":"Publish"}</button></div></div>
  </header>`}
 /* fallback title while the name field is empty: V2 says "New Review Form", V1 keeps "Untitled questionnaire" */
 function qeNameOr(t){return (t&&t.name)||(qeV2()?"New Review Form":"Untitled questionnaire")}
@@ -113,7 +114,7 @@ function qeSheet(t,n,m){if(S.bld.lang==="BOTH"&&qeV2())S.bld.lang="EN";const liv
     ${!pv&&t.sections.length>1?`<button type="button" class="${qeIconBtnCls(true)}" aria-label="Delete module ${esc(s.n)}" data-tip="Delete Module" onclick="qeDelSection(${si})">${ic("trash")}</button>`:""}
    </div>`}
    ${lang==="BOTH"?qeSecNameEs(s,si,pv):""}
-   <div class="question-section__list" data-si="${si}">${s.qs.map((q,qi)=>`${cards&&qi?qeInsertQ(si,qi):""}${qeCard(q,si,qi,qeNum(t,si,qi),s.qs.length)}`).join("")}</div>
+   <div class="question-section__list" data-si="${si}">${s.qs.map((q,qi)=>`${cards?qeInsertQ(si,qi):""}${qeCard(q,si,qi,qeNum(t,si,qi),s.qs.length)}`).join("")}</div>
    ${pv?"":qeAddQ(si)}
   </section>`).join("")}
   ${pv?"":`<div class="divider-action">${qeDividerBtn(qeL("Add Module","Agregar módulo"),"qeAddSection()")}</div>${qeErr("empty")?`<div class="questionnaire-sheet__error">${qeErrMsg("empty")}</div>`:""}
@@ -370,6 +371,15 @@ function qeCardBody(q,es,si,qi){const live=qeLiveField(q,si,qi,es);if(live)retur
 function qeArmDrag(e,bar){if(e.button!==0||e.target.closest("button,label,input,.type-menu,.action-menu"))return;bar.closest(".question-card").draggable=true}
 /* answer type from the card: same rules as Question Settings › Answer Type */
 function qeToggleType(si,qi){const k=`${si}_${qi}`;S.bld.typeFor=S.bld.typeFor===k?null:k;S.bld.add=null;S.bld.sel=[si,qi];S.bld.panel=true;render()}
+/* Answer type menus (a card's type picker, Add Question under a module, Add Question between cards): open below their button, or above it when there's
+   more room above (near the bottom of the screen), capped to the room they have. Re-checked on every render, scroll and resize. The sticky top bar
+   (.editor__header) is the upper limit; the menus sit under it (z-index 10 < 20) when scrolled. */
+function qePlaceTypeMenu(){document.querySelectorAll(".editor--questionnaire .type-menu").forEach(m=>{const b=m.parentElement.getBoundingClientRect(),
+ bar=document.querySelector(".editor__header"),top=bar?bar.getBoundingClientRect().bottom:0,gap=12,below=innerHeight-b.bottom-gap,above=b.top-top-gap;
+ m.style.maxHeight="";m.classList.remove("type-menu--up");const need=Math.min(m.scrollHeight+2,420),up=below<need&&above>below;
+ m.classList.toggle("type-menu--up",up);m.style.maxHeight=Math.max(160,Math.min(420,up?above:below))+"px"})}
+window.addEventListener("scroll",()=>qePlaceTypeMenu(),{passive:true});window.addEventListener("resize",()=>qePlaceTypeMenu());
+(function(){const r=render;render=function(...a){const x=r.apply(this,a);qePlaceTypeMenu();return x}})();   /* menus open on a re-render */
 function qeSetType(si,qi,v){const q=bT().sections[si].qs[qi];if(q.type!==v)q.lv=null;q.type=v;if(/select/i.test(v)&&!q.o)q.o=qeNewOpts();if(!/scale|rating/i.test(v))q.low=false;S.bld.typeFor=null;S.bld.sel=[si,qi];render()}
 /* drag grip = Figma "reorder" icon (Exploration 894:19988, also public/assets/icons/reorder.svg): 20px, 1.25 stroke, #344054 */
 /* card contents shared by Edit (selectable, with move / duplicate / delete) and Preview (read-only, no actions) */
@@ -531,7 +541,7 @@ function qeQSettings(x){const {si,qi,q}=x,set=(k,v)=>`bT().sections[${si}].qs[${
 function qeOptions(q,si,qi){if(qeV2())return qeOptionsV2(q,si,qi);
  const head=`<div class="answer-options__row answer-options__row--head" aria-hidden="true"><span>English</span><span>Spanish</span></div>`;
  if(/select/i.test(q.type)&&q.o){const one=q.o.length<=2;
-  return `<div class="field"><span class="field__label" id="qeOptsQ">Answer Options</span><div class="answer-options" role="group" aria-labelledby="qeOptsQ">${head}
+  return `<div class="field"><span class="field__label" id="qeOptsQ">Answer Options${QE_REQ}</span><div class="answer-options" role="group" aria-labelledby="qeOptsQ">${head}
    ${q.o.map((o,i)=>`<div class="answer-options__row answer-options__row--edit">
     <input class="input" id="qeOpt${i}" value="${esc(o[0])}" aria-label="Option ${i+1} in English" oninput="qeOptText(${si},${qi},${i},0,this.value)" autocomplete="off">
     <input class="input" value="${esc(o[1]||"")}" placeholder="Type it in Spanish" aria-label="Option ${i+1} in Spanish" oninput="qeOptText(${si},${qi},${i},1,this.value)" autocomplete="off">
@@ -540,12 +550,12 @@ function qeOptions(q,si,qi){if(qeV2())return qeOptionsV2(q,si,qi);
  const levels=q.type==="Named-level scale"?[["Below","Por debajo"],["Meets","Cumple"],["Exceeds","Supera"]]
   :/scale|rating/i.test(q.type)?[0,1,2,3,4].map(i=>[`${i+1} · ${lvl(i,"EN")}`,`${i+1} · ${lvl(i,"ES")}`]):null;
  if(!levels)return "";
- return `<div class="field"><span class="field__label" id="qeOptsQ">Answer Options</span><div class="answer-options" role="group" aria-labelledby="qeOptsQ">${head}
+ return `<div class="field"><span class="field__label" id="qeOptsQ">Answer Options${QE_REQ}</span><div class="answer-options" role="group" aria-labelledby="qeOptsQ">${head}
   ${levels.map(l=>`<div class="answer-options__row"><input class="input" value="${esc(l[0])}" disabled aria-label="${esc(l[0])}"><input class="input" value="${esc(l[1])}" disabled aria-label="${esc(l[1])} (Spanish)"></div>`).join("")}</div>
   ${q.type==="Named-level scale"?"":`<p class="field__hint">Labels come from Performance Settings.</p>`}</div>`}
 /* V2 Answer Options (inside Content): one column at a time, in the Content language (S.bld.setLang) */
 function qeOptionsV2(q,si,qi){const es=S.bld.setLang==="ES",k=es?1:0;
- const head=`<span class="field__label" id="qeOptsQ">${es?"Opciones de respuesta":"Answer Options"}</span>`;
+ const head=`<span class="field__label" id="qeOptsQ">${es?"Opciones de respuesta":"Answer Options"}${QE_REQ}</span>`;
  if(/select/i.test(q.type)&&q.o){const one=q.o.length<=2;
   return `<div class="field">${head}<div class="answer-options" role="group" aria-labelledby="qeOptsQ">
    ${q.o.map((o,i)=>`<div class="answer-options__row answer-options__row--single answer-options__row--edit">
@@ -710,7 +720,8 @@ function qeSaveSync(){const b=document.getElementById("qeSaveBtn"),t=S.bld&&bT()
  b.textContent=clean?"Saved":"Save as Draft";b.classList.toggle("is-saved",clean);b.disabled=clean}
 function qeSave(){if(QE_SAVING)return;QE_SAVING=true;qeSaveSync();
  setTimeout(()=>{QE_SAVING=false;if(S.view!=="builder"||!S.bld)return;const t=bT();
-  t.upd="Today";t.saved=true;if(t.status==="Starter")t.status="Active";if(S.newCo)D.checklist[2]=true;   // what bSave does, without its toast — the button says Saved
+  t.upd="Today";t.saved=true;if(t.status==="Starter")t.status="Active";if(t.status==="Archived"&&qeV2())t.status="Draft";   /* Publish Again › edit › Save as Draft: it leaves the Archive for Drafts */
+  if(S.newCo)D.checklist[2]=true;   // what bSave does, without its toast — the button says Saved
   S.bld.snap=qeSnap(t);render()},1200)}
 ["input","change","click"].forEach(ev=>document.addEventListener(ev,()=>{if(S.view==="builder")setTimeout(qeSaveSync,0)},true));
 
@@ -969,7 +980,7 @@ function qeClearErr(ids){if(!S.bld||!S.bld.check)return;ids.forEach(id=>{const e
 /* V2 Create Form (a new review form or a draft — not Publish Changes on an Active one): after the field checks and the AI-translation
    check, the create confirmation (Figma LMS 1161:13618, confirmDialog in 31-listing-filters.js), then the success dialog.
    Closing the success dialog goes to the Review Forms list (or back to the cycle that opened the editor). */
-var _bPublishCreate=bPublish;bPublish=function(...a){const t=bT();if(!qeV2()||t.status==="Active")return _bPublishCreate(...a);
+var _bPublishCreate=bPublish;bPublish=function(...a){const t=bT();if(!qeV2()||t.status==="Active"||t.status==="Archived")return _bPublishCreate(...a);   // an archived form is published again (not "created")
  const n=qeAiCount(t);if(n)qeAiCheck(n,qeCreateConfirm);else qeCreateConfirm()};
 function qeCreateConfirm(){confirmDialog({icon:"check",tone:"primary",title:"Are you sure you want to create?",
  desc:"Once created, this review form becomes available to use in your review cycles.",

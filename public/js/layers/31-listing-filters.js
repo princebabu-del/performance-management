@@ -32,7 +32,7 @@ const LF_CATS={
 
 /* Participants table (Review Details): searchable lists built from the people in the table.
    Crew / Department / Branch = the values the table's people have; Reviewer = this cycle's reviewer roles, a divider, then the reviewers in the table;
-   Status = every status. Crew, Job Site, Language, Certification and Pending Reviews are applied by filterPk / cdPendKeep; the rest by lfPartKeep. */
+   Status = every status. Job Site, Language, Certification and Pending Reviews are not in the drawer (Pending Reviews is only set by the Reviewer Summary cards, via cdPendKeep); the rest by lfPartKeep. */
 const lfParts=()=>D.packets.filter(p=>p.cid===S.cid&&p.exc!=="Removed");
 const lfRoles=()=>{const c=C(S.cid);return c?rxKeys(csRx(c)):[]};
 const lfRevNames=()=>{const c=C(S.cid);return c?lfSorted(lfParts().flatMap(p=>cdRevs(c,p).filter(r=>!r.pending).map(r=>r.by))):[]};
@@ -41,11 +41,7 @@ LF_CATS.cycle={
  "Department":{search:"Search departments",opts:()=>lfSorted(lfParts().map(p=>E(p.eid).dept))},
  "Branch":{search:"Search branches",opts:()=>lfSorted(lfParts().map(p=>E(p.eid).branch))},
  "Reviewer":{search:"Search reviewers",groups:()=>[lfRoles(),lfRevNames()]},
- "Status":{opts:()=>MAIN},
- "Job Site":{opts:()=>D.sites},
- "Language":{opts:()=>["English","Spanish"]},
- "Certification":{opts:()=>["Expired","Expiring","All valid"]},
- "Pending Reviews":{opts:()=>FCATS.cycle["Pending Reviews"]()}};
+ "Status":{opts:()=>MAIN}};
 function lfPartKeep(c,p){const f=(S.flt||{}).cycle||{},e=E(p.eid),has=k=>f[k]&&f[k].length;
  if(has("Department")&&!f.Department.includes(e.dept))return false;
  if(has("Branch")&&!f.Branch.includes(e.branch))return false;
@@ -71,9 +67,9 @@ function lsFilterRows(view,rows){const cats=LF_CATS[view],f=(S.flt||{})[view]||{
    const d=c.day(r);return !!d&&(!v.from||d>=v.from)&&(!v.to||d<=v.to)}
   return c.match?c.match(r,v):v.includes(c.val(r))}))}
 
-/* Filters button count: one per checked option, one per date range */
+/* Filters button count: one per checked option, one per date range (Pending Reviews, set by the Reviewer Summary cards, isn't a drawer category but counts too) */
 fCount=function(){const f=(S.flt||{})[S.view]||{},cats=LF_CATS[S.view];
- return Object.entries(f).reduce((a,[k,v])=>a+(cats&&!cats[k]?0:lfCount(v)),0)};
+ return Object.entries(f).reduce((a,[k,v])=>a+(cats&&!cats[k]&&k!=="Pending Reviews"?0:lfCount(v)),0)};
 
 /* ---------- drawer ---------- */
 /* Every Filters drawer pushes in from the right when it opens and pushes back out when it closes (Apply, X, backdrop). It's redrawn on each click inside it, so the slide-in
@@ -204,4 +200,6 @@ const _wzSaveMod=wzSave;wzSave=function(...a){_wzSaveMod(...a);const w=W(),c=w&&
  const n=new Date();c.modISO=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`;c.modBy="Rachel Kim"};
 
 /* Questionnaires, Archive tab: Enable makes the questionnaire active again and opens it in the editor */
-function tplEnable(id){const t=T(id);if(!t)return;t.status="Active";S.tplTab="Active";openBuilder(id);toast(`${t.name} enabled.`)}
+/* V1: Enable turns the form on and opens it. V2 Publish Again opens the archived form in the editor (Save as Draft · Publish): it stays archived until it is published */
+function tplEnable(id){const t=T(id);if(!t)return;if(typeof listpageV2==="function"&&listpageV2()){openBuilder(id);return}
+ t.status="Active";S.tplTab="Active";openBuilder(id);toast(`${t.name} enabled.`)}

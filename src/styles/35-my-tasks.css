@@ -58,16 +58,6 @@
 .task-dialog .input.input--textarea{height:auto;min-height:216px;padding:12px 14px;line-height:20px;resize:vertical}
 .task-dialog .field__label-row .link-button{margin-left:0}
 
-.assign-list{max-height:288px;overflow-y:auto;border:1px solid #EAECF0;border-radius:8px}
-.assign-list__option{display:flex;align-items:center;gap:12px;padding:10px 14px;cursor:pointer}
-.assign-list__option+.assign-list__option{border-top:1px solid #EAECF0}
-.assign-list__option:hover{background:#F9FAFB}
-.assign-list__option[hidden]{display:none}
-.assign-list__option input{width:20px;height:20px;margin:0;flex-shrink:0;accent-color:#2970FF}
-.assign-list__option:has(input:checked){background:#F5F8FF}
-.assign-list__text{flex:1;min-width:0;display:flex;flex-direction:column}
-.assign-list__name{font-size:14px;font-weight:500;line-height:20px;color:var(--text-primary,#101828)}
-.assign-list__meta{font-size:14px;line-height:20px;color:var(--text-tertiary,#667085)}
 
 /* filter under the My Tasks heading (adminTasksCard): shared small segmented control (public/components/button-group) */
 .task-filter{display:flex;max-width:100%;overflow-x:auto}

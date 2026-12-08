@@ -1,34 +1,30 @@
 /* Review Form › Version History (V2): 480px side panel with a timeline, no modal. Markup: public/js/layers/40-version-history.js
    Reuses the settings panel shell (.settings-panel, header, body). */
 .version-history .settings-panel__body{padding:24px}
-.version-history__list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.version-history__list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px;position:relative}
 .version-history__item{position:relative}
-/* the line runs through every dot; the first and last row only draw half of it */
-.version-history__item::before{content:"";position:absolute;left:19px;top:0;bottom:0;width:2px;background:#EAECF0}
-.version-history__item:first-child::before{top:26px}
-.version-history__item:last-child::before{bottom:calc(100% - 26px)}
-.version-history__item:only-child::before{display:none}
-.version-item{position:relative;display:flex;align-items:flex-start;gap:12px;width:100%;margin:0;padding:12px 12px 12px 0;border:1px solid transparent;border-radius:8px;background:none;text-align:left;font:inherit;cursor:pointer;transition:background-color .12s,border-color .12s}
-.version-item:hover{background:#F9FAFB}
+/* the vertical line runs the full height of each month's timeline, even for a month with one version */
+/* one continuous line down the whole timeline (not broken by the gaps or the month headers); the selected version's stretch turns blue.
+   Each month / year subheader sits on it with an 8px dot. */
+.version-history__item.is-selected::before{content:"";position:absolute;z-index:1;left:7px;top:0;bottom:0;width:2px;background:#2970FF}
+/* one section per month: the date subheader (same text style as the New Review Cycle Cycle Summary header, .summary__header h2: 12px / 600, 1.35,
+   +8% tracking, uppercase, #344054) with that month's timeline under it */
+.version-history__sections{position:relative;display:flex;flex-direction:column;gap:24px}
+.version-history__sections::before{content:"";position:absolute;left:7px;top:8px;bottom:0;width:2px;background:#EAECF0}
+.version-history__group{display:flex;flex-direction:column;gap:16px}
+.version-history__date{position:relative;margin:0;padding-left:28px;font-size:12px;font-weight:600;line-height:1.35;letter-spacing:.08em;text-transform:uppercase;color:#344054}
+.version-item{position:relative;display:flex;align-items:flex-start;gap:12px;width:100%;margin:0;padding:0 12px 0 0;border:0;border-radius:8px;background:none;text-align:left;font:inherit;cursor:pointer;transition:background-color .12s,border-color .12s}
 .version-item:focus-visible{outline:2px solid #2970FF;outline-offset:0}
-.version-history__item.is-selected .version-item{background:#F5F8FF;border-color:#D1E0FF}
-.version-item__rail{flex:none;width:40px;align-self:stretch;display:flex;justify-content:center;padding-top:6px}
-.version-item__dot{position:relative;z-index:1;width:12px;height:12px;box-sizing:border-box;border-radius:50%;background:#fff;border:2px solid #98A2B3}
-.version-history__item.is-selected .version-item__dot{border-color:#2970FF;background:#2970FF;box-shadow:0 0 0 4px rgba(41,112,255,.16)}
+.version-item__rail{flex:none;width:16px;align-self:stretch;display:flex;justify-content:center}
 .version-item__body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.version-item__head{display:flex;align-items:center;gap:8px}
-.version-item__title{font-size:14px;font-weight:600;line-height:20px;color:var(--text-primary)}
-.version-item__badge{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:#ECFDF3;color:#067647;font-size:12px;font-weight:500;line-height:18px}
-.version-item__badge--gray{background:#F2F4F7;color:#344054}
-.version-item__meta{font-size:14px;font-weight:500;line-height:20px;color:var(--text-primary);font-variant-numeric:tabular-nums}
-.version-item__note{font-size:14px;font-weight:400;line-height:20px;color:var(--text-secondary)}
-.version-item__by{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:14px;font-weight:400;line-height:20px;color:var(--text-secondary)}
+.version-item__title{font-size:14px;font-weight:600;line-height:20px;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.version-item__by{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:400;line-height:20px;color:var(--text-secondary)}
 /* gray avatar (overrides the per-name color av() sets inline), same as the V2 table avatars */
 .version-item__by .avatar{background:#F2F4F7!important;color:#475467;font-size:10px;font-weight:600}
+.version-history__date::before{content:"";position:absolute;z-index:2;left:0;top:0;width:16px;height:16px;box-sizing:border-box;border-radius:50%;border:2px solid #98A2B3;background:#fff}
 /* the read-only version on the canvas */
-.version-view{display:block}
+.version-view{display:contents}   /* no box of its own: the sheet / phone lay out as direct children of the canvas, exactly like the Preview tab */
 .version-view[inert]{user-select:none}
-.version-history__viewing{margin:0 0 16px;padding:12px 16px;border:1px solid #D1E0FF;border-radius:8px;background:#F5F8FF;font-size:14px;line-height:20px;color:#004EEB}
 
 
 /* header: Edit / Preview / Publish live in .editor__push; while Version History is open they sit off to the right (vhHeadAnim slides them out / in) */

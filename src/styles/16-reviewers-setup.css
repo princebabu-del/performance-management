@@ -174,7 +174,7 @@
 .dialog__icon img{display:block}
 .dialog__title{display:flex;flex-direction:column;gap:4px}
 .dialog__title h2{margin:0;font-size:18px;line-height:28px;font-weight:600;color:#101828}
-.dialog__title p{margin:0;font-size:14px;line-height:20px;color:#475467}
+.dialog__title p{margin:0;font-size:14px;line-height:1.4;color:#475467}
 .dialog__title b{font-weight:600}
 .dialog__actions{position:relative;display:flex;gap:12px;padding:16px 24px 24px}
 .dialog__actions .button{flex:1;padding:9px 18px;line-height:20px}

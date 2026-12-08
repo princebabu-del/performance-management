@@ -10,10 +10,10 @@ V.wizard=()=>{
  const iss=wzIssuesCreate(),[det]=whoSplit(w,[]);
  const body=w.step===0?det:wzReviews(w,[],iss);
  return `<div class="crumb"><a onclick="wzLeave()">Review Cycles</a> › <span>${w.id&&C(w.id)?"Edit draft":"New review cycle"}</span></div>
- <div class="ph"><div><h1>${w.id&&C(w.id)?esc(w.name):"New Review Cycle"}</h1><div class="sub">Create the cycle, then assign people from the Review Cycles list</div></div><div class="row"><button class="btn" onclick="wzSave()">Save draft</button><button class="btn ghost" onclick="wzLeave()">Exit</button></div></div>
+ <div class="ph"><div><h1>${w.id&&C(w.id)?esc(w.name):"New Review Cycle"}</h1><div class="sub">Create the cycle, then assign people from the Review Cycles list</div></div><div class="row"><button class="btn" onclick="wzSave()">Save Draft</button><button class="btn ghost" onclick="wzLeave()">Exit</button></div></div>
  <div class="hsteps">${WS.map((s,i)=>`<button class="${i===w.step?"on":i<w.step?"done":""}" onclick="wzGo(${i})"><span class="n">${i<w.step?"✓":i+1}</span>${s}${iss.some(x=>x.b&&Math.min(x.step,1)===i)&&i!==w.step?' <span style="color:var(--red)">•</span>':""}</button>`).join("")}</div>
  <div class="wzbox"><div class="card">${body}</div>
- ${w.step===1?launchWarn(iss):""}<div class="wzfoot"><button class="btn" ${w.step?"":"hidden"} onclick="wzGo(${w.step-1})">${ic("back","s")} Back</button><span></span>${w.step<1?`<button class="btn p" onclick="wzGo(1)">Next: Reviews</button>`:`<div class="row"><button class="btn" onclick="wzSave()">Save draft</button><button class="btn p" onclick="createCycle()">Create cycle</button></div>`}</div></div>`};
+ ${w.step===1?launchWarn(iss):""}<div class="wzfoot"><button class="btn" ${w.step?"":"hidden"} onclick="wzGo(${w.step-1})">${ic("back","s")} Back</button><span></span>${w.step<1?`<button class="btn p" onclick="wzGo(1)">Next: Reviews</button>`:`<div class="row"><button class="btn" onclick="wzSave()">Save Draft</button><button class="btn p" onclick="createCycle()">Create Cycle</button></div>`}</div></div>`};
 function createCycle(){const iss=wzIssuesCreate().filter(x=>x.b);if(iss.length){wzGo(Math.min(iss[0].step,1));toast(`Fix ${iss.length} item${iss.length>1?"s":""} first.`);return}
  wzSave(true);const w=W(),c=C(w.id),s=toISO(w.start);
  /* New Hire / Project Completion run per person (probation, project dates), so they have no cycle period and start Active */
@@ -70,12 +70,12 @@ const clRx=c=>c.rx||(c.wz||{}).rx||null;
 const clReviewee=c=>{const x=clRx(c);if(x&&x.reviewee)return x.reviewee;const a=c.aud||"";
  if(/field|new hire|worker/i.test(a))return "Worker";if(/office/i.test(a))return "Project Manager";return c.status==="Draft"?"—":"Worker"};
 /* Active tab: the Reviewee role is followed by how many people are in the cycle, e.g. "Worker (24)" (removed ones excluded) */
-const clReviewees=c=>c.status==="Scheduled"?(c.id==="c5"?14:24):D.packets.filter(p=>p.cid===c.id&&p.exc!=="Removed").length;   /* scheduled cycles have no packets yet: expected headcount, same figure the old table showed as ~24 */
+const clReviewees=c=>c.status==="Scheduled"?(c.id==="c5"?14:24):D.packets.filter(p=>p.cid===c.id&&p.exc!=="Removed").length;   /* scheduled cycles have no reviews yet: expected headcount, same figure the old table showed as ~24 */
 const clRevieweeN=c=>S.view==="cycles"&&["Active","Scheduled"].includes(S.cycTab)&&clReviewee(c)!=="—"?`${clReviewee(c)} (${clReviewees(c)})`:clReviewee(c);
 /* Needs attention dot (Active tab): any person in the cycle that the cycle detail table would flag (cdNeedsAttn, layer 17) */
 const clAttn=c=>D.packets.some(p=>p.cid===c.id&&(typeof cdNeedsAttn==="function"?cdNeedsAttn(c,p):needsAttn(p)));
 const clDotOn=()=>S.view==="cycles"&&S.cycTab==="Active"&&!(typeof PR==="function"&&PR());
-const clDotCell=c=>clDotOn()?`<td class="cd-dot-c">${clAttn(c)?`<span class="rdot" role="img" aria-label="Needs attention" ${cdAttnTip(c,D.packets.filter(p=>p.cid===c.id))}></span>`:""}</td>`:"";
+const clDotCell=c=>clDotOn()?`<td class="cd-dot-c">${clAttn(c)?`<span class="${cdAttnDot(c,D.packets.filter(p=>p.cid===c.id))}" role="img" aria-label="Needs attention" ${cdAttnTip(c,D.packets.filter(p=>p.cid===c.id))}></span>`:""}</td>`:"";
 const clDotTh=()=>clDotOn()?'<th class="cd-dot-c"><span class="cd-vh">Needs attention</span></th>':"";
 const clReviewers=c=>{const x=clRx(c);if(x&&(x.revs.length||x.self||x.peers))return x.revs.length+(x.peers?1:0)+(x.self?1:0);return (c.types||[]).length||(c.status==="Draft"?"—":1)};
 /* Reviewers column: first reviewer role, then a gray "+N" badge for the rest. Clicking the badge (or hover / focus) lists the other roles in the shared tooltip */
@@ -144,7 +144,7 @@ V.cycles=()=>{
  ${tabBar(tabs.map(t=>({id:t[0],label:t[0],count:D.cycles.filter(t[1]).length})),{active:S.cycTab,label:"Review cycle status",onSelect:id=>`nav('cycles',{cycTab:'${id}'})`})}
  <div class="card">${list.length||S.q||fltOn("cycles")?toolbar(`<div class="cl-tools-l"><label class="srch">${ic("search")}<input id="cq" placeholder="Search cycle" value="${esc(S.q)}" oninput="S.q=this.value;render();const i=$('#cq');i.focus();i.setSelectionRange(i.value.length,i.value.length)"></label>${sel.length?bulkBar(sel.length,clBulkActs(S.cycTab,sel)):""}</div>`):""}
  ${list.length?`<div class="tw"><table class="tbl cyctbl"><thead><tr><th class="cbx"><input type="checkbox" aria-label="Select all cycles" ${all?"checked":""} ${some?'data-indet="1" aria-checked="mixed"':""} onchange="S.sel=new Set(this.checked&&!this.hasAttribute('data-indet')?[${list.map(c=>`'${c.id}'`)}]:[]);S.menu=null;render()"></th>${cols.map(x=>lsTh("cycles",x.k,x.l,x.num?"num":"")).join("")}<th class="act"></th></tr></thead><tbody>${pgRows(list,"cycles-"+S.cycTab).map(c=>{const n=D.packets.filter(p=>p.cid===c.id&&p.exc!=="Removed").length,draft=c.status==="Draft";
-  const act=draft?`<button type="button" class="cd-tert" onclick="editDraft('${c.id}')">Continue setup</button>`:c.status==="Closed"?"":`<button class="btn ghost s" aria-label="Assign review cycle" data-tip="Assign Review Cycle" onclick="assignCycle('${c.id}')">${ic("userplus")}</button>`;
+  const act=draft?`<button type="button" class="cd-tert" onclick="editDraft('${c.id}')">Continue Setup</button>`:c.status==="Closed"?"":`<button class="btn ghost s" aria-label="Assign review cycle" data-tip="Assign Review Cycle" onclick="assignCycle('${c.id}')">${ic("userplus")}</button>`;
   const on=S.sel.has(c.id);
   return `<tr class="click ${S.hl===c.id?"hl":""} ${on?"sel":""}" onclick="${draft?`editDraft('${c.id}')`:`nav('cycle',{cid:'${c.id}',tab:'overview'})`}"><td class="cbx" onclick="event.stopPropagation()"><input type="checkbox" aria-label="Select ${esc(c.name)}" ${on?"checked":""} onchange="this.checked?S.sel.add('${c.id}'):S.sel.delete('${c.id}');S.menu=null;render()"></td>${cols.map(x=>x.td(c,n,draft)).join("")}
   <td class="act" onclick="event.stopPropagation()"><div class="cyc-act">${act}${cycleMenu(c,false)}</div></td></tr>`}).join("")}</tbody>${clSizer(cols)}</table></div>${pgFoot(list.length,"cycles-"+S.cycTab)}`:clEmpty()}</div>`};
@@ -189,7 +189,7 @@ function gapModal(cid){const c=C(cid),w=c.wz,pool=D.packets.filter(p=>p.cid===ci
  if(!g.length){closeModal();toast("Every assigned person has a reviewer.");return}
  openModal(`<h3>${new Set(g.map(x=>x.e.name)).size} people need a reviewer</h3><p class="dim" style="margin:0 0 12px">They're assigned, but no manager was found for a role you picked. Choose who reviews them.</p>
  <div class="card"><div class="tw"><table class="tbl"><thead><tr><th>Employee</th><th>Missing</th><th>Reviewer</th></tr></thead><tbody>${g.map(x=>`<tr><td>${esc(x.e.name)}<div class="dim sm">${esc(x.x.why)}</div></td><td>${x.x.type}</td><td><select class="inp" style="height:36px;border-color:var(--red)" onchange="C('${cid}').wz.mgrFix['${x.e.name}|${x.x.t}']=this.value;gapModal('${cid}')"><option value="">Select</option>${ALL_MGRS().map(n=>`<option>${n}</option>`).join("")}</select></td></tr>`).join("")}</tbody></table></div></div>
- <div class="mf"><button class="btn" onclick="closeModal();toast('Saved. Fix the missing reviewers from the cycle page.')">Fix later</button><button class="btn p" onclick="g2Branch('${cid}')">Use branch manager for all</button></div>`,720)}
+ <div class="mf"><button class="btn" onclick="closeModal();toast('Saved. Fix the missing reviewers from the cycle page.')">Fix Later</button><button class="btn p" onclick="g2Branch('${cid}')">Use Branch Manager for All</button></div>`,720)}
 function g2Branch(cid){const c=C(cid),w=c.wz,pool=D.packets.filter(p=>p.cid===cid&&p.exc!=="Removed").map(p=>E(p.eid));gaps(w,pool).forEach(x=>{w.mgrFix[x.e.name+"|"+x.x.t]=ORG.branch[x.e.branch]||"Dana Whitfield"});closeModal();toast("Their branch manager will review them.")}
 if(S.wz)S.wz.step=Math.min(S.wz.step,1);
 render();

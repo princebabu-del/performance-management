@@ -1,5 +1,5 @@
 /* ================= Scenarios › Features › Project Completion Review (off by default) =================
-   Off: every Project Completion Review cycle is set aside, with its review packets and reopen requests, so it shows nowhere
+   Off: every Project Completion Review cycle is set aside, with its reviews and reopen requests, so it shows nowhere
    (Review Cycles table, My Tasks, dashboards, Review Forms "Used in", worker app …). On: they go back where they were.
    Runs before every render, so it also covers init, Reset demo, Cmd+R restore (D._proj is kept with D) and cycles created while on.
    The Review Type option itself is gated in 13-focused-cycle-editor.js (fcTypeOpts) and 31-listing-filters.js. */

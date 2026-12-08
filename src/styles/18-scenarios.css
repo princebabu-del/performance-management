@@ -4,16 +4,7 @@
 .scn-fab:hover{background:#333}
 .scn-fab.on{background:var(--blue)}
 .scn-fab svg{width:20px;height:20px;fill:currentColor}
-.scn-panel{width:320px;max-width:calc(100vw - 32px);max-height:calc(100vh - 100px);display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 40px rgba(16,24,40,.18);overflow:hidden;animation:scnIn .14s ease-out}
-.scn-panel[hidden]{display:none}
-@keyframes scnIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.scn-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
-.scn-hd h2{font-size:15px;font-weight:700;margin:0}
-.scn-kbd{font-size:12px;color:var(--mute);margin-top:2px}
-.scn-kbd kbd{font-family:inherit;font-size:11px;background:var(--sub);border:1px solid var(--line2);border-radius:4px;padding:1px 5px}
-.scn-x{border:0;background:none;width:28px;height:28px;border-radius:6px;color:var(--mute);cursor:pointer;font-size:14px}
-.scn-x:hover{background:var(--sub)}
-.scn-body{overflow:auto;padding:4px 8px}
+.scn-body{padding:4px 8px}
 .scn-body section{padding:8px 0}
 .scn-body section+section{border-top:1px solid var(--line)}
 .scn-body h3{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:4px 12px 6px}

@@ -78,7 +78,7 @@ function mtCycNeedsReviewers(c){return mtCycOpen(c)&&!(c.phases||[]).some(ph=>/m
 /* employee name as a link button: opens the employee profile (Performance tab, filtered to the cycle); blue + underlined on hover */
 function mtName(e,c){return `<button type="button" class="task-row__name" title="View employee profile" onclick="openProfile(${e.id},'Performance & Skills','${c.id}')">${esc(e.name)}</button>`}
 function mtJs(v){return esc(JSON.stringify(v))}
-function mtDue(d){return mdy(/\d{4}/.test(d||"")?d:(d||"")+", 2026")}   // packet due dates are stored as "Oct 12" (prototype year 2026)
+function mtDue(d){return mdy(/\d{4}/.test(d||"")?d:(d||"")+", 2026")}   // review due dates are stored as "Oct 12" (prototype year 2026)
 function mtTasks(){
  if(S.newCo)return[];
  const P=D.packets.filter(p=>p.exc!=="Removed"),out=[];
@@ -161,17 +161,43 @@ function mtDialog(id,icon,title,desc,body,actions,w=520){
   <div class="task-dialog__body">${body}</div>
   <div class="dialog__actions">${actions}</div></div></div>`)}
 
-/* Assign reviewer: pick the person (one for a manager role, any number otherwise) for the missing role */
+/* Assign reviewer: search people → pick from the dropdown → picks show as removable chips (one person for a manager role, any number otherwise) */
 function mtAssignDlg(id,role){const p=PK(id),c=C(p.cid),e=E(p.eid);
  const r=(typeof cdRevs==="function"?cdRevs(c,p).find(x=>x.role===role):null)||{mgr:/manager/i.test(role)},one=!!r.mgr;
  const sug=(D.crews.find(x=>x.id===e.crew)||{}).fm,people=D.emps.filter(u=>u.id!==e.id).sort((a,b)=>(b.name===sug)-(a.name===sug)||(!!b.isMgr-!!a.isMgr)||a.name.localeCompare(b.name));
- const body=`<div class="field"><label class="field__label" for="mtAsgQ">Reviewer</label>
-  <input class="input task-dialog__search" id="mtAsgQ" type="search" placeholder="Search people" autocomplete="off" oninput="const q=this.value.toLowerCase();document.querySelectorAll('.assign-list__option').forEach(o=>o.hidden=!o.dataset.n.includes(q))"></div>
-  <div class="assign-list" role="${one?"radiogroup":"group"}" aria-label="People">${people.map(u=>`<label class="assign-list__option" data-n="${esc(u.name.toLowerCase())}"><input type="${one?"radio":"checkbox"}" name="mtAsg" value="${esc(u.name)}" onchange="document.getElementById('mtAsgOk').disabled=!document.querySelector('.assign-list input:checked')">${av(u.name,32)}<span class="assign-list__text"><span class="assign-list__name">${esc(u.name)}</span><span class="assign-list__meta">${esc([u.title,u.isMgr?"Manager":""].filter(Boolean).join(" · "))}</span></span>${u.name===sug?'<span class="pill b">Suggested</span>':""}</label>`).join("")}</div>`;
- mtDialog("mtAsg","useradd",`Assign ${esc(role)} reviewer`,`Pick ${one?"the person":"the people"} who will review <b>${esc(e.name)}</b> in ${esc(c.name)}. They're notified right away.`,body,
-  `<button type="button" class="lb-btn lb-btn--secondary" onclick="closeModal()">Cancel</button><button type="button" class="lb-btn lb-btn--primary" id="mtAsgOk" disabled onclick="mtAssign(${typeof id==="number"?id:mtJs(id)},${mtJs(role)})">Assign</button>`,560);
+ window._asg={people,one,sel:[]};
+ const body=`<div class="field assign-picker"><label class="field__label" for="mtAsgQ">${esc(role)}</label>
+  <div class="assign-picker__box"><input class="input" id="mtAsgQ" type="search" placeholder="Search people" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="mtAsgMenu" oninput="mtAsgMenu()" onblur="mtAsgHide()">
+   <div class="dropdown__menu dropdown__menu--two-line assign-menu" id="mtAsgMenu" hidden></div></div></div>
+  <div class="assign-chips" id="mtAsgChips" aria-label="Selected reviewers"></div>`;
+ cycleActionDialog({title:"Assign Reviewer",desc:`Pick the reviewers who will review <b>${esc(e.name)}</b> in ${esc(c.name)}. They're notified right away.`,body,confirm:"Assign",
+  onOk:()=>mtAssign(id,role)});
+ const ok=document.getElementById("cdlgOk");if(ok){ok.id="mtAsgOk";ok.disabled=true}
  const q=document.getElementById("mtAsgQ");if(q)q.focus()}
-function mtAssign(id,role){const names=[...document.querySelectorAll(".assign-list input:checked")].map(i=>i.value);if(!names.length)return;
+function mtAsgHide(){const m=document.getElementById("mtAsgMenu"),q=document.getElementById("mtAsgQ");if(m)m.hidden=true;if(q)q.setAttribute("aria-expanded","false")}
+function mtAsgMenu(){const A=window._asg,m=document.getElementById("mtAsgMenu"),q=document.getElementById("mtAsgQ");if(!A||!m||!q)return;
+ const t=q.value.trim().toLowerCase();if(!t){mtAsgHide();return}
+ const list=A.people.filter(u=>!A.sel.includes(u.name)&&u.name.toLowerCase().startsWith(t));
+ m.innerHTML=`<div class="dropdown__list" role="listbox">${list.length?list.map(u=>`<button type="button" class="dropdown__option" role="option" onmousedown="event.preventDefault()" onclick="mtAsgPick(${A.people.indexOf(u)})">${av(u.name,32)}<span class="dropdown__text"><span class="dropdown__primary">${esc(u.name)}</span><span class="dropdown__secondary">${esc([u.code,u.title].filter(Boolean).join(" · "))}</span></span></button>`).join(""):`<div class="dropdown__empty">No people found</div>`}</div>`;
+ m.hidden=false;q.setAttribute("aria-expanded","true");
+ /* lives on the overlay, not inside the dialog, and is position:fixed: nothing in the dialog can clip or sit over it */
+ const bg=document.querySelector("#layer .mbg");if(bg&&m.parentElement!==bg)bg.appendChild(m);
+ mtAsgPlace()}
+/* (re)positions the open dropdown under the search field. Runs on every search, whenever chips change the dialog's height
+   (it is centred, so the field moves) and on resize; opens upward when there is more room above than below */
+function mtAsgPlace(){const m=document.getElementById("mtAsgMenu"),q=document.getElementById("mtAsgQ");if(!m||!q||m.hidden)return;
+ const l=m.firstElementChild,r=q.getBoundingClientRect(),want=Math.min(7*56+8,l?l.scrollHeight+8:96),below=innerHeight-r.bottom-6-16,above=r.top-6-16,up=below<want&&above>below,room=Math.max(96,up?above:below);
+ m.style.cssText=`position:fixed;left:${r.left}px;width:${r.width}px;max-width:none;${up?`bottom:${innerHeight-r.top+6}px;top:auto`:`top:${r.bottom+6}px;bottom:auto`}`;
+ if(l)l.style.maxHeight=Math.min(7*56+8,room)+"px"}
+addEventListener("resize",()=>mtAsgPlace());
+function mtAsgPick(i){const A=window._asg,u=A.people[i];if(!u)return;
+ A.sel=A.one?[u.name]:[...A.sel,u.name];const q=document.getElementById("mtAsgQ");q.value="";mtAsgChips();
+ mtAsgHide();q.focus()}
+function mtAsgRemove(i){const A=window._asg;A.sel.splice(i,1);mtAsgChips();const m=document.getElementById("mtAsgMenu");if(m&&!m.hidden)mtAsgMenu()}
+function mtAsgChips(){const A=window._asg,box=document.getElementById("mtAsgChips"),ok=document.getElementById("mtAsgOk");
+ box.innerHTML=A.sel.map((n,i)=>`<span class="chip"><span class="chip__label">${esc(n)}</span><button type="button" class="chip__remove" aria-label="Remove ${esc(n)}" onclick="mtAsgRemove(${i})"><img src="/assets/icons/x-close-badge.svg" width="20" height="20" alt=""></button></span>`).join("");
+ if(ok)ok.disabled=!A.sel.length;mtAsgPlace()}
+function mtAssign(id,role){const names=[...(window._asg?window._asg.sel:[])];if(!names.length)return;
  const p=PK(id),c=C(p.cid),r=(typeof cdRevs==="function"?cdRevs(c,p).find(x=>x.role===role):null)||{mgr:/manager/i.test(role)};
  if(r.mgr){p.mgr={...(p.mgr||{}),by:names[0],st:"Not started"};p.noReviewer=false}
  else if(r.con)p.contrib=[...(p.contrib||[]),...names.map(n=>({by:n,st:"Not started"}))];

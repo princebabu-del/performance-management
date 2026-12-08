@@ -8,6 +8,12 @@
 .lb-tip__sub{display:block;color:#D0D5DD;font-weight:400}
 /* optional color dot (data-tip-dot): 8×8 circle, 6px gap, centered on its line: before the sub line if there is one, else before the text */
 .lb-tip__dot{display:inline-block;width:8px;height:8px;margin:0 6px 1px 0;border-radius:50%;vertical-align:middle}
+/* rows (data-tip-rows): vertical legend inside the dark bubble — dot + name left, value right, 4px between rows, 16px between name and value */
+.lb-tip__bubble--rows{display:flex;flex-direction:column;gap:4px;min-width:180px;text-align:left}
+.lb-tip__row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.lb-tip__row-name{display:inline-flex;align-items:center;min-width:0}
+.lb-tip__row-name .lb-tip__dot{flex:none;margin:0 8px 0 0;vertical-align:baseline}
+.lb-tip__row-value{font-variant-numeric:tabular-nums}
 .lb-tip__bubble{width:max-content;max-width:320px;box-sizing:border-box;background:#101828;color:#fff;padding:8px 12px;border-radius:8px;font:500 12px/1.5 var(--f,Inter,sans-serif);letter-spacing:.12px;white-space:normal;overflow-wrap:break-word;text-align:center}   /* short tips stay on one line; long ones wrap inside the 320px bubble instead of spilling out of it */
 
 /* pointer: the SVG points down; it's rotated for the other sides. Its offset along the edge is set by tooltip.js */
@@ -42,3 +48,8 @@
 /* light pointer: the Figma polygon already points left (17×31.75), sits under the bubble's 1px border */
 .lb-tip[data-theme="light"][data-pos="right"] .lb-tip__arrow{width:16px;height:30px;margin:0 -1px 0 0}
 .lb-tip[data-theme="light"][data-pos="right"] .lb-tip__arrow img{width:16.98px;height:31.75px;transform:translate(-50%,-50%)}
+/* clickable Blockers rows (list item with "js"): the light card takes the pointer; row highlights on hover, label turns blue */
+.lb-tip[data-theme="light"]{pointer-events:auto}
+.lb-tip__item--link{cursor:pointer;margin:-4px -8px;padding:4px 8px;border-radius:6px;outline:0}
+.lb-tip__item--link:hover,.lb-tip__item--link:focus-visible{background:#F9FAFB}
+.lb-tip__item--link:hover .lb-tip__label,.lb-tip__item--link:focus-visible .lb-tip__label{color:#175CD3}

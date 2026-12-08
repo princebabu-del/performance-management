@@ -115,7 +115,7 @@
 .divider-action__button img{display:block}
 
 /* ---- answer-type menu (Figma command menu: 280px, 8px in, items 2px × 8px, content 10px × 12px, 40px featured icon, 14/500 + 14/400) ---- */
-.type-menu{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);z-index:30;width:280px;max-height:min(420px,60vh);overflow-y:auto;box-sizing:border-box;padding:8px 0;
+.type-menu{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);z-index:10;width:280px;max-height:min(420px,60vh);overflow-y:auto;box-sizing:border-box;padding:8px 0;
   background:#fff;border:1px solid #EAECF0;border-radius:8px;box-shadow:0 20px 24px -4px rgba(16,24,40,.08),0 8px 8px -4px rgba(16,24,40,.03)}
 .type-menu__item{display:flex;align-items:center;gap:8px;width:calc(100% - 16px);margin:2px 8px;padding:10px 12px;box-sizing:border-box;border:0;border-radius:8px;background:none;cursor:pointer;text-align:left;font-family:var(--f)}
 .type-menu__item:hover,.type-menu__item:focus-visible{outline:none;background:#F9FAFB}
@@ -692,8 +692,11 @@
 .question-insert__button[aria-expanded="true"]{box-shadow:0 1px 2px rgba(16,24,40,.05),0 0 0 4px rgba(152,162,179,.14)}
 .question-insert:is(:hover,:focus-within,.is-open)::before,
 .question-insert:is(:hover,:focus-within,.is-open)>.question-insert__button{opacity:1;pointer-events:auto}
-.question-insert.is-open{z-index:40}
+.question-insert.is-open{z-index:10}   /* under the sticky top bar (z-index 20) */
 .question-insert>.type-menu{top:calc(50% + 22px)}
+/* near the bottom of the screen the menus open upward (qePlaceTypeMenu) */
+.type-menu.type-menu--up{top:auto;bottom:calc(100% + 4px)}
+.question-insert>.type-menu.type-menu--up{top:auto;bottom:calc(50% + 22px)}
 body:has(.drag-ghost) .question-insert{pointer-events:none}
 /* Add Module: under the cards, full width, no rule, no margin or padding of its own */
 .perf-v2 .questionnaire-sheet--cards>.divider-action:not(.divider-action--insert){justify-content:flex-start;min-height:0;margin:0;padding:0}   /* no margin / padding: the sheet's 4px gap is the only space above it */

@@ -36,7 +36,7 @@ let open=false;
 
 const root=document.createElement("div");
 root.className="scn";
-root.innerHTML=`<div class="scn-panel" id="scnPanel" role="dialog" aria-modal="false" aria-labelledby="scnTitle" hidden></div>
+root.innerHTML=`<aside class="scn-panel settings-panel side-drawer side-drawer--left" id="scnPanel" role="dialog" aria-modal="false" aria-labelledby="scnTitle" hidden></aside>
 <button type="button" class="scn-fab" id="scnFab" aria-haspopup="dialog" aria-expanded="false" aria-controls="scnPanel" title="Prototype scenarios (${KEY})">
  <svg viewBox="0 0 256 256" aria-hidden="true"><path d="M40,88H73a32,32,0,0,0,62,0h81a8,8,0,0,0,0-16H135a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16Zm64-24A16,16,0,1,1,88,80,16,16,0,0,1,104,64ZM216,168H199a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16h97a32,32,0,0,0,62,0h17a8,8,0,0,0,0-16Zm-48,24a16,16,0,1,1,16-16A16,16,0,0,1,168,192Z"/></svg>
  <span class="scn-fab-l">Scenarios</span>
@@ -57,9 +57,9 @@ function chk(on,label,sub,act){
 }
 function draw(){
  const R=(S&&S.role)||"admin",adm=R==="admin";
- panel.innerHTML=`<div class="scn-hd"><div><h2 id="scnTitle">Prototype scenarios</h2><div class="scn-kbd">Toggle with <kbd>${KEY}</kbd></div></div>
-  <button type="button" class="scn-x" aria-label="Close scenarios" data-act="close">✕</button></div>
- <div class="scn-body">
+ panel.innerHTML=`<header class="settings-panel__header"><div class="side-drawer__heading"><h2 class="settings-panel__title" id="scnTitle">Prototype scenarios</h2><div class="side-drawer__hint">Toggle with <kbd>${KEY}</kbd></div></div>
+  <button type="button" class="lb-icon-btn lb-icon-btn--tertiary lb-icon-btn--sm" aria-label="Close scenarios" data-tip="Close" data-act="close"><span class="lb-icon-btn__icon icon-mask" style="--lb-icon:url(/assets/x-close-header-20.svg)" aria-hidden="true"></span></button></header>
+ <div class="scn-body side-drawer__body">
   <section><h3 id="scnU">User</h3><div role="radiogroup" aria-labelledby="scnU">${USERS.map(([r,l,s])=>opt(R===r,l,s,"role:"+r)).join("")}</div></section>
   <section><h3 id="scnS">State</h3><div role="radiogroup" aria-labelledby="scnS">${STATES.map(([n,l,s])=>opt(!!S.newCo===n,l,s,"state:"+n,n&&!adm)).join("")}</div>
    ${adm?"":`<p class="scn-note">The empty state is only available for Admin.</p>`}</section>
@@ -70,7 +70,7 @@ function draw(){
   ${typeof rwOn==="function"&&rwOn()?`<section><h3 id="scnSE">Self-evaluation</h3><div role="radiogroup" aria-labelledby="scnSE">${SELF_STATES.map(([v,vl,sb])=>opt(rwSelfState()===v,vl,sb,"self:"+v)).join("")}</div></section>`:""}
   <section><h3 id="scnF">Features</h3><div role="group" aria-labelledby="scnF">${FLAGS.map(([k,l,s])=>chk(!!FEATURES[k],l,s,"flag:"+k)).join("")}</div></section>
  </div>
- <div class="scn-ft"><button type="button" class="btn scn-reset" data-act="reset">Reset demo</button></div>`;
+ <div class="scn-ft"><button type="button" class="btn scn-reset" data-act="reset">Reset Demo</button></div>`;
 }
 function setOpen(v,focusFab){
  open=v;panel.hidden=!v;fab.setAttribute("aria-expanded",String(v));fab.classList.toggle("on",v);

@@ -30,5 +30,5 @@ function profReviewList(e){const todo=profTodo(e),done=profDone(e),all=todo.leng
 function rvView(pid,kind){const p=PK(pid),e=E(p.eid),c=C(p.cid),t=kind==="self"?T("t1"):T(tplOf(p,"mgr")),a=(p.ans||{})[kind]||{},r=p.adj||p.rating;
  openDrawer({label:kind==="self"?"Self check-in":"Review",title:esc(e.name),sub:`${esc(c.name)}${kind==="mgr"?" · by "+esc(p.mgr.by||"—"):""}`,w:760,
   body:`${kind==="mgr"&&r?`<div class="card"><div class="bd pr-rate"><div class="pr-big"><b>${r.toFixed(1)}</b><div>${stars(r)}<div class="pr-lv">${D.settings.levels[r-1]}</div></div></div></div></div>`:""}<div class="card"><div class="bd"><span class="wa-chip g">Completed</span>${Object.keys(a).length&&t?formBody(t,a,{e,ro:true}):'<div class="dim" style="margin-top:10px">Answers were sent from the Lumber app as quick taps.</div>'}</div></div>`,
-  foot:`<button class="btn" onclick="openProfile(${e.id},'Performance & Skills')">Back to profile</button>`})}
+  foot:`<button class="btn" onclick="openProfile(${e.id},'Performance & Skills')">Back to Profile</button>`})}
 render();

@@ -35,6 +35,9 @@ body.listpage-v2 .card .tbl th{height:44px}
 body.listpage-v2 .card .tbl td{height:56px}
 /* Action buttons: 36x36 with a 20px icon (V1 is 40x40); Continue setup / Reopen match the 36px height */
 body.listpage-v2 .card .tbl td.act .btn.ghost{width:36px;height:36px;padding:8px}
+body.listpage-v2 .card .tbl td.act .btn.ghost{color:var(--text-tertiary,#667085)}   /* row icon buttons (assign, kebab): tertiary text color, like the tertiary icon button */
+body.listpage-v2 .card .tbl td.act .btn.ghost:is(:hover,[aria-expanded=true]){color:var(--text-secondary,#344054)}
+body.listpage-v2 .card .tbl td.act .btn.ghost.fav{color:#F59E0B}
 body.listpage-v2 .card .tbl td.act .cd-tert{height:36px}
 
 /* Search: tertiary-gray border on hover, blue border + 4px ring while typing (focus wins over hover); 20px "x" at the right end when it has text */
@@ -234,3 +237,8 @@ body.perf-head .dgrid>.my-tasks{width:100%;max-width:900px;justify-self:center}
 
 /* V2 listing empty state: sits on the page under the toolbar, no bordered card (34-listing-v2.js › lsV2Empty) */
 body.listpage-v2 .listing-empty .es{padding:96px 20px}
+
+/* Reopen in the row menu of a closed cycle: disabled once the reopen window has passed. The wrapper carries the tooltip because a disabled button gets no pointer events */
+.action-menu__tip{display:block}
+.action-menu__item:disabled{color:#98A2B3;cursor:not-allowed;pointer-events:none}
+.action-menu__item:disabled .action-menu__icon{color:#98A2B3}

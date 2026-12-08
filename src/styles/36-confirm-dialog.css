@@ -1,13 +1,28 @@
 /* Confirm dialog — Figma Exploration 966:6002 "dialog box". Markup: cycleActionDialog (public/js/app.js), rendered into the shared .mbg overlay.
    Used by cycle actions: Close cycle, Cancel cycle (red confirm), Send reminders, Reopen (blue confirm).
-   Card: 480px, white, 12px radius, 24px padding, no icon / pattern / close button.
+   Card: 560px, white, 12px radius, 24px padding, no icon / pattern; close X (tertiary icon button) top-right.
    Header: title 20px/1.2 semibold #101828 · 8px · description 14px/1.4 #667085.
    Body: 24px below the header (fields, banners, choices). Actions: 24px below the body, right-aligned, 12px gap, 40px buttons
    — tertiary Cancel, then the confirm (lb-btn--primary, or lb-btn--danger for destructive actions). */
 .confirm-dialog{--fc-line:#D0D5DD;--fc-ink:#344054;--fc-ph:#98A2B3;--fc-blue:#2970FF;--fc-shadow:0 1px 2px rgba(16,24,40,.05);
-  box-sizing:border-box;display:flex;flex-direction:column;gap:24px;width:480px;max-width:100%;max-height:90vh;overflow:auto;padding:24px;
+  position:relative;box-sizing:border-box;display:flex;flex-direction:column;gap:24px;width:560px;max-width:100%;max-height:100%;overflow:auto;padding:24px;
   border-radius:12px;background:#fff;box-shadow:0 20px 24px -4px rgba(16,24,40,.08),0 8px 8px -4px rgba(16,24,40,.03)}
-.confirm-dialog__header{display:flex;flex-direction:column;gap:8px;word-break:break-word}
+.mbg:has(.confirm-dialog){padding:32px}   /* 32px above and below the dialog: it grows with its content up to that, then scrolls */
+.confirm-dialog:has(.assign-picker){overflow:visible}   /* Assign reviewer: the people dropdown opens over the dialog edge, so the dialog itself doesn't clip; the chips area scrolls */
+.confirm-dialog__body:has(.assign-picker){min-height:0}
+.assign-picker{flex-shrink:0}
+.assign-picker__box{position:relative}
+.assign-picker .input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;width:20px;height:20px;margin:0;background:url(/assets/x-close-20-tertiary.svg) center/20px 20px no-repeat;cursor:pointer}   /* clear icon: 20px, tertiary text color, as in the search bar */
+.assign-menu{z-index:70}
+.assign-menu[hidden]{display:none}
+.assign-menu .dropdown__option{width:100%;border:0;background:none;font-family:inherit;text-align:left}
+.assign-menu .dropdown__option:hover{background:#F9FAFB}
+.assign-menu .avatar,.assign-chips .avatar{background:#F2F4F7!important;color:#475467;font-weight:600}   /* gray avatars (overrides the per-name color inline) */
+.assign-chips{display:flex;flex-wrap:wrap;gap:8px;min-height:0;overflow-y:auto}
+.assign-chips:empty{display:none}
+.confirm-dialog__header,.confirm-dialog__actions{flex-shrink:0}
+.confirm-dialog__header{display:flex;flex-direction:column;gap:8px;padding-right:32px;word-break:break-word}   /* 8px title→description; right padding keeps long titles clear of the X */
+.confirm-dialog__close{position:absolute;top:16px;right:16px}   /* Figma 1016:19867 "Button close X": 40×40 tertiary icon button, 20px x-close, 16px from the corner */
 .confirm-dialog__title{margin:0;font-size:20px;line-height:1.2;font-weight:600;color:var(--text-primary,#101828)}
 .confirm-dialog__description{margin:0;font-size:14px;line-height:1.4;font-weight:400;color:var(--text-tertiary,#667085)}
 .confirm-dialog__description b{font-weight:600;color:var(--text-secondary,#344054)}

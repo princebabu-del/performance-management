@@ -23,11 +23,11 @@
  *
  *   Segmented variant (variant="segmented"): gray track, selected button raised in white. Two sizes:
  *     lg (default; "md" renders the same)  Figma Employee-Onboarding 9768:54864 · track colours: Exploration – Lumber Web App 899:811
- *        track   40px, #F9FAFB fill (Gray/50), 1px #D0D5DD inside stroke (Gray/300, inset shadow: takes no space), 8px radius, 2px in, 2px gap (every page, no overrides)
+ *        track   40px, #F2F4F7 fill (Gray/100), 1px #D0D5DD inside stroke (Gray/300, inset shadow: takes no space), 8px radius, 2px in, 2px gap (every page, no overrides)
  *        button  36px (fills the track), 0 × 12px, 6px radius, 8px badge gap, 14/600 #344054
  *        badge   the shared count badge (see BADGE)
  *     sm  Figma Exploration – Lumber Web App 892:19935. Used for the questionnaire preview's device + language switchers.
- *        track   28px without badges, 32px with (from content), #F9FAFB fill, 1px #D0D5DD (same colours as lg), 4px radius, 1px in, no gap, centred
+ *        track   28px without badges, 32px with (from content), #F2F4F7 fill, 1px #D0D5DD (same colours as lg), 4px radius, 1px in, no gap, centred
  *        button  4px × 12px, 2px radius, 4px badge gap, label 12/600 lh 16px -0.24px #344054
  *        badge   20px tall, 1px × 8px, 1px #EAECF0, 16px radius, #F9FAFB, 12/500 lh 16px -0.24px #344054,
  *                max 100px; on the selected button the neutral badge turns subtle blue (#EFF4FF, #D1E0FF border, #155EEF text)
@@ -110,11 +110,11 @@ export const BUTTON_GROUP_TOKENS = {
 /** Segmented variant, per size. */
 export const SEGMENTED_TOKENS = {
   lg: {
-    track:  { height: 40, padding: 2, gap: 2, radius: 8, bg: "#F9FAFB", border: "#D0D5DD", borderInset: true },   // inside stroke → buttons 36px
+    track:  { height: 40, padding: 2, gap: 2, radius: 8, bg: "#F2F4F7", border: "#D0D5DD", borderInset: true },   // inside stroke → buttons 36px
     button: { paddingY: 0, paddingX: 12, radius: 6, badgeGap: 8, font: { size: 14, weight: 600, lineHeight: 20, letterSpacing: 0 } },
   },
   sm: {
-    track:  { height: "auto", padding: 1, gap: 0, radius: 4, bg: "#F9FAFB", border: "#D0D5DD" },
+    track:  { height: "auto", padding: 1, gap: 0, radius: 4, bg: "#F2F4F7", border: "#D0D5DD" },
     button: { paddingY: 4, paddingX: 12, radius: 2, badgeGap: 4, font: { size: 12, weight: 600, lineHeight: 16, letterSpacing: -0.24 } },
     badge:  { height: 20, paddingY: 1, paddingX: 8, radius: 16, maxWidth: 100, bg: "#F9FAFB", border: "#EAECF0", color: "#344054",
               font: { size: 12, weight: 500, lineHeight: 16, letterSpacing: -0.24 } },

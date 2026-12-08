@@ -371,6 +371,8 @@ export function TooltipStates() {
 
 export default Tooltip;
 
+/* Rows variant (data-tip-rows in tooltip.js): dark bubble, vertical legend. .lb-tip__bubble--rows = flex column, 4px gap, min-width 180px, left-aligned;
+ * .lb-tip__row = flex, space-between, 16px gap: .lb-tip__row-name (8×8 .lb-tip__dot + label, 8px gap) left, .lb-tip__row-value (tabular nums) right. */
 /* Light card variant (data-tip-list in tooltip.js, Figma Blockers 4584:38427)
    bubble: #FFFFFF, 1px #D0D5DD border, 8px radius, 16px padding, 12px gap between rows, drop shadow 0 4 4 rgba(16,24,40,.1) + 0 2 2 rgba(16,24,40,.06)
    title: 14/20 medium #667085 · row: 8px dot #F04438 (6px down) + label 14/20 medium #101828 + caption 12/14.4 medium #667085, 8px apart

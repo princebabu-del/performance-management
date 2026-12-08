@@ -1,0 +1,16 @@
+/* ---------- Side drawer: Scenarios (left) and Dev notes (right) open as full-height side panels.
+   Reuses the settings panel shell (.settings-panel header / title / close from 29-questionnaire-editor.css); this only
+   makes it float over the page instead of sitting in the editor row. Markup: public/js/scenarios.js, public/js/dev-notes.js ---------- */
+.side-drawer.settings-panel{position:fixed;top:0;bottom:0;height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;flex:none;width:400px;max-width:calc(100vw - 32px);z-index:1500;overflow:hidden;box-shadow:0 16px 40px rgba(16,24,40,.18)}
+.side-drawer[hidden]{display:none}
+.side-drawer--right{right:0;border-left:1px solid #EAECF0;animation:drawerInRight .2s ease-out}
+.side-drawer--left{left:0;border-left:0;border-right:1px solid #EAECF0;animation:drawerInLeft .2s ease-out}
+@keyframes drawerInRight{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+@keyframes drawerInLeft{from{transform:translateX(-24px);opacity:0}to{transform:none;opacity:1}}
+.side-drawer__heading{flex:1;min-width:0}
+.side-drawer__heading .settings-panel__title{display:block}
+.side-drawer__hint{font-size:12px;line-height:18px;color:var(--text-tertiary)}
+.side-drawer__hint kbd{font-family:inherit;font-size:11px;background:var(--sub);border:1px solid var(--line2);border-radius:4px;padding:1px 5px}
+.side-drawer__body{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+/* the floating buttons would sit on top of the open drawer: hide each while its drawer is open (the drawer has its own close button) */
+.scn-fab.on,.devnotes__fab.is-open{visibility:hidden}

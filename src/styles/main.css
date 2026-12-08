@@ -17,7 +17,9 @@
 @import "./15-focused-editor.css"; /* New Review Cycle focused editor */
 @import "./16-reviewers-setup.css"; /* Reviewee, reviewers, weightage, additional settings */
 @import "./17-cycle-detail.css"; /* Cycle detail: settings key/value rows, icon buttons, sortable headers */
+@import "./18-side-drawer.css"; /* Scenarios + Dev notes side drawers */
 @import "./18-scenarios.css"; /* Prototype scenarios floating button + menu */
+@import "./18-dev-notes.css"; /* Dev notes floating button + panel, bottom-right */
 @import "./18-cycle-detail-layout.css"; /* Cycle detail page layout (LMS course-detail pattern) */
 @import "./19-profile-panel.css"; /* Employee profile panel (Figma Desktop-UX 39133:21561) */
 @import "./20-payroll-viewer.css"; /* Payroll admin: view-only cycle pages */

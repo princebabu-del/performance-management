@@ -125,8 +125,8 @@
 .cd-avs-i{position:relative;display:inline-flex;border-radius:50%;box-shadow:0 0 0 2px #fff}
 .cd-avs-i+.cd-avs-i{margin-left:-6px}
 .cd-avs .cd-av{width:28px;height:28px;font-size:11px;letter-spacing:0}
-.cd-tbl tr.cd-sub-row td{height:48px;background:#FCFCFD}
-.cd-tbl tr.cd-sub-row:hover td{background:#F9FAFB}
+.cd-tbl tr.cd-sub-row td{height:48px;background:#F2F4F7}
+.cd-tbl tr.cd-sub-row:hover td{background:#EAECF0}
 .cd-tbl tr.cd-sub-row.cd-flat-row td{background:#fff}
 .cd-tbl tr.cd-sub-row.cd-flat-row:hover td{background:#F9FAFB}
 /* role label lines up with the reviewee's name: chevron 24 − 10 margin + gap 12 + dot 9 − 6 + gap 12 + avatar 32 + gap 12 */
@@ -210,9 +210,10 @@ td:hover>.cd-tpl .cs-q-tip,.cd-tpl .cs-q-tip:focus-within{opacity:1}
 /* row kebab menu: fixed so it isn't clipped by the card or the table scroller (placed by cdKbPlace) */
 .cd-act .action-menu.cd-kb-menu{position:fixed;top:0;left:0;right:auto;z-index:44}
 /* Remove in the row menus: gray like the other items, red only on hover / focus */
-.cd-kb-menu .action-menu__item--danger{color:#101828}
-.cd-kb-menu .action-menu__item--danger .action-menu__icon{color:#344054}
-.cd-kb-menu .action-menu__item--danger:is(:hover,:focus-visible),.cd-kb-menu .action-menu__item--danger:is(:hover,:focus-visible) .action-menu__icon{color:#D92D20}
+/* destructive items (Close / Cancel cycle, Delete): neutral at rest, red only on hover / focus */
+:is(.cd-kb-menu,.kebab .action-menu) .action-menu__item--danger{color:#101828}
+:is(.cd-kb-menu,.kebab .action-menu) .action-menu__item--danger .action-menu__icon{color:#344054}
+:is(.cd-kb-menu,.kebab .action-menu) .action-menu__item--danger:is(:hover,:focus-visible),:is(.cd-kb-menu,.kebab .action-menu) .action-menu__item--danger:is(:hover,:focus-visible) .action-menu__icon{color:#D92D20}
 
 /* employee name in a group row: opens the Resources profile; the rest of the row expands the group */
 .cd-n-link{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:0;border:0;background:none;font:inherit;font-size:14px;font-weight:500;color:#000;text-align:left;cursor:pointer}
@@ -259,3 +260,6 @@ td:hover>.cd-tpl .cs-q-tip,.cd-tpl .cs-q-tip:focus-within{opacity:1}
 .pk-cyc .pk-dot{color:var(--line,#E5E7EB)}
 /* Remind during its 10-day cooldown: aria-disabled (not :disabled, so the tooltip still shows on hover) with the disabled look */
 .pk-steps .lb-btn--secondary[aria-disabled="true"],.pk-steps .btn[aria-disabled="true"]{background:#fff;border-color:#EAECF0;color:#D0D5DD;box-shadow:none;cursor:not-allowed}
+
+/* needs-attention dot: red when a red blocker is present (peer nomination, no reviewer); plain .rdot stays yellow for overdue only */
+.rdot.rdot--red{background:#F04438!important}

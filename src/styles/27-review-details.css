@@ -170,8 +170,7 @@
 .sub-cards::-webkit-scrollbar{display:none}
 .sub-cards>.sub-card{flex:0 0 calc(25% - 9px);scroll-snap-align:start}   /* 3 of 12 columns (12px gaps): 4 cards fill the row exactly */
 .sub-card{position:relative;display:flex;flex-direction:column;gap:12px;padding:20px;border:1px solid #EAECF0;border-radius:12px;background:#fff;min-width:0;transition:background .12s,border-color .12s}
-.sub-card:not(.is-active):hover{border-color:var(--text-tertiary)}
-.sub-card.is-active{border-color:#2970FF;background:#F5F8FF;box-shadow:inset 0 0 0 1px #2970FF}
+.sub-card:hover{border-color:var(--text-tertiary)}
 .sub-card__link{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:0;border:0;background:none;font:inherit;text-align:left;cursor:pointer;color:inherit}
 .sub-card__link::after{content:"";position:absolute;inset:0;border-radius:inherit}
 .sub-card__link:focus-visible{outline:none}
@@ -181,12 +180,15 @@ svg.sub-card__arrow{flex:none;width:16px;height:16px;fill:currentColor;color:var
 .sub-card__stat{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .sub-card__pct{font-size:30px;font-weight:600;line-height:38px;color:var(--text-primary);font-variant-numeric:tabular-nums}
 .sub-card__pct-lbl{font-size:14px;font-weight:400;line-height:20px;color:var(--text-tertiary)}
-.sub-card__bar{display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden}   /* 2px gaps between segments, like the weightage donut */
+.sub-card__bar{position:relative;z-index:1;cursor:pointer;display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden}   /* 2px gaps between segments, like the weightage donut */
 .sub-card__bar:empty{background:#F2F4F7}
 .sub-card__seg{position:relative;z-index:1;display:block;min-width:4px}
 .sub-card__seg--todo{background:#98A2B3}
-.sub-card__seg--prog{background:#84ADFF}
-.sub-card__seg--done{background:#75E0A7}
+.sub-card__seg--prog{background:#2970FF}
+.sub-card__seg--done{background:#47CD89}
+.sub-card__seg--over{background:#F97066}
+.sub-card__seg--pend{background:#FDB022}
+.sub-card__seg--miss{background:#DC6803}
 .sub-card__foot{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .sub-card__due{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:400;line-height:20px;color:var(--text-tertiary);font-variant-numeric:tabular-nums}
 .sub-card__dot{color:#D0D5DD}

@@ -35,10 +35,10 @@ V.wizard=()=>{
  if(w.step===2){const dd=ROLES.filter(x=>w.roles[x.k].on).map(x=>`${x.n} ${isRolling(w)?(w.roles[x.k].dueRel||"7 days after it opens"):fromISO(w.roles[x.k].due)}`).join(" · ");
   body=body.replace(/<span class="dim">Timeline<\/span><span>[^<]*<\/span><button class="link sm" onclick="wzGo\(2\)">/,`<span class="dim">Due dates</span><span>${isRolling(w)?"":"Open "+fromISO(w.opens)+" · "}${esc(dd)}</span><button class="link sm" onclick="wzGo(1)">`)}
  return `<div class="crumb"><a onclick="wzLeave()">Review Cycles</a> › <span>${w.id&&C(w.id)?"Edit draft":"New review cycle"}</span></div>
- <div class="ph"><div><h1>${w.id&&C(w.id)?esc(w.name):"New Review Cycle"}</h1><div class="sub">${w.saved?"Draft saved":"Nothing is sent until you launch"}</div></div><div class="row"><button class="btn" onclick="wzSave()">Save draft</button><button class="btn ghost" onclick="wzLeave()">Exit</button></div></div>
+ <div class="ph"><div><h1>${w.id&&C(w.id)?esc(w.name):"New Review Cycle"}</h1><div class="sub">${w.saved?"Draft saved":"Nothing is sent until you launch"}</div></div><div class="row"><button class="btn" onclick="wzSave()">Save Draft</button><button class="btn ghost" onclick="wzLeave()">Exit</button></div></div>
  <div class="hsteps">${WS.map((s,i)=>`<button class="${i===w.step?"on":i<w.step?"done":""}" onclick="wzGo(${i})"><span class="n">${i<w.step?"✓":i+1}</span>${s}${iss.some(x=>x.b&&Math.min(x.step,1)===i)&&i!==w.step?' <span style="color:var(--red)">•</span>':""}</button>`).join("")}</div>
  <div class="wzbox"><div class="card">${body}</div>
- ${w.step===1?launchWarn(iss):""}<div class="wzfoot"><button class="btn" ${w.step?"":"hidden"} onclick="wzGo(${w.step-1})">${ic("back","s")} Back</button><span></span>${w.step<1?`<button class="btn p" onclick="wzGo(${w.step+1})">Next: ${WS[w.step+1]}</button>`:`<div class="row"><button class="btn" onclick="wzSave()">Save draft</button><button class="btn p" onclick="wzLaunch2()">Launch cycle</button></div>`}</div></div>`;
+ ${w.step===1?launchWarn(iss):""}<div class="wzfoot"><button class="btn" ${w.step?"":"hidden"} onclick="wzGo(${w.step-1})">${ic("back","s")} Back</button><span></span>${w.step<1?`<button class="btn p" onclick="wzGo(${w.step+1})">Next: ${WS[w.step+1]}</button>`:`<div class="row"><button class="btn" onclick="wzSave()">Save Draft</button><button class="btn p" onclick="wzLaunch2()">Launch Cycle</button></div>`}</div></div>`;
 };
 /* launch check: due dates must be after the open date */
 const _wzIssues16=wzIssues;wzIssues=function(){const out=_wzIssues16(),w=W();

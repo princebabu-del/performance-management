@@ -1,0 +1,17 @@
+/* ---------- Dev notes: floating button + panel, bottom-right (public/js/dev-notes.js) ---------- */
+.devnotes{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:1400;display:flex;flex-direction:column;align-items:flex-end;gap:10px;font-size:14px}
+.devnotes__fab{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px 0 12px;border:0;border-radius:22px;background:#1C1C1C;color:#fff;font-weight:600;font-size:13px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.24);transition:background .15s}
+.devnotes__fab:hover{background:#333}
+
+.devnotes__fab svg{width:20px;height:20px;fill:currentColor}
+.devnotes__body{padding:4px 16px 12px}
+.devnotes__body section{padding:12px 0}
+.devnotes__body section+section{border-top:1px solid var(--line)}
+.devnotes__section-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-tertiary);margin:0 0 10px}
+.devnotes__chip{font-size:11px;font-weight:600;letter-spacing:0;text-transform:none;color:#A11262;background:#FDF2FA;border-radius:10px;padding:2px 8px}
+.devnotes__list{margin:0;padding:0 0 0 22px;display:flex;flex-direction:column;gap:12px}
+.devnotes__note::marker{font-size:13px;font-weight:600;color:#C11574}
+.devnotes__note-title{font-size:14px;line-height:20px;font-weight:600;color:var(--text-primary)}
+.devnotes__note-text{margin:2px 0 0;font-size:13px;line-height:19px;color:var(--text-secondary)}
+.devnotes__empty{margin:0;font-size:13px;color:var(--text-tertiary)}
+@media (max-width:600px){.devnotes__fab-label{display:none}.devnotes__fab{width:44px;padding:0;justify-content:center}}

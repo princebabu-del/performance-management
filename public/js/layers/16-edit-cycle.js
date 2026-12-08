@@ -32,12 +32,12 @@ const _vwzLive=V.wizard;V.wizard=()=>{const h=_vwzLive(),w=W();if(!w||!w.live)re
 function fcLiveBack(){const id=W().id;S.wz=null;nav("cycle",{cid:id,tab:"overview"})}
 function fcLiveCancel(){wzCollect();const w=W();if(w._live===liveSnap(w))return fcLiveBack();
  openModal(`<h3>Discard changes?</h3><p class="dim" style="margin:0 0 12px">Your edits to this review cycle haven't been saved.</p>
- <div class="mf"><button class="btn" onclick="closeModal()">Keep editing</button><button class="btn d" onclick="closeModal();fcLiveBack()">Discard</button></div>`)}
+ <div class="mf"><button class="btn" onclick="closeModal()">Keep Editing</button><button class="btn d" onclick="closeModal();fcLiveBack()">Discard</button></div>`)}
 /* fcCreate validates the form, then calls createCycle(): for a live edit, confirm and save onto the cycle instead */
 const _createLive=createCycle;createCycle=function(...a){const w=W();if(!w||!w.live)return _createLive(...a);
  const c=C(w.id),n=D.packets.filter(p=>p.cid===c.id&&p.exc!=="Removed").length;
  openModal(`<h3>Save changes?</h3><div class="warn" style="margin:8px 0 12px">This cycle is ${c.status.toLowerCase()}. <b>${n} ${n===1?"employee is":"employees are"}</b> in it. Reviews that haven't started use the new setup; reviews already started keep the version they began with.</div>
- <div class="mf"><button class="btn" onclick="closeModal()">Keep editing</button><button class="btn p" onclick="closeModal();fcLiveSave()">Save changes</button></div>`)};
+ <div class="mf"><button class="btn" onclick="closeModal()">Keep Editing</button><button class="btn p" onclick="closeModal();fcLiveSave()">Save Changes</button></div>`)};
 function fcLiveSave(){const w=W(),c=C(w.id),s=toISO(w.start),e=toISO(w.end);
  Object.assign(c,{name:w.name.trim(),recurring:w.recur||"",rating:w.rating,rx:JSON.parse(JSON.stringify(w.rx))});
  if(w.ctype==="General Review"&&s&&e)Object.assign(c,{startISO:s,endISO:e,period:`${w.start} – ${w.end}`});

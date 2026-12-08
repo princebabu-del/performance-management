@@ -24,8 +24,14 @@ function cycArchStatus(c){return cycCancelled(c)?"Cancelled":"Closed"}
 function cycCanReopen(c){if(!c||c.status!=="Closed"||cycCancelled(c))return false;const x=csRx(c),until=cycReopenUntil(c);
  if(!until||!setReopenBy().includes(CS_ROLE_NAME[S.role||"admin"]))return false;
  return until==="any"||toISO(TODAY)<=until}
+/* why a closed cycle can't be reopened (empty = it can): shown as the tooltip on the disabled Reopen button */
+function cycReopenWhy(c){if(cycCanReopen(c))return "";const x=csRx(c),until=cycReopenUntil(c);
+ if(!until)return "Reopening is turned off for this cycle.";
+ if(!setReopenBy().includes(CS_ROLE_NAME[S.role||"admin"]))return "You don't have permission to reopen cycles.";
+ return `The reopen window ended on ${isoMDY(until)}.`}
 function cycReopen(cid){const c=C(cid);if(!cycCanReopen(c))return;const until=cycReopenUntil(c);
- cycleActionDialog({reason:true,title:`Reopen ${c.name}?`,desc:`Reviewers can open and edit their reviews again. Employees aren't notified until results are re-shared.${until==="any"?"":` You can reopen this cycle until ${isoMDY(until)}.`}`,confirm:"Reopen cycle",
+ cycleActionDialog({reason:true,title:"Reopen Cycle?",desc:`Reopening <b>${esc(c.name)}</b> lets reviewers open and edit their reviews again. All participants are notified when the cycle is reopened.${until==="any"?"":` You can reopen this cycle until ${isoMDY(until)}.`}`,confirm:"Reopen Cycle",
+  body:(n=>n?banner("warning",`${n} ${n===1?"review is":"reviews are"} closed. They'll be reopened for editing and all participants are notified.`,{icon:"alert-warning-fill.svg"}):banner("gray","No reviews to reopen.",{icon:"info-gray-fill.svg"}))(D.packets.filter(p=>p.cid===cid&&p.exc!=="Removed").length),
   onOk:r=>{c.status="Active";c.reopened={on:TODAY,reason:r};closeModal();render(true);toast(`${c.name} reopened.`,()=>{c.status="Closed";delete c.reopened;render(true)})}})}
 /* Notes reused from the editor so Overview says exactly what the person saw while creating the cycle:
    Repeats → fcRepeatInfo (13-focused-cycle-editor.js) · Rating System → the "What employees see" scale from rxRating (14-reviewee-reviewers.js). */
@@ -39,6 +45,7 @@ function csCyclesDlg(cid){const c=C(cid),runs=csRuns(c,5);if(!runs.length)return
  /* same shell as the Cancel / Close cycle dialogs (cycleActionDialog, 36-confirm-dialog.css): header, body, right-aligned actions */
  const ex=$("#layer .mbg");if(ex)ex.remove();
  $("#layer").insertAdjacentHTML("beforeend",`<div class="mbg" onclick="if(event.target===this)closeModal()" onkeydown="if(event.key==='Escape')closeModal()"><div class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="csDlgT" aria-describedby="csDlgD">
+  <button type="button" class="lb-icon-btn lb-icon-btn--tertiary confirm-dialog__close" aria-label="Close" onclick="closeModal()"><span class="lb-icon-btn__icon lb-icon-btn__icon--close" aria-hidden="true"></span></button>
   <div class="confirm-dialog__header"><h2 class="confirm-dialog__title" id="csDlgT">Repeating cycles</h2><p class="confirm-dialog__description" id="csDlgD">${esc(c.name)} repeats ${esc(clRepeats(c).toLowerCase())} with the same setup.</p></div>
   <div class="confirm-dialog__body"><div class="cs-cycles${overlap?" is-overlap":""}"><ol>${runs.map((r,k)=>`<li><span>${csOrd(k+1)} cycle:</span> ${fcRange(...r)}</li>`).join("")}<li class="cs-cycles-more">and so on</li></ol>
   ${overlap?`<p class="cs-cycles-warn">Each cycle starts before the previous one ends, so they overlap.</p>`:""}</div></div>

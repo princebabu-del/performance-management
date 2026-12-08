@@ -19,7 +19,7 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-r
 /* ---------- Page ---------- */
 body.listpage{background:#F2F4F7}
 /* Two sibling sections, like the design: Sub Header (.pagehead) and Body (.pagebody). #main itself has no padding. */
-body.listpage .main{padding:0}
+body.listpage .main{padding:0;min-height:calc(100vh - 68px)}   /* 68px = top nav, so the body fills the viewport with no gray strip under it */
 
 /* Header: 24px top, 0 bottom, 32px left/right, 24px gap between the title row and the tabs */
 body.listpage .pagehead{display:flex;flex-direction:column;gap:24px;margin:0;padding:24px 32px 0;border-bottom:1px solid #EAECF0}
