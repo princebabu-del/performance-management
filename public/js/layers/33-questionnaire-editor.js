@@ -574,7 +574,7 @@ V.builder=()=>{
  if(S.bld.sel&&!qeSel())S.bld.sel=null;
  const vh=typeof vhOn==="function"&&vhOn(),pv=!!S.bld.preview&&!vh,x=pv||vh?null:qeSel(),panel=!pv&&(S.bld.panel!==false||!!x);
  if(qeV2()&&!pv)S.bld.lang="EN";   // V2 Edit has no English / Español switch: the sheet is English, Spanish is edited in the settings panel's Content group
- return `<div class="editor editor--questionnaire${pv?" editor--preview":""}">
+ return `<div class="editor editor--questionnaire${pv||vh?" editor--preview":""}${vh?" editor--history":""}">
   ${qeHeader(t)}
   <div class="editor__body">
    <div class="editor__canvas">${vh?vhCanvas(t):`${qeToolbar(t,pv,panel)}${pv&&qeV2()?(S.bld.device==="mobile"?qePhone(t):qeWebPreview(t)):qeSheet(t,n,m)}`}</div>

@@ -53,7 +53,9 @@ function vhPanel(t){const sel=S.bld.vh.sel,list=vhList(t);if(sel>=list.length)S.
   <header class="settings-panel__header"><h2 class="settings-panel__title">Version History</h2>
    <button type="button" class="lb-icon-btn lb-icon-btn--tertiary lb-icon-btn--sm" aria-label="Close Version History" data-tip="Close" onclick="vhClose()"><span class="lb-icon-btn__icon icon-mask" style="--lb-icon:url(/assets/x-close-header-20.svg)" aria-hidden="true"></span></button></header>
   <div class="settings-panel__body"><ol class="version-history__list">${list.map(v=>vhRow(v,S.bld.vh.sel)).join("")}</ol></div></aside>`}
-/* the selected version in the form: the editor's own read-only Web preview over a copy of the form's content, inert so nothing can be answered or changed */
+/* the selected version in the form, exactly as the Preview tab shows it: the same toolbar (English / Español · Web / Mobile App, both usable)
+   over the Web sheet or the Mobile App phone, built from a copy of that version's content. The form itself is inert: nothing can be answered or changed. */
 function vhCanvas(t){const sel=S.bld.vh.sel,keep={sections:t.sections,pv:S.bld.preview};t.sections=vhSnap(t,sel);S.bld.preview=true;
- try{return `${vhBanner(t)}<div class="version-view" inert>${qeWebPreview(t)}</div>`}finally{t.sections=keep.sections;S.bld.preview=keep.pv}}
+ try{return `${vhBanner(t)}${qeToolbar(t,true,false)}<div class="version-view" inert>${S.bld.device==="mobile"?qePhone(t):qeWebPreview(t)}</div>`}
+ finally{t.sections=keep.sections;S.bld.preview=keep.pv}}
 function vhBanner(t){const v=vhList(t)[S.bld.vh.sel];return `<div class="version-history__viewing" role="status">${v.i?`Viewing <b>${v.label}</b> · ${v.at}. This version is read-only.`:`Viewing the <b>current version</b>. Pick an earlier one to see how the form looked.`}</div>`}
