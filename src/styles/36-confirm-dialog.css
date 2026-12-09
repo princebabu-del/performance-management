@@ -49,3 +49,10 @@
 .confirm-dialog--icon .confirm-dialog__header{position:relative;gap:8px}
 .confirm-dialog--icon .confirm-dialog__header .dialog__icon{margin-bottom:8px}   /* 16px icon → title, like .dialog__header */
 .confirm-dialog--icon .confirm-dialog__body,.confirm-dialog--icon .confirm-dialog__actions{position:relative}
+/* Assign reviewer people dropdown = the Assign drawer's worker rows: 14/500 primary name, 14/400 tertiary "code • title" (border-colour dot), 2px apart, 8px row padding */
+.assign-menu.dropdown__menu{--dd-row:58px}
+.assign-menu .dropdown__option{padding:8px}
+.assign-menu .dropdown__text{gap:2px}
+.assign-menu .dropdown__primary{font-size:14px;font-weight:500;line-height:20px;color:var(--text-primary)}
+.assign-menu .dropdown__secondary{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:400;line-height:20px;color:var(--text-tertiary)}
+.assign-menu .dropdown__option{gap:12px}   /* avatar → text 12px, as in the Assign drawer rows */

@@ -191,7 +191,7 @@ document.addEventListener("scroll",e=>{const t=e.target;if(t.classList&&t.classL
 addEventListener("resize",clPinAll);
 const _renderPin=render;render=function(...a){_renderPin(...a);clPinAll()};
 function assignCycle(cid){const c=C(cid),cur=D.packets.filter(p=>p.cid===cid&&p.exc!=="Removed").map(p=>p.eid);
- openAssign({name:c.name,sel:cur,onSave:ids=>{const add=ids.filter(id=>!cur.includes(id)),rem=cur.filter(id=>!ids.includes(id)),w=c.wz;
+ openAssign({name:c.name,role:clReviewee(c),sel:cur,onSave:ids=>{const add=ids.filter(id=>!cur.includes(id)),rem=cur.filter(id=>!ids.includes(id)),w=c.wz;
   let pid=Math.max(0,...D.packets.map(p=>p.id));
   add.forEach(id=>{const e=E(id),rv=w?revsFor(e,w):[],by=(rv.find(x=>x.name)||{}).name||e.mgr;
    D.packets.push({id:++pid,cid,eid:id,st:"Not started",exc:null,due:(c.phases[0]||{}).e||"",self:{st:(!w||w.roles.Self.on)?"Not started":"Off"},mgr:{st:"Not started",by},contrib:[],peers:[],rating:null,ver:1,ans:{},hist:[{t:"Today",who:"Rachel Kim",txt:"Assigned to cycle",c:"b"}]})});

@@ -10,7 +10,7 @@
 body.focusmode{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 
 /* section nav: 240px wide. The page grid (nav | 900px cards | summary) is in 24-cycle-summary.css */
-.editor__nav{flex:0 0 240px;gap:0}
+.editor__nav{flex:0 0 240px;gap:2px}
 /* section nav (Figma Exploration – Lumber Web App 785:34389): text only, 14/500 #344054, 8×12 in, 8px corners, current on white */
 .editor__nav-item{gap:8px;padding:12px;border-radius:8px}
 .editor__nav-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:500;line-height:1.4;letter-spacing:.07px;color:#344054}

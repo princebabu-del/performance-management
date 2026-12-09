@@ -1,35 +1,61 @@
 .wzbox{max-width:none}
 
 /* Lumber "Assign Workers" modal */
-.am-db{background:#F3F4F6!important;padding:20px!important;position:relative}
+.am-db{background:#fff!important;padding:24px!important;position:relative}
+#amBody{display:flex;flex-direction:column;gap:16px}
 .am-card{background:#fff;border-radius:14px;padding:18px 20px;margin-bottom:14px;position:relative}
 .am-t{font-size:16px;font-weight:600}
 .am-h{font-size:16px;font-weight:600;margin-bottom:10px;color:#111827}
-.am-w .am-h{padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:14px}
-.am-sel{min-height:44px;border:1px solid var(--line2);border-radius:8px;padding:6px 12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;cursor:pointer;background:#fff}
-.am-sel svg{margin-left:auto}.am-sel.open{border-color:var(--blue)}
-.am-ph{color:#6B7FA3;font-size:14px}
-.am-pop{position:absolute;left:20px;right:20px;top:calc(100% - 10px);z-index:10;background:#fff;border:1px solid var(--line2);border-radius:8px;box-shadow:0 10px 24px rgba(0,0,0,.12);max-height:240px;overflow:auto;padding:6px}
-.am-o{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;cursor:pointer;font-size:14px}.am-o:hover{background:var(--sub)}.am-o .dim{margin-left:auto}
-.am-tabs{display:grid;grid-template-columns:1fr 1fr;background:#F3F4F6;border:1px solid var(--line);border-radius:10px;padding:4px;margin-bottom:16px}
-.am-tabs button{border:0;background:none;border-radius:8px;height:40px;font:inherit;font-size:14px;font-weight:600;color:var(--ink2);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
-.am-tabs button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.am-tabs i{font-style:normal;font-size:12px;color:var(--blue);border:1px solid #BFDBFE;border-radius:50%;width:22px;height:22px;display:grid;place-items:center}
+.lb-bgrp.am-tabs{display:flex;width:100%;margin-bottom:0}.am-tabs .lb-bgrp__btn{flex:1;justify-content:center}
 .am-l{display:block;font-size:14px;margin-bottom:6px}
-.am-list{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;max-height:340px;overflow:auto}
-.am-s{width:100%;box-sizing:border-box;margin-bottom:8px}
+.am-list{margin-top:0}
+.am-s{width:100%;box-sizing:border-box;margin-bottom:0}
 .am-row{display:flex;align-items:center;gap:12px;padding:10px 4px;font-size:14px;cursor:pointer}
-.am-row.all{border-bottom:1px solid var(--line);margin-bottom:4px}
-.am-row input,.am-o input{width:18px;height:18px;flex:none}
-.am-fab{position:sticky;float:right;bottom:8px;margin-top:-56px;width:52px;height:52px;border-radius:50%;background:#4CA88B;color:#fff;display:grid;place-items:center;font-weight:700;box-shadow:0 0 0 6px #fff;cursor:pointer}
+.am-row.all{border-bottom:0;margin-bottom:0}
+.am-row input{width:20px;height:20px;flex:none}
 #amNext:disabled{background:#BFDBFE;border-color:#BFDBFE;cursor:not-allowed}
-.am-flds{display:flex;flex-direction:column;gap:16px}
-.am-fld{position:relative}
-.am-fld .am-l{font-weight:500;color:#344054}
-.am-fld .am-pop{left:0;right:0;top:calc(100% + 4px);z-index:11}
-.am-fh{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:none;padding:0;font:inherit;cursor:pointer;text-align:left}
-.am-fh .am-h{margin:0;display:flex;align-items:center;gap:8px}
-.am-fh svg{transition:transform .15s}
-.am-fc.open .am-fh svg{transform:rotate(180deg)}
-.am-fc.open .am-fh{padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:14px}
-.am-fn{font-style:normal;font-size:12px;font-weight:600;color:var(--blue);border:1px solid #BFDBFE;border-radius:999px;min-width:22px;height:22px;padding:0 6px;display:inline-grid;place-items:center}
+
+/* Assign drawer header = Review Form Settings panel header (29-questionnaire-editor.css): 16px in, 8px gaps, #EAECF0 rule, 20/600 24px title, 36px close */
+.drawer:has(.am-db) .dh{align-items:center;gap:8px;padding:16px;border-bottom:1px solid #EAECF0}
+.drawer:has(.am-db) .dh h2{font-size:20px;font-weight:600;line-height:24px;color:var(--text-primary)}
+/* cycle name under the title: 14/400 secondary, 4px below */
+.drawer:has(.am-db) .dh .dim{margin-top:4px!important;font-size:14px;font-weight:400;line-height:20px;color:var(--text-secondary)}
+.drawer:has(.am-db) .dh>.row{padding-left:8px}   /* 8px in on the container holding the title + cycle name */
+
+/* filters: a row of text buttons (Crew ⌄) that open the shared multi-select menu; picked ones become "Crew (2) ×" pills */
+.am-filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px 8px;margin-bottom:0}
+.am-fdd{position:relative}
+.am-fpill{display:inline-flex;align-items:center;height:36px;border-radius:8px;background:#D1E0FF}
+.am-fpill__b:hover:not(:disabled){background:rgba(255,255,255,.35)}
+.am-fpill__x{display:inline-grid;place-items:center;height:36px;padding:0 12px 0 0;border:0;background:none;cursor:pointer}
+.am-fpill__x{color:#2970FF}.am-fpill__x svg{display:block}
+.am-fdd .dropdown__menu{width:280px}
+.am-filters--all{flex-wrap:wrap}
+.am-fdd .dropdown__menu .dropdown__option:has(>.checkbox),.am-fdd .dropdown__menu>.dropdown__apply-all{padding:8px 12px}   /* each filter option: 8px 12px */
+.am-filters>*{flex:none}
+.am-card.am-w{padding:0}   /* Select Workers section sits flush in the 24px body padding */
+
+/* Assign drawer worker rows: 20px checkbox, 14px/500 primary label, 14px/400 tertiary secondary text */
+.am-db .checkbox{width:20px;height:20px}
+.am-db .cd-asg-o .cd-n,.am-row.all{font-size:14px;font-weight:500;line-height:20px;color:var(--text-primary)}
+.am-db .cd-asg-o .cd-s{font-size:14px;font-weight:400;line-height:20px;color:var(--text-tertiary)}
+.am-db .cd-s{display:flex;align-items:center;gap:8px}
+.am-dot{flex:none;width:4px;height:4px;border-radius:50%;background:#D0D5DD}   /* stroke color (same as the checkbox border) */
+.am-db .cd-asg-t{gap:2px}
+.am-db .am-row.all{padding:8px}
+
+/* search = the shared SearchBar (public/components/search-bar): 12px sides, 20px #667085 icon, 14/20 regular text, #7D89B0 placeholder, hover/focus borders, × when filled */
+.am-db .srch{padding:0 12px;color:#667085;transition:border-color .12s,box-shadow .12s}
+.am-db .srch:hover{border-color:var(--text-tertiary)}
+.am-db .srch:focus-within{border-color:#2970FF;box-shadow:0 0 0 4px rgba(41,112,255,.16)}
+.am-db .srch__icon{flex:none;width:20px;height:20px;margin:0}
+.am-db .srch__input{-webkit-appearance:none;appearance:none;font-family:inherit;font-weight:400;color:#101828;height:20px}
+.am-db .srch__input::placeholder{color:#7D89B0;opacity:1}
+.am-db .srch__input::-webkit-search-cancel-button,.am-db .srch__input::-webkit-search-decoration{-webkit-appearance:none;display:none}
+.am-divider{padding:4px 0}   /* divider under Select all: 4px vertical padding on the container, the line is its own element */
+.am-divider__line{display:block;height:1px;margin:0;border:0;background:#EAECF0}
+/* Select all row: same hover / checked look as the worker rows (.cd-asg-o) */
+.am-db .am-row.all{border-radius:8px}
+.am-db .am-row.all:hover{background:#F9FAFB}
+.am-db .am-row.all:has(input:checked){background:#EFF4FF}
+.am-dot--inline{display:inline-block;vertical-align:middle;margin:0 8px}   /* dot between the cycle name and role in the drawer header */

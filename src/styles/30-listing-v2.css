@@ -183,7 +183,7 @@ body.listpage-v2 .cyctbl .cl-sub{display:block;margin-top:2px;font-size:12px;fon
 /* Created By: 32px avatar + name, 8px apart; the name truncates */
 .person-cell{display:flex;align-items:center;gap:8px;min-width:0}
 .cyctbl .person-cell,.tpltbl .person-cell{max-width:240px}   /* long names cut with "…" (tooltip on hover) */
-.person-cell>.avatar{width:32px;height:32px;flex:none}
+.person-cell>.avatar{width:32px;height:32px;flex:none;font-size:12px}
 .person-cell__name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* V2: avatars inside any table are gray (#F2F4F7 fill, #475467 initials) instead of the per-name color set inline by av() */
 :is(body.listpage-v2,body.cd-v2,body.perf-head) table .avatar{background:#F2F4F7!important;color:#475467}

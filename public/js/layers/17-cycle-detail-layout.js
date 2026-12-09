@@ -156,21 +156,8 @@ function cdTplCell(id){const t=id&&T(id);if(!t)return '<span class="dim">—</sp
 function cdRoleSkip(id,role){const p=PK(id);p.skip=[...(p.skip||[]),role];if(/Manager/.test(role))p.noReviewer=false;log(p,`${role} not required for this review`,"a");render(true);
  toast(`${role} removed from ${E(p.eid).name}'s review.`,()=>{p.skip=p.skip.filter(r=>r!==role);if(/Manager/.test(role)&&!(p.mgr&&p.mgr.by))p.noReviewer=true;log(p,"Role removal undone","g");render(true)})}
 /* Assign: dialog to pick people for a missing role — one person for the manager role, any number otherwise */
-function cdAssignDlg(cid,id,role){const c=C(cid),p=PK(id),e=E(p.eid),r=cdRevs(c,p).find(x=>x.role===role)||{},one=!!r.mgr,type=one?"radio":"checkbox";
- const sug=(D.crews.find(x=>x.id===e.crew)||{}).fm,people=D.emps.filter(u=>u.id!==e.id).sort((a,b)=>(b.name===sug)-(a.name===sug)||(!!b.isMgr-!!a.isMgr)||a.name.localeCompare(b.name));
- openModal(`<div class="cd-asg"><h3 id="cdAsgT">Assign ${esc(role)}</h3><p class="dim" style="margin:4px 0 16px">${one?"Pick the person":"Pick the people"} who will review ${esc(e.name)} as ${esc(role)}. They're notified right away.</p>
-  <label class="cd-srch cd-asg-s">${ic("search")}<input id="cdAsgQ" placeholder="Search people" aria-label="Search people" oninput="const q=this.value.toLowerCase();document.querySelectorAll('.cd-asg-o').forEach(o=>o.hidden=!o.dataset.n.includes(q))"></label>
-  <div class="cd-asg-list" role="${one?"radiogroup":"group"}" aria-labelledby="cdAsgT">${people.map(u=>`<label class="cd-asg-o" data-n="${esc(u.name.toLowerCase())}"><input type="${type}" name="cdAsg" value="${esc(u.name)}">${cdAv(u.name)}<span class="cd-asg-t"><span class="cd-n">${esc(u.name)}</span><span class="cd-s">${esc([u.isMgr?"Manager":"",crewName(u.crew)].filter(x=>x&&x!=="—").join(" · "))}</span></span>${u.name===sug?'<span class="asm">Suggested</span>':""}</label>`).join("")}</div>
-  <div class="mf"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button type="button" class="btn p" onclick="cdAssign('${cid}',${id},'${esc(role).replace(/'/g,"\\'")}')">Assign</button></div></div>`,520);
- const d=document.querySelector("#layer .modal");if(d)d.setAttribute("aria-labelledby","cdAsgT");const q=document.getElementById("cdAsgQ");if(q)q.focus()}
-/* assigning from the employee profile redraws the profile panel too */
-if(!window._cdAssignEp){window._cdAssignEp=cdAssign;cdAssign=function(...a){const r=window._cdAssignEp(...a);cdRemRefreshProfile();return r}}   /* cdAssign is hoisted, so it can be wrapped here */
-function cdAssign(cid,id,role){const names=[...document.querySelectorAll('.cd-asg-o input:checked')].map(i=>i.value);if(!names.length){toast("Pick at least one person.");return}
- const c=C(cid),p=PK(id),r=cdRevs(c,p).find(x=>x.role===role)||{};
- if(r.mgr){p.mgr={...(p.mgr||{}),by:names[0],st:"Not started"};p.noReviewer=false}
- else if(r.con)p.contrib=[...(p.contrib||[]),...names.map(n=>({by:n,st:"Not started"}))];
- else{p.extra=p.extra||{};p.extra[role]=[...(p.extra[role]||[]),...names.map(n=>({by:n,st:"Not started"}))]}
- log(p,`${role} assigned: ${names.join(", ")}`,"g");closeModal();S.empOpen.add(id);render(true);toast(`${names.join(", ")} assigned as ${role} for ${E(p.eid).name}.`)}
+/* one Assign Reviewer dialog (mtAssignDlg, 06-admin-dashboard.js) for every entry point: My Tasks and the cycle detail rows */
+function cdAssignDlg(cid,id,role){mtAssignDlg(id,role)}
 /* a reviewer's due date (their own, else the review's); parent row rolls them up: one shared date → that date,
    none at all → "No due date", anything else (different dates, or some with and some without) → "Multiple" */
 function cdRevDue(c,p,r){return cdMDY(r.due!==undefined?r.due:p.due,c)}

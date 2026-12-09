@@ -178,7 +178,7 @@ function mtAsgHide(){const m=document.getElementById("mtAsgMenu"),q=document.get
 function mtAsgMenu(){const A=window._asg,m=document.getElementById("mtAsgMenu"),q=document.getElementById("mtAsgQ");if(!A||!m||!q)return;
  const t=q.value.trim().toLowerCase();if(!t){mtAsgHide();return}
  const list=A.people.filter(u=>!A.sel.includes(u.name)&&u.name.toLowerCase().startsWith(t));
- m.innerHTML=`<div class="dropdown__list" role="listbox">${list.length?list.map(u=>`<button type="button" class="dropdown__option" role="option" onmousedown="event.preventDefault()" onclick="mtAsgPick(${A.people.indexOf(u)})">${av(u.name,32)}<span class="dropdown__text"><span class="dropdown__primary">${esc(u.name)}</span><span class="dropdown__secondary">${esc([u.code,u.title].filter(Boolean).join(" · "))}</span></span></button>`).join(""):`<div class="dropdown__empty">No people found</div>`}</div>`;
+ m.innerHTML=`<div class="dropdown__list" role="listbox">${list.length?list.map(u=>`<button type="button" class="dropdown__option" role="option" onmousedown="event.preventDefault()" onclick="mtAsgPick(${A.people.indexOf(u)})">${cdAv(u.name)}<span class="dropdown__text"><span class="dropdown__primary">${esc(u.name)}</span><span class="dropdown__secondary">${[u.code,u.title].filter(Boolean).map(esc).join(`<i class="am-dot"></i>`)}</span></span></button>`).join(""):`<div class="dropdown__empty">No people found</div>`}</div>`;
  m.hidden=false;q.setAttribute("aria-expanded","true");
  /* lives on the overlay, not inside the dialog, and is position:fixed: nothing in the dialog can clip or sit over it */
  const bg=document.querySelector("#layer .mbg");if(bg&&m.parentElement!==bg)bg.appendChild(m);
@@ -186,9 +186,9 @@ function mtAsgMenu(){const A=window._asg,m=document.getElementById("mtAsgMenu"),
 /* (re)positions the open dropdown under the search field. Runs on every search, whenever chips change the dialog's height
    (it is centred, so the field moves) and on resize; opens upward when there is more room above than below */
 function mtAsgPlace(){const m=document.getElementById("mtAsgMenu"),q=document.getElementById("mtAsgQ");if(!m||!q||m.hidden)return;
- const l=m.firstElementChild,r=q.getBoundingClientRect(),want=Math.min(7*56+8,l?l.scrollHeight+8:96),below=innerHeight-r.bottom-6-16,above=r.top-6-16,up=below<want&&above>below,room=Math.max(96,up?above:below);
+ const l=m.firstElementChild,r=q.getBoundingClientRect(),want=Math.min(7*58+8,l?l.scrollHeight+8:96),below=innerHeight-r.bottom-6-16,above=r.top-6-16,up=below<want&&above>below,room=Math.max(96,up?above:below);
  m.style.cssText=`position:fixed;left:${r.left}px;width:${r.width}px;max-width:none;${up?`bottom:${innerHeight-r.top+6}px;top:auto`:`top:${r.bottom+6}px;bottom:auto`}`;
- if(l)l.style.maxHeight=Math.min(7*56+8,room)+"px"}
+ if(l)l.style.maxHeight=Math.min(7*58+8,room)+"px"}
 addEventListener("resize",()=>mtAsgPlace());
 function mtAsgPick(i){const A=window._asg,u=A.people[i];if(!u)return;
  A.sel=A.one?[u.name]:[...A.sel,u.name];const q=document.getElementById("mtAsgQ");q.value="";mtAsgChips();
@@ -202,7 +202,7 @@ function mtAssign(id,role){const names=[...(window._asg?window._asg.sel:[])];if(
  if(r.mgr){p.mgr={...(p.mgr||{}),by:names[0],st:"Not started"};p.noReviewer=false}
  else if(r.con)p.contrib=[...(p.contrib||[]),...names.map(n=>({by:n,st:"Not started"}))];
  else{p.extra=p.extra||{};p.extra[role]=[...(p.extra[role]||[]),...names.map(n=>({by:n,st:"Not started"}))]}
- log(p,`${role} assigned: ${names.join(", ")}`,"g");closeModal();render(true);toast(`${names.join(", ")} assigned as ${role} reviewer for ${E(p.eid).name}.`)}
+ log(p,`${role} assigned: ${names.join(", ")}`,"g");closeModal();if(S.empOpen)S.empOpen.add(id);render(true);if(typeof cdRemRefreshProfile==="function")cdRemRefreshProfile();toast(`${names.join(", ")} assigned as ${role} reviewer for ${E(p.eid).name}.`)}
 
 /* Remind (bulk, per cycle): one editable message for everyone with an overdue self-evaluation in the cycle.
    {First name} and {Due date} are filled in for each person when it's sent; SMS and/or email depending on what's on file */

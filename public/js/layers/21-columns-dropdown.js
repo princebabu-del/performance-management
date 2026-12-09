@@ -10,19 +10,23 @@ const colV=()=>{const v=COLV[S.view];return v?{...v,onKey:v.onKey(),orderKey:v.o
 const _colMenuDd=colMenu;
 colMenu=function(e){if(!colV())return _colMenuDd(e);if(e)e.stopPropagation();S.colOpen=!S.colOpen;S.menu=null;colSync(true)};
 const colBtn=()=>document.querySelector('.tools button[onclick^="colMenu"]');
+/* Reset is active only when this tab's columns or order differ from the defaults */
+function colChanged(){const V_=colV();if(!V_)return false;const cols=V_.cols(),on=V_.on().map(x=>x.k).sort().join(),def=cols.filter(x=>x.lock||!x.off).map(x=>x.k).sort().join();
+ return on!==def||V_.order().join()!==cols.map(x=>x.k).join()}
 function colRows(){const V_=colV(),on=V_.on().map(x=>x.k);
  return V_.order().map(k=>{const x=V_.cols().find(c=>c.k===k),lk=!!x.lock,ck=lk||on.includes(k);
   /* pinned columns: just the name (no drag handle, no checkbox) */
   return lk?`<div class="col-row lk" data-k="${k}"><span class="col-l">${esc(x.l)}</span></div>`:`<div class="col-row" data-k="${k}" draggable="true">
    <button type="button" class="col-h" aria-label="Reorder ${esc(x.l)}. Use up and down arrow keys" onkeydown="colKey(event,'${k}')">${ic("drag")}</button>
    <label class="col-l"><input type="checkbox" class="checkbox col-cb" ${ck?"checked":""} onchange="colToggle('${k}',this.checked)"><span>${esc(x.l)}</span></label></div>`}).join("")
-  +`<div class="col-foot"><button type="button" class="lb-btn lb-btn--tertiary lb-btn--sm" onclick="colReset()"><span class="lb-btn__label">Reset</span></button></div>`}
+  +`<div class="col-foot"><button type="button" class="lb-btn lb-btn--tertiary lb-btn--sm" onclick="colReset()" ${colChanged()?"":"disabled"}><span class="lb-btn__label">Reset</span></button></div>`}
 /* draw = rebuild the list (open / reorder); otherwise only keep the open state and position in sync after a page render */
 function colSync(draw){const b=colBtn();let p=document.getElementById("colPop");
  if(!S.colOpen||!colV()||!b){if(p)p.remove();S.colOpen=false;if(b){b.classList.remove("col-open");b.setAttribute("aria-expanded","false")}return}
  b.classList.add("col-open");b.setAttribute("aria-haspopup","true");b.setAttribute("aria-expanded","true");b.setAttribute("aria-controls","colPop");
  if(!p){p=document.createElement("div");p.id="colPop";p.className="col-pop";p.setAttribute("role","group");p.setAttribute("aria-label","Show and order columns");document.body.appendChild(p);draw=true;colDnD(p)}
  if(draw)p.innerHTML=colRows();
+ const rb=p.querySelector(".col-foot button");if(rb)rb.disabled=!colChanged();
  const r=b.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight;
  let top=r.bottom+4;if(top+h>innerHeight-8&&r.top-h-4>8)top=r.top-h-4;
  p.style.top=top+"px";p.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+"px"}
