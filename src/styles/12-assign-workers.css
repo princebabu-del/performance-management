@@ -59,3 +59,6 @@
 .am-db .am-row.all:hover{background:#F9FAFB}
 .am-db .am-row.all:has(input:checked){background:#EFF4FF}
 .am-dot--inline{display:inline-block;vertical-align:middle;margin:0 8px}   /* dot between the cycle name and role in the drawer header */
+/* worker / reviewer person rows: 32px avatar, locked so nothing can shrink or stretch it (drawer + Assign Reviewer dropdown) */
+.am-db .cd-asg-o .cd-av,.assign-menu .cd-av{box-sizing:border-box;width:32px;min-width:32px;height:32px;min-height:32px;flex:none;font-size:12px}
+.am-db .es{padding:40px 20px}   /* "No results found" empty state inside the drawer: less air than a full page */
