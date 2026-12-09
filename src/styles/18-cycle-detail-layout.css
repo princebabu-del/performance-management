@@ -203,7 +203,7 @@ td:hover>.cd-tpl .cs-q-tip,.cd-tpl .cs-q-tip:focus-within{opacity:1}
 .cd-bulk-a.d{color:#D92D20}
 .cd-bulk-more[aria-expanded="true"]{background:#F2F4F7}
 .cd-bulk-car{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.67;stroke-linecap:round;stroke-linejoin:round}
-.cd-bulk-x{display:grid;place-content:center;flex-shrink:0;width:44px;border:0;background:#fff;color:#344054;cursor:pointer;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.cd-bulk-x{display:grid;place-content:center;flex-shrink:0;width:40px;border:0;background:#fff;color:#344054;cursor:pointer;box-shadow:0 1px 2px rgba(16,24,40,.05)}
 .cd-bulk-x:hover{background:#F9FAFB}
 .cd-bulk-a:focus-visible,.cd-bulk-x:focus-visible{outline:2px solid var(--cd-blue);outline-offset:-2px}
 .cd-bulk-menu{top:52px;right:auto;min-width:240px}

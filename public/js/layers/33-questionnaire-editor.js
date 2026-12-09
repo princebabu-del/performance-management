@@ -80,7 +80,7 @@ function qeHeader(t){
   <div class="editor__heading"><button type="button" class="lb-btn lb-btn--link-gray editor__exit" onclick="qeExit()"><span class="lb-btn__icon lb-btn__icon--close" aria-hidden="true"></span><span class="lb-btn__label">Exit</span></button><span class="editor__divider" aria-hidden="true"></span>${qeV2()&&t.status==="Draft"&&!(t.isNew&&!t.saved)?`<div class="editor__title-group"><h1 class="editor__title" id="qeTitle">${esc(qeNameOr(t))}</h1>${pill("Draft")}</div>`:`<h1 class="editor__title" id="qeTitle">${esc(qeNameOr(t))}</h1>`}</div>
   <div class="editor__actions"><div class="editor__push${typeof vhOn==="function"&&vhOn()?" is-pushed":""}"${typeof vhOn==="function"&&vhOn()?" inert aria-hidden=\"true\"":""}>${typeof vhAvail==="function"&&vhAvail(t)?`<button type="button" class="lb-icon-btn lb-icon-btn--secondary editor__history" aria-label="Version History" data-tip="Version History" onclick="vhOpen()"><span class="lb-icon-btn__icon icon-mask" style="--lb-icon:url(/assets/icons/clock-counter-clockwise.svg)" aria-hidden="true"></span></button>`:""}${btnGroup([{id:"Edit",label:"Edit"},{id:"Preview",label:"Preview"}],{active:S.bld.preview?"Preview":"Edit",label:"Editor mode",variant:"segmented",onSelect:id=>`qeMode(${id==="Preview"})`})}
    ${qeV2()&&t.status==="Active"?"":`<button type="button" class="lb-btn lb-btn--secondary editor__save" id="qeSaveBtn" onclick="qeSave()">Save as Draft</button>`}
-   <button type="button" class="lb-btn lb-btn--primary" onclick="bPublish()">${t.status==="Active"?(qeV2()?"Save Changes":"Publish Changes"):qeV2()&&t.status!=="Archived"?"Create Form":"Publish"}</button></div></div>
+   <button type="button" class="lb-btn lb-btn--primary" onclick="bPublish()">${t.status==="Active"?(qeV2()?"Save Changes":"Publish Changes"):t.status==="Archived"?"Republish":"Publish"}</button></div></div>
  </header>`}
 /* fallback title while the name field is empty: V2 says "New Review Form", V1 keeps "Untitled questionnaire" */
 function qeNameOr(t){return (t&&t.name)||(qeV2()?"New Review Form":"Untitled questionnaire")}
@@ -982,14 +982,14 @@ function qeClearErr(ids){if(!S.bld||!S.bld.check)return;ids.forEach(id=>{const e
    Closing the success dialog goes to the Review Forms list (or back to the cycle that opened the editor). */
 var _bPublishCreate=bPublish;bPublish=function(...a){const t=bT();if(!qeV2()||t.status==="Active"||t.status==="Archived")return _bPublishCreate(...a);   // an archived form is published again (not "created")
  const n=qeAiCount(t);if(n)qeAiCheck(n,qeCreateConfirm);else qeCreateConfirm()};
-function qeCreateConfirm(){confirmDialog({icon:"check",tone:"primary",title:"Are you sure you want to create?",
- desc:"Once created, this review form becomes available to use in your review cycles.",
- cancel:"Keep Editing",confirm:"Create",onOk:()=>{closeModal();qeCreateForm()}})}
+function qeCreateConfirm(){confirmDialog({icon:"check",tone:"primary",title:"Are you sure you want to publish?",
+ desc:"Once published, this review form becomes available to use in your review cycles.",
+ cancel:"Keep Editing",confirm:"Publish",onOk:()=>{closeModal();qeCreateForm()}})}
 function qeCreateForm(){const t=bT();t.status="Active";t.ver++;t.upd="Today";t.saved=true;if(S.newCo)D.checklist[2]=true;
  const back=S.returnTo==="wizard";
  if(back){S.returnTo=null;const w=W();if(w&&w.tpl){const r=w.tpl.find(x=>x.t===t.type)||w.tpl[0];if(r)r.id=t.id}}
  S.createdNav=back?{view:"wizard"}:{view:"templates",opts:{tplTab:"Active"}};
- successDialog({title:"Review Form Created",text:`<b>${esc(qeNameOr(t))}</b> has been created successfully. You can now use it in your review cycles.`})}
+ successDialog({title:"Review Form Published",text:`<b>${esc(qeNameOr(t))}</b> has been published successfully. You can now use it in your review cycles.`})}
 const _bPublishReq=bPublish;bPublish=function(...a){if(!qeV2())return _bPublishReq(...a);
  const t=bT(),n=Object.keys(qeErrors(t)).filter(k=>!/^o\d/.test(k)).length;S.bld.check=true;   // one item per question for its options, not per empty option
  if(n){S.bld.lang="EN";S.bld.setLang="EN";S.bld.preview=false;S.bld.add=null;S.bld.typeFor=null;render();   // errors are on the English fields

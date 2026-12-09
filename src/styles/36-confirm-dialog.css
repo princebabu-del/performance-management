@@ -43,3 +43,9 @@
 .confirm-dialog__body .choice-item{font-size:14px;line-height:20px;color:var(--text-primary,#101828)}
 .confirm-dialog__count{color:var(--text-tertiary,#667085);font-weight:400}
 .confirm-dialog__actions{display:flex;align-items:center;justify-content:flex-end;gap:12px}
+.confirm-dialog__body .field__hint{color:var(--text-tertiary,#667085)}   /* hint under a field: tertiary gray */
+.confirm-dialog__body:has(.remind-chips){gap:24px}   /* Remind dialog: 24px between Recipients and Message */
+/* With a featured icon (Close / Cancel cycle): same header as the shared .dialog: pattern behind a 48px icon, then the title */
+.confirm-dialog--icon .confirm-dialog__header{position:relative;gap:8px}
+.confirm-dialog--icon .confirm-dialog__header .dialog__icon{margin-bottom:8px}   /* 16px icon → title, like .dialog__header */
+.confirm-dialog--icon .confirm-dialog__body,.confirm-dialog--icon .confirm-dialog__actions{position:relative}

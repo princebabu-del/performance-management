@@ -166,14 +166,36 @@ function clSoon(c){const [s,e]=cycDates(c);
 
 /* ---------- Questionnaires ---------- */
 const TPL_V2_MAP={Active:"Active",Starter:"Starter",Drafts:"Draft",Archive:"Archived"};
-const tplV2Tabs=()=>[S.newCo&&D.templates.some(t=>t.status==="Starter")?"Starter":"Active","Favorites","Drafts","Archive"].map(id=>({id,label:id==="Favorites"?"Favourites":id,
+const tplV2Tabs=()=>[S.newCo&&D.templates.some(t=>t.status==="Starter")?"Starter":"Active","Favorites","Drafts","Archive"].map(id=>({id,label:id==="Favorites"?"Favourites":id==="Active"?"Published":id,
  f:id==="Favorites"?t=>t.fav&&t.status!=="Draft":t=>t.status===TPL_V2_MAP[id]}));
 /* empty tab copy (V2: "Review Form" naming) */
-const TPL_V2_EMPTY={Active:["No active review forms","Published forms show up here, ready to pick when you set up a review cycle."],
+const TPL_V2_EMPTY={Active:["No published review forms","Published forms show up here, ready to pick when you set up a review cycle."],
  Starter:["No starter review forms","Lumber's ready-made forms for crews and office teams show up here."],
  Favorites:["No favourites yet","Star the forms you use most and they'll show up here for quick access."],
  Drafts:["No draft review forms","Forms you save before publishing show up here, so you can finish them later."],
  Archive:["No archived review forms","Forms you archive move here. Past reviews stay intact, and you can enable a form again anytime."]};
+/* Review Forms: bulk selection. Same bulk bar as Review Cycles; actions depend on the tab.
+   Active: Add to favourites · Archive | Favourites: Remove from favourites · Archive | Drafts: Delete | Archive: Republish */
+function tplBulkActs(tab,sel){const ids=sel.map(id=>`'${id}'`).join(","),ts=sel.map(T);
+ if(tab==="Drafts")return [["trash","Delete",`tplBulkDelete([${ids}])`,1]];
+ if(tab==="Archive")return [["checkcircle","Republish",`tplBulkRepublish([${ids}])`]];
+ const A=[tab==="Favorites"?["star","Remove from favourites",`tplBulkFav([${ids}],false)`]:["star","Add to favourites",`tplBulkFav([${ids}],true)`]];
+ if(ts.every(t=>t.status==="Active"))A.push(["archive","Archive",`tplBulkArchive([${ids}])`]);
+ return A}
+const tplN=n=>`${n} review form${n===1?"":"s"}`;
+function tplBulkFav(ids,on){const ts=ids.map(T),was=ts.map(t=>!!t.fav);ts.forEach(t=>t.fav=on);S.sel=new Set();S.menu=null;render();
+ toast(`${tplN(ts.length)} ${on?"added to":"removed from"} favourites.`,()=>{ts.forEach((t,i)=>t.fav=was[i]);render()})}
+function tplBulkArchive(ids){const ts=ids.map(T),one=ts.length===1,live=ts.some(t=>t.used.map(C).some(c=>c&&["Active","Paused","Scheduled"].includes(c.status)));
+ confirmDialog({icon:"archive",tone:"primary",title:"Are you sure you want to archive?",
+  desc:`Once archived, ${one?"the form":"these forms"} can't be used in new review cycles.${live?" Cycles already using "+(one?"it":"them")+" aren't affected.":""}`,
+  note:`You can still view ${one?"it":"them"} in the <b>Archive</b> tab of <b>Review Forms</b> and publish ${one?"it":"them"} again at any time.`,
+  confirm:"Archive",onOk:()=>{ts.forEach(t=>t.status="Archived");S.sel=new Set();S.menu=null;closeModal();render();toast(`${tplN(ts.length)} archived. Cycles using ${one?"it":"them"} keep working.`,()=>{ts.forEach(t=>t.status="Active");render()})}})}
+function tplBulkDelete(ids){const ts=ids.map(T);
+ reasonModal({title:`Delete ${ts.length===1?"draft":ts.length+" drafts"}?`,desc:`${ts.length===1?esc(ts[0].name)+" will":"These drafts will"} be permanently deleted.`,confirm:ts.length===1?"Delete Draft":"Delete Drafts",danger:true,needReason:false,
+  onOk:()=>{const at=ts.map(t=>D.templates.indexOf(t));D.templates=D.templates.filter(t=>!ts.includes(t));S.sel=new Set();S.menu=null;closeModal();render();
+   toast(`${ts.length===1?"Draft":ts.length+" drafts"} deleted.`,()=>{ts.forEach((t,i)=>D.templates.splice(at[i],0,t));render()})}})}
+function tplBulkRepublish(ids){const ts=ids.map(T);ts.forEach(t=>t.status="Active");S.sel=new Set();S.menu=null;render();
+ toast(`${tplN(ts.length)} republished.`,()=>{ts.forEach(t=>t.status="Archived");render()})}
 const _vTemplatesV2=V.templates;
 V.templates=()=>{if(!listpageV2())return _vTemplatesV2();
  const tabs=tplV2Tabs();if(!tabs.some(t=>t.id===S.tplTab))S.tplTab=tabs[0].id;
@@ -182,12 +204,13 @@ V.templates=()=>{if(!listpageV2())return _vTemplatesV2();
  if(typeof lsFilterRows==="function")list=lsFilterRows("templates",list);
  if(S.q)list=list.filter(t=>t.name.toLowerCase().includes(S.q.toLowerCase()));
  list=lsSorted("templates",list,tplSortVal);
- const seg=lsV2Seg(tabs.map(t=>({...t,n:D.templates.filter(t.f).length})),S.tplTab,"Questionnaire status",id=>`S.tplTab='${id}';render()`);
+ const sel=[...S.sel].filter(id=>list.some(t=>t.id===id)),all=list.length&&sel.length===list.length,some=sel.length&&!all;
+ const seg=lsV2Seg(tabs.map(t=>({...t,n:D.templates.filter(t.f).length})),S.tplTab,"Questionnaire status",id=>`S.tplTab='${id}';S.sel=new Set();S.menu=null;render()`);
  const tabEmpty=!D.templates.some(tab.f);
  return `${perfHead()}
- ${lsV2Tools({seg,empty:tabEmpty,id:"tq",label:"Search questionnaires",ph:"Search form",add:S.tplTab==="Archive"?"":`<button type="button" class="lb-btn lb-btn--primary" onclick="newTemplate()"><span class="lb-btn__icon lb-btn__icon--plus" aria-hidden="true"></span><span class="lb-btn__label">Add Form</span></button>`})}
- ${list.length?`<div class="card"><div class="tw"><table class="tbl tpltbl"><thead><tr><th class="cbx"><input type="checkbox" aria-label="Select all"></th>${tplColsOn().map(x=>lsTh("templates",x.k,x.l,x.num?"num":"")).join("")}<th class="act"></th></tr></thead><tbody>${list.map(t=>
-  `<tr class="click" onclick="openBuilder('${t.id}')"><td class="cbx" onclick="event.stopPropagation()"><input type="checkbox" aria-label="Select ${esc(t.name)}"></td>${tplColsOn().map(x=>x.td(t)).join("")}
+ ${lsV2Tools({seg,empty:tabEmpty,bulk:sel.length?bulkBar(sel.length,tplBulkActs(S.tplTab,sel)):"",id:"tq",label:"Search questionnaires",ph:"Search form",add:S.tplTab==="Archive"?"":`<button type="button" class="lb-btn lb-btn--primary" onclick="newTemplate()"><span class="lb-btn__icon lb-btn__icon--plus" aria-hidden="true"></span><span class="lb-btn__label">Add Form</span></button>`})}
+ ${list.length?`<div class="card"><div class="tw"><table class="tbl tpltbl"><thead><tr><th class="cbx"><input type="checkbox" aria-label="Select all review forms" ${all?"checked":""} ${some?'data-indet="1" aria-checked="mixed"':""} onchange="S.sel=new Set(this.checked&&!this.hasAttribute('data-indet')?[${list.map(t=>`'${t.id}'`)}]:[]);S.menu=null;render()"></th>${tplColsOn().map(x=>lsTh("templates",x.k,x.l,x.num?"num":"")).join("")}<th class="act"></th></tr></thead><tbody>${list.map(t=>
+  `<tr class="click${S.sel.has(t.id)?" sel":""}" onclick="openBuilder('${t.id}')"><td class="cbx" onclick="event.stopPropagation()"><input type="checkbox" aria-label="Select ${esc(t.name)}" ${S.sel.has(t.id)?"checked":""} onchange="this.checked?S.sel.add('${t.id}'):S.sel.delete('${t.id}');S.menu=null;render()"></td>${tplColsOn().map(x=>x.td(t)).join("")}
   <td class="act" onclick="event.stopPropagation()"><div class="tpl-act">${t.status==="Draft"?`<button type="button" class="cd-tert" onclick="openBuilder('${t.id}')">Continue Setup</button>`:t.status==="Archived"?"":`<button class="btn ghost s ${t.fav?"fav":""}" aria-label="${t.fav?"Remove from favourites":"Add to favourites"}" data-tip="${t.fav?"Remove from Favourites":"Add to Favourites"}" aria-pressed="${!!t.fav}" onclick="T('${t.id}').fav=!T('${t.id}').fav;render()">${ic("star")}</button>`}${tplMenu(t)}</div></td></tr>`).join("")}</tbody>${tplSizer(tplColsOn())}</table></div>${pgFoot(list.length)}</div>`
   :lsV2Empty("review forms",tab.label,TPL_V2_EMPTY[S.tplTab]||TPL_V2_EMPTY.Active,tabEmpty)}`};
 

@@ -320,13 +320,14 @@ function reasonModal({title,desc="",affected="",confirm="Confirm",danger=false,e
 /* ---------- confirm dialog: Figma Exploration 966:6002 (styles: src/styles/36-confirm-dialog.css) ----------
    Heading + description, optional body, then tertiary Cancel and the confirm button on the right.
    danger:true → red confirm (lb-btn--danger) · reason:true → required Reason field, its text is passed to onOk */
-function cycleActionDialog({title,desc="",body="",confirm="Confirm",danger=false,reason=false,reasonLabel="Reason",dismiss="",onOk}){
+function cycleActionDialog({title,desc="",body="",confirm="Confirm",danger=false,reason=false,reasonLabel="Reason",dismiss="",icon="",onOk}){
  window._ok=onOk;
  const ex=$("#layer .mbg");if(ex)ex.remove();
  const rs=reason?`<div class="field"><label class="field__label" for="cdlgReason">${reasonLabel}<span class="required-mark" aria-hidden="true">*</span></label><textarea class="input input--textarea confirm-dialog__reason" id="cdlgReason" placeholder="Enter reason" aria-required="true" aria-describedby="cdlgErr" oninput="this.classList.remove('input--error');$('#cdlgErr').hidden=true"></textarea><p class="confirm-dialog__error" id="cdlgErr" hidden>Add a reason. It's saved to the audit trail.</p></div>`:"";
- $("#layer").insertAdjacentHTML("beforeend",`<div class="mbg" onclick="if(event.target===this)closeModal()" onkeydown="if(event.key==='Escape')closeModal()"><div class="confirm-dialog" role="${danger?"alertdialog":"dialog"}" aria-modal="true" aria-labelledby="cdlgT"${desc?' aria-describedby="cdlgD"':""}>
+ $("#layer").insertAdjacentHTML("beforeend",`<div class="mbg" onclick="if(event.target===this)closeModal()" onkeydown="if(event.key==='Escape')closeModal()"><div class="confirm-dialog${icon?" confirm-dialog--icon":""}" role="${danger?"alertdialog":"dialog"}" aria-modal="true" aria-labelledby="cdlgT"${desc?' aria-describedby="cdlgD"':""}>
+  ${icon?`<div class="dialog__backdrop" aria-hidden="true"><img src="/assets/dlg-pattern.svg" width="336" height="336" alt=""></div>`:""}
   <button type="button" class="lb-icon-btn lb-icon-btn--tertiary confirm-dialog__close" aria-label="Close" onclick="closeModal()"><span class="lb-icon-btn__icon lb-icon-btn__icon--close" aria-hidden="true"></span></button>
-  <div class="confirm-dialog__header"><h2 class="confirm-dialog__title" id="cdlgT">${title}</h2>${desc?`<p class="confirm-dialog__description" id="cdlgD">${desc}</p>`:""}</div>
+  <div class="confirm-dialog__header">${icon?`<span class="dialog__icon${danger?" del":""}" aria-hidden="true"><img src="/assets/icons/${icon}.svg" width="24" height="24" alt=""></span>`:""}<h2 class="confirm-dialog__title" id="cdlgT">${title}</h2>${desc?`<p class="confirm-dialog__description" id="cdlgD">${desc}</p>`:""}</div>
   ${body||rs?`<div class="confirm-dialog__body">${body}${rs}</div>`:""}
   <div class="confirm-dialog__actions"><button type="button" class="lb-btn ${dismiss?"lb-btn--secondary":"lb-btn--tertiary"}" onclick="closeModal()">${dismiss||"Cancel"}</button><button type="button" class="lb-btn ${danger?"lb-btn--danger":"lb-btn--primary"}" id="cdlgOk" onclick="cycleActionDialogOk()">${confirm}</button></div></div></div>`);
  setTimeout(()=>{const f=$("#cdlgReason")||$("#cdlgOk");if(f)f.focus()},30);
@@ -610,12 +611,12 @@ function cycDup(cid){const c=C(cid),n={...JSON.parse(JSON.stringify(c)),id:"c"+D
 function cycArchive(cid){const c=C(cid);c.status="Archived";render();toast(`${c.name} archived.`,()=>{c.status="Closed";render()})}
 function cycRestore(cid){const c=C(cid);c.status="Closed";render();toast(`${c.name} restored.`)}
 function cycClose(cid){const c=C(cid),ps=D.packets.filter(p=>p.cid===cid&&p.exc!=="Removed");const open=ps.filter(p=>["Not started","In progress","Submitted","Manager in progress"].includes(p.st)||p.exc==="Overdue");
- cycleActionDialog({title:"Close Cycle?",desc:`Closing <b>${esc(c.name)}</b> locks submitted reviews. Reviews can still be reopened within the 1-year window.`,danger:true,confirm:"Close Cycle",dismiss:"Keep Cycle",reason:true,
+ cycleActionDialog({icon:"prohibit-danger",title:"Close Cycle?",desc:`Closing <b>${esc(c.name)}</b> locks submitted reviews. Reviews can still be reopened within the 1-year window.`,danger:true,confirm:"Close Cycle",dismiss:"Keep Cycle",reason:true,
   body:open.length?banner("warning",`${open.length} ${open.length===1?"review is":"reviews are"} still open. They'll be marked abandoned and everyone in the cycle is notified.`,{icon:"alert-warning-fill.svg"}):banner("gray","All reviews are in.",{icon:"info-gray-fill.svg"}),
   onOk:r=>{open.forEach(p=>{p.st="Abandoned";p.exc=null;log(p,"Marked abandoned at cycle close","r")});c.status="Closed";c.closed="Oct 14, 2026";c.phases.forEach(x=>x.st="done");closeModal();render();toast(`${c.name} closed. ${open.length} reviews marked abandoned.`)}})}
 function cycCancel(cid){const c=C(cid);
  if(c.status==="Draft"){reasonModal({title:"Delete draft?",desc:"Drafts are moved to Archived for 30 days, then deleted.",confirm:"Delete Draft",danger:true,needReason:false,onOk:()=>{c.status="Archived";closeModal();render();toast("Draft deleted.",()=>{c.status="Draft";render()})}});return}
-  cycleActionDialog({title:"Cancel Cycle?",desc:`Cancelling <b>${esc(c.name)}</b> can't be undone or reopened. Submitted feedback stays in history marked cancelled.`,danger:true,confirm:"Cancel Cycle",dismiss:"Keep Cycle",reason:true,
+  cycleActionDialog({icon:"x-circle-danger",title:"Cancel Cycle?",desc:`Cancelling <b>${esc(c.name)}</b> can't be undone or reopened. Submitted feedback stays in history marked cancelled.`,danger:true,confirm:"Cancel Cycle",dismiss:"Keep Cycle",reason:true,
   body:(n=>n?banner("warning",`${n} ${n===1?"review is":"reviews are"} still open. They'll be cancelled and everyone in the cycle is notified.`,{icon:"alert-warning-fill.svg"}):banner("gray","No reviews are open.",{icon:"info-gray-fill.svg"}))(D.packets.filter(p=>p.cid===cid&&p.exc!=="Removed"&&!["Shared","Acknowledged","Closed"].includes(p.st)).length),
   onOk:r=>{c.status="Closed";c.closed="Cancelled Oct 14";D.packets.filter(p=>p.cid===cid&&!["Shared","Acknowledged","Closed"].includes(p.st)).forEach(p=>{p.exc=null;p.st="Cancelled"});closeModal();render();toast("Cycle cancelled.")}})}
 /* ================= CYCLE DETAIL ================= */
