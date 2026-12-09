@@ -24,18 +24,18 @@ render=function(...a){_renderListpage(...a);
 const LS_COL_MIN=80;
 const lsColKey=(th,i)=>th.dataset.k||(th.classList.contains("cbx")?"cbx":th.classList.contains("act")?"act":"i"+i);
 function lsColApply(){document.querySelectorAll("table").forEach(t=>{const h=t.querySelector("th.ls-th[data-view]");if(!h)return;
- const W=(S.colW||{})[h.dataset.view];if(!W)return;
+ const W=(S.colW||{}).ls;   /* one set of widths for every listing table, so a column is the same width everywhere */if(!W)return;
  const ths=[...t.querySelectorAll("thead th")],ws=ths.map((th,i)=>th.classList.contains("ls-th")&&W[lsColKey(th,i)]?W[lsColKey(th,i)]:th.getBoundingClientRect().width);
  const avail=t.parentElement.clientWidth,sum=ws.reduce((a,b)=>a+b,0),last=ths.map(th=>th.classList.contains("ls-th")).lastIndexOf(true);
  if(sum<avail&&last>=0)ws[last]+=avail-sum;
  ths.forEach((th,i)=>th.style.width=ws[i]+"px");t.style.width=Math.max(sum,avail)+"px";t.classList.add("ls-fixed")})}
-function lsRzStart(e,view,k){e.preventDefault();e.stopPropagation();
+function lsRzStart(e,view,k){view="ls";e.preventDefault();e.stopPropagation();
  const rz=e.currentTarget,th=rz.closest("th"),t=th.closest("table"),L=S.colW||(S.colW={});
- if(!L[view]){L[view]={};[...t.querySelectorAll("thead th.ls-th")].forEach(h=>L[view][h.dataset.k]=h.getBoundingClientRect().width)}
+ if(!L[view])L[view]={};[...t.querySelectorAll("thead th.ls-th")].forEach(h=>{if(L[view][h.dataset.k]==null)L[view][h.dataset.k]=h.getBoundingClientRect().width})
  lsColApply();
  const x0=e.clientX,w0=th.getBoundingClientRect().width;
  rz.classList.add("is-drag");document.body.classList.add("ls-resizing");
- const move=ev=>{L[view][k]=Math.max(LS_COL_MIN,Math.round(w0+ev.clientX-x0));lsColApply()};
+ const move=ev=>{L[view][k]=Math.max(k==="name"?320:LS_COL_MIN,Math.round(w0+ev.clientX-x0));lsColApply()};
  const up=()=>{removeEventListener("mousemove",move);removeEventListener("mouseup",up);rz.classList.remove("is-drag");document.body.classList.remove("ls-resizing");
   if(typeof clPinAll==="function")clPinAll()};
  addEventListener("mousemove",move);addEventListener("mouseup",up)}

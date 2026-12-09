@@ -15,7 +15,9 @@
                                 label (t) and a muted caption (s). Pointer on the left, so use data-tip-pos="right". An item with "js" (code run on click) is a button: the card is hoverable and stays open while the pointer is on it
      data-tip-rows='[{"t":"Submitted","v":"4","c":"#75E0A7"}]'
                                 dark bubble as a vertical legend: one row per item, dot (color "c", optional) + name (t) on the left, value (v) on the right. Pointer as usual (default bottom center)
+     data-tip-min-width="120"   optional: narrowest a rows card may be in px (default 180), to bring labels and values closer
      data-tip-arrow="none"      no pointer
+     data-tip-trigger="click"   opens on click instead of hover and stays open (pinned) until a click outside, Escape, scroll, or one of its rows is chosen; click it again to close
      data-tip-delay="300"       hover waits this many ms before showing (keyboard focus shows at once)
 
    top/bottom flip when there's no room on that side. It hides when the pointer leaves the element, on mousedown,
@@ -25,7 +27,7 @@ const TIP_POS=["top","top-start","top-end","bottom","bottom-start","bottom-end",
 const tipEl=document.createElement("div");tipEl.className="lb-tip";tipEl.setAttribute("role","tooltip");tipEl.id="lbTip";tipEl.hidden=true;
 tipEl.innerHTML='<div class="lb-tip__bubble"></div><span class="lb-tip__arrow" aria-hidden="true"><img src="/assets/icons/tooltip-pointer.svg" width="16" height="8.5" alt=""></span>';
 document.body.appendChild(tipEl);
-let tipFor=null,tipWait=0,tipWaitFor=null,tipLeave=0;
+let tipFor=null,tipWait=0,tipWaitFor=null,tipLeave=0,tipPinned=false;   // tipPinned: opened by click (data-tip-trigger="click")
 
 function tipPlace(el,pos){
  const r=el.getBoundingClientRect(),W=tipEl.offsetWidth,H=tipEl.offsetHeight,cx=r.left+r.width/2,cy=r.top+r.height/2;
@@ -60,6 +62,7 @@ function tipShow(el){
    if(o.js){row.classList.add("lb-tip__item--link");row.tabIndex=0;row.setAttribute("role","button");row.setAttribute("onclick","tipHide();"+o.js)}row.querySelector(".lb-tip__label").textContent=o.t||"";row.querySelector(".lb-tip__cap").textContent=o.s||"";bub.appendChild(row)})}
  let rows=null;try{rows=el.dataset.tipRows?JSON.parse(el.dataset.tipRows):null}catch(_){}
  const tabular=!light&&Array.isArray(rows)&&rows.length>0;bub.classList.toggle("lb-tip__bubble--rows",tabular);
+ bub.style.minWidth=tabular&&el.dataset.tipMinWidth?el.dataset.tipMinWidth+"px":"";
  if(tabular){bub.textContent="";rows.forEach(o=>{const row=document.createElement("div");row.className="lb-tip__row";
   row.innerHTML='<span class="lb-tip__row-name"><span class="lb-tip__dot" aria-hidden="true"></span><span class="lb-tip__row-label"></span></span><span class="lb-tip__row-value"></span>';
   if(o.c)row.querySelector(".lb-tip__dot").style.background=o.c;else row.querySelector(".lb-tip__dot").remove();
@@ -75,27 +78,32 @@ function tipShow(el){
 
 function tipHide(){
  if(tipFor){const d=(tipFor.getAttribute("aria-describedby")||"").split(" ").filter(x=>x&&x!=="lbTip").join(" ");d?tipFor.setAttribute("aria-describedby",d):tipFor.removeAttribute("aria-describedby")}
- tipFor=null;tipEl.hidden=true;clearTimeout(tipWait);tipWaitFor=null}
+ tipFor=null;tipPinned=false;tipEl.hidden=true;clearTimeout(tipWait);tipWaitFor=null}
 
 /* hover: show (after data-tip-delay if set) */
-document.addEventListener("mouseover",e=>{if(tipEl.contains(e.target)){clearTimeout(tipLeave);return}const el=e.target.closest&&e.target.closest("[data-tip]");
+document.addEventListener("mouseover",e=>{if(tipPinned)return;if(tipEl.contains(e.target)){clearTimeout(tipLeave);return}const el=e.target.closest&&e.target.closest("[data-tip]");
+ if(el&&el.dataset.tipTrigger==="click")return;
  if(!el){if(tipFor||tipWaitFor)tipHide();return}
  if(el===tipFor||el===tipWaitFor)return;
  tipHide();const d=+el.dataset.tipDelay||0;
  if(!d)return tipShow(el);
  tipWaitFor=el;tipWait=setTimeout(()=>{tipWaitFor=null;if(el.isConnected&&el.matches(":hover"))tipShow(el)},d)});
 /* stop hovering → hide at once (also when the pointer leaves the window or the element disappears under it) */
-document.addEventListener("mouseout",e=>{const el=tipFor||tipWaitFor;if(!el)return;if(e.relatedTarget&&(el.contains(e.relatedTarget)||tipEl.contains(e.relatedTarget)))return;
+document.addEventListener("mouseout",e=>{if(tipPinned)return;const el=tipFor||tipWaitFor;if(!el)return;if(e.relatedTarget&&(el.contains(e.relatedTarget)||tipEl.contains(e.relatedTarget)))return;
  if(tipEl.dataset.theme==="light"&&tipFor){clearTimeout(tipLeave);tipLeave=setTimeout(()=>{if(tipFor&&!tipFor.matches(":hover")&&!tipEl.matches(":hover"))tipHide()},150);return}
  tipHide()});
 /* light card with clickable rows: leaving the card (not onto its dot) hides it */
-tipEl.addEventListener("mouseleave",e=>{if(tipFor&&!(e.relatedTarget&&tipFor.contains&&tipFor.contains(e.relatedTarget)))tipHide()});
-document.addEventListener("pointermove",()=>{if(tipFor&&tipFor!==document.activeElement&&(!tipFor.isConnected||!tipFor.matches(":hover"))&&!tipEl.matches(":hover"))tipHide()},{passive:true});
+tipEl.addEventListener("mouseleave",e=>{if(tipFor&&!tipPinned&&!(e.relatedTarget&&tipFor.contains&&tipFor.contains(e.relatedTarget)))tipHide()});
+document.addEventListener("pointermove",()=>{if(tipFor&&!tipPinned&&tipFor!==document.activeElement&&(!tipFor.isConnected||!tipFor.matches(":hover"))&&!tipEl.matches(":hover"))tipHide()},{passive:true});
 /* keyboard */
-document.addEventListener("focusin",e=>{const el=e.target.closest&&e.target.closest("[data-tip]");if(el&&el.matches(":focus-visible"))tipShow(el)});
-document.addEventListener("focusout",()=>tipHide());
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&tipFor)tipHide();if((e.key==="Enter"||e.key===" ")&&tipEl.contains(e.target)&&e.target.classList.contains("lb-tip__item--link")){e.preventDefault();e.target.click()}});
-document.addEventListener("mousedown",e=>{if(!tipEl.contains(e.target))tipHide()},true);
+document.addEventListener("focusin",e=>{const el=e.target.closest&&e.target.closest("[data-tip]");if(el&&el.dataset.tipTrigger!=="click"&&el.matches(":focus-visible"))tipShow(el)});
+document.addEventListener("focusout",()=>{if(!tipPinned)tipHide()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&tipFor)tipHide();if((e.key==="Enter"||e.key===" ")&&tipEl.contains(e.target)&&e.target.classList.contains("lb-tip__item--link")){e.preventDefault();e.target.click()}
+ if((e.key==="Enter"||e.key===" ")&&e.target.dataset&&e.target.dataset.tipTrigger==="click"){e.preventDefault();e.target.click()}});
+/* click trigger: toggles the card; the click never reaches the row behind it (capture) */
+document.addEventListener("click",e=>{const el=e.target.closest&&e.target.closest('[data-tip-trigger="click"]');if(!el)return;e.stopPropagation();e.preventDefault();
+ if(tipFor===el&&tipPinned)return tipHide();tipHide();tipShow(el);if(tipFor===el)tipPinned=true},true);
+document.addEventListener("mousedown",e=>{if(tipEl.contains(e.target)||(e.target.closest&&e.target.closest('[data-tip-trigger="click"]')))return;tipHide()},true);
 addEventListener("scroll",()=>tipHide(),true);
 addEventListener("blur",()=>tipHide());
 const _renderTip=render;render=function(...a){const r=_renderTip(...a);if(tipFor&&!tipFor.isConnected)tipHide();return r};

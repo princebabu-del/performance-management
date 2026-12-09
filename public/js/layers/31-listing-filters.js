@@ -19,16 +19,33 @@ const LF_CATS={
  cycles:{
   "Review Type":{opts:()=>["General Review","New Hire Review",...(window.FEATURES&&FEATURES.project?["Project Completion Review"]:[])],val:c=>clType(c)},
   "Cycle Period":{date:true,range:c=>clType(c)==="General Review"?cycDates(c):["",""]},   // new hire / project cycles have no fixed dates
-  "Repeats":{opts:()=>lfUniq(["One-time","Every month","Every 3 months","Every 6 months","Every year",...D.cycles.map(c=>clSortVal(c,"repeats"))]),val:c=>clSortVal(c,"repeats")},
+  "Repeats":{opts:()=>lfUniq(["No repeat","Every month","Every 3 months","Every 6 months","Every year",...D.cycles.map(c=>clSortVal(c,"repeats"))]),val:c=>clSortVal(c,"repeats")},
   "Reviewee":{opts:()=>RX_ROLES,val:c=>clReviewee(c)},
   "Rating System":{opts:()=>["Numbers (1–5)",...(window.FEATURES&&FEATURES.stars?["Stars (1–5)"]:[]),"No rating"],val:c=>clRating(c)},
+  "Status":{opts:()=>["Closed","Cancelled"],val:c=>cycArchStatus(c)},   // Archive tab
+  "Last Modified By":{opts:()=>lfSorted(D.cycles.map(c=>clMod(c).by)),val:c=>clMod(c).by},
+  "Last Modified On":{date:true,day:c=>clMod(c).iso},
   "Created By":{opts:()=>lfSorted(D.cycles.map(c=>clStamp(c).createdBy)),val:c=>clStamp(c).createdBy},
-  "Created Date":{date:true,day:c=>clStamp(c).createdISO}},
+  "Created On":{date:true,day:c=>clStamp(c).createdISO}},
  templates:{
+  "Languages":{opts:()=>lfUniq(D.templates.flatMap(t=>(t.langs||[]).map(l=>TPL_LANG[l]||l))).sort(),match:(t,picked)=>(t.langs||[]).some(l=>picked.includes(TPL_LANG[l]||l))},
   "Used in Review Cycles":{opts:()=>lfSorted(D.templates.flatMap(t=>t.used.map(C).filter(Boolean).map(c=>c.name))),
    match:(t,picked)=>t.used.map(C).filter(Boolean).some(c=>picked.includes(c.name))},
+  "Last Modified By":{opts:()=>lfSorted(D.templates.map(t=>tplMod(t).by)),val:t=>tplMod(t).by},
+  "Last Modified On":{date:true,day:t=>tplMod(t).iso},
   "Created By":{opts:()=>lfSorted(D.templates.map(tplBy)),val:t=>tplBy(t)},
-  "Created Date":{date:true,day:t=>lfMdyISO(tplCreated(t))}}};
+  "Created On":{date:true,day:t=>lfMdyISO(tplCreated(t))},
+  "Archived By":{opts:()=>lfSorted(D.templates.filter(t=>t.status==="Archived").map(t=>tplArch(t).by)),val:t=>tplArch(t).by},
+  "Archived On":{date:true,day:t=>tplArch(t).iso}}};
+/* which categories each tab's drawer shows (in this order) */
+const LF_TABS={
+ cycles:{Drafts:["Review Type","Last Modified By","Last Modified On","Created By","Created On"],
+  Archive:["Review Type","Cycle Period","Repeats","Reviewee","Rating System","Created By","Created On","Status"],
+  _:["Review Type","Cycle Period","Repeats","Reviewee","Rating System","Created By","Created On"]},
+ templates:{Drafts:["Last Modified By","Last Modified On","Created By","Created On"],
+  Archive:["Languages","Used in Review Cycles","Created By","Created On","Archived By","Archived On"],
+  _:["Languages","Used in Review Cycles","Created By","Created On"]}};
+function lfKeys(view){const t=LF_TABS[view];if(!t)return Object.keys(LF_CATS[view]||{});return t[view==="cycles"?S.cycTab:S.tplTab]||t._}
 
 /* Participants table (Review Details): searchable lists built from the people in the table.
    Crew / Department / Branch = the values the table's people have; Reviewer = this cycle's reviewer roles, a divider, then the reviewers in the table;
@@ -61,15 +78,15 @@ function lfSearchApply(q){q=(q||"").trim().toLowerCase();const box=document.quer
  const none=box.querySelector(".lf-none");if(none)none.hidden=!!box.querySelector(".lf-opt:not([hidden])")}
 
 /* rows that pass every applied filter (called by V.cycles / V.templates before sorting) */
-function lsFilterRows(view,rows){const cats=LF_CATS[view],f=(S.flt||{})[view]||{};if(!cats)return rows;
- return rows.filter(r=>Object.entries(f).every(([k,v])=>{const c=cats[k];if(!c||!lfActive(v))return true;
+function lsFilterRows(view,rows){const cats=LF_CATS[view],f=(S.flt||{})[view]||{};if(!cats)return rows;const keys=lfKeys(view);
+ return rows.filter(r=>Object.entries(f).every(([k,v])=>{const c=cats[k];if(!c||!keys.includes(k)||!lfActive(v))return true;
   if(c.date){if(c.range){const[s,e]=c.range(r);return !!(s&&e)&&(!v.to||s<=v.to)&&(!v.from||e>=v.from)}
    const d=c.day(r);return !!d&&(!v.from||d>=v.from)&&(!v.to||d<=v.to)}
   return c.match?c.match(r,v):v.includes(c.val(r))}))}
 
 /* Filters button count: one per checked option, one per date range (Pending Reviews, set by the Reviewer Summary cards, isn't a drawer category but counts too) */
-fCount=function(){const f=(S.flt||{})[S.view]||{},cats=LF_CATS[S.view];
- return Object.entries(f).reduce((a,[k,v])=>a+(cats&&!cats[k]&&k!=="Pending Reviews"?0:lfCount(v)),0)};
+fCount=function(){const f=(S.flt||{})[S.view]||{},cats=LF_CATS[S.view],keys=cats&&lfKeys(S.view);
+ return Object.entries(f).reduce((a,[k,v])=>a+(cats&&!keys.includes(k)&&k!=="Pending Reviews"?0:lfCount(v)),0)};
 
 /* ---------- drawer ---------- */
 /* Every Filters drawer pushes in from the right when it opens and pushes back out when it closes (Apply, X, backdrop). It's redrawn on each click inside it, so the slide-in
@@ -79,7 +96,7 @@ openFilters=function(cat){const fresh=!document.querySelector("#layer .dbg .fpan
  if(LF_CATS[S.view])lfOpenDrawer(cat);else _openFiltersLF(cat);
  const bg=document.querySelector("#layer .dbg");if(bg)bg.classList.add("dr-push",...(fresh?[]:["dr-still"]))};   // dr-push: slides in and back out (03-drawers.css); dr-still: a redraw inside the open drawer doesn't replay the slide
 function lfOpenDrawer(cat){const cats=LF_CATS[S.view];
- S.flt=S.flt||{};const keys=Object.keys(cats);
+ S.flt=S.flt||{};const keys=lfKeys(S.view);
  if(!S.fDraft)S.fDraft=JSON.parse(JSON.stringify(S.flt[S.view]||{}));
  S.fCat=cat||(S.fCatView===S.view&&keys.includes(S.fCat)?S.fCat:keys[0]);S.fCatView=S.view;   // last category is remembered per page
  const d=S.fDraft,k=S.fCat,c=cats[k],n=lfCount(d[k]);
@@ -197,7 +214,7 @@ tplArchive=function(id){const t=T(id);if(!t)return;
 
 /* Review Cycles: saving a draft records who last modified it and when (Drafts tab: Last Modified By / Date) */
 const _wzSaveMod=wzSave;wzSave=function(...a){_wzSaveMod(...a);const w=W(),c=w&&w.id&&C(w.id);if(!c)return;
- const n=new Date();c.modISO=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`;c.modBy="Rachel Kim"};
+ const n=new Date();c.modISO=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`;c.modBy="Rachel Kim";c.modTime=nowHM()};
 
 /* Questionnaires, Archive tab: Enable makes the questionnaire active again and opens it in the editor */
 /* V1: Enable turns the form on and opens it. V2 Publish Again opens the archived form in the editor (Save as Draft · Publish): it stays archived until it is published */

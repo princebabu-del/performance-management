@@ -178,10 +178,21 @@ body.listpage .card>.tools>.row{gap:12px}
  border:1px solid #EAECF0;border-radius:16px;background:#F9FAFB;font-size:12px;font-weight:500;line-height:15px;letter-spacing:0;color:#344054;cursor:default}
 .lp-more:focus-visible{outline:2px solid #2970FF;outline-offset:2px}
 
-/* Locked to exactly 240px on every tab (Active, Scheduled, Drafts, Closed): Cycle Type, and the Drafts tabs' Last Modified By /
-   Last Modified Date (Questionnaires too). 240px fits "Project Completion Review" with the 24px cell padding; spare table
+/* Locked to exactly 200px on every tab (Active, Scheduled, Drafts, Closed): Cycle Type. 240px fits "Project Completion Review" with the 24px cell padding; spare table
    width goes to the other columns. Once a column has been resized (.ls-fixed) the dragged widths take over. */
-body.listpage .card .tbl:not(.ls-fixed) th:is([data-k=type],[data-k=modBy],[data-k=modified]){width:240px;min-width:240px;max-width:240px}
+body.listpage .card .tbl:not(.ls-fixed) th[data-k=type]{width:200px;min-width:200px;max-width:200px}
+/* Created / Archived / Last Modified: every "By" column is 200px and every "On" column 200px (date + time), so they line up across tabs */
+body.listpage .card .tbl:not(.ls-fixed) th:is([data-k=createdBy],[data-k=by],[data-k=archBy],[data-k=modBy]){width:200px;min-width:200px;max-width:200px}
+body.listpage .card .tbl:not(.ls-fixed) th:is([data-k=created],[data-k=archOn],[data-k=modified]){width:200px;min-width:200px;max-width:200px}
+/* Every other data column has one width too, in both tables and on every tab (Cycle Name / Form Name takes the spare room) */
+body.listpage .card .tbl:not(.ls-fixed) th[data-k=status]{width:140px;min-width:140px;max-width:140px}
+body.listpage .card .tbl:not(.ls-fixed) th[data-k=period]{width:240px;min-width:240px;max-width:240px}
+body.listpage .card .tbl:not(.ls-fixed) th[data-k=repeats]{width:160px;min-width:160px;max-width:160px}
+body.listpage .card .tbl:not(.ls-fixed) th[data-k=reviewee]{width:180px;min-width:180px;max-width:180px}
+body.listpage .card .tbl:not(.ls-fixed) th[data-k=rating]{width:180px;min-width:180px;max-width:180px}
+body.listpage .card .tbl:not(.ls-fixed) th[data-k=q]{width:120px;min-width:120px;max-width:120px}
+body.listpage .card .tbl:not(.ls-fixed) th[data-k=langs]{width:160px;min-width:160px;max-width:160px}
+body.listpage .card .tbl:not(.ls-fixed) th[data-k=used]{width:260px;min-width:260px;max-width:260px}
 /* Reviewers (Review Cycles): a short number, so a narrow 140px column; spare width goes to the text columns */
 body.listpage .card .cyctbl:not(.ls-fixed) th[data-k=reviewers]{width:140px;min-width:140px;max-width:140px}
 
@@ -199,3 +210,20 @@ body.listpage .card .cyctbl.has-dot tr.click:hover td:nth-child(3) .cl-t{color:#
 body.listpage .card .cyctbl.has-dot tr.click:hover td:nth-child(2) .cl-t{color:inherit}
 .tw.pin-l .cyctbl.has-dot td:nth-child(2),.tw.pin-l .cyctbl.has-dot th:nth-child(2){box-shadow:none}
 .tw.pin-l .cyctbl.has-dot td:nth-child(3),.tw.pin-l .cyctbl.has-dot th:nth-child(3){box-shadow:inset -1px 0 0 #EAECF0,6px 0 6px -4px rgba(16,24,40,.12)}
+
+/* drag an unpinned column header to reorder it (21-columns-dropdown.js): blue drop line on the side it will land */
+.col-dragging,.col-dragging *{cursor:grabbing!important;user-select:none}
+.ls-th.col-drag{opacity:.5}
+.ls-th.col-bf,.ls-th.col-af{box-shadow:inset 2px 0 0 #2970FF}
+.ls-th.col-af{box-shadow:inset -2px 0 0 #2970FF}
+/* the column that follows the pointer while it is dragged (sideways only, inside the table) */
+.col-ghost{position:fixed;z-index:60;pointer-events:none;overflow:hidden;background:#fff;border:1px solid #EAECF0;border-radius:8px;box-shadow:0 12px 16px -4px rgba(16,24,40,.08),0 4px 6px -2px rgba(16,24,40,.03)}
+.col-ghost__c{display:flex;align-items:center;padding:0 16px;box-sizing:border-box;font:400 14px/20px Inter,sans-serif;color:#101828;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid #EAECF0}
+.col-ghost__h{background:#F9FAFB;font-weight:500;color:#667085}
+
+/* Questions column: left aligned, count in a gray badge (same pill as the "+N" more badge); click opens the shared tooltip */
+.q-badge{display:inline-flex;align-items:center;height:19px;box-sizing:border-box;padding:1px 7px;border:1px solid #EAECF0;border-radius:16px;background:#F9FAFB;font-size:12px;font-weight:500;line-height:15px;color:#344054;cursor:pointer}
+.q-badge:focus-visible{outline:2px solid #2970FF;outline-offset:2px}
+
+/* Cycle Name / Form Name: never narrower than 320px (it takes the spare room above that) */
+body.listpage .card .tbl th[data-k=name]{min-width:320px}

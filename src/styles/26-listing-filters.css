@@ -78,15 +78,16 @@
 /* ---------- Filters drawer layout (every Filters drawer): 640px wide (set in openFilters), 24px header,
    280px category column with 12px padding, options pane with 24px top/bottom and 16px left/right padding, 16px between items ---------- */
 .drawer:has(.fpane) .dh{padding:24px}
-.fpane{grid-template-columns:280px minmax(0,1fr)}
-.fpane .fcat{padding:12px;gap:0}
+.fpane{grid-template-columns:240px minmax(0,1fr)}
+.fpane .fcat{padding:12px;gap:2px}
 .fpane .fopt{padding:24px 16px;gap:16px}
 @media (max-width:640px){.fpane{grid-template-columns:1fr}}
 
 /* Filters drawer: push in / push out come from .dr-push (03-drawers.css); .dr-still skips the slide-in on a redraw inside the open drawer */
 .dbg.dr-push.dr-still:not(.dr-leave),.dbg.dr-push.dr-still:not(.dr-leave) .drawer{animation:none}
-/* category items: 12px padding all round · option rows (checkbox containers): 8px padding all round, no margin */
-.fpane .fcat button,.fpane .fcat button.on{height:44px;box-sizing:border-box;align-items:center;padding:12px;font-size:14px;font-weight:500;line-height:20px;color:#344054}
+/* category items: 8px 12px padding (height follows) · option rows (checkbox containers): 8px padding all round, no margin */
+.fpane .fcat button.on{background:#F2F4F7}   /* selected category */
+.fpane .fcat button,.fpane .fcat button.on{box-sizing:border-box;align-items:center;padding:8px 12px;font-size:14px;font-weight:500;line-height:20px;color:#344054}
 .fpane .fopt .opt{padding:8px;margin:0}
 /* selected-count badge on a category: subtle blue */
 .fpane .fcat .cntpill.n{background:#EFF4FF;border-color:#D1E0FF;color:#155EEF;font-size:12px;line-height:18px;padding:0 8px}

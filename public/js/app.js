@@ -118,7 +118,7 @@ function seed(){
   {id:"c10",name:"2027 Annual Review — Office",pattern:"Annual",status:"Scheduled",period:"Jan 1 – Dec 31, 2027",aud:"Office employees",tpls:["t6","t4"],types:["Self","Manager","Peer"],rating:"1–5 with definitions",model:"Employee nominates, manager approves",calib:true,ack:true,approval:true,anon:3,recurring:"Every year",auto:"—",
    phases:[PH("Nominations","Oct 1","Oct 10",""),PH("Self + peer","Oct 8","Oct 24",""),PH("Manager review","Oct 20","Nov 13",""),PH("Calibration","Nov 16","Nov 25",""),PH("Share results","Dec 1","Dec 15","")],todayPos:0},
   {id:"c6",name:"Q2 2026 Field Crew Check-in",pattern:"Quarterly crew check-in",status:"Closed",period:"Apr 1 – Jun 30, 2026",aud:"Field employees",tpls:["t1","t2"],types:["Self","Manager"],rating:"1–5 with definitions",model:"HR pre-maps",calib:true,ack:true,approval:false,anon:3,recurring:"Every quarter",auto:"—",phases:[PH("Self-evaluation","Jul 1","Jul 8","done"),PH("Manager review","Jul 6","Jul 17","done"),PH("Calibration","Jul 20","Jul 24","done"),PH("Share results","Jul 27","Aug 7","done")],todayPos:100,closed:"Aug 10, 2026"},
-  {id:"c12",name:"Q1 2026 Yard Crew Check-in",pattern:"Quarterly crew check-in",status:"Closed",period:"Jan 1 – Mar 31, 2026",aud:"Field employees",tpls:["t1","t2"],types:["Self","Manager"],rating:"1–5 with definitions",model:"HR pre-maps",calib:true,ack:true,approval:false,anon:3,recurring:"Every quarter",auto:"—",phases:[PH("Self-evaluation","Apr 1","Apr 8","done"),PH("Manager review","Apr 6","Apr 17","done"),PH("Calibration","Apr 20","Apr 24","done"),PH("Share results","Apr 27","May 8","done")],todayPos:100,closed:"May 11, 2026"},
+  {id:"c12",name:"Q1 2026 Yard Crew Check-in",pattern:"Quarterly crew check-in",status:"Closed",autoClosed:true,period:"Jan 1 – Mar 31, 2026",aud:"Field employees",tpls:["t1","t2"],types:["Self","Manager"],rating:"1–5 with definitions",model:"HR pre-maps",calib:true,ack:true,approval:false,anon:3,recurring:"Every quarter",auto:"—",phases:[PH("Self-evaluation","Apr 1","Apr 8","done"),PH("Manager review","Apr 6","Apr 17","done"),PH("Calibration","Apr 20","Apr 24","done"),PH("Share results","Apr 27","May 8","done")],todayPos:100,closed:"May 11, 2026"},
   {id:"c11",name:"Q3 2026 Yard Crew Check-in",pattern:"Quarterly crew check-in",status:"Closed",period:"Jul 1 – Sep 30, 2026",aud:"Field employees",tpls:["t1","t2"],types:["Self","Manager"],rating:"1–5 with definitions",model:"HR pre-maps",calib:true,ack:true,approval:false,anon:3,recurring:"Every quarter",auto:"—",phases:[PH("Self-evaluation","Oct 1","Oct 8",""),PH("Manager review","Oct 6","Oct 17",""),PH("Calibration","Oct 20","Oct 24",""),PH("Share results","Oct 27","Nov 7","")],todayPos:0,closed:"Cancelled Sep 24, 2026"},
   {id:"c7",name:"Q1 2027 Field Crew Check-in",pattern:"Quarterly crew check-in",status:"Draft",period:"Jan 1 – Mar 31, 2027",aud:"Field employees",tpls:["t1","t2","t3"],types:["Self","Manager","Contributor"],rating:"1–5 with definitions",model:"HR pre-maps",calib:true,ack:true,approval:false,anon:3,recurring:"Every quarter",auto:"Auto-enroll new field hires after 30 days",phases:[PH("Self-evaluation","Jan 5","Jan 16",""),PH("Manager review","Jan 12","Jan 30",""),PH("Calibration","Feb 2","Feb 6",""),PH("Share results","Feb 9","Feb 20","")],todayPos:0,draftStep:4},
   {id:"c8",name:"Q1 2026 Field Crew Check-in",pattern:"Quarterly crew check-in",status:"Archived",period:"Jan 1 – Mar 31, 2026",aud:"Field employees",tpls:["t10"],types:["Manager"],rating:"1–5 with definitions",model:"Lumber manager",calib:false,ack:false,approval:false,anon:3,recurring:"Every quarter",auto:"—",phases:[PH("Manager review","Apr 1","Apr 17","done"),PH("Share results","Apr 20","Apr 30","done")],todayPos:100,closed:"May 3, 2026"}];
@@ -1029,7 +1029,7 @@ V.templates=()=>{
  ${tabBar(tabs.map(t=>({id:t,label:t,count:cnt(t)})),{active:S.tplTab,label:"Questionnaire status",onSelect:t=>`S.tplTab='${t}';render()`})}
  ${S.newCo&&S.tplTab==="Starter"?`<div class="note" style="margin-bottom:14px">Starter questionnaires are built for construction crews and offices, in English and Spanish. Preview one and save it to finish step 3 of setup.</div>`:""}
  <div class="card">${list.length||S.q||fltOn("templates")?toolbar(`<label class="srch">${ic("search")}<input id="tq" placeholder="Search form" value="${esc(S.q)}" oninput="S.q=this.value;render();const i=$('#tq');i.focus();i.setSelectionRange(i.value.length,i.value.length)"></label>`):""}
- ${list.length?`<div class="tw"><table class="tbl tpltbl"><thead><tr><th class="cbx"><input type="checkbox" aria-label="Select all"></th>${tplColsOn().map(x=>lsTh("templates",x.k,x.l,x.num?"num":"")).join("")}<th class="act"></th></tr></thead><tbody>${list.map(t=>{
+ ${list.length?`<div class="tw"><table class="tbl cyctbl tpltbl"><thead><tr><th class="cbx"><input type="checkbox" aria-label="Select all"></th>${tplColsOn().map(x=>lsTh("templates",x.k,x.l,x.num?"num":"")).join("")}<th class="act"></th></tr></thead><tbody>${list.map(t=>{
   return `<tr class="click" onclick="openBuilder('${t.id}')"><td class="cbx" onclick="event.stopPropagation()"><input type="checkbox" aria-label="Select ${esc(t.name)}"></td>${tplColsOn().map(x=>x.td(t)).join("")}
   <td class="act" onclick="event.stopPropagation()"><div class="tpl-act">${t.status==="Draft"?`<button type="button" class="cd-tert" onclick="openBuilder('${t.id}')">Continue Setup</button>`:t.status==="Archived"?`<button type="button" class="cd-tert" onclick="tplEnable('${t.id}')">Enable</button>`:`<button class="btn ghost s ${t.fav?"fav":""}" aria-label="${t.fav?"Remove from favourites":"Add to favourites"}" data-tip="${t.fav?"Remove from Favourites":"Add to Favourites"}" aria-pressed="${!!t.fav}" onclick="T('${t.id}').fav=!T('${t.id}').fav;render()">${ic("star")}</button>`}${tplMenu(t)}</div></td></tr>`}).join("")}</tbody>${tplSizer(tplColsOn())}</table></div>${pgFoot(list.length)}`:tplEmpty()}</div>`;
 };
@@ -1042,35 +1042,44 @@ const tplLangs=t=>(t.langs||[]).map(l=>TPL_LANG[l]||l).join(", ");
 /* last modified: who (modBy, else the creator) and when (upd: "Oct 11, 2026" or "Today", else the created date) */
 const tplMod=t=>{const n=new Date(),today=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`;
  const c=tplCreated(t).split("/");return {by:t.modBy||tplBy(t),iso:t.upd==="Today"?today:(toISO(t.upd)||`${c[2]}-${c[0]}-${c[1]}`)}};
+/* archived: who (archBy, else whoever last modified it) and when (archISO, else its last-modified date) */
+const tplArch=t=>({by:t.archBy||tplMod(t).by,iso:t.archISO||tplMod(t).iso});
 const tplCreated=t=>t.created||"09/"+(10+t.id.length*3)+"/2026";
 /* Questionnaires table columns, shown / hidden and reordered from the Columns dropdown (layer 21), like Review Cycles.
    Name is locked first. S.tplCols = visible keys, S.tplOrder = the user's order (Drafts tab: S.tplColsD / S.tplOrderD). */
+/* Rated = scored questions (numeric scale / star rating); everything else is Not Rated. Uses the form's own sections, else its sample ones. */
+function tplRated(t){let secs=t.sections;try{if(!secs&&typeof sampleSections==="function")secs=sampleSections(t.id)}catch(_){}
+ const r=(secs||[]).reduce((a,x)=>a+x.qs.filter(q=>q.type==="Numeric scale"||q.type==="Star rating").length,0);return Math.min(r,t.q||0)}
 const TPL_COLS=[
- {k:"name",l:"Form Name",lock:true,td:t=>`<td><span class="b" style="font-weight:500">${esc(t.name)}</span></td>`},
- {k:"q",l:"Questions",num:true,td:t=>`<td class="num">${t.q}</td>`},
- {k:"langs",l:"Languages",td:t=>`<td>${esc(tplLangs(t))}</td>`},   // replaces the old "EN · ES" tag next to the name
+ {k:"name",l:"Form Name",lock:true,td:t=>`<td><span class="b cl-t" style="font-weight:500">${esc(t.name)}</span></td>`},
+ {k:"q",l:"Questions",td:t=>{const r=tplRated(t);   // gray count badge; click shows Rated / Not Rated (labels left, counts right)
+  return `<td><span class="q-badge" role="button" tabindex="0" aria-label="${t.q} questions. Show rated and not rated" data-tip="Questions" data-tip-trigger="click" data-tip-min-width="110" data-tip-rows="${esc(JSON.stringify([{t:"Rated",v:String(r)},{t:"Not Rated",v:String(Math.max(0,t.q-r))}]))}">${t.q}</span></td>`}},
+ {k:"langs",l:"Languages",td:t=>`<td>${clT(esc(tplLangs(t)))}</td>`},   // replaces the old "EN · ES" tag next to the name
  {k:"used",l:"Used in Review Cycles",td:t=>{const cycs=t.used.map(C).filter(Boolean);
   /* first cycle, then the rest as a gray "+N" badge whose tooltip lists them */
-  return `<td>${cycs.length?`<span title="${esc(cycs[0].name)}">${esc(cycs[0].name)}</span>${cycs.length>1?` <span class="lp-more" tabindex="0" data-tip="${esc(cycs.slice(1).map(c=>c.name).join(", "))}">+${cycs.length-1}</span>`:""}`:'<span class="dim">-</span>'}</td>`}},
+  return `<td>${cycs.length?`<div class="cl-roles">${clT(esc(cycs[0].name))}${cycs.length>1?`<span class="lp-more" role="button" tabindex="0" data-tip="Used in" data-tip-trigger="click" data-tip-rows="${esc(JSON.stringify(cycs.slice(1).map(c=>({t:c.name}))))}">+${cycs.length-1}</span>`:""}</div>`:'<span class="dim">-</span>'}</td>`}},
  {k:"by",l:"Created By",td:t=>`<td>${tplBy(t)}</td>`},
- {k:"created",l:"Created Date",td:t=>`<td class="tab-num">${tplCreated(t)}</td>`}];
-/* Drafts tab: Name · Last Modified By · Last Modified Date */
-const TPL_DRAFT_COLS=[TPL_COLS[0],
+ {k:"created",l:"Created On",off:true,td:t=>`<td class="tab-num">${isoMDYT(lfMdyISO(tplCreated(t)),t.createdTime,t.id+"c")}</td>`},
+ {k:"archBy",l:"Archived By",archive:true,td:t=>`<td>${esc(tplArch(t).by)}</td>`},   // Archive tab only
+ {k:"archOn",l:"Archived On",archive:true,off:true,td:t=>`<td class="tab-num">${isoMDYT(tplArch(t).iso,t.archTime,t.id+"a")}</td>`}];
+/* Drafts tab: Name · Last Modified By · Last Modified On (Created By / On are in Columns, off by default) */
+const TPL_DRAFT_COLS=[TPL_COLS[0],...["by","created"].map(k=>({...TPL_COLS.find(x=>x.k===k),off:true})),
  {k:"modBy",l:"Last Modified By",td:t=>`<td>${esc(tplMod(t).by)}</td>`},
- {k:"modified",l:"Last Modified Date",td:t=>`<td class="tab-num">${isoMDY(tplMod(t).iso)}</td>`}];
+ {k:"modified",l:"Last Modified On",off:true,td:t=>`<td class="tab-num">${isoMDYT(tplMod(t).iso,t.modTime,t.id+"m")}</td>`}];
 const tplDraftTab=()=>S.tplTab==="Drafts";
-const tplCols=()=>tplDraftTab()?TPL_DRAFT_COLS:TPL_COLS;
+const tplCols=()=>tplDraftTab()?TPL_DRAFT_COLS:S.tplTab==="Archive"?TPL_COLS:TPL_COLS.filter(x=>!x.archive);   // Archived By / On only on Archive
 const tplOrder=()=>{const C_=tplCols(),so=S[tplDraftTab()?"tplOrderD":"tplOrder"],all=C_.map(x=>x.k),o=Array.isArray(so)?so.filter(k=>all.includes(k)):[];
  const rest=[...o,...all.filter(k=>!o.includes(k))],lock=C_.filter(x=>x.lock).map(x=>x.k);return [...lock,...rest.filter(k=>!lock.includes(k))]};
-const tplColsOn=()=>{const C_=tplCols(),key=tplDraftTab()?"tplColsD":"tplCols";if(!Array.isArray(S[key]))S[key]=C_.map(x=>x.k);
+const tplColsOn=()=>{const C_=tplCols(),key=tplDraftTab()?"tplColsD":"tplCols";if(!Array.isArray(S[key])||(tplDraftTab()&&S[key].some(k=>!C_.some(x=>x.k===k))))S[key]=(tplDraftTab()?C_:TPL_COLS).filter(x=>!x.off).map(x=>x.k);   // stale keys (old Last Modified columns) reset to the defaults
+ if(!tplDraftTab())lsArchCols("tpl",key,TPL_COLS);else lsModCol("tpl",key);
  return tplOrder().map(k=>C_.find(x=>x.k===k)).filter(x=>x.lock||S[key].includes(x.k))};
 /* Active, Favorites and Archive share the same columns: like Review Cycles (clSizer, layer 12), an invisible sizing row
    holds each column's longest value across those tabs plus room for the widest actions (two 40px buttons), so every
-   column is the same width on all three. Drafts has its own columns and isn't sized this way. */
-const tplSizer=cols=>{if(tplDraftTab())return"";const pool=D.templates.filter(t=>t.status!=="Draft");if(!pool.length)return"";
+   column is the same width on all three. Drafts uses the same sizing for the columns it shares. */
+const tplSizer=cols=>{const pool=D.templates.filter(t=>t.status!=="Draft");if(!pool.length)return"";
  const len=(x,t)=>String(tplSortVal(t,x.k)??"").length;
  return `<tfoot class="cl-sizer" aria-hidden="true"><tr><td class="cbx"></td>${cols.map(x=>x.td(pool.reduce((a,b)=>len(x,b)>len(x,a)?b:a))).join("")}<td class="act"><span class="cl-sizer-act${S.tplTab==="Archive"?" cl-sizer-act--kebab":""}"></span></td></tr></tfoot>`};   // Archive rows only have the kebab: the column shrinks to it
-const tplSortVal=(t,k)=>k==="name"?t.name:k==="q"?t.q:k==="langs"?tplLangs(t):k==="modBy"?tplMod(t).by:k==="modified"?tplMod(t).iso:k==="by"?tplBy(t):k==="created"?tplCreated(t):k==="used"?((t.used.map(C).filter(Boolean)[0]||{}).name||""):"";
+const tplSortVal=(t,k)=>k==="name"?t.name:k==="q"?t.q:k==="langs"?tplLangs(t):k==="archBy"?tplArch(t).by:k==="archOn"?tplArch(t).iso:k==="modBy"?tplMod(t).by:k==="modified"?tplMod(t).iso:k==="by"?tplBy(t):k==="created"?tplCreated(t):k==="used"?((t.used.map(C).filter(Boolean)[0]||{}).name||""):"";
 function assignTpl(id){const t=T(id);if(t.status==="Draft"){toast("Publish this questionnaire before assigning it.");openBuilder(id);return}
  const pat=t.id==="t7"?"90-day new hire":t.id==="t6"?"Annual":"Quarterly crew check-in";S.wz=newWz(pat);const w=S.wz;const ty=t.type==="Self + Manager"?"Manager":t.type;if(!w.tpl.some(r=>r.id===id)){const r=w.tpl.find(r=>r.t===ty);if(r)r.id=id;else w.tpl.push({g:t.aud,t:ty,id})}w.types[ty]=true;nav("wizard");toast(`${t.name} added. Pick who to review next.`)}
 function tplMenu(t){const id="tm"+t.id,draft=t.status==="Draft",arch=t.status==="Archived";
@@ -1087,7 +1096,7 @@ function tplArchive(id){const t=T(id),live=t.used.map(C).filter(c=>c&&["Active",
   confirm:"Archive",needReason:false,onOk:()=>{closeModal();t_set(id,"Archived")}})}
 function tplDelete(id){const t=T(id);
  reasonModal({title:"Delete draft?",desc:`${esc(t.name)} will be permanently deleted.`,confirm:"Delete Draft",danger:true,needReason:false,onOk:()=>{const i=D.templates.indexOf(t);D.templates.splice(i,1);closeModal();render();toast("Draft deleted.",()=>{D.templates.splice(i,0,t);render()})}})}
-function t_set(id,st){const t=T(id),old=t.status;t.status=st;render();toast(`${t.name} ${st==="Archived"?"archived. Cycles using it keep working.":"enabled."}`,()=>{t.status=old;render()})}
+function t_set(id,st){const t=T(id),old=t.status;t.status=st;if(st==="Archived"){const n=new Date();t.archISO=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`;t.archBy="Rachel Kim";t.archTime=nowHM()}render();toast(`${t.name} ${st==="Archived"?"archived. Cycles using it keep working.":"enabled."}`,()=>{t.status=old;render()})}
 function dupTpl(id){const t=T(id),n={...JSON.parse(JSON.stringify(t)),id:"t"+Date.now(),name:t.name+" (copy)",status:"Draft",fav:false,used:[],ver:0,starter:false,upd:"Today"};D.templates.push(n);S.tplTab="Drafts";openBuilder(n.id)}
 function newTemplate(){
  if(!(window.FEATURES&&FEATURES.starters)){openBuilder(null,"");return}   // Scenarios › Features › Questionnaire starters (off by default): straight to a blank questionnaire

@@ -53,3 +53,4 @@
 .lb-tip__item--link{cursor:pointer;margin:-4px -8px;padding:4px 8px;border-radius:6px;outline:0}
 .lb-tip__item--link:hover,.lb-tip__item--link:focus-visible{background:#F9FAFB}
 .lb-tip__item--link:hover .lb-tip__label,.lb-tip__item--link:focus-visible .lb-tip__label{color:#175CD3}
+[data-tip-trigger="click"]{cursor:pointer}

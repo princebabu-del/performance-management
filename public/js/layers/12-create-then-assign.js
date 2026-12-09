@@ -44,6 +44,10 @@ function successDialog({title,text,action,onAction}){
  const m=document.querySelector("#layer .mbg .modal");if(m){m.classList.add("success-dialog");m.setAttribute("aria-labelledby","successTitle")}}
 /* date helpers for the list */
 const isoMDY=i=>{if(!i)return"—";const[y,m,d]=i.split("-");return `${m}/${d}/${y}`};
+/* Date + time for the "On" columns (Created / Archived / Last Modified): "MM/DD/YYYY HH:MM AM". A time recorded when the action happened
+   (nowHM) is used; seeded rows get a steady working-hours time derived from their id so it doesn't change between renders. */
+function nowHM(){const n=new Date();return `${String(n.getHours()%12||12).padStart(2,"0")}:${String(n.getMinutes()).padStart(2,"0")} ${n.getHours()<12?"AM":"PM"}`}
+function isoMDYT(i,t,seed){if(!i)return"—";if(!t){let h=0;for(const ch of String(seed)+i)h=(h*31+ch.charCodeAt(0))>>>0;const H=8+h%10,M=(h>>>4)%60;t=`${String(H%12||12).padStart(2,"0")}:${String(M).padStart(2,"0")} ${H<12?"AM":"PM"}`}return `${isoMDY(i)} ${t}`}
 function cycDates(c){if(c.startISO)return[c.startISO,c.endISO];const m=/^([A-Z][a-z]{2} \d{1,2})(?:, (\d{4}))? – ([A-Z][a-z]{2} \d{1,2}), (\d{4})$/.exec(c.period||"");if(!m)return["",""];return[toISO(`${m[1]}, ${m[2]||m[4]}`),toISO(`${m[3]}, ${m[4]}`)]}
 /* list columns: type, period, repeats, reviewee, reviewer count and rating system come from the saved editor state (c.wz / c.rx), with fallbacks for the seeded cycles */
 const clType=c=>{const t=c.ctype||(c.wz||{}).ctype;if(t)return t==="Probation period"?"New Hire Review":t;return /new hire|probation/i.test(c.pattern||"")?"New Hire Review":"General Review"};
@@ -56,11 +60,11 @@ const clProbSched=c=>{const g=k=>c[k]!=null?c[k]:(c.wz||{})[k],nh=clType(c)==="N
  const every=`Every ${n} month${n>1?"s":""}`;
  return !nh?(g("projTillN")>=1?`${every} till ${g("projTillN")} month${g("projTillN")>1?"s":""} after the completion date`:`${every} till project completion`):g("probTill")==="none"?`${every}, no end date`:g("probTill")==="period"&&t>=1?`${every} till ${t} month${t>1?"s":""} after the start date`:`${every} till the end of probation`};
 /* List columns for New Hire / Project Completion, split like General Review:
-   Cycle Period = the window reviews run in · Repeats = "Every N months", or "One-time" */
+   Cycle Period = the window reviews run in · Repeats = "Every N months", or "No repeat" */
 const clSchedWindow=c=>{const g=k=>c[k]!=null?c[k]:(c.wz||{})[k],iv=g("probSched")==="interval";
  if(clType(c)==="New Hire Review"){const t=g("probTillN");if(iv&&g("probTill")==="none")return "Start date – no end date";return iv&&g("probTill")==="period"&&t>=1?`Start date – ${t} month${t>1?"s":""} after`:"Start date – end of probation"}
  const t=g("projTillN");return iv&&t>=1?`Project start – ${t} month${t>1?"s":""} after completion`:"Project start – completion"};
-const clSchedEvery=c=>{const g=k=>c[k]!=null?c[k]:(c.wz||{})[k],n=g("probEvery");return g("probSched")==="interval"&&n>=1?`Every ${n} month${n>1?"s":""}`:"One-time"};
+const clSchedEvery=c=>{const g=k=>c[k]!=null?c[k]:(c.wz||{})[k],n=g("probEvery");return g("probSched")==="interval"&&n>=1?`Every ${n} month${n>1?"s":""}`:"No repeat"};
 /* Project Completion: all projects, or the picked list */
 const clProjects=c=>{const g=k=>c[k]!=null?c[k]:(c.wz||{})[k],l=g("projs")||[];return g("projMode")==="specific"&&l.length?l.join(", "):"All projects"};
 const clRx=c=>c.rx||(c.wz||{}).rx||null;
@@ -75,7 +79,7 @@ const clRevieweeN=c=>S.view==="cycles"&&["Active","Scheduled"].includes(S.cycTab
 /* Needs attention dot (Active tab): any person in the cycle that the cycle detail table would flag (cdNeedsAttn, layer 17) */
 const clAttn=c=>D.packets.some(p=>p.cid===c.id&&(typeof cdNeedsAttn==="function"?cdNeedsAttn(c,p):needsAttn(p)));
 const clDotOn=()=>S.view==="cycles"&&S.cycTab==="Active"&&!(typeof PR==="function"&&PR());
-const clDotCell=c=>clDotOn()?`<td class="cd-dot-c">${clAttn(c)?`<span class="${cdAttnDot(c,D.packets.filter(p=>p.cid===c.id))}" role="img" aria-label="Needs attention" ${cdAttnTip(c,D.packets.filter(p=>p.cid===c.id))}></span>`:""}</td>`:"";
+const clDotCell=c=>clDotOn()?`<td class="cd-dot-c">${clAttn(c)?`<span class="${cdAttnDot(c,D.packets.filter(p=>p.cid===c.id))}" role="button" aria-label="Needs attention" ${cdAttnTip(c,D.packets.filter(p=>p.cid===c.id))} data-tip-trigger="click" tabindex="0"></span>`:""}</td>`:"";
 const clDotTh=()=>clDotOn()?'<th class="cd-dot-c"><span class="cd-vh">Needs attention</span></th>':"";
 const clReviewers=c=>{const x=clRx(c);if(x&&(x.revs.length||x.self||x.peers))return x.revs.length+(x.peers?1:0)+(x.self?1:0);return (c.types||[]).length||(c.status==="Draft"?"—":1)};
 /* Reviewers column: first reviewer role, then a gray "+N" badge for the rest. Clicking the badge (or hover / focus) lists the other roles in the shared tooltip */
@@ -90,19 +94,19 @@ const clRating=c=>{const r=c.rating||(c.wz||{}).rating||"";return r==="Stars"&&w
    (it was just created, duplicated or saved as a draft by the signed-in admin). */
 const CL_SEED_CREATED={c1:["2026-09-15","Rachel Kim"],c2:["2026-06-16","Rachel Kim"],c3:["2025-12-10","Dana Whitfield"],c4:["2026-03-02","Rachel Kim"],c6:["2026-03-17","Rachel Kim"],c11:["2026-06-22","Rachel Kim"],c7:["2026-11-02","Rachel Kim"],c9:["2026-10-20","Rachel Kim"],c10:["2026-10-28","Dana Whitfield"],c5:["2026-08-14","Rachel Kim"],c8:["2025-12-16","Rachel Kim"]};
 function clStamp(c){if(c.createdISO)return c;const seed=CL_SEED_CREATED[c.id],d=new Date();
- [c.createdISO,c.createdBy]=seed||[`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`,"Rachel Kim"];return c}
+ c.createdTime=seed?"":nowHM();[c.createdISO,c.createdBy]=seed||[`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`,"Rachel Kim"];return c}
 /* Review Cycles table columns. Created By and Created Date show by default (same as Questionnaires); turn any off from Columns.
    Rows are a fixed 56px: every cell is one line, and text that doesn't fit is cut with "…" (full text on hover). t = escaped text.
    sv = the value the column sorts by (lsSorted / lsTh in app.js). */
 /* Active, Scheduled and Closed show the same columns, but an auto-sized table fits each column to the rows on screen, so
    widths changed from tab to tab. clSizer adds an invisible row (tfoot, visibility:collapse — takes no space, still sizes
    columns) holding each column's longest value across all three tabs plus room for the widest actions (two 40px buttons),
-   so every column is the same width on all three. Drafts has its own columns and isn't sized this way. */
-const clSizer=cols=>{if(clDraftTab())return"";const pool=D.cycles.filter(c=>!["Draft","Archived"].includes(c.status));if(!pool.length)return"";
+   so every column is the same width on all three. Drafts uses the same sizing for the columns it shares. */
+const clSizer=cols=>{const pool=D.cycles.filter(c=>!["Draft","Archived"].includes(c.status));if(!pool.length)return"";
  const len=(x,c)=>String(x.sv?x.sv(c)??"":"").length;
  return `<tfoot class="cl-sizer" aria-hidden="true"><tr><td class="cbx"></td>${clDotOn()?'<td class="cd-dot-c"></td>':""}${cols.map(x=>x.td(pool.reduce((a,b)=>len(x,b)>len(x,a)?b:a),0,false)).join("")}<td class="act"><span class="cl-sizer-act${S.cycTab==="Archive"?" cl-sizer-act--kebab":""}"></span></td></tr></tfoot>`};
 const clSortVal=(c,k)=>{const x=clCols().find(x=>x.k===k);return x&&x.sv?x.sv(c):""};
-const clT=t=>`<span class="cl-t" title="${t}">${t}</span>`;
+const clT=t=>`<span class="cl-t">${t}</span>`;   // truncated text: the full text shows in the shared tooltip on hover (lsTruncTip, layer 34)
 const CL_COLS=[
  {k:"name",l:"Cycle Name",lock:true,sv:c=>c.name,td:c=>`<td>${clT(esc(c.name))}</td>`},
  {k:"status",l:"Status",archive:true,sv:c=>cycArchStatus(c),td:c=>`<td><span class="pill ${cycCancelled(c)?"r":"n"} cl-status">${cycArchStatus(c)}</span></td>`},
@@ -112,14 +116,23 @@ const CL_COLS=[
  {k:"reviewee",l:"Reviewee",sv:c=>clReviewee(c),td:c=>`<td>${clT(esc(clRevieweeN(c)))}</td>`},
  {k:"reviewers",l:"Reviewers",sv:c=>Number(clReviewers(c))||0,td:c=>`<td>${clReviewerRoles(c)}</td>`},
  {k:"rating",l:"Rating System",sv:c=>clRating(c),td:c=>`<td>${clT(esc(clRating(c)))}</td>`},
- {k:"createdBy",l:"Created By",off:true,sv:c=>clStamp(c).createdBy,td:c=>`<td>${clT(esc(clStamp(c).createdBy))}</td>`},
- {k:"created",l:"Created Date",off:true,sv:c=>clStamp(c).createdISO,td:c=>`<td class="nw">${isoMDY(clStamp(c).createdISO)}</td>`}];
-/* Drafts tab: Cycle Name · Last Modified By · Last Modified Date. Last modified falls back to created
+ {k:"createdBy",l:"Created By",sv:c=>clStamp(c).createdBy,td:c=>`<td>${clT(esc(clStamp(c).createdBy))}</td>`},
+ {k:"created",l:"Created On",off:true,sv:c=>clStamp(c).createdISO,td:c=>`<td class="nw">${isoMDYT(clStamp(c).createdISO,c.createdTime,c.id+"c")}</td>`},
+ {k:"archBy",l:"Archived By",archive:true,sv:c=>clArch(c).by,td:c=>`<td>${clT(esc(clArch(c).by))}</td>`},   // Archive tab only
+ {k:"archOn",l:"Archived On",archive:true,off:true,sv:c=>clArch(c).iso,td:c=>`<td class="nw">${isoMDYT(clArch(c).iso,c.archTime,c.id+"a")}</td>`}];
+/* Drafts tab: Cycle Name · Review Type · Last Modified By · Last Modified On (Created By / On are in Columns, off by default). Last modified falls back to created
    until the draft is saved again (wzSave stamps modBy / modISO, layer 31). */
 const clMod=c=>{clStamp(c);return {by:c.modBy||c.createdBy,iso:c.modISO||c.createdISO}};
-const CL_DRAFT_COLS=[CL_COLS[0],
+/* archived: who (archBy, else its creator) and when (archISO, else the day it ended, else last modified) */
+/* Archived By / On are new: a column choice saved before them gets them added once (they show by default) */
+function lsModCol(){}   /* Last Modified On is off by default now (it used to be added to saved Drafts choices) */
+function lsArchCols(tag,key,cols){S._archK=S._archK||{};if(S._archK[tag]||!Array.isArray(S[key]))return;S._archK[tag]=1;
+ cols.filter(x=>x.archive&&!x.off&&!S[key].includes(x.k)).forEach(x=>S[key].push(x.k))}
+/* autoClosed = it closed by itself when its end date passed, so nobody archived it: "—". An admin can close one by hand, so every other cycle shows a name. */
+const clArch=c=>({by:c.archBy||(c.autoClosed?"—":clStamp(c).createdBy),iso:c.archISO||cycDates(c)[1]||clMod(c).iso});
+const CL_DRAFT_COLS=[CL_COLS[0],CL_COLS.find(x=>x.k==="type"),...["createdBy","created"].map(k=>CL_COLS.find(x=>x.k===k)),
  {k:"modBy",l:"Last Modified By",sv:c=>clMod(c).by,td:c=>`<td>${clT(esc(clMod(c).by))}</td>`},
- {k:"modified",l:"Last Modified Date",sv:c=>clMod(c).iso,td:c=>`<td class="nw">${isoMDY(clMod(c).iso)}</td>`}];
+ {k:"modified",l:"Last Modified On",off:true,sv:c=>clMod(c).iso,td:c=>`<td class="nw">${isoMDYT(clMod(c).iso,c.modTime,c.id+"m")}</td>`}];
 const clDraftTab=()=>S.view==="cycles"&&S.cycTab==="Drafts"&&!(typeof PR==="function"&&PR());
 /* Status (Closed / Cancelled) only shows on the Archive tab (V2); the other tabs already say the status. It stays in the
    saved column choices / order everywhere, so it's on by default and keeps its place when you come back to Archive. */
@@ -130,7 +143,8 @@ const clCols=()=>clDraftTab()?CL_DRAFT_COLS:clArchiveTab()?CL_COLS:CL_COLS.filte
 const clOrder=()=>{const C_=clCols(),so=S[clDraftTab()?"cycOrderD":"cycOrder"],all=C_.map(x=>x.k),o=Array.isArray(so)?so.filter(k=>all.includes(k)):[];
  const rest=[...o];all.forEach((k,i)=>{if(!rest.includes(k))rest.splice(Math.min(i,rest.length),0,k)});   // a column missing from the saved order goes back to its default place
  const lock=C_.filter(x=>x.lock).map(x=>x.k);return [...lock,...rest.filter(k=>!lock.includes(k))]};
-const clColsOn=()=>{const C_=clCols(),key=clDraftTab()?"cycColsD":"cycCols";if(!Array.isArray(S[key]))S[key]=(clDraftTab()?C_:CL_COLS).filter(x=>!x.off).map(x=>x.k);
+const clColsOn=()=>{const C_=clCols(),key=clDraftTab()?"cycColsD":"cycCols";if(!Array.isArray(S[key])||(clDraftTab()&&S[key].some(k=>!C_.some(x=>x.k===k))))S[key]=(clDraftTab()?C_:CL_COLS).filter(x=>!x.off).map(x=>x.k);
+ if(!clDraftTab())lsArchCols("cyc",key,CL_COLS);else lsModCol("cyc",key);
  return clOrder().map(k=>C_.find(x=>x.k===k)).filter(x=>x.lock||S[key].includes(x.k))};
 V.cycles=()=>{
  const tabs=[["Active",c=>["Active","Paused"].includes(c.status)],["Scheduled",c=>c.status==="Scheduled"],["Drafts",c=>c.status==="Draft"],["Closed",c=>c.status==="Closed"]];
@@ -165,7 +179,7 @@ const TPL_EMPTY={Active:["No active questionnaires","Published questionnaires sh
  Drafts:["No drafts","Questionnaires saved as a draft show up here so you can finish them."],
  Archive:["No archived questionnaires","Questionnaires in use are archived instead of deleted, so history stays intact."]};
 const tplEmpty=()=>{const flt=fltOn("templates");
- return S.q?emptyState("No questionnaires match your search",`Nothing in ${esc(S.tplTab)} matches “${esc(S.q)}”. Try a different name or check the other tabs.`)
+ return S.q?(typeof lsNoResults==="function"?lsNoResults():emptyState("No questionnaires match your search",`Nothing in ${esc(S.tplTab)} matches “${esc(S.q)}”. Try a different name or check the other tabs.`))
   :flt?emptyState("No questionnaires match your filters",`Nothing in ${esc(S.tplTab)} matches the selected filters. Try clearing a filter or check the other tabs.`)
   :emptyState(...(TPL_EMPTY[S.tplTab]||TPL_EMPTY.Active))};
 /* pinned columns: measure the checkbox column for the name column's left offset, and show the edge shadows

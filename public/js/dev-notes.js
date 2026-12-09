@@ -19,7 +19,7 @@ const NOTES={
   ["Pagination","Footer only when the active tab has more than 25 cycles. Default 25 per page, options 25 / 50 / 100."],
   ["Recurring cycles","A recurring cycle is a series of separate cycles of the same kind, not one cycle that resets. Each occurrence is its own row, with its own participants, results and status."],
   ["When the next cycle is created","The next cycle is created only when its creation date is within 6 months of the cycle's start date. Do not pre-create the whole series. Run this as a scheduled job and make it safe to re-run (no duplicates)."],
-  ["Repeats column","Shows One-time, Every month, Every 3 months, Every 6 months or Every year. On the final cycle of a series (Up to N reached) mark it as the last cycle. Unlimited series never show it. The column is hidden by default and added from Columns."],
+  ["Repeats column","Shows No repeat, Every month, Every 3 months, Every 6 months or Every year. On the final cycle of a series (Up to N reached) mark it as the last cycle. Unlimited series never show it. The column is hidden by default and added from Columns."],
   ["Editing a series","The repeat setting can't be edited once the second cycle starts. Show it read-only with the reason."],
   ["Row click","Draft opens the New Review Cycle editor. Every other status opens Review Details."],
   ["Row actions (kebab)","Active: Send reminders, Extend a phase (General Review only), Edit. Scheduled: Edit, Cancel launch. Draft: Delete (moves to Archive). Duplicate is hidden for Draft and Closed cycles."],

@@ -84,8 +84,11 @@ function lfdClearSearch(){S.q="";render();const i=document.querySelector("#main 
 const lsV2Seg=(tabs,active,label,go)=>btnGroup(tabs.map(t=>({id:t.id,label:t.label,count:t.n})),{active,label,variant:"segmented",onSelect:go});
 /* empty table on V2: shown on the page itself, not inside a bordered card. A tab with nothing in it (search, Filters and
    Columns are hidden) gets the tab's own message; a search or filter with no hits gets its own. */
+/* search with nothing found: illustration · "No results found" · Clear Search link button (Review Cycles + Review Forms) */
+const LS_NO_RESULTS_IMG=`<svg class="es-illustration es-illustration--search" width="168" height="88" viewBox="0 0 336 176" fill="none" aria-hidden="true"><rect x="110" y="0" width="224" height="28" rx="14" fill="#D0D5DD"/><rect x="30" y="28" width="224" height="28" rx="14" fill="#D0D5DD"/><rect x="0" y="84" width="120" height="28" rx="14" fill="#D0D5DD"/><rect x="78" y="112" width="194" height="28" rx="14" fill="#D0D5DD"/><rect x="238" y="56" width="62" height="28" rx="14" fill="#D0D5DD"/><circle cx="320" cy="70" r="14" fill="#D0D5DD"/><path d="M8 96h12M28 96h36M56 114h18M232 54h28M268 54h6M236 68h18" stroke="#98A2B3" stroke-width="4" stroke-linecap="round"/><g transform="rotate(-45 230 151)"><rect x="207" y="140" width="46" height="22" rx="11" fill="#98A2B3" stroke="#475467" stroke-width="4"/></g><path d="M200 120l12 14" stroke="#475467" stroke-width="4" stroke-linecap="round"/><circle cx="147" cy="68" r="68" fill="#D0D5DD" stroke="#475467" stroke-width="4"/><circle cx="147" cy="68" r="52" fill="#FFF" stroke="#475467" stroke-width="4"/><circle cx="150" cy="70" r="42" fill="#98A2B3"/><circle cx="164" cy="58" r="30" fill="#FFF"/></svg>`;
+const lsNoResults=()=>`<div class="es es--search">${LS_NO_RESULTS_IMG}<div class="es-h">No results found</div><div class="es-d">No entries match your current search. Try a different search term.</div><div class="es-a"><button type="button" class="lb-btn lb-btn--link-blue" onclick="lfdClearSearch()"><span class="lb-btn__label">Clear Search</span></button></div></div>`;
 const lsV2Empty=(what,tab,base,tabEmpty)=>`<div class="listing-empty">${tabEmpty?emptyState(...base)
- :S.q?emptyState(`No ${what} match “${esc(S.q)}”`,`Try a different name, or check the other tabs.`)
+ :S.q?lsNoResults()
  :fltOn(S.view)?emptyState(`No ${what} match your filters`,`Try changing or resetting the filters to see more in ${esc(tab)}.`)
  :emptyState(...base)}</div>`;
 
@@ -209,7 +212,7 @@ V.templates=()=>{if(!listpageV2())return _vTemplatesV2();
  const tabEmpty=!D.templates.some(tab.f);
  return `${perfHead()}
  ${lsV2Tools({seg,empty:tabEmpty,bulk:sel.length?bulkBar(sel.length,tplBulkActs(S.tplTab,sel)):"",id:"tq",label:"Search questionnaires",ph:"Search form",add:S.tplTab==="Archive"?"":`<button type="button" class="lb-btn lb-btn--primary" onclick="newTemplate()"><span class="lb-btn__icon lb-btn__icon--plus" aria-hidden="true"></span><span class="lb-btn__label">Add Form</span></button>`})}
- ${list.length?`<div class="card"><div class="tw"><table class="tbl tpltbl"><thead><tr><th class="cbx"><input type="checkbox" aria-label="Select all review forms" ${all?"checked":""} ${some?'data-indet="1" aria-checked="mixed"':""} onchange="S.sel=new Set(this.checked&&!this.hasAttribute('data-indet')?[${list.map(t=>`'${t.id}'`)}]:[]);S.menu=null;render()"></th>${tplColsOn().map(x=>lsTh("templates",x.k,x.l,x.num?"num":"")).join("")}<th class="act"></th></tr></thead><tbody>${list.map(t=>
+ ${list.length?`<div class="card"><div class="tw"><table class="tbl cyctbl tpltbl"><thead><tr><th class="cbx"><input type="checkbox" aria-label="Select all review forms" ${all?"checked":""} ${some?'data-indet="1" aria-checked="mixed"':""} onchange="S.sel=new Set(this.checked&&!this.hasAttribute('data-indet')?[${list.map(t=>`'${t.id}'`)}]:[]);S.menu=null;render()"></th>${tplColsOn().map(x=>lsTh("templates",x.k,x.l,x.num?"num":"")).join("")}<th class="act"></th></tr></thead><tbody>${list.map(t=>
   `<tr class="click${S.sel.has(t.id)?" sel":""}" onclick="openBuilder('${t.id}')"><td class="cbx" onclick="event.stopPropagation()"><input type="checkbox" aria-label="Select ${esc(t.name)}" ${S.sel.has(t.id)?"checked":""} onchange="this.checked?S.sel.add('${t.id}'):S.sel.delete('${t.id}');S.menu=null;render()"></td>${tplColsOn().map(x=>x.td(t)).join("")}
   <td class="act" onclick="event.stopPropagation()"><div class="tpl-act">${t.status==="Draft"?`<button type="button" class="cd-tert" onclick="openBuilder('${t.id}')">Continue Setup</button>`:t.status==="Archived"?"":`<button class="btn ghost s ${t.fav?"fav":""}" aria-label="${t.fav?"Remove from favourites":"Add to favourites"}" data-tip="${t.fav?"Remove from Favourites":"Add to Favourites"}" aria-pressed="${!!t.fav}" onclick="T('${t.id}').fav=!T('${t.id}').fav;render()">${ic("star")}</button>`}${tplMenu(t)}</div></td></tr>`).join("")}</tbody>${tplSizer(tplColsOn())}</table></div>${pgFoot(list.length)}</div>`
   :lsV2Empty("review forms",tab.label,TPL_V2_EMPTY[S.tplTab]||TPL_V2_EMPTY.Active,tabEmpty)}`};
@@ -321,14 +324,25 @@ peerNomSeed();
    so Review Forms opens on its empty state. The V2 cycle editor starts every form picker empty, so nothing needs one. */
 const _initNoForms=init;init=function(newCo,...a){_initNoForms(newCo,...a);if(newCo&&perfV2())D.templates=[]};
 
-/* ---------- Created By (Review Cycles + Questionnaires) on V2: 32px avatar before the name ---------- */
-function lsPerson(n){return `<span class="person-cell">${av(n,32)}<span class="person-cell__name" title="${esc(n)}">${esc(n)}</span></span>`}
+/* ---------- Created By + Drafts' Last Modified By + Archived By (Review Cycles + Questionnaires) on V2: 32px avatar before the name ---------- */
+function lsPerson(n){return `<span class="person-cell">${av(n,32)}<span class="person-cell__name">${esc(n)}</span></span>`}
+/* Review Cycles / Review Forms tables: a cell's text that is cut with "…" shows in full in the shared tooltip (pointer bottom center).
+   Capture phase, so data-tip is set before tooltip.js's own hover handler looks for it. */
+document.addEventListener("mouseover",e=>{const el=e.target.closest&&e.target.closest(".cyctbl td .cl-t,.tpltbl td .cl-t,.cyctbl td .person-cell__name,.tpltbl td .person-cell__name");if(!el)return;
+ if(el.scrollWidth>el.clientWidth+1){el.dataset.tip=el.textContent.trim()}else delete el.dataset.tip},true);
 (function(){
  const cyc=CL_COLS.find(x=>x.k==="createdBy"),tpl=TPL_COLS.find(x=>x.k==="by");
  /* Rating System column is just "Rating" on V2 (header, Columns dropdown; the Filters drawer uses LFD_LBL) */
  const rt=CL_COLS.find(x=>x.k==="rating");if(rt){const l=rt.l;Object.defineProperty(rt,"l",{get:()=>perfV2()?"Rating":l,configurable:true})}
  if(cyc){const td=cyc.td;cyc.td=(c,...r)=>perfV2()?`<td>${lsPerson(clStamp(c).createdBy)}</td>`:td(c,...r)}
  if(tpl){const td=tpl.td;tpl.td=(t,...r)=>perfV2()?`<td>${lsPerson(tplBy(t))}</td>`:td(t,...r)}
+ /* Drafts › Last Modified By gets the same avatar */
+ const cm=CL_DRAFT_COLS.find(x=>x.k==="modBy"),tm=TPL_DRAFT_COLS.find(x=>x.k==="modBy");
+ if(cm){const td=cm.td;cm.td=(c,...r)=>perfV2()?`<td>${lsPerson(clMod(c).by)}</td>`:td(c,...r)}
+ const ca=CL_COLS.find(x=>x.k==="archBy"),ta=TPL_COLS.find(x=>x.k==="archBy");
+ if(ca){const td=ca.td;ca.td=(c,...r)=>perfV2()?`<td>${clArch(c).by==="—"?"—":lsPerson(clArch(c).by)}</td>`:td(c,...r)}
+ if(ta){const td=ta.td;ta.td=(t,...r)=>perfV2()?`<td>${lsPerson(tplArch(t).by)}</td>`:td(t,...r)}
+ if(tm){const td=tm.td;tm.td=(t,...r)=>perfV2()?`<td>${lsPerson(tplMod(t).by)}</td>`:td(t,...r)}
 })();
 
 /* ---------- Review form (V2, HR admin from My Tasks): the context cards (At a glance · Certifications · Self-evaluation ·
