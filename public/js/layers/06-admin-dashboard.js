@@ -209,15 +209,14 @@ function mtAssign(id,role){const names=[...(window._asg?window._asg.sel:[])];if(
 function mtRemindPs(cid){return D.packets.filter(p=>p.cid===cid&&p.exc==="Overdue")}
 function mtRemindText(cid){return `Hi {First name},\n\nYour self-evaluation for ${C(cid).name} was due on {Due date}. It only takes a few minutes and your manager is waiting on it to finish your review.\n\nOpen it from the link in this message or from the Lumber app.\n\nThanks,\n${ADMIN_ME}`}
 function mtRemindDlg(cid){const ps=mtRemindPs(cid),n=ps.length;if(!n)return;
- const sms=ps.filter(p=>E(p.eid).phone).length,mail=ps.filter(p=>E(p.eid).email).length;
- const ch=[sms?`${sms} by SMS`:"",mail?`${mail} by email`:""].filter(Boolean).join(", ");
- const body=`<div class="field"><span class="field__label">Recipients (${n})</span><div class="remind-recipients">${ps.map(p=>{const e=E(p.eid);return `<span class="remind-recipients__item">${av(e.name,20)}${esc(e.name)}</span>`}).join("")}</div></div>
-  <div class="field"><div class="field__label-row"><label class="field__label" for="mtRemMsg">Message</label><button type="button" class="link-button" onclick="const t=document.getElementById('mtRemMsg');t.value=mtRemindText('${cid}');t.focus();document.getElementById('mtRemOk').disabled=false">Reset to template</button></div>
-  <textarea class="input input--textarea task-dialog__message" id="mtRemMsg" rows="9" oninput="document.getElementById('mtRemOk').disabled=!this.value.trim()">${esc(mtRemindText(cid))}</textarea>
+ const body=`<div class="field"><span class="field__label">Recipients (${n})</span><div class="remind-chips">${ps.map(p=>{const nm=E(p.eid).name;return `<span class="chip"><span class="chip__label">${esc(nm)}</span></span>`}).join("")}</div></div>
+  <div class="field"><div class="field__label-row"><label class="field__label" for="mtRemMsg">Message</label><button type="button" class="link-button" onclick="const t=document.getElementById('mtRemMsg');t.value=mtRemindText('${cid}');t.focus();mtRemOk()">Reset</button></div>
+  <textarea class="input input--textarea confirm-dialog__message" id="mtRemMsg" rows="9" oninput="mtRemOk()">${esc(mtRemindText(cid))}</textarea>
   <p class="field__hint">{First name} and {Due date} are filled in for each person. Edits apply to this reminder only.</p></div>`;
- mtDialog("mtRem","bell",`Remind ${n} ${n>1?"people":"person"}`,`Their self-evaluations in ${esc(C(cid).name)} are overdue.${ch?` Sent ${ch}.`:""}`,body,
-  `<button type="button" class="lb-btn lb-btn--secondary" onclick="closeModal()">Cancel</button><button type="button" class="lb-btn lb-btn--primary" id="mtRemOk" onclick="mtRemind('${cid}')">Send Reminder${n>1?"s":""}</button>`,560);
+ cycleActionDialog({title:"Send Reminders",desc:`Their self-evaluations in ${esc(C(cid).name)} are overdue.`,body,confirm:`Send Reminder${n>1?"s":""}`,onOk:()=>mtRemind(cid)});
+ const ok=document.getElementById("cdlgOk");if(ok)ok.id="mtRemOk";
  const t=document.getElementById("mtRemMsg");if(t){t.focus();t.setSelectionRange(0,0);t.scrollTop=0}}
+function mtRemOk(){const b=document.getElementById("mtRemOk"),t=document.getElementById("mtRemMsg");if(b&&t)b.disabled=!t.value.trim()}
 function mtRemind(cid){const t=document.getElementById("mtRemMsg");if(!t||!t.value.trim())return;const ps=mtRemindPs(cid),msg=t.value.trim();
  ps.forEach(p=>{const e=E(p.eid);p.remindedAt="today";log(p,"Reminder sent: “"+msg.replace(/\{First name\}/g,e.name.split(" ")[0]).replace(/\{Due date\}/g,mtDue(p.due)).split("\n")[0]+"…”")});
  closeModal();render(true);toast(`Reminder sent to ${nm(ps)}.`)}

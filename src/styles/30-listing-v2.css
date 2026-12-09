@@ -106,6 +106,8 @@ body.perf-head .perf-tabs{gap:16px}
 :is(body.listpage-v2,body.perf-head) .pagehead .perf-tabs{margin-bottom:-2px}
 /* header with no tab row: 24px below the title, matching the 24px above it */
 :is(body.listpage-v2,body.perf-head) .pagehead:not(:has(.perf-tabs)){padding-bottom:24px}
+/* Performance header (title + tabs) stays pinned under the 68px main nav while the page scrolls */
+:is(body.listpage-v2,body.perf-head) .pagehead{position:sticky;top:68px;z-index:15}
 body.perf-head .perf-tabs .lb-tab{gap:8px;height:44px;box-sizing:border-box;padding:12px 4px 10px;border-bottom-width:2px;font-size:14px;font-weight:600;line-height:20px;color:var(--text-secondary)}
 body.perf-head .perf-tabs .lb-tab.is-selected{color:var(--text-primary);border-bottom-color:#2970FF}
 body.perf-head .perf-tabs .lb-tab:hover:not(.is-selected):not(:disabled){color:var(--text-primary);border-bottom-color:transparent}

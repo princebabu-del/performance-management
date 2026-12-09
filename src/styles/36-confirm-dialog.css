@@ -20,6 +20,10 @@
 .assign-menu .avatar,.assign-chips .avatar{background:#F2F4F7!important;color:#475467;font-weight:600}   /* gray avatars (overrides the per-name color inline) */
 .assign-chips{display:flex;flex-wrap:wrap;gap:8px;min-height:0;overflow-y:auto}
 .assign-chips:empty{display:none}
+/* Remind dialog: recipients as plain name chips (no field, no remove), wrapping; scrolls past ~3 lines */
+.remind-chips{display:flex;flex-wrap:wrap;gap:8px;max-height:112px;overflow-y:auto}
+.remind-chips .chip{padding:2px 12px}
+.confirm-dialog__body .input.input--textarea.confirm-dialog__message{height:auto;min-height:216px;padding:12px 14px;line-height:20px;resize:vertical}
 .confirm-dialog__header,.confirm-dialog__actions{flex-shrink:0}
 .confirm-dialog__header{display:flex;flex-direction:column;gap:8px;padding-right:32px;word-break:break-word}   /* 8px title→description; right padding keeps long titles clear of the X */
 .confirm-dialog__close{position:absolute;top:16px;right:16px}   /* Figma 1016:19867 "Button close X": 40×40 tertiary icon button, 20px x-close, 16px from the corner */
