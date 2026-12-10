@@ -26,7 +26,7 @@
 .confirm-dialog__body .input.input--textarea.confirm-dialog__message{height:auto;min-height:216px;padding:12px 14px;line-height:20px;resize:vertical}
 .confirm-dialog__header,.confirm-dialog__actions{flex-shrink:0}
 .confirm-dialog__header{display:flex;flex-direction:column;gap:8px;padding-right:32px;word-break:break-word}   /* 8px title→description; right padding keeps long titles clear of the X */
-.confirm-dialog__close{position:absolute;top:16px;right:16px}   /* Figma 1016:19867 "Button close X": 40×40 tertiary icon button, 20px x-close, 16px from the corner */
+.confirm-dialog__close{position:absolute;top:16px;right:16px;z-index:1}   /* Figma 1016:19867 "Button close X": 40×40 tertiary icon button, 20px x-close, 16px from the corner. z-index keeps it above the (positioned) header that overlaps its lower half, so the whole 40×40 is clickable */
 .confirm-dialog__title{margin:0;font-size:20px;line-height:1.2;font-weight:600;color:var(--text-primary,#101828)}
 .confirm-dialog__description{margin:0;font-size:14px;line-height:1.4;font-weight:400;color:var(--text-tertiary,#667085)}
 .confirm-dialog__description b{font-weight:600;color:var(--text-secondary,#344054)}
@@ -56,3 +56,5 @@
 .assign-menu .dropdown__primary{font-size:14px;font-weight:500;line-height:20px;color:var(--text-primary)}
 .assign-menu .dropdown__secondary{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:400;line-height:20px;color:var(--text-tertiary)}
 .assign-menu .dropdown__option{gap:12px}   /* avatar → text 12px, as in the Assign drawer rows */
+
+.confirm-dialog__body .check-option__title{font-size:14px;font-weight:500;line-height:20px;color:var(--text-secondary,#344054)}   /* "Also cancel all future occurrences": 20px box beside a 14/20 label */

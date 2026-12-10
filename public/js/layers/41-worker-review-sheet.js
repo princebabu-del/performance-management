@@ -1,7 +1,7 @@
 /* ===== Worker app (mobile only): "Review details" bottom sheet on the review form.
    Same content as the web Review Details sidebar (At a glance · Self-evaluation · Additional notes · Credentials, built by V.write in
    36-review-write-editor.js), shown in a bottom sheet. The reviewee name is plain text here (no profile link). Admin / payroll never see this. ===== */
-Object.assign(WX.EN,{rdBtn:"Review Details",rdTitle:"Review details",rdClose:"Close",lgTitle:"Choose a Language",lgSub:"Which language do you want to use for this review?",lgEN:"English",lgES:"Español",lgGo:"Start Review"});
+Object.assign(WX.EN,{rdBtn:"Review Details",rdTitle:"Review details",rdClose:"Close",lgTitle:"Select a language for review",lgSub:"Which language would you prefer for your review?",lgEN:"English",lgES:"Español",lgGo:"Start Review"});
 Object.assign(WX.ES,{rdBtn:"Detalles de la evaluación",rdTitle:"Detalles de la evaluación",rdClose:"Cerrar",lgTitle:"Elija un idioma",lgSub:"¿En qué idioma quiere completar esta evaluación?",lgEN:"English",lgES:"Español",lgGo:"Iniciar Evaluación"});
 
 /* the packet this item is about: the reviewee's (peer review → who, else Miguel), in the item's cycle when there is one */
@@ -45,13 +45,13 @@ const _wrsForm=wForm;
 wForm=function(loading){const h=_wrsForm(loading),a=WA(),it=wItems().find(x=>x.id===a.item);
  const iFh=h.indexOf('<div class="wa-fh">'),SC='<div class="wa-scroll wa-body">',iSc=h.indexOf(SC);
  if(!it||iFh<0||iSc<iFh||!/<div class="wa-sub2">/.test(h))return h;
- const tp=T(it.id==="peer"?"t4":"t1"),es=a.lang==="ES",cyc=es?it.cyes:it.cy,name=tp&&tp.name?tp.name:(es?it.tes:it.t);
+ const tp=T(/^peer/.test(it.id)?"t4":"t1"),es=a.lang==="ES",cyc=es?it.cyes:it.cy,name=tp&&tp.name?tp.name:(es?it.tes:it.t);
  let head=h.slice(iFh,iSc);head=head.slice(head.indexOf("<h1>"));   // h1 · cycle/secondary line · due chip · closing div
  head=head.replace(/<h1>[\s\S]*?<\/h1>/,`<h1>${esc(name)}</h1>`);
  if(cyc)head=head.replace(/(<div class="wa-sub2">)/,`$1${esc(cyc)} · `);
  const fbar=`<div class="wa-fbar"><button class="wa-back" aria-label="Back" onclick="wGo('list')">${back}</button><span class="wa-fbar__title" aria-hidden="true">${esc(name)}</span>${langT()}</div>`;
  const bar=loading||!wrsPacket(it)?"":`<div class="wa-detailsbar"><button type="button" class="lb-btn lb-btn--secondary lb-btn--sm wa-detailsbar__btn" onclick="wrsOpen()"><span class="lb-btn__label">${L("rdBtn")}</span></button></div>`;
- let out=h.slice(0,iFh)+'<div class="wa-scroll wa-body wa-body--form" onscroll="wrsScroll(this)">'+fbar+'<div class="wa-fh wa-fh--static">'+head+bar+h.slice(iSc+SC.length);
+ let out=h.slice(0,iFh)+'<div class="wa-scroll wa-body wa-body--form" onscroll="wrsScroll(this)">'+fbar+'<div class="wa-fh wa-fh--static"><div class="wa-fh__text">'+head.replace(/<\/div>\s*$/,()=>"</div>"+bar+"</div>")+h.slice(iSc+SC.length);
  if(a.sheet&&!loading&&wrsPacket(it))out=out.replace(/<\/div>\s*$/,wrsSheet(it)+"</div>");
  return out};
 /* the form name shows next to the back button once the heading has scrolled under the bar */
@@ -59,18 +59,18 @@ function wrsScroll(el){const h=el.querySelector(".wa-fh--static h1"),b=el.queryS
  b.classList.toggle("is-scrolled",h.getBoundingClientRect().bottom<=b.getBoundingClientRect().bottom)}
 /* Forms offered in English and Spanish (the template's languages): opening one that isn't completed first asks which language to use,
    in a bottom sheet over the list (radio English / Español → Continue). Continue sets the language and opens the form, where the EN / ES control stays at the top. */
-function wrsBoth(item){const it=wItems().find(x=>x.id===item),tp=it&&!it.done&&item!=="nom"&&T(item==="peer"?"t4":"t1");
+function wrsBoth(item){const it=wItems().find(x=>x.id===item),tp=it&&!it.done&&item!=="nom"&&T(/^peer/.test(item)?"t4":"t1");
  return !!tp&&(tp.langs||[]).includes("EN")&&(tp.langs||[]).includes("ES")}
-function wrsLangSel(v){const a=WA();if(a.langPick){a.langPick.sel=v;render()}}
+function wrsLangSel(v){const a=WA();if(a.langPick){a.langPick.sel=v;a.langPick.shown=true;render()}}
 function wrsLangClose(){WA().langPick=null;render()}
 function wrsLangGo(){const a=WA(),p=a.langPick;if(!p)return;a.lang=p.sel;a.langPick=null;_wrsGo("form",p.id)}
-function wrsLangSheet(){const a=WA(),p=a.langPick,es=p.sel==="ES";
+function wrsLangSheet(){const a=WA(),p=a.langPick,es=a.lang==="ES";
  const x=`<svg class="ph" viewBox="0 0 256 256" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg>`;
  const T_=k=>WX[es?"ES":"EN"][k];
- return `<div class="wa-sheet__scrim" onclick="wrsLangClose()"></div>
- <div class="wa-sheet" role="dialog" aria-modal="true" aria-label="${T_("lgTitle")}">
+ return `<div class="wa-sheet__scrim${p.shown?" wa--still":""}" onclick="wrsLangClose()"></div>
+ <div class="wa-sheet${p.shown?" wa--still":""}" role="dialog" aria-modal="true" aria-label="${T_("lgTitle")}">
   <div class="wa-sheet__head"><h2>${T_("lgTitle")}</h2><button type="button" class="wa-sheet__x" aria-label="${T_("rdClose")}" onclick="wrsLangClose()">${x}</button></div>
-  <div class="wa-sheet__body wa-sheet__body--lang"><p class="wa-sheet__text">${T_("lgSub")}</p>
+  <div class="wa-sheet__body wa-sheet__body--lang">
    <div class="answer-boxes answer-boxes--vertical" role="radiogroup" aria-label="${T_("lgTitle")}">${rwBox("radio","wrsLang","EN",p.sel==="EN",false,null,WX.EN.lgEN,"wrsLangSel('EN')")}${rwBox("radio","wrsLang","ES",p.sel==="ES",false,null,WX.EN.lgES,"wrsLangSel('ES')")}</div></div>
   <div class="wa-sheet__foot"><button type="button" class="wa-submit" onclick="wrsLangGo()">${T_("lgGo")}</button></div>
  </div>`}
@@ -82,6 +82,10 @@ wGo=function(scr,item){const a=WA();a.sheet=false;a.langPick=null;
 /* sheet open → the phone gets .wa--sheet so the status bar dims with the rest of the screen */
 const _wrsPhone=workerPhone;
 workerPhone=function(){let h=_wrsPhone();const a=WA();
- if(a.langPick&&!["home","menu"].includes(a.scr))h=h.replace('class="phone2 wa','class="phone2 wa wa--sheet').replace('</div><span class="pm-home"',wrsLangSheet()+'</div><span class="pm-home"');
+ if(a.langPick&&!["home","menu"].includes(a.scr))h=h.replace('class="phone2 wa','class="phone2 wa wa--sheet'+(a.langPick.shown?' wa--still':'')).replace('</div><span class="pm-home"',wrsLangSheet()+'</div><span class="pm-home"');
  else if(a.sheet&&!["home","menu","list","loading","nominate"].includes(a.scr))h=h.replace('class="phone2 wa','class="phone2 wa wa--sheet');
  return h};
+
+/* Header and footer strokes of the bottom sheets show only when the body overflows (scrolls); otherwise they stay invisible */
+function wrsStrokes(){document.querySelectorAll(".wa-sheet").forEach(s=>{const b=s.querySelector(".wa-sheet__body");s.classList.toggle("wa-sheet--overflow",!!b&&b.scrollHeight>b.clientHeight+1)})}
+const _renderWrsStroke=render;render=function(...a){const r=_renderWrsStroke(...a);wrsStrokes();return r};

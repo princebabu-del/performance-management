@@ -1,6 +1,5 @@
 /* ===== Worker app: "My tasks" / "About me" tabs and the received-review screen ===== */
-.wa-seg{display:flex;margin:6px 16px 10px}.wa-seg .lb-bgrp__btn{flex:1;justify-content:center}
-.wa-chip.b{color:#1D4ED8;background:#EFF6FF;border-color:#BFDBFE;font-style:normal}
+.wa-tabs{padding:8px 16px 12px}.wa-intro--tabs{display:flex;flex-direction:column;gap:16px;padding:8px 16px 20px}.lb-bgrp.wa-seg{display:flex;width:100%}.wa-seg .lb-bgrp__btn{flex:1;justify-content:center}
 .wa-rbadge{flex:none;box-sizing:border-box;width:40px;height:40px;border-radius:8px;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;cursor:default}
 .wa-task.locked{cursor:default}
 .wa-ck.lock{border-style:dashed;font-size:12px}

@@ -118,6 +118,8 @@ const NOTES={
  worker:{label:"Worker app",items:[
   ["Platform","Phone-first. Tabs: To do and For me. EN / ES switch is shared and remembered per user."],
   ["To do","Reviews to write and Nominate peers tasks. Rows show a circle check once done."],
+  ["Due soon","The due date shows as a badge: gray \"Due MM/DD/YYYY\". A review that is not done and due within 3 days (today, tomorrow, day after) gets a yellow badge with the same text. After the due date the badge is red: \"Overdue MM/DD/YYYY\". Completed rows show plain \"Completed MM/DD/YYYY\" text, no badge."],
+  ["Select a language sheet","Bottom sheet that asks which language to use for a review. It opens only for a form whose template has both English and Spanish set, and only while the review is not completed. Forms with one language, completed reviews and Nominate peers open straight away. The sheet's own text (heading, button) follows the app language from the worker's Settings page, not the option being tapped. The chosen option applies to the review only after Start Review."],
   ["Nominate peers","Worker picks up to the cycle's peer limit (3 if the cycle sets none). Picks go to HR for approval, then show as pending peers on the review. Add / Remove are icon buttons."],
   ["For me","Reviews received, shown only when results are shared. Rating uses the shared score badge."],
   ["Save as Draft","Next to Submit on every review. Draft survives app close and device change."],

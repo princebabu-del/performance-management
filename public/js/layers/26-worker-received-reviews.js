@@ -39,8 +39,9 @@ function wrStars(r){return `<span class="wa-stars" aria-label="${r} of 5">${"★
 function wrLevel(r){return WA().lang==="ES"?WR_LEVELS_ES[r-1]:D.settings.levels[r-1]}
 
 /* Tabs = the admin segmented control (public/components/button-group, variant segmented), stretched full width */
-function wrTabs(){const a=WA(),n=wrUnacked();
- return btnGroup([{id:"todo",label:L("tTodo"),count:wItems().filter(i=>!i.done).length||null},{id:"me",label:L("tMe"),count:n||null}],{active:a.tab,label:L("perf"),variant:"segmented",cls:"wa-seg",onSelect:k=>`WA().tab='${k}';render()`})}
+function wrTabs(bare){const a=WA(),n=wrUnacked();
+ const g=btnGroup([{id:"todo",label:L("tTodo"),count:wItems().filter(i=>!i.done).length||null},{id:"me",label:L("tMe"),count:n||null}],{active:a.tab,label:L("perf"),variant:"segmented",cls:"wa-seg",onSelect:k=>`WA().tab='${k}';render()`});
+ return bare?g:`<div class="wa-tabs">${g}</div>`}
 
 function wrList(){const a=WA(),es=a.lang==="ES",items=wReceived();
  const ST={ns:["Not Started","Sin empezar",""],ip:["In Progress","En progreso","b"],sub:["Submitted","Enviada","g"]};
@@ -55,7 +56,7 @@ function wrList(){const a=WA(),es=a.lang==="ES",items=wReceived();
 const _wList=wList;
 wList=function(){const a=WA();a.tab=a.tab||"todo";
  const html=_wList();
- if(a.tab==="todo")return html.replace(`<div class="wa-intro">`,`${wrTabs()}<div class="wa-intro">`);
+ if(a.tab==="todo")return html.replace(`<div class="wa-intro">`,`<div class="wa-intro wa-intro--tabs">${wrTabs(true)}`);
  const hdr=html.slice(0,html.indexOf(`<div class="wa-intro">`));
  return `${hdr}${wrTabs()}${wrList()}</div>`};
 

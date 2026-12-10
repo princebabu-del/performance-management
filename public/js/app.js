@@ -320,7 +320,7 @@ function reasonModal({title,desc="",affected="",confirm="Confirm",danger=false,e
 /* ---------- confirm dialog: Figma Exploration 966:6002 (styles: src/styles/36-confirm-dialog.css) ----------
    Heading + description, optional body, then tertiary Cancel and the confirm button on the right.
    danger:true → red confirm (lb-btn--danger) · reason:true → required Reason field, its text is passed to onOk */
-function cycleActionDialog({title,desc="",body="",confirm="Confirm",danger=false,reason=false,reasonLabel="Reason",dismiss="",icon="",onOk}){
+function cycleActionDialog({title,desc="",body="",confirm="Confirm",danger=false,reason=false,reasonLabel="Reason",dismiss="",icon="",after="",onOk}){
  window._ok=onOk;
  const ex=$("#layer .mbg");if(ex)ex.remove();
  const rs=reason?`<div class="field"><label class="field__label" for="cdlgReason">${reasonLabel}<span class="required-mark" aria-hidden="true">*</span></label><textarea class="input input--textarea confirm-dialog__reason" id="cdlgReason" placeholder="Enter reason" aria-required="true" aria-describedby="cdlgErr" oninput="this.classList.remove('input--error');$('#cdlgErr').hidden=true"></textarea><p class="confirm-dialog__error" id="cdlgErr" hidden>Add a reason. It's saved to the audit trail.</p></div>`:"";
@@ -328,7 +328,7 @@ function cycleActionDialog({title,desc="",body="",confirm="Confirm",danger=false
   ${icon?`<div class="dialog__backdrop" aria-hidden="true"><img src="/assets/dlg-pattern.svg" width="336" height="336" alt=""></div>`:""}
   <button type="button" class="lb-icon-btn lb-icon-btn--tertiary confirm-dialog__close" aria-label="Close" onclick="closeModal()"><span class="lb-icon-btn__icon lb-icon-btn__icon--close" aria-hidden="true"></span></button>
   <div class="confirm-dialog__header">${icon?`<span class="dialog__icon${danger?" del":""}" aria-hidden="true"><img src="/assets/icons/${icon}.svg" width="24" height="24" alt=""></span>`:""}<h2 class="confirm-dialog__title" id="cdlgT">${title}</h2>${desc?`<p class="confirm-dialog__description" id="cdlgD">${desc}</p>`:""}</div>
-  ${body||rs?`<div class="confirm-dialog__body">${body}${rs}</div>`:""}
+  ${body||rs||after?`<div class="confirm-dialog__body">${body}${rs}${after}</div>`:""}
   <div class="confirm-dialog__actions"><button type="button" class="lb-btn ${dismiss?"lb-btn--secondary":"lb-btn--tertiary"}" onclick="closeModal()">${dismiss||"Cancel"}</button><button type="button" class="lb-btn ${danger?"lb-btn--danger":"lb-btn--primary"}" id="cdlgOk" onclick="cycleActionDialogOk()">${confirm}</button></div></div></div>`);
  setTimeout(()=>{const f=$("#cdlgReason")||$("#cdlgOk");if(f)f.focus()},30);
 }
@@ -591,7 +591,7 @@ function cycleMenu(c,big,noReopen){
  if(!["Draft","Closed"].includes(c.status))items.push(["copy","Duplicate",`cycDup('${c.id}')`]);   // drafts can't be duplicated; closed cycles aren't either
  if(c.status==="Archived")items.push(["undo","Restore",`cycRestore('${c.id}')`]);
  const danger=[];
- if(c.status==="Active"||c.status==="Paused")danger.push(["prohibit","Close Cycle",`cycClose('${c.id}')`],["x","Cancel Cycle",`cycCancel('${c.id}')`]);
+ if(c.status==="Active"||c.status==="Paused"){danger.push(["prohibit","Close Cycle",`cycClose('${c.id}')`]);if(!cycIsNewHire(c))danger.push(["x","Cancel Cycle",`cycCancel('${c.id}')`])}
  if(c.status==="Draft"||c.status==="Scheduled")danger.push([c.status==="Draft"?"trash":"x",c.status==="Draft"?"Delete":"Cancel Launch",`cycCancel('${c.id}')`]);
  if(!items.length&&!danger.length)return "";   // nothing to offer (e.g. a closed cycle whose Reopen is a button): no More options button
  return `<div class="kebab"><button class="btn ${big?"":"ghost s"}" aria-label="${big?"More actions":"More options"}" ${big?"":'data-tip="More Options"'} onclick="toggleMenu('${id}',event)">${big?"More ":""}${ic("more")}</button>${S.menu===id?`<div class="action-menu" role="menu">${items.map(i=>i[3]?`<span class="action-menu__tip" data-tip="${esc(i[3])}"><button type="button" role="menuitem" class="action-menu__item" disabled aria-disabled="true">${ic(i[0],"action-menu__icon")}${i[1]}</button></span>`:`<button type="button" role="menuitem" class="action-menu__item" onclick="S.menu=null;${i[2]}">${ic(i[0],"action-menu__icon")}${i[1]}</button>`).join("")}${danger.map(i=>`<button type="button" role="menuitem" class="action-menu__item action-menu__item--danger" onclick="S.menu=null;${i[2]}">${ic(i[0],"action-menu__icon")}${i[1]}</button>`).join("")}</div>`:""}</div>`;
@@ -610,15 +610,20 @@ function cycDup(cid){const c=C(cid),n={...JSON.parse(JSON.stringify(c)),id:"c"+D
  openModal(`<h3>Duplicated as a draft</h3><p class="dim" style="margin:0 0 12px">Copied: questionnaires and assignments, eligibility filters, reviewer model and mappings (refreshed against today's reporting lines), phases, reminders and results settings.</p><div class="note">Not copied: responses, drafts, ratings or packets.</div><div class="mf"><button class="btn" onclick="closeModal();render()">Stay Here</button><button class="btn p" onclick="closeModal();editDraft('${n.id}')">Review Draft</button></div>`)}
 function cycArchive(cid){const c=C(cid);c.status="Archived";render();toast(`${c.name} archived.`,()=>{c.status="Closed";render()})}
 function cycRestore(cid){const c=C(cid);c.status="Closed";render();toast(`${c.name} restored.`)}
+function cycIsNewHire(c){return typeof clType==="function"&&clType(c)==="New Hire Review"}
+function cycPeriodTag(c){return cycIsNewHire(c)?"":` for <b>${esc(c.period)}</b>`}
+function cycOccNote(c){return !cycIsNewHire(c)&&c.recurring&&c.recurring!=="Rolling (hire date)"?` Other occurrences of this recurring cycle will keep running as scheduled.`:""}
 function cycClose(cid){const c=C(cid),ps=D.packets.filter(p=>p.cid===cid&&p.exc!=="Removed");const open=ps.filter(p=>["Not started","In progress","Submitted","Manager in progress"].includes(p.st)||p.exc==="Overdue");
- cycleActionDialog({icon:"prohibit-danger",title:"Close Cycle?",desc:`Closing <b>${esc(c.name)}</b> locks submitted reviews. Reviews can still be reopened within the 1-year window.`,danger:true,confirm:"Close Cycle",dismiss:"Keep Cycle",reason:true,
+ cycleActionDialog({icon:"prohibit-danger",title:"Close Cycle?",desc:`Closing <b>${esc(c.name)}</b>${cycPeriodTag(c)} locks submitted reviews. Reviews can still be reopened within the 1-year window.${cycOccNote(c)}`,danger:true,confirm:"Close Cycle",dismiss:"Keep Cycle",reason:true,
   body:open.length?banner("warning",`${open.length} ${open.length===1?"review is":"reviews are"} still open. They'll be marked abandoned and everyone in the cycle is notified.`,{icon:"alert-warning-fill.svg"}):banner("gray","All reviews are in.",{icon:"info-gray-fill.svg"}),
   onOk:r=>{open.forEach(p=>{p.st="Abandoned";p.exc=null;log(p,"Marked abandoned at cycle close","r")});c.status="Closed";c.closed="Oct 14, 2026";c.phases.forEach(x=>x.st="done");closeModal();render();toast(`${c.name} closed. ${open.length} reviews marked abandoned.`)}})}
+function cycIsRecurring(c){return !!c.recurring&&c.recurring!=="Rolling (hire date)"&&!cycIsNewHire(c)}
 function cycCancel(cid){const c=C(cid);
  if(c.status==="Draft"){reasonModal({title:"Delete draft?",desc:"Drafts are moved to Archived for 30 days, then deleted.",confirm:"Delete Draft",danger:true,needReason:false,onOk:()=>{c.status="Archived";closeModal();render();toast("Draft deleted.",()=>{c.status="Draft";render()})}});return}
-  cycleActionDialog({icon:"x-circle-danger",title:"Cancel Cycle?",desc:`Cancelling <b>${esc(c.name)}</b> can't be undone or reopened. Submitted feedback stays in history marked cancelled.`,danger:true,confirm:"Cancel Cycle",dismiss:"Keep Cycle",reason:true,
+  cycleActionDialog({icon:"x-circle-danger",title:"Cancel Cycle?",desc:`Cancelling <b>${esc(c.name)}</b> for <b>${esc(c.period)}</b> will cancel all its reviews and the cycle can't be reopened. Future cycles will continue as scheduled unless you also cancel them.`,danger:true,confirm:"Cancel Cycle",dismiss:"Keep Cycle",reason:true,
+  after:cycIsRecurring(c)?`<label class="check-option"><input class="checkbox" type="checkbox" id="cdlgFuture"><span class="check-option__title">Also cancel all future occurrences</span></label>`:"",
   body:(n=>n?banner("warning",`${n} ${n===1?"review is":"reviews are"} still open. They'll be cancelled and everyone in the cycle is notified.`,{icon:"alert-warning-fill.svg"}):banner("gray","No reviews are open.",{icon:"info-gray-fill.svg"}))(D.packets.filter(p=>p.cid===cid&&p.exc!=="Removed"&&!["Shared","Acknowledged","Closed"].includes(p.st)).length),
-  onOk:r=>{c.status="Closed";c.closed="Cancelled Oct 14";D.packets.filter(p=>p.cid===cid&&!["Shared","Acknowledged","Closed"].includes(p.st)).forEach(p=>{p.exc=null;p.st="Cancelled"});closeModal();render();toast("Cycle cancelled.")}})}
+  onOk:r=>{const fut=$("#cdlgFuture")&&$("#cdlgFuture").checked;if(fut)D.cycles.filter(x=>x.id!==c.id&&x.pattern===c.pattern&&x.status==="Scheduled").forEach(x=>{x.status="Closed";x.closed="Cancelled Oct 14"});c.status="Closed";c.closed="Cancelled Oct 14";D.packets.filter(p=>p.cid===cid&&!["Shared","Acknowledged","Closed"].includes(p.st)).forEach(p=>{p.exc=null;p.st="Cancelled"});closeModal();render();toast("Cycle cancelled.")}})}
 /* ================= CYCLE DETAIL ================= */
 V.cycle=()=>{
  const c=C(S.cid);if(!c)return V.cycles();

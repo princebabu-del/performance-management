@@ -14,7 +14,7 @@ function wnPeople(){const m=EN("Miguel Torres");return D.emps.filter(e=>e.type==
 
 const _wnItems=wItems;
 wItems=function(){const list=_wnItems(),es=WA().lang==="ES";
- const nom={id:"nom",t:WX.EN.nomT+": Q4 2026 Check-in",tes:WX.ES.nomT+": Registro Q4 2026",sub:`Up to ${wnMax()} coworkers · sent to HR for approval`,ses:`Hasta ${wnMax()} compañeros · se envía a RR. HH.`,due:"11/12/2026",tpl:{sections:[]},done:D.wnom?{on:D.wnom.on,ans:{}}:null};
+ const nom={id:"nom",t:WX.EN.nomT+": Q4 2026 Check-in",tes:WX.ES.nomT+": Registro Q4 2026",sub:`Up to ${wnMax()} peers`,ses:`Hasta ${wnMax()} compañeros`,due:"11/12/2026",tpl:{sections:[]},done:D.wnom?{on:D.wnom.on,ans:{}}:null};
  return [nom,...list]};
 
 const _wnGo=wGo;

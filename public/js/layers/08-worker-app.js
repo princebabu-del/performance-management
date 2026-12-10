@@ -9,12 +9,13 @@ function WA(){return S.wa=S.wa||{scr:"home",item:null,ans:{},lang:"EN",clock:fal
 D.wdone=D.wdone||{};
 /* Same questionnaire object the admin edits in the builder, so changes there show up here */
 const wT1=()=>({sections:(T("t1")||{}).sections||TPLQ.t1});
-const wPeer=()=>({sections:[{n:"Working with Jose",nes:"Trabajando con Jose",qs:PEERQ}]});
+const wPeer=(first="Jose")=>JSON.parse(JSON.stringify({sections:[{n:"Working with Jose",nes:"Trabajando con Jose",qs:PEERQ}]}).replace(/Jose/g,first));
 function wItems(){const m=EN("Miguel Torres"),pk=c=>D.packets.find(p=>p.cid===c&&p.eid===m.id);const p1=pk("c1"),q3=pk("c2"),q2=pk("c6");
  const done=id=>D.wdone[id];
  return [
   {id:"q4",cy:"Q4 2026 Check-in",cyes:"Registro Q4 2026",t:"Q4 2026 Check-in",tes:"Registro Q4 2026",sub:"Self-evaluation · about 2 minutes",ses:"Autoevaluación · unos 2 minutos",due:(((C("c1").phases||[]).find(ph=>/self/i.test(ph.n))||{}).e||"Oct 12")+", 2026",over:true,tpl:wT1(),done:done("q4")||(p1&&p1.self.st==="Submitted"?{on:"Nov 3, 2026",ans:{}}:null)},
-  {id:"peer",cy:"Q4 2026 Check-in",cyes:"Registro Q4 2026",who:"Jose Ramirez",t:"Peer review: Jose Ramirez",tes:"Evaluación de compañero: Jose Ramirez",sub:"Anonymous · 3 questions",ses:"Anónima · 3 preguntas",due:"Nov 10, 2026",tpl:wPeer(),done:done("peer")},
+  {id:"peer",cy:"Q4 2026 Check-in",cyes:"Registro Q4 2026",who:"Jose Ramirez",t:"Peer review: Jose Ramirez",tes:"Evaluación de compañero: Jose Ramirez",sub:"Anonymous · 3 questions",ses:"Anónima · 3 preguntas",due:"Nov 5, 2026",tpl:wPeer(),done:done("peer")},
+  {id:"peer2",cy:"Q4 2026 Check-in",cyes:"Registro Q4 2026",who:"Dana Brooks",t:"Peer review: Dana Brooks",tes:"Evaluación de compañero: Dana Brooks",sub:"Anonymous · 3 questions",ses:"Anónima · 3 preguntas",due:"Nov 17, 2026",tpl:wPeer("Dana"),done:done("peer2")},
   {id:"q3",cy:"Q3 2026 Check-in",cyes:"Registro Q3 2026",t:"Q3 2026 Check-in",tes:"Registro Q3 2026",sub:"Self-evaluation",ses:"Autoevaluación",tpl:wT1(),done:{on:"Oct 2, 2026",ans:{"0_0":"0","0_1":"1","0_2":["1"],"0_3":"Need more harnesses on Riverside."}},res:q3&&q3.st==="Shared"?{r:q3.rating,by:q3.mgr.by,c:"Steady quarter. Good tie-off habits. Ready to start boom lift training.",ack:D.wack}:null},
   {id:"q2",cy:"Q2 2026 Check-in",cyes:"Registro Q2 2026",t:"Q2 2026 Check-in",tes:"Registro Q2 2026",sub:"Self-evaluation",ses:"Autoevaluación",tpl:wT1(),done:{on:"Jul 3, 2026",ans:{"0_0":"1","0_1":"0","0_2":["0"]}},res:q2?{r:q2.rating,by:q2.mgr.by,c:"Reliable and on time. Keep coaching the new apprentices.",ack:true}:null}]}
 const wTodo=()=>wItems().filter(i=>!i.done);
@@ -48,17 +49,25 @@ function wMenu(){const n=wTodo().length;const row=(k,lab,badge,fn)=>`<button cla
  <span class="grow"></span>${row("settings",L("settings"),0,"toast('Settings')")}</div>`}
 /* "Nov 10, 2026" → "11/10/2026"; anything else (already MM/DD/YYYY) passes through */
 function wMDY(d){const m=/^([A-Z][a-z]{2}) (\d{1,2}), (\d{4})$/.exec(d||"");if(!m)return d;const mo="JanFebMarAprMayJunJulAugSepOctNovDec".indexOf(m[1])/3+1;return mo?`${String(mo).padStart(2,"0")}/${m[2].padStart(2,"0")}/${m[3]}`:d}
-function chip(it){const es=WA().lang==="ES";if(it.done)return `<span class="wa-sub">${es?"Completada":"Completed"} ${wMDY(it.done.on)}</span>`;return `<span class="wa-chip ${it.over?"r":""}">${it.over?(es?"Vencida":"Overdue"):(es?"Vence":"Due")} ${wMDY(it.due)}</span>`}
+function chip(it){const es=WA().lang==="ES";if(it.done)return `<span class="wa-sub">${es?"Completada":"Completed"} ${wMDY(it.done.on)}</span>`;return wDue(it,es)}
 /* Review rows: cycle name on top, then "Self" or "For <name>" · due / completed */
-function wMeta(it){const es=WA().lang==="ES",who=it.who?`${es?"Para":"For"} ${esc(it.who)}`:(es?"Propia":"Self");
- const end=it.done?`<span>${es?"Completada":"Completed"} ${wMDY(it.done.on)}</span>`:`<span class="${it.over?"wa-meta__over":""}">${it.over?`<svg class="ph" viewBox="0 0 256 256" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm-8,56a8,8,0,0,1,16,0v56a8,8,0,0,1-16,0Zm8,104a12,12,0,1,1,12-12A12,12,0,0,1,128,184Z"/></svg>${es?"Vencida":"Overdue"}`:(es?"Vence":"Due")} ${wMDY(it.due)}</span>`;
- return `<span class="wa-meta"><span>${who}</span><span class="wa-meta__dot">·</span>${end}</span>`}
+/* "Due soon" window: due within 3 days (today, tomorrow, day after) of the prototype's fixed today (Tue Nov 3, 2026) → yellow alert-triangle + "(N days)" */
+function wSoon(it){if(it.done||it.over||!it.due)return 0;const t=Date.parse(it.due+" 12:00");if(isNaN(t))return 0;const n=Math.round((t-Date.parse("Nov 3, 2026 12:00"))/864e5);return n>=0&&n<=2?n+1:0}
+function wDots(t){return String(t).replace(/ · /g,' <span class="wa-meta__dot">•</span> ')}
+/* Due date as a badge: gray = due, yellow = due soon, red = overdue */
+function wDue(it,es){const soon=wSoon(it);
+ if(soon)return `<span class="wa-due wa-due--soon">${es?"Vence":"Due"} ${wMDY(it.due)}</span>`;
+ if(it.over)return `<span class="wa-due wa-due--over">${es?"Vencida":"Overdue"} ${wMDY(it.due)}</span>`;
+ return `<span class="wa-due">${es?"Vence":"Due"} ${wMDY(it.due)}</span>`}
+function wMeta(it){const es=WA().lang==="ES",soon=wSoon(it),who=it.who?`${es?"Para":"For"} ${esc(it.who)}`:(es?"Propia":"Self");
+ const end=it.done?`<span>${es?"Completada":"Completed"} ${wMDY(it.done.on)}</span>`:wDue(it,es);
+ return `<span class="wa-meta">${it.who?`<span>${who}</span><span class="wa-meta__dot">•</span>`:""}${end}</span>`}
 function wList(){const a=WA(),all=wItems(),todo=all.filter(i=>!i.done),done=all.filter(i=>i.done),es=a.lang==="ES";
- const row=it=>`<button class="wa-task" onclick="wGo('form','${it.id}')">${it.done?'<span class="wa-ck on">✓</span>':'<span class="wa-ck"></span>'}<span class="grow">${it.cy?`<b>${esc(es?it.cyes:it.cy)}</b>${wMeta(it)}`:`<b>${esc(es?it.tes:it.t)}</b><span class="wa-sub">${es?it.ses:it.sub}</span>${it.done?chip(it):`<span class="wa-sub">${es?"Vence":"Due"} ${wMDY(it.due)}</span>`}`}</span><span class="wa-task__icon">${chev}</span></button>`;
+ const row=it=>`<button class="wa-task" onclick="wGo('form','${it.id}')">${it.done?'<span class="wa-ck on">✓</span>':'<span class="wa-ck"></span>'}<span class="grow">${it.cy?`<b>${esc(es?it.cyes:it.cy)}</b>${wMeta(it)}`:`<b>${esc(es?it.tes:it.t)}</b>${it.done?`<span class="wa-sub">${wDots(es?it.ses:it.sub)}</span>${chip(it)}`:`<span class="wa-meta"><span>${wDots(es?it.ses:it.sub)}</span><span class="wa-meta__dot">•</span>${wDue(it,es)}</span>`}`}</span><span class="wa-task__icon">${chev}</span></button>`;
  return `<div class="wa-page"><div class="wa-hdr"><button class="wa-back" onclick="wGo('home')">${back}</button><h2>${L("perf")}</h2></div>
- <div class="wa-intro"><p>${L("sub")}</p><div class="wa-prog"><span>◎ ${done.length}/${all.length} ${L("done")}</span><div class="wa-bar"><i style="width:${pct(done.length,all.length)}%"></i></div></div></div>
+ <div class="wa-intro"><div class="wa-prog"><span><img src="/assets/icons/check-circle-broken.svg" width="16" height="16" alt="">${done.length}/${all.length} ${L("done")}</span><div class="wa-bar"><i style="width:${pct(done.length,all.length)}%"></i></div></div></div>
  <div class="wa-scroll">${todo.map(row).join("")}${done.map(row).join("")}</div></div>`}
-function langT(){const a=WA();return btnGroup([{id:"EN",label:"EN"},{id:"ES",label:"ES"}],{active:a.lang==="ES"?"ES":"EN",label:"Language",variant:"segmented",cls:"wa-lang",onSelect:id=>`waCollect();WA().lang='${id}';waRender()`})}
+function langT(){const a=WA();return btnGroup([{id:"EN",label:"EN"},{id:"ES",label:"ES"}],{active:a.lang==="ES"?"ES":"EN",label:"Language",variant:"segmented",size:"sm",cls:"wa-lang",onSelect:id=>`waCollect();WA().lang='${id}';waRender()`})}
 function wForm(loading){const a=WA(),it=wItems().find(x=>x.id===a.item),es=a.lang==="ES",ro=!!it.done,ans=ro?it.done.ans:a.ans;
  const form=`<form id="waForm" class="wa-form" onsubmit="return false" oninput="waCollect()" onchange="waCollect()">${formBody(it.tpl,ans,{L:a.lang,e:EN("Miguel Torres"),ro,err:ro?new Set():(a.err||new Set()),self:true})}</form>`;
  const res=it.res?`<div class="wa-res"><div class="wa-rh">${L("res")}</div><div class="wa-stars">${"★".repeat(it.res.r)}${"☆".repeat(5-it.res.r)} <b>${D.settings.levels[it.res.r-1]}</b></div><div class="wa-sub">${es?"De":"From"} ${esc(it.res.by)}</div><p>“${esc(it.res.c)}”</p>${it.res.ack?`<span class="wa-chip g">✓ ${L("acked")}</span>`:`<button class="wa-ackb" onclick="D.wack=true;toast('${es?"Confirmado":"Acknowledged. This means you saw it, not that you agree."}');render()">${L("ack")}</button>`}</div>`:"";
