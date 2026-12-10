@@ -588,7 +588,6 @@ function cycleMenu(c,big,noReopen){
  if(!noReopen&&c.status==="Closed"&&typeof cycCanReopen==="function"&&!(typeof cycCancelled==="function"&&cycCancelled(c)))items.push(["undo","Reopen Cycle",`cycReopen('${c.id}')`,cycCanReopen(c)?"":cycReopenWhy(c)]);   // can't reopen (outside the window…): the item is disabled, its tooltip says why   // active cycles open from the row click, so no Open item
  if(c.status==="Active"){items.push(["bell","Send Reminders",`cycRemind('${c.id}')`]);if(typeof clType!=="function"||clType(c)==="General Review")items.push(["clock","Extend a Phase",`cycExtend('${c.id}')`]);if(window.FEATURES&&FEATURES.pause)items.push(["pause","Pause Cycle",`cycPause('${c.id}')`])}   // Pause cycle: Scenarios › Features (off by default). probation period and project end cycles have no cycle period to extend
  if(c.status==="Paused")items.push(["play","Resume Cycle",`cycResume('${c.id}')`]);
- if(!["Draft","Closed"].includes(c.status))items.push(["copy","Duplicate",`cycDup('${c.id}')`]);   // drafts can't be duplicated; closed cycles aren't either
  if(c.status==="Archived")items.push(["undo","Restore",`cycRestore('${c.id}')`]);
  const danger=[];
  if(c.status==="Active"||c.status==="Paused"){danger.push(["prohibit","Close Cycle",`cycClose('${c.id}')`]);if(!cycIsNewHire(c))danger.push(["x","Cancel Cycle",`cycCancel('${c.id}')`])}
@@ -606,8 +605,6 @@ function cycExtend(cid){const c=C(cid);reasonModal({title:"Extend a phase",desc:
  onOk:r=>{closeModal();D.activity.unshift({t:"Today",txt:`Anshika R. extended ${$("#exPh")?"":""}a phase in ${c.name} · ${r}`,c:"a"});toast("Phase extended. Reviewers notified of the new date.")}})}
 function cycPause(cid){const c=C(cid),n=D.packets.filter(p=>p.cid===cid&&p.exc!=="Removed").length;reasonModal({title:`Pause ${c.name}`,affected:`${n} reviews pause. Reminders stop. Drafts are kept.`,desc:"Reviewers can't edit while paused.",confirm:"Pause Cycle",danger:true,extra:`<label class="opt"><input type="checkbox" checked> Shift due dates by the length of the pause when I resume</label>`,onOk:r=>{c.status="Paused";c._paused=true;closeModal();render();toast("Cycle paused.",()=>{c.status="Active";render()})}})}
 function cycResume(cid){const c=C(cid);c.status="Active";render();toast("Cycle resumed. Due dates shifted by 0 days.")}
-function cycDup(cid){const c=C(cid),n={...JSON.parse(JSON.stringify(c)),id:"c"+Date.now(),name:c.name.replace(/Q(\d) (\d{4})/,(m,q,y)=>q==="4"?`Q1 ${+y+1}`:`Q${+q+1} ${y}`)+(c.name.match(/Q\d/)?"":" (copy)"),status:"Draft",draftStep:1};n.phases.forEach(p=>p.st="");D.cycles.unshift(n);
- openModal(`<h3>Duplicated as a draft</h3><p class="dim" style="margin:0 0 12px">Copied: questionnaires and assignments, eligibility filters, reviewer model and mappings (refreshed against today's reporting lines), phases, reminders and results settings.</p><div class="note">Not copied: responses, drafts, ratings or packets.</div><div class="mf"><button class="btn" onclick="closeModal();render()">Stay Here</button><button class="btn p" onclick="closeModal();editDraft('${n.id}')">Review Draft</button></div>`)}
 function cycArchive(cid){const c=C(cid);c.status="Archived";render();toast(`${c.name} archived.`,()=>{c.status="Closed";render()})}
 function cycRestore(cid){const c=C(cid);c.status="Closed";render();toast(`${c.name} restored.`)}
 function cycIsNewHire(c){return typeof clType==="function"&&clType(c)==="New Hire Review"}
@@ -851,10 +848,8 @@ function newWz(pattern,fromCycle){
 }
 function startCycle(pattern){
  if(pattern){S.wz=newWz(pattern);nav("wizard");return}
- const past=D.cycles.filter(c=>["Closed","Active"].includes(c.status));
  openModal(`<h3>Create review cycle</h3><p class="dim" style="margin:0 0 14px">Start from a pattern. Every setting can be changed in the next steps.</p>
  <div class="chgrid">${Object.entries(PATTERNS).map(([k,v])=>`<button class="ch" style="text-align:left" onclick="closeModal();startCycle('${k}')"><div><div class="t">${k}</div><div class="d">${v.d}</div></div></button>`).join("")}</div>
- ${past.length?`<div style="margin-top:16px"><div class="fl">Or duplicate a past cycle</div><div class="row">${past.slice(0,3).map(c=>`<button class="btn s" onclick="closeModal();cycDup('${c.id}')">${ic("copy","s")} ${esc(c.name)}</button>`).join("")}</div></div>`:""}
  <div class="mf"><button class="btn" onclick="closeModal()">Cancel</button></div>`,680);
 }
 function editDraft(cid){const c=C(cid);const pat=Object.keys(PATTERNS).find(k=>k===c.pattern)||"Quarterly crew check-in";S.wz=newWz(pat,cid);S.wz.name=c.name;nav("wizard")}

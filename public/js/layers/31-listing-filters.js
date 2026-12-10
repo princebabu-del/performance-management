@@ -49,7 +49,7 @@ function lfKeys(view){const t=LF_TABS[view];if(!t)return Object.keys(LF_CATS[vie
 
 /* Participants table (Review Details): searchable lists built from the people in the table.
    Crew / Department / Branch = the values the table's people have; Reviewer = this cycle's reviewer roles, a divider, then the reviewers in the table;
-   Status = every status. Job Site, Language, Certification and Pending Reviews are not in the drawer (Pending Reviews is only set by the Reviewer Summary cards, via cdPendKeep); the rest by lfPartKeep. */
+   Status = the status pills the table shows (lfPartSt), in a fixed order, only the ones present in this cycle. Job Site, Language, Certification and Pending Reviews are not in the drawer (Pending Reviews is only set by the Reviewer Summary cards, via cdPendKeep); the rest by lfPartKeep. */
 const lfParts=()=>D.packets.filter(p=>p.cid===S.cid&&p.exc!=="Removed");
 const lfRoles=()=>{const c=C(S.cid);return c?rxKeys(csRx(c)):[]};
 const lfRevNames=()=>{const c=C(S.cid);return c?lfSorted(lfParts().flatMap(p=>cdRevs(c,p).filter(r=>!r.pending).map(r=>r.by))):[]};
@@ -58,11 +58,17 @@ LF_CATS.cycle={
  "Department":{search:"Search departments",opts:()=>lfSorted(lfParts().map(p=>E(p.eid).dept))},
  "Branch":{search:"Search branches",opts:()=>lfSorted(lfParts().map(p=>E(p.eid).branch))},
  "Reviewer":{search:"Search reviewers",groups:()=>[lfRoles(),lfRevNames()]},
- "Status":{opts:()=>MAIN}};
+ "Status":{opts:()=>{const c=C(S.cid);if(!c)return [];const have=new Set(lfParts().flatMap(p=>[...lfPartSt(c,p)]));
+  return [...LF_PART_ST.filter(s=>have.has(s)),...[...have].filter(s=>!LF_PART_ST.includes(s)).sort()]}}};
+/* the statuses a participant's rows show (cdEmpGroup / cdRevRow, 17-cycle-detail-layout.js): the reviewee row's In progress / Completed,
+   and each review's pill (Overdue when late; "No reviewer" shows as Missing reviewer). A participant matches the filter if any of them is picked. */
+const LF_PART_ST=["Not started","In progress","Overdue","Pending approval","Missing reviewer","Submitted","Manager submitted","Approved","Shared","Acknowledged","Completed"];
+function lfPartSt(c,p){const R=cdRevs(c,p),done=R.length&&R.every(r=>r.by&&CD_REV_DONE.has(r.st)),out=new Set([done?"Completed":"In progress"]);
+ R.forEach(r=>out.add(cdLate(c,p,r)?"Overdue":r.st==="No reviewer"?"Missing reviewer":r.st||"Not started"));return out}
 function lfPartKeep(c,p){const f=(S.flt||{}).cycle||{},e=E(p.eid),has=k=>f[k]&&f[k].length;
  if(has("Department")&&!f.Department.includes(e.dept))return false;
  if(has("Branch")&&!f.Branch.includes(e.branch))return false;
- if(has("Status")&&!f.Status.includes(p.st))return false;
+ if(has("Status")&&![...lfPartSt(c,p)].some(s=>f.Status.includes(s)))return false;
  if(has("Reviewer")){const roles=lfRoles().filter(k=>f.Reviewer.includes(k)),names=f.Reviewer.filter(v=>!roles.includes(v));
   if(!cdRevs(c,p).some(r=>r.by&&!r.pending&&(!roles.length||roles.some(k=>cdRoleMatch(k,r)))&&(!names.length||names.includes(r.by))))return false}
  return true}
