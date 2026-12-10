@@ -98,10 +98,8 @@
 .col-row.drag{opacity:.4}
 .col-row.bf:before,.col-row.af:after{content:"";position:absolute;left:12px;right:12px;height:2px;border-radius:1px;background:var(--fc-blue)}
 .col-row.bf:before{top:-1px}.col-row.af:after{bottom:-1px}
-.col-h{display:grid;place-content:center;width:24px;height:28px;padding:0;border:0;border-radius:4px;background:none;color:#667085;cursor:grab}
-.col-h .i{width:20px;height:20px}
-.col-h:focus-visible{outline:2px solid var(--fc-blue);outline-offset:0}
-.col-h:disabled{color:#D0D5DD;cursor:default}
+.col-row .col-h{flex:none;width:20px;height:20px;color:#667085;cursor:grab}   /* the drag icon itself: no button container around it */
+.col-row .col-h:focus-visible{outline:2px solid var(--fc-blue);outline-offset:2px;border-radius:4px}
 .col-l{display:flex;align-items:center;gap:8px;flex:1;min-width:0;font-size:14px;font-weight:500;line-height:20px;color:#101828;cursor:pointer;padding:0}   /* 14/20 medium, checkbox → label 8px, like the multi-select */
 .col-row.lk .col-l{cursor:default}
 .col-pop .col-cb:disabled{opacity:1;cursor:default}
