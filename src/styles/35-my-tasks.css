@@ -16,7 +16,7 @@
 .tasks-card__subheader+.task-row,.tasks-card__group>.task-row:first-child{border-top:0}
 /* category subheader: secondary text + count */
 /* section heading: Cycle Summary header text style (.summary__header h2): 12px semibold, 1.35, +8% tracking, uppercase, #344054 */
-.tasks-card__subheader{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;line-height:1.35;letter-spacing:.08em;text-transform:uppercase;color:var(--text-tertiary,#667085)}
+.tasks-card__subheader{margin-bottom:4px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;line-height:1.35;letter-spacing:.08em;text-transform:uppercase;color:var(--text-tertiary,#667085)}
 .tasks-card__subcount{letter-spacing:0;text-transform:none;min-width:20px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:#F2F4F7;font-size:12px;font-weight:500;line-height:18px;text-align:center;color:var(--text-secondary,#344054)}
 .task-row__tile{width:40px;height:40px;flex-shrink:0;box-sizing:border-box;border-radius:10px;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center}
 .task-row__tile svg.i{width:20px;height:20px}
