@@ -93,7 +93,7 @@
 /* Columns dropdown (anchored 4px under the button; grey focus ring on the button while open) */
 .btn.col-open{border-color:#D0D5DD;box-shadow:0 1px 2px rgba(16,24,40,.05),0 0 0 4px rgba(152,162,179,.14)}
 .col-pop{--fc-blue:#2970FF;position:fixed;top:0;left:0;z-index:1300;width:260px;max-width:calc(100vw - 16px);max-height:min(480px,calc(100vh - 16px));overflow:auto;box-sizing:border-box;background:#fff;border:1px solid #EAECF0;border-radius:8px;box-shadow:0 12px 16px -4px rgba(16,24,40,.08),0 4px 6px -2px rgba(16,24,40,.03);padding:4px}
-.col-row{border-radius:6px;position:relative;display:flex;align-items:center;gap:8px;padding:8px 12px}
+.col-row{border-radius:8px;position:relative;display:flex;align-items:center;gap:8px;padding:8px 12px}   /* same option metrics as the shared dropdown (28-dropdown-menu.css): 8px 12px, 8px radius */
 .col-row:not(.lk):hover{background:#F9FAFB}
 .col-row.drag{opacity:.4}
 .col-row.bf:before,.col-row.af:after{content:"";position:absolute;left:12px;right:12px;height:2px;border-radius:1px;background:var(--fc-blue)}
@@ -102,7 +102,7 @@
 .col-h .i{width:20px;height:20px}
 .col-h:focus-visible{outline:2px solid var(--fc-blue);outline-offset:0}
 .col-h:disabled{color:#D0D5DD;cursor:default}
-.col-l{display:flex;align-items:center;gap:12px;flex:1;min-width:0;font-size:16px;font-weight:500;color:#101828;cursor:pointer;padding:0}
+.col-l{display:flex;align-items:center;gap:8px;flex:1;min-width:0;font-size:14px;font-weight:500;line-height:20px;color:#101828;cursor:pointer;padding:0}   /* 14/20 medium, checkbox → label 8px, like the multi-select */
 .col-row.lk .col-l{cursor:default}
 .col-pop .col-cb:disabled{opacity:1;cursor:default}
 .col-pop .col-cb:disabled:checked{background-color:#D0D5DD;border-color:#D0D5DD}
@@ -154,6 +154,6 @@
 .cyctbl.has-dot td:nth-child(2) .cl-t{max-width:none}
 
 /* Columns dropdown: pinned rows are the name only; "Reset" sits under a divider as the shared gray tertiary button */
-.col-row.lk .col-l{padding-left:64px}   /* keeps the name where it is on the other rows: handle 24 + gap 8 + checkbox 20 + gap 12 */
+.col-row.lk .col-l{padding-left:60px}   /* keeps the name where it is on the other rows: handle 24 + gap 8 + checkbox 20 + gap 8 */
 .col-foot{display:flex;padding:4px;margin:4px -4px -4px;border-top:1px solid #EAECF0}   /* 4px all round (runs edge to edge: cancels the popup's 4px padding) */
 .col-foot .lb-btn{flex:1;justify-content:center}
