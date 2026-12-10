@@ -152,6 +152,6 @@
 .cyctbl.has-dot td:nth-child(2) .cl-t{max-width:none}
 
 /* Columns dropdown: pinned rows are the name only; "Reset" sits under a divider as the shared gray tertiary button */
-.col-row.lk .col-l{padding-left:60px}   /* keeps the name where it is on the other rows: handle 24 + gap 8 + checkbox 20 + gap 8 */
+.col-row.lk .col-l{padding-left:56px}   /* keeps the name where it is on the other rows: handle 20 + gap 8 + checkbox 20 + gap 8 */
 .col-foot{display:flex;padding:4px;margin:4px -4px -4px;border-top:1px solid #EAECF0}   /* 4px all round (runs edge to edge: cancels the popup's 4px padding) */
 .col-foot .lb-btn{flex:1;justify-content:center}

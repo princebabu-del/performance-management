@@ -18,7 +18,7 @@ function colRows(){const V_=colV(),on=V_.on().map(x=>x.k);
   /* pinned columns: just the name (no drag handle, no checkbox) */
   return lk?`<div class="col-row lk" data-k="${k}"><span class="col-l">${esc(x.l)}</span></div>`:`<div class="col-row" data-k="${k}" draggable="true">
    ${ic("drag","col-h").replace(' aria-hidden="true"',` tabindex="0" role="button" aria-label="Reorder ${esc(x.l)}. Use up and down arrow keys" onkeydown="colKey(event,'${k}')"`)}
-   <label class="col-l"><input type="checkbox" class="checkbox col-cb" ${ck?"checked":""} onchange="colToggle('${k}',this.checked)"><span>${esc(x.l)}</span></label></div>`}).join("")
+   <input type="checkbox" class="checkbox col-cb" id="colCb-${k}" ${ck?"checked":""} onchange="colToggle('${k}',this.checked)"><label class="col-l" for="colCb-${k}">${esc(x.l)}</label></div>`}).join("")
   +`<div class="col-foot"><button type="button" class="lb-btn lb-btn--tertiary lb-btn--sm" onclick="colReset()" ${colChanged()?"":"disabled"}><span class="lb-btn__label">Reset</span></button></div>`}
 /* draw = rebuild the list (open / reorder); otherwise only keep the open state and position in sync after a page render */
 function colSync(draw){const b=colBtn();let p=document.getElementById("colPop");
