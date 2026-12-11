@@ -23,7 +23,7 @@ const NOTES={
   ["Columns menu and Reset","Each person's column choices (which columns are on, and their order) are saved per user and kept across refreshes. The Drafts tab keeps its own choices, separate from the other tabs. The first column (name) is pinned: no drag handle, no checkbox. Reset sits at the bottom of the menu and is enabled only when the choices differ from the default (a column turned on or off, or the order changed). Clicking Reset deletes the saved choices for this whole list (Review Cycles, including the Drafts tab's), so the default columns and order come back, and the menu stays open. Review Forms has its own saved choices and its own Reset; resetting one list never touches the other."],
   ["Editing a series","The repeat setting can't be edited once the second cycle starts. Show it read-only with the reason."],
   ["Row click","Draft opens the New Review Cycle editor. Every other status opens Review Details."],
-  ["Row actions (kebab)","Active: Send reminders, Extend a phase (General Review only), Edit. Scheduled: Edit, Cancel launch. Draft: Delete (moves to Archive). Review cycles can't be duplicated; duplicating is only available for review forms."],
+  ["Row actions (kebab)","Active: Send reminders, Extend a phase (General Review only; hidden behind the Extend a phase feature switch, off), Edit. Scheduled: Edit, Cancel cycle. Draft: Delete (moves to Archive). Review cycles can't be duplicated; duplicating is only available for review forms."],
   ["Bulk actions","Selecting rows swaps the toolbar for bulk actions. Only actions valid for every selected status are enabled."],
   ["Search + filters","Search matches cycle name. Filters: Status, Pattern, Cycle type, Repeats, Audience. Filter and search combine with AND."],
   ["Needs attention","Cycles with problems (missing reviewers, unapproved nominations, overdue phases) show an attention item with a tooltip saying why."],
@@ -89,7 +89,7 @@ const NOTES={
  ]},
  write:{label:"Writing a review",items:[
   ["Who sees it","The reviewer only. Save as Draft is visible only to them until Submit."],
-  ["Save as Draft","Keeps answers, does not validate required questions. The task stays open and shows Draft."],
+  ["Save","Keeps answers, does not validate required questions. The task stays open and shows Draft."],
   ["Submit","Validates required questions and the signature. After Submit the review is read-only. Only an admin can reopen it, inside the reopen window."],
   ["Self-evaluation","Shown in Review Details on the right. Three states: not submitted, submitted but hidden (opens after the reviewer submits), submitted and visible. Respect the cycle's visibility setting."],
   ["Reviewee at a glance","Hours, job sites, last cycle rating, certifications. Data is read-only from Lumber, never editable here."],
@@ -121,7 +121,7 @@ const NOTES={
   ["Select a language sheet","Bottom sheet that asks which language to use for a review. It opens only for a form whose template has both English and Spanish set, and only while the review is not completed. Forms with one language, completed reviews and Nominate peers open straight away. The sheet's own text (heading, button) follows the app language from the worker's Settings page, not the option being tapped. The chosen option applies to the review only after Start Review."],
   ["Nominate peers","Worker picks up to the cycle's peer limit (3 if the cycle sets none). Picks go to HR for approval, then show as pending peers on the review. Add / Remove are icon buttons."],
   ["For me","Reviews received, shown only when results are shared. Rating uses the shared score badge."],
-  ["Save as Draft","Next to Submit on every review. Draft survives app close and device change."],
+  ["Save","Next to Submit on every review. Draft survives app close and device change."],
   ["No voice answers","Typed answers only. No mic input."],
   ["Offline","Not handled in the prototype. Dev: queue drafts and submit when back online."]
  ]},

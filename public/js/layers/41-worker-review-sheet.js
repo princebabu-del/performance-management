@@ -36,7 +36,7 @@ function wrsSheet(it){const x=`<svg class="ph" viewBox="0 0 256 256" width="24" 
  return `<div class="wa-sheet__scrim" onclick="wrsClose()"></div>
  <div class="wa-sheet" role="dialog" aria-modal="true" aria-label="${L("rdTitle")}">
   <div class="wa-sheet__head"><h2>${L("rdTitle")}</h2><button type="button" class="wa-sheet__x" aria-label="${L("rdClose")}" onclick="wrsClose()">${x}</button></div>
-  <div class="wa-sheet__body review-details__body">${wrsBody(it)}</div>
+  <div class="wa-sheet__body review-details__body" onscroll="wrsSheetEdges(this.closest('.wa-sheet'))">${wrsBody(it)}</div>
  </div>`}
 
 /* Review form header: nothing is sticky except a slim top bar (back · form name once the big heading has scrolled away · language).
@@ -55,7 +55,7 @@ wForm=function(loading){const h=_wrsForm(loading),a=WA(),it=wItems().find(x=>x.i
  if(a.sheet&&!loading&&wrsPacket(it))out=out.replace(/<\/div>\s*$/,wrsSheet(it)+"</div>");
  return out};
 /* the form name shows next to the back button once the heading has scrolled under the bar */
-function wrsScroll(el){const h=el.querySelector(".wa-fh--static h1"),b=el.querySelector(".wa-fbar");if(!h||!b)return;
+function wrsScroll(el){wrsEdges(el);const h=el.querySelector(".wa-fh--static h1"),b=el.querySelector(".wa-fbar");if(!h||!b)return;
  b.classList.toggle("is-scrolled",h.getBoundingClientRect().bottom<=b.getBoundingClientRect().bottom)}
 /* Forms offered in English and Spanish (the template's languages): opening one that isn't completed first asks which language to use,
    in a bottom sheet over the list (radio English / Español → Continue). Continue sets the language and opens the form, where the EN / ES control stays at the top. */
@@ -70,7 +70,7 @@ function wrsLangSheet(){const a=WA(),p=a.langPick,es=a.lang==="ES";
  return `<div class="wa-sheet__scrim${p.shown?" wa--still":""}" onclick="wrsLangClose()"></div>
  <div class="wa-sheet${p.shown?" wa--still":""}" role="dialog" aria-modal="true" aria-label="${T_("lgTitle")}">
   <div class="wa-sheet__head"><h2>${T_("lgTitle")}</h2><button type="button" class="wa-sheet__x" aria-label="${T_("rdClose")}" onclick="wrsLangClose()">${x}</button></div>
-  <div class="wa-sheet__body wa-sheet__body--lang">
+  <div class="wa-sheet__body wa-sheet__body--lang" onscroll="wrsSheetEdges(this.closest('.wa-sheet'))">
    <div class="answer-boxes answer-boxes--vertical" role="radiogroup" aria-label="${T_("lgTitle")}">${rwBox("radio","wrsLang","EN",p.sel==="EN",false,null,WX.EN.lgEN,"wrsLangSel('EN')")}${rwBox("radio","wrsLang","ES",p.sel==="ES",false,null,WX.EN.lgES,"wrsLangSel('ES')")}</div></div>
   <div class="wa-sheet__foot"><button type="button" class="wa-submit" onclick="wrsLangGo()">${T_("lgGo")}</button></div>
  </div>`}
@@ -87,5 +87,11 @@ workerPhone=function(){let h=_wrsPhone();const a=WA();
  return h};
 
 /* Header and footer strokes of the bottom sheets show only when the body overflows (scrolls); otherwise they stay invisible */
-function wrsStrokes(){document.querySelectorAll(".wa-sheet").forEach(s=>{const b=s.querySelector(".wa-sheet__body");s.classList.toggle("wa-sheet--overflow",!!b&&b.scrollHeight>b.clientHeight+1)})}
+/* form strokes follow the overflow: header line when content has scrolled under it, footer line while more content sits below */
+function wrsEdges(el){if(!el)return;const b=el.querySelector(".wa-fbar"),f=el.parentElement&&el.parentElement.querySelector(".wa-foot");
+ if(b)b.classList.toggle("has-above",el.scrollTop>0);
+ if(f)f.classList.toggle("has-below",el.scrollHeight-el.scrollTop-el.clientHeight>1)}
+function wrsSheetEdges(s){const b=s&&s.querySelector(".wa-sheet__body");if(!b)return;
+ s.classList.toggle("wa-sheet--above",b.scrollTop>0);s.classList.toggle("wa-sheet--below",b.scrollHeight-b.scrollTop-b.clientHeight>1)}
+function wrsStrokes(){document.querySelectorAll(".wa-body--form").forEach(wrsEdges);document.querySelectorAll(".wa-sheet").forEach(wrsSheetEdges)}
 const _renderWrsStroke=render;render=function(...a){const r=_renderWrsStroke(...a);wrsStrokes();return r};

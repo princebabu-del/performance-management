@@ -45,18 +45,18 @@ V.cycle=()=>{
  const rv=clReviewee(c),sub=[rv==="—"?"":rv,clType(c),clType(c)!=="General Review"?clProbSched(c):per==="—"?c.period:per,`Created by ${c.createdBy} on ${isoMDY(c.createdISO)}`].filter(Boolean);
  const canAssign=!["Closed","Archived","Draft"].includes(c.status);
  const body=S.tab==="participants"?cdParticipants(c,ps,attn):S.tab==="calibration"?cycCalibration(c,ps):S.tab==="audit"?cycAudit(c):cdOverview(c,ps,attn);
- const acts=`${c.status==="Paused"?`<button type="button" class="cd-btn" onclick="cycResume('${c.id}')">Resume</button>`:""}${cycCanReopen(c)?`<button type="button" class="cd-btn" onclick="cycReopen('${c.id}')">${ic("undo")} Reopen</button>`:""}${cycKebab(c)}${canAssign?`<button type="button" class="cd-btn p" onclick="assignCycle('${c.id}')">${ic("useradd")} Assign</button>`:""}`;
+ const acts=`${c.status==="Paused"?`<button type="button" class="cd-btn" onclick="cycResume('${c.id}')">Resume</button>`:""}${cycCanReopen(c)?`<button type="button" class="cd-btn"${cycReopenTip(c)?` data-tip="${esc(cycReopenTip(c))}"`:""} onclick="cycReopen('${c.id}')">${ic("undo")} Reopen</button>`:""}${cycKebab(c)}${canAssign?`<button type="button" class="cd-btn p" onclick="assignCycle('${c.id}')">${ic("useradd")} Assign</button>`:""}`;
  return `<div class="cd">
 ${cdBackV2()?"":`<div class="cd-sub"><button type="button" class="cd-back" onclick="nav('cycles')"><img src="/assets/arrow-left-24.svg" width="24" height="24" alt="">Back</button></div>`}
  <div class="cd-head">
   ${cdBackV2()?`<button type="button" class="lb-btn lb-btn--link-gray lb-btn--sm cd-head__back" aria-label="Back to Review Cycles" onclick="nav('cycles')"><span class="lb-btn__icon lb-btn__icon--arrow-left" aria-hidden="true"></span><span class="lb-btn__label">Back</span></button>`:""}
   <div class="cd-top">
-   <div class="cd-info cd-info--tile">${cdTypeTile(c)}<div class="cd-title"><div class="cd-name"><h1>${esc(c.name)}</h1>${pill(c.status==="Paused"?"Paused":c.status)}</div>
+   <div class="cd-info cd-info--tile">${cdTypeTile(c)}<div class="cd-title"><div class="cd-name"><h1>${esc(c.name)}</h1>${c.status==="Paused"?pill("Paused"):cycPill(c)}</div>
     <p class="cd-desc">${sub.map(esc).join('<span class="cd-dot" aria-hidden="true"> • </span>')}</p></div></div>
    <div class="cd-acts">${acts}</div>
   </div>
   <div class="cd-tabwrap">
-  <div class="cd-stuck"><button type="button" class="lb-icon-btn lb-icon-btn--tertiary" aria-label="Back to Review Cycles" onclick="nav('cycles')"><span class="lb-icon-btn__icon lb-icon-btn__icon--arrow-left" aria-hidden="true"></span></button><span class="cd-stuck__name">${esc(c.name)}</span>${pill(c.status)}</div>
+  <div class="cd-stuck"><button type="button" class="lb-icon-btn lb-icon-btn--tertiary" aria-label="Back to Review Cycles" onclick="nav('cycles')"><span class="lb-icon-btn__icon lb-icon-btn__icon--arrow-left" aria-hidden="true"></span></button><span class="cd-stuck__name">${esc(c.name)}</span>${cycPill(c)}</div>
   ${tabBar(tabs.map(t=>({id:t[0],label:t[1],count:t[2]===""?undefined:t[2]})),{active:S.tab,label:"Cycle sections",cls:"cd-tabs",onSelect:id=>`nav('cycle',{cid:'${c.id}',tab:'${id}',quick:'All'})`})}</div>
  </div>
  <div class="cd-body">${body}</div></div>`};
@@ -106,6 +106,7 @@ function cdRevs(c,p){const x=csRx(c),rev=x.revs||[],mgrRole=rev.find(r=>/Manager
   else if(k===mgrRole){if(p.noReviewer||!(p.mgr&&p.mgr.by))miss();else out.push({role:k,by:p.mgr.by,st:p.mgr.st})}
   else{const L=k===conRole?(p.contrib||[]):((p.extra||{})[k]||[]);L.forEach(r=>out.push({role:k,by:r.by,st:r.st}));if(!L.length)miss()}
   out.slice(n).forEach(r=>{r.tpl=tpl;r.mgr=k===mgrRole;r.con=k===conRole})});
+ out.forEach(r=>{const d=(p.revDue||{})[r.role+"|"+r.by];if(d)r.due=d});   /* a reopened review has its own due date */
  /* the reviewee's own (self) review is always the first row */
  return [...out.filter(r=>r.role==="Reviewee"),...out.filter(r=>r.role!=="Reviewee")]}
 /* V2 peer nominations: a nominated peer waits for approval (unless the cycle auto-approves nominations); only approved peers can review.
@@ -139,6 +140,28 @@ function cdRevRemove(id,role,name){const p=PK(id),self=role==="Reviewee";
    p.removedRevs=[...(p.removedRevs||[]),{role,by:name,tpl,kind,entry,nr:false}];
    log(p,`${name} removed as reviewer · Reason: ${r}`,"r");render(true);
    toast(`${name} removed from ${E(p.eid).name}'s review.`,()=>{Object.assign(p,JSON.parse(snap));log(p,"Reviewer removal undone","g");render(true)})}})}
+/* Reopened cycle: reopen submitted reviews per reviewee (all their submitted reviews) or per reviewer. The reviewer's row goes back to "Reopened" (open for editing again) and they're notified. */
+const cdReopenedCyc=c=>!!c&&!!c.reopened&&c.status==="Active";
+function cdRevEntry(p,role,name){if(role==="Reviewee")return p.self;if(p.mgr&&p.mgr.by===name&&role!=="Peer")return p.mgr;
+ const f=L=>(L||[]).find(x=>(x.by||x.name)===name);return f(p.contrib)||f(p.peers)||f(p.extra&&p.extra[role])||null}
+function cdDoneRevs(c,p){return cdRevs(c,p).filter(r=>r.by&&!r.missing&&!r.pending&&CD_REV_DONE.has(r.st))}
+/* due date for a reopened review: only "N days after assignment" applies here (assignment = the reopen). Default = the reviewer's setting from the cycle (when it counts from assignment), else 7. */
+function cdReopenN(c,r){const x=csRx(c),k=r.role==="Reviewee"?"Self":r.role==="Peer"?"Peers":r.role,o=(x.rows||{})[k]||{};return o.dueRef==="assign"&&+o.dueN>=1?+o.dueN:7}
+function cdReopenISO(n){const d=new Date(toISO(TODAY)+"T12:00:00");d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
+function cdReopenDuePv(){const el=$("#rvDueN"),pv=$("#rvDuePv");if(!el||!pv)return;let v=parseInt(el.value,10);if(!isNaN(v)&&v<1){v=1;el.value="1"}pv.textContent=isNaN(v)?"Enter the number of days.":`Due ${isoMDY(cdReopenISO(v))}`}
+function cdReopenGo(list,reason,n){const snap=list.map(([p,r,e])=>[p,r,e,e.st,(p.revDue||{})[r.role+"|"+r.by]]);
+ list.forEach(([p,r,e])=>{const days=n||cdReopenN(C(p.cid),r);e.st="Reopened";(p.revDue=p.revDue||{})[r.role+"|"+r.by]=isoMDY(cdReopenISO(days));log(p,`${r.by} (${r.role}) review reopened, due ${isoMDY(cdReopenISO(days))} · Reason: ${reason}`,"a")});render(true);
+ return snap}
+function cdReopenAsk(list,title,desc,pickDue){if(!list.length){toast("No submitted reviews to reopen.");return}
+ const n0=cdReopenN(C(list[0][0].cid),list[0][1]);
+ const extra=pickDue?`<div><label class="fl" for="rvDueN">Due date <span class="req">*</span></label><div class="row" style="gap:8px;align-items:center"><input class="inp" id="rvDueN" type="number" inputmode="numeric" min="1" max="365" value="${n0}" style="width:88px" onkeydown="if(['-','+','e','E','.',','].includes(event.key))event.preventDefault()" oninput="cdReopenDuePv()"><span>days after reopening</span></div><div class="dim sm" id="rvDuePv" style="margin-top:6px">Due ${isoMDY(cdReopenISO(n0))}</div></div>`:"";
+ reasonModal({title,desc,extra,confirm:"Reopen",onOk:r=>{let n=0;if(pickDue){n=parseInt(($("#rvDueN")||{}).value,10);if(isNaN(n)||n<1){cdReopenDuePv();$("#rvDueN").focus();return}}
+  const snap=cdReopenGo(list,r,n);closeModal();
+  toast(list.length===1?`${list[0][1].by}'s review reopened. They were notified.`:`${list.length} reviews reopened. Reviewers were notified.`,()=>{snap.forEach(([p,rv,e,st,d])=>{e.st=st;if(d===undefined)delete p.revDue[rv.role+"|"+rv.by];else p.revDue[rv.role+"|"+rv.by]=d});render(true)})}})}
+function cdReopenRev(id,role,name){const p=PK(id),c=C(p.cid),r=cdRevs(c,p).find(x=>x.role===role&&x.by===name),e=cdRevEntry(p,role,name);if(!r||!e)return;
+ cdReopenAsk([[p,r,e]],`Reopen ${name}'s review`,`${name} can edit and resubmit their ${role==="Reviewee"?"self-evaluation":"review"} of ${E(p.eid).name}. They're notified when it's reopened.`,true)}
+function cdReopenMany(ids){const list=[];ids2p(ids).forEach(p=>{if(p.exc==="Removed")return;cdDoneRevs(C(p.cid),p).forEach(r=>{const e=cdRevEntry(p,r.role,r.by);if(e)list.push([p,r,e])})});
+ cdReopenAsk(list,ids.length===1?`Reopen ${E(PK(ids[0]).eid).name}'s reviews`:`Reopen reviews for ${ids.length} reviewees`,`All submitted reviews for ${ids.length===1?"this reviewee":"the selected reviewees"} are reopened. Reviewers can edit and resubmit, and they're notified. Due dates follow each reviewer's setting, counted from today.`)}
 /* Removed tab: put a removed reviewer back in the review (the reviewee-level one is actRestore) */
 function cdRevRestore(id,j){const p=PK(id),x=(p.removedRevs||[])[j];if(!x)return;
  const snap=JSON.stringify({self:p.self,mgr:p.mgr,contrib:p.contrib,peers:p.peers,noReviewer:p.noReviewer,extra:p.extra||{},removedRevs:p.removedRevs});
@@ -171,6 +194,7 @@ function cdRowProg(p,r){const n=r.by&&!r.missing&&!r.pending?cdRevProg(p,r):null
 function cdRevRow(c,p,r,i,R,gid,flat){const inRem=flat&&S.quick==="Removed",nest=!flat&&S.quick==="Removed"&&p.exc==="Removed",e=E(p.eid),q=s=>esc(s).replace(/'/g,"\\'");const items=[];
    if(r.by&&!r.pending&&!CD_REV_DONE.has(r.st)&&!cdRemUntil(p,r.role==="Reviewee"?"__self":r.by))items.push(["bell","Send Reminder",r.role==="Reviewee"?`actRemind([${p.id}])`:`cdRemind(${p.id},'${q(r.by)}')`]);
    if(CD_REV_DONE.has(r.st))items.push(["eye","View Review",`openPacket(${p.id})`]);
+   if(cdReopenedCyc(c)&&r.by&&!r.missing&&!r.pending&&CD_REV_DONE.has(r.st))items.push(["undo","Reopen",`cdReopenRev(${p.id},'${q(r.role)}','${q(r.by)}')`]);
    items.push(["trash","Remove",r.missing?`cdRoleSkip(${p.id},'${q(r.role)}')`:`cdRevRemove(${p.id},'${q(r.role)}','${q(r.by)}')`,1]);
   return `<tr class="cd-sub-row${flat?" cd-flat-row":""}${r.missing?" is-missing":""}${!flat&&i===R.length-1?" last":""}" ${!flat&&!i?`id="${gid}"`:""}>${flat?cdFlatLead(c,p,e):'<td class="cbx"></td>'+cdChevTd()+cdDotTd()+'<td></td>'}
   <td>${r.by?`<div class="cd-who">${cdAv(r.by)}<div style="min-width:0"><div class="cd-n">${esc(r.by)}</div><div class="cd-s">${esc(r.role)}</div></div></div>`:`<div class="cd-who"><span class="cd-av cd-av-empty" aria-hidden="true">${ic("user")}</span><div style="min-width:0"><div class="cd-miss">Not assigned</div><div class="cd-s">${esc(r.role)}</div></div></div>`}</td>
@@ -200,7 +224,7 @@ function cdEmpGroup(c,p){const e=E(p.eid),at=cdNeedsAttn(c,p),open=S.empOpen.has
   <td>${(n=>`<span class="cd-n tab-num" title="${n} questionnaire${n===1?"":"s"}">${n}</span>`)(new Set(R.map(r=>r.tpl).filter(Boolean)).size)}</td>
   <td class="tab-num">${cdDueSum(c,p,R)}</td>
   <td>${cdPill(p.exc==="Removed"?"Removed":allDone?"Completed":"In progress")}</td>
-  <td class="cd-act" onclick="event.stopPropagation()">${cdKebab("eg-"+p.id,`Actions for ${e.name}`,p.exc==="Removed"?[["undo","Add Back",`cdRestoreMany([${p.id}])`]]:[["user","View Employee Profile",`openProfile(${e.id},'Performance & Skills','${c.id}')`],["bell","Send Reminder for All",`cdRemindAll('${c.id}',${p.id})`],["trash","Remove",`actRemove([${p.id}])`,1]])}</td></tr>`;
+  <td class="cd-act" onclick="event.stopPropagation()">${cdKebab("eg-"+p.id,`Actions for ${e.name}`,p.exc==="Removed"?[["undo","Add Back",`cdRestoreMany([${p.id}])`]]:[["user","View Employee Profile",`openProfile(${e.id},'Performance & Skills','${c.id}')`],["bell","Send Reminder for All",`cdRemindAll('${c.id}',${p.id})`],...(cdReopenedCyc(c)&&cdDoneRevs(c,p).length?[["undo","Reopen",`cdReopenMany([${p.id}])`]]:[]),["trash","Remove",`actRemove([${p.id}])`,1]])}</td></tr>`;
  if(!open)return head;
  return head+R.map((r,i)=>cdRevRow(c,p,r,i,R,gid)).join("")}
 /* Bulk action bar (Figma: Bulk Action Panel): "N selected" · actions · ✕, 12px after the segmented control.
@@ -209,6 +233,7 @@ function cdBulkBar(sel,selP){if(S.quick==="Removed")return bulkBar(sel.length,[[
  const ap=selP.filter(p=>p.st==="Approved").map(p=>p.id);
  const A=[["bell","Send Reminder",`actRemind([${sel}])`]];
  if(ap.length)A.push(["check","Share Results",`actShare([${ap}])`]);
+ if(selP.some(p=>cdReopenedCyc(cycOf(p))&&cdDoneRevs(cycOf(p),p).length))A.push(["undo","Reopen",`cdReopenMany([${sel}])`]);
  A.push(["trash","Remove",`actRemove([${sel}])`,1]);
  return bulkBar(sel.length,A)}
 /* shared bar markup (also used by the Review Cycles table): A = [[icon, label, js, danger?], …] */
@@ -239,7 +264,7 @@ const _renderBulk=render;render=function(...a){_renderBulk(...a);bulkIndet();if(
 addEventListener("resize",()=>{if(S.view==="cycle"){cdBulkFit();cdKbPlace()}if(S.view==="cycles")cdBulkFit()});
 addEventListener("scroll",()=>{if(S.view==="cycle")cdKbPlace()},true);
 cycPeople=function(c,ps,attn){
- const Q=["All","Needs attention"];if(ps.some(p=>p.exc==="Removed"||(p.removedRevs||[]).length))Q.push("Removed");
+ const Q=["All","Needs attention","Removed"];   /* Removed always shows, even with nothing removed (its empty state explains it) */
  if(!Q.includes(S.quick))S.quick="All";
  const flat=!!CD_FLAT[S.quick],cnt=q=>q==="All"?ps.filter(p=>p.exc!=="Removed").length:CD_FLAT[q]?cdFlatRows(c,ps.filter(p=>cdQuickIn(c,p,q)),q).length:ps.filter(p=>cdQuickIn(c,p,q)).length;
  const rows=empSorted(cdSearchPk(c,ps)).filter(p=>cdPendKeep(c,p)),sel=[...S.sel].filter(id=>rows.some(p=>p.id===id)),selP=sel.map(PK),pk="emp-"+c.id+"-"+S.quick,fr=flat?cdFlatRows(c,rows,S.quick):rows;

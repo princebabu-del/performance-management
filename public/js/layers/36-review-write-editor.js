@@ -142,7 +142,7 @@ function rwCred(x,extra){const m=(typeof CERT_META!=="undefined"&&CERT_META[x.n]
   <div class="credential__text">
    <span class="credential__issuer"><span class="credential__issuer-name">${esc(x.by||m.by||"-")}</span>${x.verified!==false?`<span class="credential__verified" role="img" aria-label="Verified" data-tip="Verified">${icon("check-circle.svg")}</span>`:""}</span>
    <h4 class="credential__name">${esc(x.n)}</h4>
-   <span class="credential__meta"><span class="credential__meta-text">${esc(cat)}${dates?` <span class="credential__dot" aria-hidden="true">•</span> ${dates}`:""}</span>${flag}</span>
+   <span class="credential__meta"><span class="credential__meta-text">${esc(cat)}${dates?` <span class="credential__dot" aria-hidden="true">•</span> <span class="credential__dates">${dates}${flag?flag.replace("credential__flag","credential__flag credential__flag--inline"):""}</span>`:""}</span>${flag}</span>
   </div>
  </article>`}
 /* also the "expiring soon" example: expires 12/24/2026 → orange alert-triangle after the dates */
@@ -259,7 +259,7 @@ var RW_SAVING=false;
 function rwSaveSync(){const b=document.getElementById("rwSaveBtn");if(!b||!rwOn())return;
  if(RW_SAVING){b.textContent="Saving…";b.classList.add("is-saved");b.disabled=true;b.setAttribute("aria-busy","true");return}
  wrCollect();const w=S.wr,sn=S.rwSnap,clean=!!S.rwSaved&&!!w&&!!sn&&sn.pid===w.pid&&sn.kind===w.kind&&sn.ans===rwAns();b.removeAttribute("aria-busy");
- b.textContent=clean?"Saved":"Save as Draft";b.classList.toggle("is-saved",clean);b.disabled=clean}
+ b.textContent=clean?"Saved":"Save";b.classList.toggle("is-saved",clean);b.disabled=clean}
 function rwSave(){if(RW_SAVING)return;RW_SAVING=true;rwSaveSync();
  setTimeout(()=>{RW_SAVING=false;if(!rwOn())return;const t=toast;toast=()=>{};try{wrSave()}finally{toast=t}S.rwSaved=true;rwSaveSync()},1200)}
 ["input","change","click"].forEach(ev=>document.addEventListener(ev,()=>{if(rwOn()&&!RW_SAVING)setTimeout(rwSaveSync,0)},true));
@@ -341,7 +341,7 @@ V.write=(...a)=>{const h=_vWriteRw(...a);if(!rwOn())return h;
  <header class="editor__header">
   <div class="editor__heading"><button type="button" class="lb-btn lb-btn--link-gray editor__exit" onclick="rwExit()"><span class="lb-btn__icon lb-btn__icon--close" aria-hidden="true"></span><span class="lb-btn__label">Exit</span></button><span class="editor__divider" aria-hidden="true"></span>
    <div class="review-heading"><div class="editor__title-group"><h1 class="editor__title">${esc(c.name)} <span class="review-heading__dot" aria-hidden="true">•</span><span class="sr-only">,</span> ${esc(e.name)}</h1>${status}</div></div></div>
-  <div class="editor__actions">${ro?"":`<button type="button" class="lb-btn lb-btn--secondary editor__save" id="rwSaveBtn" onclick="rwSave()">Save as Draft</button><button type="button" class="lb-btn lb-btn--primary" onclick="wrSubmit()">${submitted?"Save Changes":"Submit Review"}</button>`}</div>
+  <div class="editor__actions">${ro?"":`<button type="button" class="lb-btn lb-btn--secondary editor__save" id="rwSaveBtn" onclick="rwSave()">Save</button><button type="button" class="lb-btn lb-btn--primary" onclick="wrSubmit()">${submitted?"Save Changes":"Submit Review"}</button>`}</div>
  </header>
  <div class="editor__body">
   <div class="editor__canvas">

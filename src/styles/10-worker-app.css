@@ -36,10 +36,11 @@
 .wa-task:focus-visible{outline:2px solid #D1D5DB;outline-offset:-2px}
 .wa-task__icon{flex:none;height:40px;display:flex;align-items:center}.wa-task b{display:block;font-size:14px;line-height:20px;font-weight:600;color:#111827}.wa-task svg{color:#6B7280;flex:none}
 .wa-ck{width:32px;height:40px;border:0;flex:none;font-size:0;color:transparent;background:url(/assets/icons/circle-empty-32.svg) center/32px 32px no-repeat}.wa-ck.on{background-image:url(/assets/icons/check-circle-32.svg)}
-.wa-sub{display:block;font-size:12px;line-height:16px;color:var(--text-tertiary);padding-top:2px}
-.wa-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding-top:4px;font-size:12px;line-height:16px;color:var(--text-tertiary)}.wa-meta .wa-chip{margin-top:0}.wa-meta__dot{color:var(--line2)}.wa-task .wa-meta,.wa-task .wa-sub{font-weight:500}.wa-meta__soon{display:inline-flex;align-items:center;gap:4px;color:#B54708;font-weight:500}.wa-meta__soon img{display:block;flex:none}.wa-meta__over{display:inline-flex;align-items:center;gap:4px;color:#B42318;font-weight:500}.wa-task .wa-meta__over svg{color:currentColor}
+.wa-sub{display:block;font-size:12px;line-height:16px;color:var(--text-tertiary);padding-top:4px}
+.wa-meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding-top:4px;font-size:12px;line-height:16px;color:var(--text-tertiary)}.wa-meta .wa-chip{margin-top:0}.wa-meta__dot{color:var(--line2)}.wa-task .wa-meta,.wa-task .wa-sub{font-weight:500}.wa-meta__soon{display:inline-flex;align-items:center;gap:4px;color:#B54708;font-weight:500}.wa-meta__soon img{display:block;flex:none}.wa-meta__over{display:inline-flex;align-items:center;gap:4px;color:#B42318;font-weight:500}.wa-task .wa-meta__over svg{color:currentColor}
 .wa-chip,.wa-due{display:inline-flex;align-items:center;gap:4px;box-sizing:border-box;padding:2px 8px;border:1px solid #EAECF0;border-radius:16px;background:#F9FAFB;color:#344054;font-size:12px;font-weight:500;line-height:16px;letter-spacing:.12px;font-style:normal;white-space:nowrap}
 .wa-chip{margin-top:6px}
+.wa-task .wa-sub+.wa-chip{margin-top:8px}   /* completed items: 8px between the secondary line and the status chip, like the gaps in .wa-meta */
 .wa-chip.r,.wa-due--over{background:#FEF3F2;border-color:#FECDCA;color:#B42318}
 .wa-chip.g{background:#ECFDF3;border-color:#ABEFC6;color:#067647}
 .wa-chip.b{background:#EFF8FF;border-color:#B2DDFF;color:#175CD3}
@@ -57,8 +58,9 @@
 .wa-opt:disabled{cursor:default;opacity:1}.wa-opt:disabled:not(.on){color:#9CA3AF}
 .wa-f.err>label{color:#B42318}.wa-err{color:#B42318;font-size:12px;margin-top:4px}
 .wa-in{width:100%;box-sizing:border-box;border:1px solid #E5E7EB;border-radius:10px;padding:12px 14px;font:inherit;font-size:16px;color:#374151;resize:vertical}.wa-in.ro{background:#F9FAFB;min-height:46px}
-.wa-foot{display:flex;gap:12px;padding:12px 14px 16px;border-top:1px solid #E5E7EB;background:#fff}.wa-draft{flex:1;height:52px;border:0;border-radius:10px;background:#F2F4F7;color:#344054;font:inherit;font-size:16px;font-weight:600;cursor:pointer}.wa-draft:active{background:#E4E7EC}
-.wa-submit{flex:1;height:52px;border:0;border-radius:10px;background:#111827;color:#fff;font:inherit;font-size:16px;font-weight:600;cursor:pointer}.wa-submit:disabled{background:#D1D5DB}
+.wa-foot{display:flex;gap:12px;padding:12px 16px 34px;border-top:1px solid #E5E7EB;background:#fff}.wa-foot .wa-draft{flex:1;min-width:0;height:48px;border-radius:10px;font-size:16px}   /* outlined: the shared secondary button (lb-btn--secondary), sized to sit beside Submit */
+.wa-submit{flex:1;height:48px;border:0;border-radius:10px;background:#111827;color:#fff;font:inherit;font-size:16px;font-weight:600;cursor:pointer}.wa-submit:disabled{background:#D1D5DB}
+
 .wa-spin{width:44px;height:44px;border-radius:50%;border:5px solid #D1D5DB;border-top-color:#111;margin:140px auto;animation:waSpin .8s linear infinite}
 @keyframes waSpin{to{transform:rotate(360deg)}}
 .wa-res{margin-top:12px;border:1px solid #E5E7EB;border-radius:12px;padding:14px;background:#F9FAFB}
@@ -109,3 +111,4 @@ body.phonemode .main{padding:24px 16px;background:#E9ECF1;min-height:calc(100vh 
 .wa-form .wq .lbl{display:block;padding-left:28px;text-indent:-28px}
 .wa-form .wq .lbl>*{text-indent:0}
 .wa-form .wq .qn{display:inline-block;min-width:28px}
+

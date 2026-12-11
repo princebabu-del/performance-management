@@ -29,9 +29,10 @@ function cycReopenWhy(c){if(cycCanReopen(c))return "";const x=csRx(c),until=cycR
  if(!until)return "Reopening is turned off for this cycle.";
  if(!setReopenBy().includes(CS_ROLE_NAME[S.role||"admin"]))return "You don't have permission to reopen cycles.";
  return `The reopen window ended on ${isoMDY(until)}.`}
+/* tooltip on an enabled Reopen: how long the window stays open (empty when there's no end date) */
+function cycReopenTip(c){const u=cycCanReopen(c)?cycReopenUntil(c):"";return u&&u!=="any"?`You can reopen this cycle until ${isoMDY(u)}.`:""}
 function cycReopen(cid){const c=C(cid);if(!cycCanReopen(c))return;const until=cycReopenUntil(c);
- cycleActionDialog({reason:true,title:"Reopen Cycle?",desc:`Reopening <b>${esc(c.name)}</b> lets reviewers open and edit their reviews again. All participants are notified when the cycle is reopened.${until==="any"?"":` You can reopen this cycle until ${isoMDY(until)}.`}`,confirm:"Reopen Cycle",
-  body:(n=>n?banner("warning",`${n} ${n===1?"review is":"reviews are"} closed. They'll be reopened for editing and all participants are notified.`,{icon:"alert-warning-fill.svg"}):banner("gray","No reviews to reopen.",{icon:"info-gray-fill.svg"}))(D.packets.filter(p=>p.cid===cid&&p.exc!=="Removed").length),
+ cycleActionDialog({reason:true,title:"Reopen Cycle?",desc:`Reopening <b>${esc(c.name)}</b> for <b>${esc(c.period)}</b> will allow selected participants to reopen and resubmit their reviews. They'll be notified when the cycle is reopened.`,confirm:"Reopen Cycle",
   onOk:r=>{c.status="Active";c.reopened={on:TODAY,reason:r};closeModal();render(true);toast(`${c.name} reopened.`,()=>{c.status="Closed";delete c.reopened;render(true)})}})}
 /* Notes reused from the editor so Overview says exactly what the person saw while creating the cycle:
    Repeats → fcRepeatInfo (13-focused-cycle-editor.js) · Rating System → the "What employees see" scale from rxRating (14-reviewee-reviewers.js). */

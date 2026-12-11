@@ -36,7 +36,7 @@
 .review-sheet .answer-field--short .finp{max-width:320px}
 .review-sheet .answer-field .input--textarea{height:96px;min-height:72px;font-size:14px;line-height:20px;font-weight:400}
 .review-sheet .answer-field .field__label{font-size:14px;font-weight:500;color:var(--text-primary)}
-.review-sheet .answer-field .required-mark,.review-sheet .field__label .required-mark{margin-left:2px;color:#D92D20}
+.review-sheet .answer-field .required-mark,.review-sheet .field__label .required-mark{margin-left:2px;color:inherit}
 .review-sheet .question-card__note .dnote{margin:0}
 /* needs attention: Error 300 stroke on the card, red line under the answer */
 .perf-v2 .review-sheet .question-card--v2.qerr,.perf-v2 .review-sheet .question-card--v2.qerr:hover{border-color:#FDA29B}

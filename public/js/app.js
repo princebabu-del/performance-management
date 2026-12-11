@@ -274,6 +274,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("#layer .mbg")
 /* ================= STATUS ENGINE ================= */
 const MAIN=["Not started","In progress","Submitted","Manager in progress","Manager submitted","In calibration","Approved","Shared","Acknowledged","Closed"];
 const PILL={"Not started":"n","In progress":"b","Submitted":"b","Manager in progress":"b","Manager submitted":"v","In calibration":"v","Approved":"g","Shared":"g","Acknowledged":"g","Closed":"n","Overdue":"r","Paused":"a","Reopened":"a","Recalled":"a","Disputed":"r","Abandoned":"n","Removed":"n","Cancelled":"n","Off":"o","Starter":"b","Active":"g","Draft":"n","Archived":"n","Scheduled":"b"};
+const cycPill=c=>c.reopened&&c.status==="Active"?`<span class="pill g"><i></i>Reopened</span>`:pill(c.status);   // a reopened cycle shows "Reopened" on its detail page, not "Active"
 const pill=(s,extra="")=>`<span class="pill ${PILL[s]||"n"}"><i></i>${esc(s)}${extra}</span>`;
 const pstat=p=>p.exc||p.st;
 const statPill=p=>p.exc?`${pill(p.exc)} <span class="dim sm">· ${esc(p.exc==="Removed"?"was "+(p.prev||p.st):p.st)}</span>`:pill(p.st);
@@ -585,15 +586,15 @@ function cycleMenu(c,big,noReopen){
  const items=[];
  if(["Scheduled","Active","Paused"].includes(c.status))items.push(["edit","Edit",`cycEdit('${c.id}')`]);
  if(!["Draft","Active","Paused","Closed","Scheduled"].includes(c.status))items.push(["eye","Open",`nav('cycle',{cid:'${c.id}',tab:'overview'})`]);
- if(!noReopen&&c.status==="Closed"&&typeof cycCanReopen==="function"&&!(typeof cycCancelled==="function"&&cycCancelled(c)))items.push(["undo","Reopen Cycle",`cycReopen('${c.id}')`,cycCanReopen(c)?"":cycReopenWhy(c)]);   // can't reopen (outside the window…): the item is disabled, its tooltip says why   // active cycles open from the row click, so no Open item
- if(c.status==="Active"){items.push(["bell","Send Reminders",`cycRemind('${c.id}')`]);if(typeof clType!=="function"||clType(c)==="General Review")items.push(["clock","Extend a Phase",`cycExtend('${c.id}')`]);if(window.FEATURES&&FEATURES.pause)items.push(["pause","Pause Cycle",`cycPause('${c.id}')`])}   // Pause cycle: Scenarios › Features (off by default). probation period and project end cycles have no cycle period to extend
+ if(!noReopen&&c.status==="Closed"&&typeof cycCanReopen==="function"&&!(typeof cycCancelled==="function"&&cycCancelled(c)))items.push(["undo","Reopen Cycle",`cycReopen('${c.id}')`,cycCanReopen(c)?"":cycReopenWhy(c),cycReopenTip(c)]);   // can't reopen (outside the window…): the item is disabled, its tooltip says why   // active cycles open from the row click, so no Open item
+ if(c.status==="Active"){items.push(["bell","Send Reminders",`cycRemind('${c.id}')`]);if(window.FEATURES&&FEATURES.extendPhase&&(typeof clType!=="function"||clType(c)==="General Review"))items.push(["clock","Extend a Phase",`cycExtend('${c.id}')`]);if(window.FEATURES&&FEATURES.pause)items.push(["pause","Pause Cycle",`cycPause('${c.id}')`])}   // Pause cycle: Scenarios › Features (off by default). probation period and project end cycles have no cycle period to extend
  if(c.status==="Paused")items.push(["play","Resume Cycle",`cycResume('${c.id}')`]);
  if(c.status==="Archived")items.push(["undo","Restore",`cycRestore('${c.id}')`]);
  const danger=[];
  if(c.status==="Active"||c.status==="Paused"){danger.push(["prohibit","Close Cycle",`cycClose('${c.id}')`]);if(!cycIsNewHire(c))danger.push(["x","Cancel Cycle",`cycCancel('${c.id}')`])}
- if(c.status==="Draft"||c.status==="Scheduled")danger.push([c.status==="Draft"?"trash":"x",c.status==="Draft"?"Delete":"Cancel Launch",`cycCancel('${c.id}')`]);
+ if(c.status==="Draft"||c.status==="Scheduled")danger.push([c.status==="Draft"?"trash":"x",c.status==="Draft"?"Delete":"Cancel Cycle",`cycCancel('${c.id}')`]);
  if(!items.length&&!danger.length)return "";   // nothing to offer (e.g. a closed cycle whose Reopen is a button): no More options button
- return `<div class="kebab"><button class="btn ${big?"":"ghost s"}" aria-label="${big?"More actions":"More options"}" ${big?"":'data-tip="More Options"'} onclick="toggleMenu('${id}',event)">${big?"More ":""}${ic("more")}</button>${S.menu===id?`<div class="action-menu" role="menu">${items.map(i=>i[3]?`<span class="action-menu__tip" data-tip="${esc(i[3])}"><button type="button" role="menuitem" class="action-menu__item" disabled aria-disabled="true">${ic(i[0],"action-menu__icon")}${i[1]}</button></span>`:`<button type="button" role="menuitem" class="action-menu__item" onclick="S.menu=null;${i[2]}">${ic(i[0],"action-menu__icon")}${i[1]}</button>`).join("")}${danger.map(i=>`<button type="button" role="menuitem" class="action-menu__item action-menu__item--danger" onclick="S.menu=null;${i[2]}">${ic(i[0],"action-menu__icon")}${i[1]}</button>`).join("")}</div>`:""}</div>`;
+ return `<div class="kebab"><button class="btn ${big?"":"ghost s"}" aria-label="${big?"More actions":"More options"}" ${big?"":'data-tip="More Options"'} onclick="toggleMenu('${id}',event)">${big?"More ":""}${ic("more")}</button>${S.menu===id?`<div class="action-menu" role="menu">${items.map(i=>i[3]?`<span class="action-menu__tip" data-tip="${esc(i[3])}"><button type="button" role="menuitem" class="action-menu__item" disabled aria-disabled="true">${ic(i[0],"action-menu__icon")}${i[1]}</button></span>`:(btn=>i[4]?`<span class="action-menu__tip" data-tip="${esc(i[4])}">${btn}</span>`:btn)(`<button type="button" role="menuitem" class="action-menu__item" onclick="S.menu=null;${i[2]}">${ic(i[0],"action-menu__icon")}${i[1]}</button>`)).join("")}${danger.map(i=>`<button type="button" role="menuitem" class="action-menu__item action-menu__item--danger" onclick="S.menu=null;${i[2]}">${ic(i[0],"action-menu__icon")}${i[1]}</button>`).join("")}</div>`:""}</div>`;
 }
 function cycRemind(cid){const ps=D.packets.filter(p=>p.cid===cid&&p.exc!=="Removed"&&(["Not started","In progress","Submitted","Manager in progress"].includes(p.st)||p.exc==="Overdue"));
  const opts=[["Everyone with an open review",ps.length],["Overdue only",ps.filter(p=>p.exc==="Overdue").length],["Managers only",new Set(ps.filter(p=>p.st.startsWith("Manager")||p.st==="Submitted").map(p=>p.mgr.by)).size]];
@@ -633,7 +634,7 @@ V.cycle=()=>{
  const body={overview:cycOverview,reviewees:cycReviewees,reviewers:cycReviewers,calibration:cycCalibration,nominations:cycNoms,activity:cycActivity,settings:cycSettings}[S.tab]||cycOverview;
  const shareable=ps.filter(p=>p.st==="Approved");
  return `<div class="crumb"><a onclick="nav('home')">Performance</a> › <a onclick="nav('cycles')">Review Cycles</a> › <span>${esc(c.name)}</span></div>
- <div class="ph"><div><div class="row"><h1>${esc(c.name)}</h1>${pill(c.status)}</div><div class="sub">${esc(c.period)} · ${c.pattern} · ${c.recurring} · ${live.length} reviewees</div></div>
+ <div class="ph"><div><div class="row"><h1>${esc(c.name)}</h1>${cycPill(c)}</div><div class="sub">${esc(c.period)} · ${c.pattern} · ${c.recurring} · ${live.length} reviewees</div></div>
  <div class="row">${c.status==="Active"?`<button class="btn" onclick="cycRemind('${c.id}')">${ic("bell")} Send Reminders</button>`:""}${shareable.length?`<button class="btn p" onclick="actShare([${shareable.map(p=>p.id)}])">Share ${shareable.length} Approved</button>`:""}${c.status==="Paused"?`<button class="btn p" onclick="cycResume('${c.id}')">${ic("play")} Resume Cycle</button>`:""}${cycleMenu(c,true)}</div></div>
  <div class="tabs ptabs" role="tablist">${tabs.map(t=>`<button role="tab" class="${S.tab===t[0]?"on":""}" onclick="nav('cycle',{cid:'${c.id}',tab:'${t[0]}',fStatus:'All'})">${t[1]}${t[2]?`<span class="c ${t[0]==="calibration"?"r":""}">${t[2]}</span>`:""}</button>`).join("")}</div>
  ${c.status==="Paused"?`<div class="warn" style="margin-bottom:14px"><b>This cycle is paused.</b> Reviewers can't edit and reminders are stopped. <button class="link" onclick="cycResume('${c.id}')">Resume</button></div>`:""}
@@ -1275,7 +1276,7 @@ V.cycle=()=>{
  if(!tabs.some(t=>t[0]===S.tab))S.tab="people";
  const attn=live.filter(needsAttn);
  return `<div class="crumb"><a onclick="nav('cycles')">Review Cycles</a> › <span>${esc(c.name)}</span></div>
- <div class="ph"><div><div class="row"><h1>${esc(c.name)}</h1>${pill(c.status==="Paused"?"Paused":c.status)}</div><div class="sub">${esc(c.period)} · ${live.length} ${live.length===1?"employee":"employees"} · ${c.recurring}</div></div>
+ <div class="ph"><div><div class="row"><h1>${esc(c.name)}</h1>${c.status==="Paused"?pill("Paused"):cycPill(c)}</div><div class="sub">${esc(c.period)} · ${live.length} ${live.length===1?"employee":"employees"} · ${c.recurring}</div></div>
  <div class="row">${c.status==="Paused"?`<button class="btn p" onclick="cycResume('${c.id}')">Resume</button>`:""}${cycleMenu(c,true)}</div></div>
  <div class="tabs ptabs">${tabs.map(t=>`<button class="${S.tab===t[0]?"on":""}" onclick="nav('cycle',{cid:'${c.id}',tab:'${t[0]}',quick:'All'})">${t[1]}${t[2]?`<span class="c">${t[2]}</span>`:""}</button>`).join("")}</div>
  ${S.tab==="settings"?"":`<div class="card" style="margin-bottom:16px"><div class="bd">${stageBar(c)}</div></div>`}
@@ -1477,7 +1478,7 @@ const TPLQ={
  t6:[{n:"Results",qs:[Q("Met the goals set for this year",""),Q("Biggest accomplishment this year","","Paragraph"),Q("Accuracy and quality of work","")]},{n:"Collaboration",qs:[Q("Works well with field teams and other departments",""),Q("Communicates clearly and on time","")]},{n:"Growth",qs:[Q("Skills to build next year","","Multi-select",{req:false,o:[["Estimating software","Software de estimación"],["Project scheduling","Programación de proyectos"],["Leading people","Liderar personas"],["Contract review","Revisión de contratos"]]}),Q("Overall rating","","Numeric scale",{low:true})]}],
  t7:[{n:"First 90 days",qs:[Q("Meeting expectations for the role",""),Q("Completed safety orientation","","Checkbox"),Q("Knows site rules and emergency procedures",""),Q("Shows up on time","","Numeric scale",{data:"Attendance this period"}),Q("Learning the trade at the expected pace",""),Q("Recommend continuing employment?","","Single select",{o:[["Yes","Sí"],["Yes, with conditions","Sí, con condiciones"],["No","No"]]}),Q("Notes for HR","","Paragraph",{req:false})]}],
  t9:[{n:"Leadership",qs:[Q("Runs multiple crews to schedule",""),Q("Keeps sites safe and inspection-ready","","Numeric scale",{low:true}),Q("Develops foremen","")]}],
- t10:[{n:"General",qs:[Q("Overall performance","")]}]};
+ t10:[{n:"General",qs:[Q("Overall performance","","Numeric scale",{low:true}),Q("Quality of work","")]}]};
 function sampleSections(kind){return JSON.parse(JSON.stringify(TPLQ[kind]||[{n:"Module 1",qs:[Q("New question","")]}]))}
 
 /* ---------- init (adds role, sections, answers) ---------- */
@@ -1779,8 +1780,10 @@ TPLQ.t1=[{n:"Quick check-in",nes:"Registro rápido",qs:[
  Q("How did work go this quarter?","¿Cómo le fue en el trabajo este trimestre?","Single select",{o:[["😀 Good","😀 Bien"],["🙂 OK","🙂 Más o menos"],["😟 Hard","😟 Difícil"]]}),
  Q("Did you have what you needed to work safely?","¿Tuvo lo necesario para trabajar con seguridad?","Single select",{o:[["Yes","Sí"],["Mostly","Casi siempre"],["No","No"]]}),
  Q("What do you want to learn next?","¿Qué quiere aprender después?","Multi-select",{req:false,o:[["Lead a crew","Dirigir cuadrilla"],["Equipment","Equipo"],["Safety training","Seguridad"],["English / Spanish","Inglés / Español"],["Not now","Ahora no"]]}),
- Q("Anything your foreman should know?","¿Algo que su capataz deba saber?","Paragraph",{req:false})]}];
-TPLQ.t11=[{n:"Crew review · 3 metrics",qs:[Q("Safety / PPE","","Single select",{o:M3.map(m=>[m[2],m[3]])}),Q("Quality / Rework","","Single select",{o:M3.map(m=>[m[2],m[3]])}),Q("Reliability","","Single select",{o:M3.map(m=>[m[2],m[3]])}),Q("Quick note (voice or tap reasons)","","Paragraph",{req:false})]}];
+ Q("Anything your foreman should know?","¿Algo que su capataz deba saber?","Paragraph",{req:false}),
+ Q("How safe did you feel on site this quarter?","¿Qué tan seguro se sintió en la obra este trimestre?","Numeric scale",{low:true}),
+ Q("How would you rate your own work this quarter?","¿Cómo calificaría su propio trabajo este trimestre?","Numeric scale")]}];
+TPLQ.t11=[{n:"Crew review · 3 metrics",qs:[Q("Safety / PPE","","Single select",{o:M3.map(m=>[m[2],m[3]])}),Q("Quality / Rework","","Single select",{o:M3.map(m=>[m[2],m[3]])}),Q("Reliability","","Single select",{o:M3.map(m=>[m[2],m[3]])}),Q("Quick note (voice or tap reasons)","","Paragraph",{req:false}),Q("Overall rating for the quarter","","Numeric scale",{low:true}),Q("Ready for more responsibility?","","Numeric scale")]}];
 PATTERNS["Quarterly crew check-in"].calib=false;
 PATTERNS["Quarterly crew check-in"].tpl=[["Field employees","Self","t1"],["Field employees","Manager","t11"],["Field employees","Contributor","t3"]];
 RTYPES[0][1]="Worker check-in";RTYPES[0][2]="2 minutes on a phone: 3 taps and an optional voice note, English or Spanish.";

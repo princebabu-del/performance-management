@@ -671,7 +671,7 @@ function qePhone(t){const es=S.bld.lang==="ES",L=es?"ES":"EN";
   <div class="phone2 wa"><span class="pm-island" aria-hidden="true"></span><div class="sbar">${PM_SBAR}</div>
    <div class="wa-screen"><div class="wa-page">
     <div class="wa-fh"><div class="row" style="justify-content:space-between"><button type="button" class="wa-back" aria-label="Back" onclick="toast('${es?"Vista previa: la navegación está desactivada":"Preview: navigation is off"}')">${back}</button>${lang}</div><h1>${esc(name)}</h1>${desc?`<div class="wa-sub2">${esc(desc)}</div>`:""}</div>
-    <div class="wa-scroll wa-body"><form class="wa-form" onsubmit="return false">${(()=>{let i=0;return qePhApply(formBody(tpl,{},{L,e:EN("Miguel Torres"),self:true}),t,es).replace(/<\/h3>/g,m=>{const d=qeSecDescPreview(t.sections[i++]||{},S.bld.lang);return d?m+d.replace("question-section__description","wa-secdesc"):m})})()}</form></div>
+    <div class="wa-scroll wa-body wa-body--form" onscroll="wrsEdges(this)"><form class="wa-form" onsubmit="return false">${(()=>{let i=0;return qePhApply(formBody(tpl,{},{L,e:EN("Miguel Torres"),self:true}),t,es).replace(/<\/h3>/g,m=>{const d=qeSecDescPreview(t.sections[i++]||{},S.bld.lang);return d?m+d.replace("question-section__description","wa-secdesc"):m})})()}</form></div>
     <div class="wa-foot"><button type="button" class="wa-submit" onclick="toast('${es?"Vista previa: las respuestas no se envían":"Preview: answers aren't submitted"}')">${es?"Enviar":"Submit"}</button></div>
    </div></div><span class="pm-home" aria-hidden="true"></span></div></div></div>`}
 function qeLang(id){if(id==="BOTH"&&qeV2())id="EN";if(S.bld.lang===id)return;S.bld.lang=id;S.bld.add=null;render()}

@@ -8,7 +8,7 @@ function clBulkActs(tab,sel){const ids=sel.map(id=>`'${id}'`).join(","),cs=sel.m
   if(window.FEATURES&&FEATURES.pause&&cs.some(c=>c.status==="Active"))A.push(["pause","Pause",`clBulkPause([${ids}])`]);
   if(cs.some(c=>c.status==="Paused"))A.push(["play","Resume",`clBulkResume([${ids}])`]);
   return A}
- if(tab==="Scheduled")return [["x","Cancel Launch",`clBulkCancel([${ids}])`,1]];
+ if(tab==="Scheduled")return [["x","Cancel Cycle",`clBulkCancel([${ids}])`,1]];
  if(tab==="Drafts")return [["trash","Delete",`clBulkDelete([${ids}])`,1]];  
  return []}   // Closed / Archive: no bulk actions (no archive, no duplicate)
 const clN=n=>`${n} cycle${n===1?"":"s"}`;
@@ -19,7 +19,7 @@ function clBulkPause(ids){const cs=ids.map(C).filter(c=>c.status==="Active"),n=D
   onOk:()=>{cs.forEach(c=>{c.status="Paused";c._paused=true});clDone();toast(`${clN(cs.length)} paused.`,()=>{cs.forEach(c=>c.status="Active");render()})}})}
 function clBulkResume(ids){const cs=ids.map(C).filter(c=>c.status==="Paused");cs.forEach(c=>c.status="Active");S.sel=new Set();S.menu=null;render();toast(`${clN(cs.length)} resumed.`)}
 function clBulkCancel(ids){const cs=ids.map(C);
- reasonModal({title:`Cancel launch for ${clN(cs.length)}?`,desc:"These cycles won't start. No one has been sent a review yet. You can duplicate them later.",confirm:"Cancel Launch",danger:true,
+ reasonModal({title:`Cancel ${clN(cs.length)}?`,desc:"These cycles won't start. No one has been sent a review yet.",confirm:"Cancel Cycle",danger:true,
   onOk:r=>{cs.forEach(c=>{c.status="Closed";c.closed="Cancelled"});D.activity.unshift({t:"Today",txt:`Anshika R. cancelled ${clN(cs.length)} before launch · ${r}`,c:"a"});clDone();toast(`${clN(cs.length)} cancelled.`)}})}
 function clBulkDelete(ids){const cs=ids.map(C);
  reasonModal({title:`Delete ${cs.length===1?"draft":cs.length+" drafts"}?`,desc:"Drafts are moved to Archived for 30 days, then deleted.",confirm:"Delete",danger:true,needReason:false,
