@@ -24,6 +24,7 @@ function wrsBody(it){const p=wrsPacket(it);if(!p)return "";
  catch(err){console.error("Review details sheet:",err)}
  finally{S.wr=keep}
  const doc=new DOMParser().parseFromString(`<div>${h}</div>`,"text/html");
+ doc.querySelectorAll("[data-tip]").forEach(n=>n.removeAttribute("data-tip"));   /* touch screen: no hover tooltips */
  doc.querySelectorAll(".glance-person").forEach(b=>{const s=doc.createElement("span");s.className="glance-person glance-person--static";
   const a=b.querySelector(".avatar"),n=b.querySelector(".glance-person__name");
   if(a)s.appendChild(a);if(n){const t=doc.createElement("span");t.className="glance-person__name";t.textContent=n.textContent;s.appendChild(t)}

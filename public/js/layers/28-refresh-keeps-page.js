@@ -61,6 +61,8 @@ function rkHash(){
  if(v==="builder"&&S.bld)p.set("tpl",S.bld.id);
  if(v==="write"&&S.wr){p.set("pid",S.wr.pid);p.set("kind",S.wr.kind)}
  if(v==="wizard"){const w=W();if(w&&(w.editing||w.live)&&w.id)p.set("edit",w.id)}
+ if(v==="checkin"&&S.wa){const a=S.wa;   /* worker app: which phone screen (a form that is loading / saving counts as the form), the form or result opened, language */
+  if(a.scr&&a.scr!=="home")p.set("ws",a.scr==="loading"||a.scr==="saving"?"form":a.scr);if(a.item)p.set("wi",a.item);if(a.res)p.set("wr",a.res);if(a.lang&&a.lang!=="EN")p.set("wl",a.lang)}
  const q=p.toString();return "#/"+v+(q?"?"+q:"");
 }
 function rkSyncUrl(){if(!rkReady)return;const h=rkHash();if(location.hash===h)return;
@@ -83,6 +85,9 @@ function rkRestore(){
   if(n.returnTo)S.returnTo=n.returnTo;if(n.bld&&S.bld){for(const k in n.bld)if(n.bld[k]!==undefined)S.bld[k]=n.bld[k];render()}}
  else if(v==="write"){const pid=+g("pid"),k=g("kind");if(PK(pid)&&k){openWrite(pid,k);if(n.wrFrom)S.wrFrom=n.wrFrom;if(n.wrPanel!==undefined){S.wrPanel=n.wrPanel;render()}}else nav("myreviews")}
  else if(v==="cycle"){const cid=g("cid");C(cid)?nav("cycle",{cid,tab:g("tab")||S.tab}):nav("cycles")}
+ else if(v==="checkin"){nav(v,{});const a=WA(),sc=g("ws");   /* same phone screen, nothing typed (a form reopens blank) */
+  if(sc&&(sc!=="form"||(g("wi")&&wItems().some(x=>x.id===g("wi"))))){a.scr=sc;a.item=g("wi")||null;if(g("wr"))a.res=g("wr");a.ans={};a.err=new Set();if(typeof wnState==="function"&&g("wi")==="nom"&&!D.wnom)a.nom={picks:[],q:""}}
+  if(g("wl")==="ES")a.lang="ES";render()}
  else{const o={};(RK_KEYS[v]||[]).forEach(k=>{if(g(k))o[k]=g(k)});nav(v,o)}
  const y=n.y||0;scrollTo(0,y);if(y)requestAnimationFrame(()=>scrollTo(0,y));
 }

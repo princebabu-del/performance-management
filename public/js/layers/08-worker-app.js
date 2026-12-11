@@ -62,7 +62,7 @@ function chip(it){const es=WA().lang==="ES";if(it.done)return `<span class="wa-s
 function wSoon(it){if(it.done||it.over||!it.due)return 0;const t=Date.parse(it.due+" 12:00");if(isNaN(t))return 0;const n=Math.round((t-Date.parse("Nov 3, 2026 12:00"))/864e5);return n>=0&&n<=2?n+1:0}
 function wDots(t){return String(t).replace(/ · /g,' <span class="wa-meta__dot">•</span> ')}
 /* Due date as a badge: gray = due, yellow = due soon, red = overdue */
-function wDue(it,es){const soon=wSoon(it);
+function wDue(it,es){if(!it.due)return "";const soon=wSoon(it);
  if(soon)return `<span class="wa-due wa-due--soon">${es?"Vence":"Due"} ${wMDY(it.due)}</span>`;
  if(it.over)return `<span class="wa-due wa-due--over">${es?"Vencida":"Overdue"} ${wMDY(it.due)}</span>`;
  return `<span class="wa-due">${es?"Vence":"Due"} ${wMDY(it.due)}</span>`}

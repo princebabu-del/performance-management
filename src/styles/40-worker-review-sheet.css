@@ -92,3 +92,9 @@
 .wa-ack .check-option{align-items:center;box-sizing:border-box;width:100%;padding:12px 16px}   /* the label fills the whole block, so tapping anywhere in it ticks the box */
 .wa-ack .check-option__title{font-size:14px;font-weight:500;line-height:20px;color:#344054}
 .wa-ack .error-text{margin:-6px 0 0;padding:0 16px 12px 44px}
+
+/* touch screen: no hover looks inside the phone, a button shows its pressed state while it is tapped */
+.phone2.wa .lb-btn--tertiary:hover:not(:disabled),.phone2.wa .lb-icon-btn--tertiary:hover:not(:disabled){background:transparent}
+.phone2.wa .lb-btn--secondary:hover:not(:disabled){background:#fff;color:#344054}
+.phone2.wa .lb-btn--tertiary:active:not(:disabled),.phone2.wa .lb-icon-btn--tertiary:active:not(:disabled){background:#F2F4F7;color:#344054}
+.phone2.wa .lb-btn--secondary:active:not(:disabled){background:#F9FAFB;color:#101828}
