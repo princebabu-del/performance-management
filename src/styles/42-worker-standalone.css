@@ -1,0 +1,11 @@
+/* Worker app on its own (?app): only the phone shows. On a real phone it fills the screen, with no frame, fake status bar or keyboard. */
+body.appmode .lt-bar,body.appmode .lt-stub{display:none}
+body.appmode .main{min-height:100vh;padding:0}
+@media (max-width:600px){
+ body.appmode .main{padding:0;background:#fff}
+ body.appmode .pm-device{width:100%}
+ body.appmode .pm-device .phone2{height:100vh;height:100dvh;min-height:0;border:0;border-radius:0;box-shadow:none}
+ body.appmode .pm-island,body.appmode .pm-home,body.appmode .pm-key,body.appmode .wa-kb{display:none!important}
+ body.appmode .pm-device .phone2 .sbar{height:env(safe-area-inset-top,0px);padding:0;overflow:hidden}
+ body.appmode .wa-screen{padding-bottom:env(safe-area-inset-bottom,0px)}
+}

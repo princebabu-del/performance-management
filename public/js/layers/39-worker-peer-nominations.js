@@ -1,8 +1,8 @@
 /* ===== Worker app: "Nominate peers" task in My tasks.
    The worker picks coworkers (up to the cycle's peer limit) to review them; the picks go to the admin for approval
    and land on the worker's Q4 review as pending peers (ap:"pending"), so they show up in the admin's My Tasks. ===== */
-Object.assign(WX.EN,{nomT:"Nominate peers",nomSub:"Pick coworkers to review your work",nomInfo:n=>`You can nominate up to ${n} peer${n>1?"s":""}. HR approves your picks before they get the review.`,nomAdded:(a,n)=>`${a} of ${n} added`,nomSel:"Your nominations",nomNone:"No one added yet. Search below to add coworkers.",nomFind:"Coworkers",nomSearch:"Search coworkers",nomAdd:"Add",nomRemove:"Remove",nomFull:"Limit reached. Remove someone to add another.",nomEmpty:"No coworkers match your search.",nomSend:"Submit for Approval",nomSent:"Sent to HR for approval",nomWait:"Waiting for approval",nomOk:"Approved",nomNo:"Not approved"});
-Object.assign(WX.ES,{nomT:"Nominar compañeros",nomSub:"Elija compañeros que evalúen su trabajo",nomInfo:n=>`Puede nominar hasta ${n} compañero${n>1?"s":""}. RR. HH. aprueba sus nominaciones antes de que reciban la evaluación.`,nomAdded:(a,n)=>`${a} de ${n} agregados`,nomSel:"Sus nominaciones",nomNone:"Aún no ha agregado a nadie. Busque abajo para agregar compañeros.",nomFind:"Compañeros",nomSearch:"Buscar compañeros",nomAdd:"Agregar",nomRemove:"Quitar",nomFull:"Llegó al límite. Quite a alguien para agregar a otro.",nomEmpty:"Ningún compañero coincide con su búsqueda.",nomSend:"Enviar a aprobación",nomSent:"Enviado a RR. HH. para aprobación",nomWait:"Esperando aprobación",nomOk:"Aprobado",nomNo:"No aprobado"});
+Object.assign(WX.EN,{nomT:"Nominate peers",nomSub:"Pick coworkers to review your work",nomInfo:n=>`You can nominate up to ${n} peer${n>1?"s":""}. HR approves your picks before they get the review.`,nomAdded:(a,n)=>`${a} of ${n} added`,nomSel:"Your nominations",nomFind:"Coworkers",nomSearch:"Search peers",nomAdd:"Add",nomRemove:"Remove",nomFull:"Limit reached. Remove someone to add another.",nomEmpty:"No coworkers match your search.",nomSend:"Submit for Approval",nomSent:"Sent to HR for approval",nomWait:"Waiting for approval",nomOk:"Approved",nomNo:"Not approved"});
+Object.assign(WX.ES,{nomT:"Nominar compañeros",nomSub:"Elija compañeros que evalúen su trabajo",nomInfo:n=>`Puede nominar hasta ${n} compañero${n>1?"s":""}. RR. HH. aprueba sus nominaciones antes de que reciban la evaluación.`,nomAdded:(a,n)=>`${a} de ${n} agregados`,nomSel:"Sus nominaciones",nomFind:"Compañeros",nomSearch:"Buscar compañeros",nomAdd:"Agregar",nomRemove:"Quitar",nomFull:"Llegó al límite. Quite a alguien para agregar a otro.",nomEmpty:"Ningún compañero coincide con su búsqueda.",nomSend:"Enviar a aprobación",nomSent:"Enviado a RR. HH. para aprobación",nomWait:"Esperando aprobación",nomOk:"Aprobado",nomNo:"No aprobado"});
 
 D.wnom=D.wnom||null;   // {on, names} once sent
 function wnState(){const a=WA();return a.nom=a.nom||{picks:[],q:""}}
@@ -18,9 +18,9 @@ wItems=function(){const list=_wnItems(),es=WA().lang==="ES";
  return [nom,...list]};
 
 const _wnGo=wGo;
-wGo=function(scr,item){if(scr==="form"&&item==="nom"){const a=WA();a.item="nom";a.scr="nominate";if(!D.wnom)a.nom={picks:[],q:""};render();const b=document.querySelector(".wa-body");if(b)b.scrollTop=0;return}return _wnGo(scr,item)};
+wGo=function(scr,item){if(scr==="form"&&item==="nom"){const a=WA();a.item="nom";a.scr="nominate";if(!D.wnom)a.nom={picks:[],q:""};render();const b=document.querySelector(".wa-body");if(b)b.scrollTop=0;const q=document.getElementById("wnQ");if(q)q.focus({preventScroll:true});return}return _wnGo(scr,item)};
 
-function wnRender(focus){const b=document.querySelector(".wa-body"),y=b?b.scrollTop:0,was=[...document.querySelectorAll(".nominate .wa-bar i")].map(i=>i.style.width);render();const n=document.querySelector(".wa-body");if(n){n.scrollTop=y;wnScroll(n)}
+function wnRender(focus){const b=document.querySelector(".wa-body"),y=b?b.scrollTop:0,was=[...document.querySelectorAll(".nominate .wa-bar i")].map(i=>i.style.width);render();const n=document.querySelector(".wa-body");if(n){n.scrollTop=y;wnScroll(n)}wnPlace();
  /* the screen re-renders on every pick, so each new progress bar is animated from its old width to its new one: left to right when it grows, back to the left when it shrinks (ease out) */
  document.querySelectorAll(".nominate .wa-bar i").forEach((i,k)=>{const to=i.style.width;if(was[k]==null||was[k]===to||!i.animate)return;i.animate([{width:was[k]},{width:to}],{duration:500,easing:"cubic-bezier(.16,1,.3,1)"})});
  if(focus){const i=document.getElementById("wnQ");if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}}
@@ -47,7 +47,7 @@ function wNominate(){const a=WA(),es=a.lang==="ES",it=wItems().find(x=>x.id==="n
  const sel=picks.map(n=>{const e=EN(n)||{name:n,title:"",crew:null};return `<div class="nominee">${who(e)}${sent?chipFor(n):`<button type="button" class="lb-icon-btn lb-icon-btn--tertiary lb-icon-btn--sm" aria-label="${L("nomRemove")} ${esc(n)}" onclick="wnRemove('${esc(n).replace(/'/g,"\\'")}')"><span class="lb-icon-btn__icon lb-icon-btn__icon--close" aria-hidden="true"></span></button>`}</div>`}).join("");
  const q=s.q.trim().toLowerCase(),pool=wnPeople().filter(e=>!picks.includes(e.name)&&(!q||e.name.toLowerCase().includes(q)||(e.title||"").toLowerCase().includes(q)||crewName(e.crew).toLowerCase().includes(q)));
  const menu=full?`<div class="nominate__menu-empty">${L("nomFull")}</div>`:pool.length?pool.map(e=>`<div class="nominee nominee--option" role="option" onmousedown="event.preventDefault()" onclick="wnAdd('${esc(e.name).replace(/'/g,"\\'")}')">${who(e)}</div>`).join(""):`<div class="nominate__menu-empty">${L("nomEmpty")}</div>`;
- const find=sent?sel:`<div class="nominate__field${q?" is-open":""}"><label class="nominate__search">${wnGlass}<input id="wnQ" type="search" placeholder="${L("nomSearch")}" value="${esc(s.q)}" oninput="wnSearch(this.value)" autocomplete="off" role="combobox" aria-expanded="true"></label><div class="nominate__menu" role="listbox">${menu}</div></div>
+ const find=sent?sel:`<div class="nominate__field${q?" is-open":""}"><label class="nominate__search">${wnGlass}<input id="wnQ" type="search" placeholder="${L("nomSearch")}" value="${esc(s.q)}" oninput="wnSearch(this.value)" autocomplete="off" role="combobox" aria-expanded="true">${q?`<button type="button" class="nominate__clear" aria-label="Clear" onmousedown="event.preventDefault()" onclick="wnSearch('')"><span aria-hidden="true"></span></button>`:""}</label></div>
   ${sel}`;
  const prog=`<span>${L("nomAdded")(picks.length,max)}</span><div class="wa-bar"><i style="width:${pct(picks.length,max)}%"></i></div>`;
  return `<div class="wa-page"><div class="wa-scroll wa-body nominate" onscroll="wnScroll(this)">
@@ -57,10 +57,15 @@ function wNominate(){const a=WA(),es=a.lang==="ES",it=wItems().find(x=>x.id==="n
   ${find}
   </div>
  </div>
+ ${sent?"":`<div class="nominate__menu" role="listbox">${menu}</div>`}
  ${sent?"":`<div class="wa-foot"><button class="wa-submit" ${picks.length?"":"disabled"} onclick="wnSend()">${L("nomSend")}</button></div>`}</div>`}
 
 /* Scrolled past the progress bar in the header: show it next to the back button in the sticky top bar */
-function wnScroll(el){const p=el.querySelector(".nominate__prog"),b=el.querySelector(".wa-fbar");if(!p||!b)return;wrsEdges(el);
+/* the suggestions float over the screen (outside the scrolling list): they start under the search field and end just above the keyboard */
+function wnPlace(){const f=document.querySelector(".nominate__field"),m=document.querySelector(".nominate__menu"),pg=m&&m.closest(".wa-page");if(!f||!pg)return;
+ const r=pg.getBoundingClientRect(),k=r.height/pg.offsetHeight||1;m.style.setProperty("--wn-top",((f.getBoundingClientRect().bottom-r.top)/k+4)+"px")}
+document.addEventListener("focusin",e=>{if(e.target&&e.target.id==="wnQ"){wnPlace();setTimeout(wnPlace,100);setTimeout(wnPlace,400)}});
+function wnScroll(el){wnPlace();const p=el.querySelector(".nominate__prog"),b=el.querySelector(".wa-fbar");if(!p||!b)return;wrsEdges(el);
  b.classList.toggle("is-scrolled",p.getBoundingClientRect().bottom<=b.getBoundingClientRect().bottom)}
 
 const _wnPhone=workerPhone;

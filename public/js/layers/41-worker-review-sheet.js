@@ -94,5 +94,5 @@ function wrsEdges(el){if(!el)return;const b=el.querySelector(".wa-fbar"),f=el.pa
  if(f)f.classList.toggle("has-below",el.scrollHeight-el.scrollTop-el.clientHeight>1)}
 function wrsSheetEdges(s){const b=s&&s.querySelector(".wa-sheet__body");if(!b)return;
  s.classList.toggle("wa-sheet--above",b.scrollTop>0);s.classList.toggle("wa-sheet--below",b.scrollHeight-b.scrollTop-b.clientHeight>1)}
-function wrsStrokes(){document.querySelectorAll(".wa-body--form").forEach(wrsEdges);document.querySelectorAll(".wa-sheet").forEach(wrsSheetEdges)}
+function wrsStrokes(){document.querySelectorAll(".wa-body--form,.wa-body.nominate").forEach(wrsEdges);document.querySelectorAll(".wa-sheet").forEach(wrsSheetEdges)}
 const _renderWrsStroke=render;render=function(...a){const r=_renderWrsStroke(...a);wrsStrokes();return r};

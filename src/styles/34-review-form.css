@@ -99,9 +99,12 @@
    · question "1. Text *" 16/500 #101828, number and * in the same colour · help 14/400 #667085 · 24px under the module name and between questions ===== */
 .wa-fh h1{font-size:24px;font-weight:600;line-height:1.2;letter-spacing:-.48px;color:#000}
 .wa-sub2{font-size:14px;line-height:1.4;color:#344054}
-.wa-form .wsec,.wa-form .wsec:first-child{display:flex;flex-direction:column;gap:24px;margin:0;padding:24px 0;border-top:1px solid #EAECF0}
+.wa-form .wsec,.wa-form .wsec:first-child{display:flex;flex-direction:column;gap:0;margin:0;padding:24px 0;border-top:1px solid #EAECF0}
 .wa-form .wsec:first-child{padding-top:12px;border-top:0}
 .wa-form .wsec h3{font-size:20px;font-weight:600;line-height:28px;color:#000}
+.wa-form .wsec>*+*{margin-top:24px}   /* questions: 24px apart */
+.wa-form .wsec>h3{margin:0}
+.wa-form .wsec>h3+*{margin-top:20px}   /* module header → first question: exactly 20px */
 .wa-form .wq{padding:0;gap:12px}
 .wa-form .wq .lbl{font-size:14px;font-weight:600;line-height:20px;color:#101828;padding-left:20px;text-indent:-20px}
 .wa-form .wq .qn{min-width:20px;box-sizing:border-box;padding-right:0;margin-right:0;color:#101828;font-variant-numeric:normal}

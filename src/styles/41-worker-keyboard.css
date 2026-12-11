@@ -1,0 +1,36 @@
+/* Worker app: on-screen keyboard (layer 42). Slides up from the bottom of the phone while a text field has focus and pushes the screen up. */
+.wa-kb{display:none;flex:none;position:relative;z-index:5;padding:8px 3px 34px;background:#D1D3D9;box-sizing:border-box}
+.wa-screen:has(:is(textarea,input:not([type=checkbox],[type=radio],[type=button],[type=submit])):focus) .wa-kb{display:block;animation:wa-kb-in .28s cubic-bezier(.16,1,.3,1)}
+.wa-screen:has(:is(textarea,input:not([type=checkbox],[type=radio],[type=button],[type=submit])):focus) .wa-foot{padding-bottom:12px}   /* the keyboard covers the home-indicator area */
+@keyframes wa-kb-in{from{transform:translateY(100%)}to{transform:none}}
+.wa-kb__row{display:flex;justify-content:center;gap:6px;margin-bottom:11px}
+.wa-kb__row:last-child{margin-bottom:0}
+.wa-kb__row--mid{padding:0 16px}
+.wa-kb__key{flex:1;min-width:0;height:42px;padding:0;border:0;border-radius:5px;background:#fff;color:#000;font:inherit;font-size:22px;line-height:1;box-shadow:0 1px 0 rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.wa-kb__key--fn{background:#AEB3BE;font-size:15px}
+.wa-kb__key--wide{flex:1.4}
+.wa-kb__key--123{flex:1.6}
+.wa-kb__key--space{flex:5;font-size:15px}
+.wa-kb__key--go{flex:2.4}
+.wa-kb--still{animation:none !important}   /* already open: a re-render must not slide it up again */
+
+/* iOS navigation push / pop: the moving screen slides over the full width with a soft shadow on its leading edge; the screen beneath drifts 30% sideways and dims */
+.wa-nav-in,.wa-nav-back,.wa-nav-under,.wa-nav-out{--wa-nav:.5s cubic-bezier(.25,.8,.3,1)}
+.wa-nav-in,.wa-nav-back{z-index:2}
+.wa-nav-under,.wa-nav-out{position:absolute !important;top:0;left:0;right:0;pointer-events:none}
+.wa-nav-under{z-index:1;animation:waPushUnder var(--wa-nav) forwards}
+.wa-nav-in{animation:waPushIn var(--wa-nav)}
+.wa-nav-out{z-index:3;animation:waPopOut var(--wa-nav) forwards}
+.wa-nav-back{animation:waPopIn var(--wa-nav)}
+.wa-nav-in::before,.wa-nav-out::before{content:"";position:absolute;top:0;bottom:0;left:-24px;width:24px;background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.14));pointer-events:none}   /* edge shadow, travels with the moving screen */
+.wa-nav-under::after,.wa-nav-back::after{content:"";position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:30}   /* dim on the screen underneath */
+.wa-nav-under::after{animation:waDimIn var(--wa-nav) forwards}
+.wa-nav-back::after{animation:waDimOut var(--wa-nav) forwards}
+@keyframes waPushIn{from{transform:translateX(100%)}to{transform:none}}
+@keyframes waPushUnder{to{transform:translateX(-30%)}}
+@keyframes waPopOut{to{transform:translateX(100%)}}
+@keyframes waPopIn{from{transform:translateX(-30%)}to{transform:none}}
+@keyframes waDimIn{to{opacity:.1}}
+@keyframes waDimOut{from{opacity:.1}to{opacity:0}}
+
+.wa-screen{overflow:clip}   /* a focused field inside a screen that is mid-slide must not scroll the (hidden) overflow and cancel the slide */
