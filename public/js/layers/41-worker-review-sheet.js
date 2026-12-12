@@ -24,6 +24,7 @@ function wrsBody(it){const p=wrsPacket(it);if(!p)return "";
  catch(err){console.error("Review details sheet:",err)}
  finally{S.wr=keep}
  const doc=new DOMParser().parseFromString(`<div>${h}</div>`,"text/html");
+ doc.querySelectorAll(".hd h3").forEach(h=>{if(h.textContent.trim()==="Self-evaluation")h.textContent="Self review"});   /* mobile wording */
  doc.querySelectorAll("[data-tip]").forEach(n=>n.removeAttribute("data-tip"));   /* touch screen: no hover tooltips */
  doc.querySelectorAll(".glance-person").forEach(b=>{const s=doc.createElement("span");s.className="glance-person glance-person--static";
   const a=b.querySelector(".avatar"),n=b.querySelector(".glance-person__name");
@@ -46,13 +47,19 @@ const _wrsForm=wForm;
 wForm=function(loading){const h=_wrsForm(loading),a=WA(),it=wItems().find(x=>x.id===a.item);
  const iFh=h.indexOf('<div class="wa-fh">'),SC='<div class="wa-scroll wa-body">',iSc=h.indexOf(SC);
  if(!it||iFh<0||iSc<iFh||!/<div class="wa-sub2">/.test(h))return h;
- const tp=T(/^peer/.test(it.id)?"t4":"t1"),es=a.lang==="ES",cyc=es?it.cyes:it.cy,name=tp&&tp.name?tp.name:(es?it.tes:it.t);
+ const tp=T(/^peer/.test(it.id)?"t4":"t1"),es=a.lang==="ES",cyc=es?it.cyes:it.cy,name=tp&&tp.name?(es&&tp.nameEs?tp.nameEs:tp.name):(es?it.tes:it.t),title=cyc||name;   /* page heading = the cycle name; the form name moves into the form block */
  let head=h.slice(iFh,iSc);head=head.slice(head.indexOf("<h1>"));   // h1 · cycle/secondary line · due chip · closing div
- head=head.replace(/<h1>[\s\S]*?<\/h1>/,`<h1>${esc(name)}</h1>`);
- if(cyc)head=head.replace(/(<div class="wa-sub2">)/,`$1${esc(cyc)} · `);
- const fbar=`<div class="wa-fbar"><button class="wa-back" aria-label="Back" onclick="wGo('list')">${back}</button><span class="wa-fbar__title" aria-hidden="true">${esc(name)}</span>${langT()}</div>`;
+ head=head.replace(/<h1>[\s\S]*?<\/h1>/,`<h1>${esc(title)}</h1>`);
+ /* secondary line: Name (or Self) • Anonymous (when it is) • due badge, or "Completed <date>" once it's done */
+ const dot='<span class="wa-meta__dot">•</span>',anon=/^anon/i.test(it.sub||""),chipH=(head.match(/<\/div>([\s\S]*)<\/div>\s*$/)||["",""])[1].trim();
+ const last=it.done?`<span>${es?"Completada":"Completed"} ${wMDY(it.done.on)}</span>`:chipH;
+ head=`<h1>${esc(title)}</h1><div class="wa-fh__meta"><span>${it.who?esc(it.who):(es?"Propia":"Self")}</span>${anon?`<span class="wa-fh__item">${dot}<span>${es?"Anónima":"Anonymous"}</span></span>`:""}${last?`<span class="wa-fh__item">${dot}${last}</span>`:""}</div></div>`;
+ const fbar=`<div class="wa-fbar"><button class="wa-back" aria-label="Back" onclick="wGo('list')">${back}</button><span class="wa-fbar__title" aria-hidden="true">${esc(title)}</span>${langT()}</div>`;
  const bar=loading||!wrsPacket(it)?"":`<div class="wa-detailsbar"><button type="button" class="lb-btn lb-btn--secondary lb-btn--sm wa-detailsbar__btn" onclick="wrsOpen()"><span class="lb-btn__label">${L("rdBtn")}</span></button></div>`;
- let out=h.slice(0,iFh)+'<div class="wa-scroll wa-body wa-body--form" onscroll="wrsScroll(this)">'+fbar+'<div class="wa-fh wa-fh--static"><div class="wa-fh__text">'+head.replace(/<\/div>\s*$/,()=>"</div>"+bar+"</div>")+h.slice(iSc+SC.length);
+ const n=a.err?a.err.size:0,note=loading||!n?"":(es?`<div class="wa-errnote">${banner("error",`<b>${n} ${n>1?"preguntas":"pregunta"}</b> ${n>1?"necesitan":"necesita"} atención antes de enviar. Están marcadas en rojo abajo.`,{live:true,icon:"alert-error-fill.svg"})}</div>`:`<div class="wa-errnote">${banner("error",`<b>${n} question${n>1?"s":""}</b> need${n>1?"":"s"} attention before you can submit. They're marked in red below.`,{live:true,icon:"alert-error-fill.svg"})}</div>`);
+ let out=h.slice(0,iFh)+'<div class="wa-scroll wa-body wa-body--form" onscroll="wrsScroll(this)">'+fbar+'<div class="wa-fh wa-fh--static"><div class="wa-fh__text">'+head.replace(/<\/div>\s*$/,()=>"</div>"+bar+note+"</div>")+h.slice(iSc+SC.length);
+ const dsc=((es?(tp&&(tp.descEs||tp.desc)):(tp&&tp.desc))||"").trim();   /* the form's own block above the first module: form name + description (if any) */
+ if(!loading)out=out.replace('<form id="waForm"',`<div class="wa-formhead"><h2>${esc(name)}</h2>${dsc?`<p>${esc(dsc)}</p>`:""}</div><form id="waForm"`);
  if(a.sheet&&!loading&&wrsPacket(it))out=out.replace(/<\/div>\s*$/,wrsSheet(it)+"</div>");
  return out};
 /* the form name shows next to the back button once the heading has scrolled under the bar */
@@ -96,3 +103,16 @@ function wrsSheetEdges(s){const b=s&&s.querySelector(".wa-sheet__body");if(!b)re
  s.classList.toggle("wa-sheet--above",b.scrollTop>0);s.classList.toggle("wa-sheet--below",b.scrollHeight-b.scrollTop-b.clientHeight>1)}
 function wrsStrokes(){document.querySelectorAll(".wa-body--form,.wa-body.nominate").forEach(wrsEdges);document.querySelectorAll(".wa-sheet").forEach(wrsSheetEdges)}
 const _renderWrsStroke=render;render=function(...a){const r=_renderWrsStroke(...a);wrsStrokes();return r};
+
+/* Review submitted: success screen (Figma "Success - No Credential"). X top left → back to the list; Close → list; Next Review → the next review still to do
+   (hidden when nothing is left, Close then fills the row). Copy follows what was submitted: self-evaluation or an anonymous peer review. */
+function wDone(){const a=WA(),it=wItems().find(x=>x.id===a.doneItem),es=a.lang==="ES";if(!it)return wList();
+ const nx=wItems().find(x=>!x.done&&x.id!=="nom"&&x.id!==it.id),peer=!!it.who,cyc=esc(es?it.cyes:it.cy);
+ const title=es?"Evaluación enviada":"Review Submitted";
+ const body=peer?(es?`Su evaluación anónima de <b>${esc(it.who)}</b> en <b>${cyc}</b> se envió. Gracias por sus comentarios.`:`Your anonymous review of <b>${esc(it.who)}</b> for <b>${cyc}</b> has been submitted. Thanks for your feedback.`)
+  :(es?`Su autoevaluación de <b>${cyc}</b> se envió. Su gerente la revisará pronto.`:`Your self review for <b>${cyc}</b> has been submitted. Your manager will review it soon.`);
+ const x=`<svg class="ph" viewBox="0 0 256 256" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg>`;
+ const ok=`<svg class="ph" viewBox="0 0 256 256" width="36" height="36" fill="currentColor" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>`;
+ return `<div class="wa-page wa-done"><div class="wa-done__head"><button type="button" class="wa-done__x" aria-label="${es?"Cerrar":"Close"}" onclick="wGo('list')">${x}</button></div>
+  <div class="wa-done__body"><span class="wa-done__icon">${ok}</span><div class="wa-done__text"><h1>${title}</h1><p>${body}</p></div></div>
+  <div class="wa-foot"><button type="button" class="lb-btn lb-btn--secondary wa-draft" onclick="wGo('list')">${es?"Cerrar":"Close"}</button>${nx?`<button type="button" class="wa-submit" onclick="wGo('form','${nx.id}')">${es?"Siguiente evaluación":"Next Review"}</button>`:""}</div></div>`}

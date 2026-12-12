@@ -155,3 +155,11 @@
 .col-row.lk .col-l{padding-left:56px}   /* keeps the name where it is on the other rows: handle 20 + gap 8 + checkbox 20 + gap 8 */
 .col-foot{display:flex;padding:4px;margin:4px -4px -4px;border-top:1px solid #EAECF0}   /* 4px all round (runs edge to edge: cancels the popup's 4px padding) */
 .col-foot .lb-btn{flex:1;justify-content:center}
+/* Reopened cycle: brief blue outline around its row, fading out (S.cycFlash, layer 34) */
+/* same 650ms timing as the New Review Cycle sidebar highlight (navItemHighlight, 15-focused-editor.css): in at 150ms, hold to 450ms, out by 650ms */
+@keyframes cycRowFlash{0%,23%{box-shadow:inset 0 0 0 0 transparent}23.1%,69.2%{box-shadow:var(--cyc-flash)}100%{box-shadow:inset 0 0 0 0 transparent}}
+.cyctbl tr.is-flash td{--cyc-flash:inset 0 1px 0 #2970FF,inset 0 -1px 0 #2970FF;background:#F5F8FF;animation:cycRowFlash .65s linear both}
+.cyctbl tr.is-flash td:first-child{--cyc-flash:inset 1px 0 0 #2970FF,inset 0 1px 0 #2970FF,inset 0 -1px 0 #2970FF}
+.cyctbl tr.is-flash td:last-child{--cyc-flash:inset -1px 0 0 #2970FF,inset 0 1px 0 #2970FF,inset 0 -1px 0 #2970FF}
+@media (prefers-reduced-motion:reduce){.cyctbl tr.is-flash td{animation:none}}
+.cyctbl tr.is-flash td.cbx,.cyctbl tr.is-flash td.act,.cyctbl tr.is-flash td:nth-child(2),.cyctbl.has-dot tr.is-flash td.cd-dot-c,.cyctbl.has-dot tr.is-flash td:nth-child(3){background:#F5F8FF}   /* the pinned cells (checkbox, name, actions) have their own white fill */

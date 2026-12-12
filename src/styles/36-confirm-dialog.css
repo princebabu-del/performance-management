@@ -58,3 +58,5 @@
 .assign-menu .dropdown__option{gap:12px}   /* avatar → text 12px, as in the Assign drawer rows */
 
 .confirm-dialog__body .check-option__title{font-size:14px;font-weight:500;line-height:20px;color:var(--text-secondary,#344054)}   /* "Also cancel all future occurrences": 20px box beside a 14/20 label */
+/* Reason fields in dialogs: the required asterisk takes the label colour, not red (reasonModal, cycleActionDialog) */
+.mbg .fl .req,.confirm-dialog .required-mark{color:inherit}

@@ -2,10 +2,11 @@
 .wa-page{position:relative}
 .wa-detailsbar{padding:0 16px 12px}
 .wa-detailsbar__btn{width:100%}
+.wa-errnote{width:100%;margin-top:0}
 .wa-sheet__scrim{position:absolute;inset:0;background:rgba(16,24,40,.6);z-index:20;animation:waSheetFade .2s ease}
 .wa-sheet{position:absolute;left:0;right:0;bottom:0;max-height:calc(100% - 44px);z-index:21;display:flex;flex-direction:column;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -8px 24px rgba(16,24,40,.16);animation:waSheetUp .25s ease}
 .wa-sheet__head{flex:none;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:24px 16px 16px;border-bottom:1px solid transparent}
-.wa-sheet__head h2{margin:0;padding-top:6px;flex:1;min-width:0;font-size:20px;font-weight:600;line-height:1.2;letter-spacing:-.4px;color:#1D2939}
+.wa-sheet__head h2{margin:0;padding-top:6px;flex:1;min-width:0;font-size:20px;font-weight:600;line-height:1.2;letter-spacing:-.4px;color:#101828}
 .wa-sheet__x{flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border:0;border-radius:8px;background:none;color:#667085;cursor:pointer}
 .wa-sheet__x svg{width:20px;height:20px}
 .wa-sheet__x:active{background:#F2F4F7}
@@ -28,7 +29,7 @@
 .wa-body--form .wa-form>.wsec{background:#fff;border-top:0}   /* no side padding here: the header block pads itself, the form pads itself */
 .wa-body--form>.wa-form{display:contents}   /* the <form> adds no box: its sections sit straight in the scroll body */
 .wa-body--form .wa-form>.wsec{padding-left:16px;padding-right:16px;box-sizing:border-box}
-.wa-body--form .wa-form>.wsec:first-child{padding-top:24px}   /* first module: 24px below the header line, same as the others */
+.wa-body--form .wa-form>.wsec,.wa-body--form .wa-form>.wsec:first-child{padding-top:20px;padding-bottom:20px}   /* every module block: 20px top and bottom, like the form name block */
 .wa-body--form>.wa-fh{padding:8px 16px 20px;background:#fff}
 /* heading block of the review form: spacing from padding + gap only (8px between title, cycle line and badge; 16px to the button) */
 .wa-fh--static{display:flex;flex-direction:column;gap:16px}
@@ -89,9 +90,10 @@
 
 /* "I've reviewed … credentials" confirmation: last item of the form, laid out like a module (24px · divider · 16px sides) */
 .wa-body--form .wa-form>.wa-ack{display:flex;flex-direction:column;gap:6px;box-sizing:border-box;padding:0;background:#fff}
-.wa-ack .check-option{align-items:center;box-sizing:border-box;width:100%;padding:12px 16px}   /* the label fills the whole block, so tapping anywhere in it ticks the box */
+.wa-ack .check-option{align-items:flex-start;box-sizing:border-box;width:100%;padding:20px 16px}   /* the label fills the whole block, so tapping anywhere in it ticks the box */
 .wa-ack .check-option__title{font-size:14px;font-weight:500;line-height:20px;color:#344054}
-.wa-ack .error-text{margin:-6px 0 0;padding:0 16px 12px 44px}
+.wa-ack .check-option__text{gap:4px}   /* title → error message */
+.wa-ack .error-text{margin:0;padding:0;font-size:12px;font-weight:500;line-height:18px}   /* sits inside the label's text column, under the title */
 
 /* touch screen: no hover looks inside the phone, a button shows its pressed state while it is tapped */
 .phone2.wa .lb-btn--tertiary:hover:not(:disabled),.phone2.wa .lb-icon-btn--tertiary:hover:not(:disabled){background:transparent}
@@ -101,3 +103,26 @@
 
 /* active text fields in the form: blue border + ring, the same blue as picked options */
 .wa-page .wa-form :is(.inp,textarea,select,input:not([type=checkbox],[type=radio])):focus{outline:0;border-color:#2970FF;box-shadow:0 0 0 4px rgba(41,112,255,.16)}
+
+/* Review submitted (Figma "Success - No Credential"): X · centered check badge + title + text · Close / Next Review */
+.wa-done__head{display:flex;align-items:center;height:56px;padding:12px 24px 8px;flex:none}
+.wa-done__x{display:inline-flex;align-items:center;height:48px;padding:10px 0;border:0;background:none;color:#101828;cursor:pointer}
+.wa-done__body{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:32px;padding:40px 16px}
+.wa-done__icon{box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:80px;height:80px;border:8px solid #ECFDF3;border-radius:100px;background:#DCFAE6;color:#079455}
+.wa-done__text{display:flex;flex-direction:column;gap:8px;width:100%;text-align:center}
+.wa-done__text h1{margin:0;font-size:24px;line-height:1.2;font-weight:600;letter-spacing:-.48px;color:#101828}
+.wa-done__text p{margin:0;font-size:14px;line-height:1.5;letter-spacing:.14px;color:#344054}
+.wa-done__text b{font-weight:600}
+.wa-done .wa-foot{border-top-color:transparent}
+.wa-done .wa-foot .wa-draft,.wa-done .wa-foot .wa-submit{border-radius:8px}   /* the two buttons share the row equally */
+.wa-foot .wa-draft:not(:only-child),.wa-foot .wa-submit:not(:only-child){flex:0 0 calc((100% - 12px) / 2);width:calc((100% - 12px) / 2);max-width:calc((100% - 12px) / 2);min-width:0;padding-inline:0;box-sizing:border-box}   /* two footer buttons: exactly half the row each (gap 12px), border included */   /* review form + success screen: the footer buttons always split the row equally */
+
+/* the form's own block between the header and the first module: form name + description (if any) */
+.wa-body--form>.wa-formhead{box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:20px 16px;background:#fff}
+.wa-formhead h2{margin:0;font-size:28px;font-weight:600;line-height:1.2;letter-spacing:-.56px;color:#101828}
+.wa-formhead p{margin:0;font-size:14px;line-height:1.5;color:#344054;white-space:pre-line;overflow-wrap:anywhere}
+
+/* header secondary line: name • Anonymous • due badge / Completed date, 4px apart */
+.wa-fh__meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:14px;font-weight:400;line-height:20px;color:#344054}
+.wa-fh__meta .wa-chip{margin-top:0}
+.wa-fh__item{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}   /* a dot always stays with the item after it when the line wraps */

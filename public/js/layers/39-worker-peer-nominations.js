@@ -1,8 +1,8 @@
 /* ===== Worker app: "Nominate peers" task in My tasks.
    The worker picks coworkers (up to the cycle's peer limit) to review them; the picks go to the admin for approval
    and land on the worker's Q4 review as pending peers (ap:"pending"), so they show up in the admin's My Tasks. ===== */
-Object.assign(WX.EN,{nomT:"Nominate peers",nomSub:"Pick coworkers to review your work",nomInfo:n=>`You can nominate up to ${n} peer${n>1?"s":""}. HR approves your picks before they get the review.`,nomAdded:(a,n)=>`${a} of ${n} added`,nomSel:"Your nominations",nomFind:"Coworkers",nomSearch:"Search peers",nomAdd:"Add",nomRemove:"Remove",nomFull:"Limit reached. Remove someone to add another.",nomEmpty:"No coworkers match your search.",nomSend:"Submit for Approval",nomSent:"Sent to HR for approval",nomWait:"Waiting for approval",nomOk:"Approved",nomNo:"Not approved"});
-Object.assign(WX.ES,{nomT:"Nominar compañeros",nomSub:"Elija compañeros que evalúen su trabajo",nomInfo:n=>`Puede nominar hasta ${n} compañero${n>1?"s":""}. RR. HH. aprueba sus nominaciones antes de que reciban la evaluación.`,nomAdded:(a,n)=>`${a} de ${n} agregados`,nomSel:"Sus nominaciones",nomFind:"Compañeros",nomSearch:"Buscar compañeros",nomAdd:"Agregar",nomRemove:"Quitar",nomFull:"Llegó al límite. Quite a alguien para agregar a otro.",nomEmpty:"Ningún compañero coincide con su búsqueda.",nomSend:"Enviar a aprobación",nomSent:"Enviado a RR. HH. para aprobación",nomWait:"Esperando aprobación",nomOk:"Aprobado",nomNo:"No aprobado"});
+Object.assign(WX.EN,{nomT:"Nominate peers",nomSub:"Pick coworkers to review your work",nomInfo:n=>`You can nominate up to ${n} peer${n>1?"s":""}. HR approves your picks before they get the review.`,nomAdded:(a,n)=>`${a} of ${n} added`,nomSel:"Your nominations",nomFind:"Coworkers",nomSearch:"Search peers",nomAdd:"Add",nomRemove:"Remove",nomFull:"Limit reached. Remove someone to add another.",nomEmpty:"No coworkers match your search.",nomSend:"Submit for Approval",nomSent:"Sent for approval",nomSentOn:d=>`Submitted on ${d}`,nomWait:"Awaiting Approval",nomOk:"Approved",nomNo:"Not approved"});
+Object.assign(WX.ES,{nomT:"Nominar compañeros",nomSub:"Elija compañeros que evalúen su trabajo",nomInfo:n=>`Puede nominar hasta ${n} compañero${n>1?"s":""}. RR. HH. aprueba sus nominaciones antes de que reciban la evaluación.`,nomAdded:(a,n)=>`${a} de ${n} agregados`,nomSel:"Sus nominaciones",nomFind:"Compañeros",nomSearch:"Buscar compañeros",nomAdd:"Agregar",nomRemove:"Quitar",nomFull:"Llegó al límite. Quite a alguien para agregar a otro.",nomEmpty:"Ningún compañero coincide con su búsqueda.",nomSend:"Enviar a aprobación",nomSent:"Enviado para aprobación",nomSentOn:d=>`Presentado el ${d}`,nomWait:"Esperando aprobación",nomOk:"Aprobado",nomNo:"No aprobado"});
 
 D.wnom=D.wnom||null;   // {on, names} once sent
 function wnState(){const a=WA();return a.nom=a.nom||{picks:[],q:""}}
@@ -24,12 +24,12 @@ function wnRender(focus){const b=document.querySelector(".wa-body"),y=b?b.scroll
  /* the screen re-renders on every pick, so each new progress bar is animated from its old width to its new one: left to right when it grows, back to the left when it shrinks (ease out) */
  document.querySelectorAll(".nominate .wa-bar i").forEach((i,k)=>{const to=i.style.width;if(was[k]==null||was[k]===to||!i.animate)return;i.animate([{width:was[k]},{width:to}],{duration:500,easing:"cubic-bezier(.16,1,.3,1)"})});
  if(focus){const i=document.getElementById("wnQ");if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}}
-function wnAdd(name){const s=wnState();if(s.picks.length>=wnMax()||s.picks.includes(name))return;s.picks.push(name);s.q="";wnRender(true)}
+function wnAdd(name){const s=wnState();if(s.picks.length>=wnMax()||s.picks.includes(name))return;s.picks.push(name);s.q="";wnRender(s.picks.length<wnMax())}
 function wnRemove(name){const s=wnState();s.picks=s.picks.filter(n=>n!==name);wnRender()}
 function wnSearch(v){wnState().q=v;wnRender(true)}
 function wnSend(){const s=wnState(),es=WA().lang==="ES";if(!s.picks.length)return;
  const p=wnPacket(),auto=typeof csRx==="function"&&csRx(C("c1")).peerAuto;
- if(p){p.peers=p.peers||[];s.picks.forEach(n=>{if(!p.peers.some(r=>(r.by||r.name)===n))p.peers.push(auto?{by:n,st:"Not started"}:{by:n,st:"Not started",ap:"pending"})});
+ if(p){p.peers=p.peers||[];s.picks.forEach((n,i)=>{if(!p.peers.some(r=>(r.by||r.name)===n))p.peers.push(auto||i===1?{by:n,st:"Not started"}:{by:n,st:"Not started",ap:"pending"})})   /* demo: the 2nd pick arrives already approved so the green Approved badge shows next to Awaiting Approval */;
   log(p,`Nominated ${s.picks.length} peer${s.picks.length>1?"s":""} from the Lumber app: ${s.picks.join(", ")}`,"g","Miguel Torres")}
  D.wnom={on:"11/03/2026",names:[...s.picks]};
  WA().scr="list";render();toast(es?"Enviado a RR. HH. para aprobación.":"Nominations sent to HR for approval.")}
@@ -43,16 +43,18 @@ const wnGlass=`<svg class="ph" viewBox="0 0 256 256" width="20" height="20" fill
 function wNominate(){const a=WA(),es=a.lang==="ES",it=wItems().find(x=>x.id==="nom"),max=wnMax(),s=wnState(),sent=D.wnom;
  const picks=sent?sent.names:s.picks,full=picks.length>=max;
  const who=e=>`${av(e.name,36)}<span class="grow nominee__text"><b>${esc(e.name)}</b><span class="wa-sub">${esc(e.title||"")}</span></span>`;
- const chipFor=n=>{const st=wnStatus(n);return `<span class="wa-chip ${st==="ok"?"g":st==="no"?"r":"b"}">${L(st==="ok"?"nomOk":st==="no"?"nomNo":"nomWait")}</span>`};
- const sel=picks.map(n=>{const e=EN(n)||{name:n,title:"",crew:null};return `<div class="nominee">${who(e)}${sent?chipFor(n):`<button type="button" class="lb-icon-btn lb-icon-btn--tertiary lb-icon-btn--sm" aria-label="${L("nomRemove")} ${esc(n)}" onclick="wnRemove('${esc(n).replace(/'/g,"\\'")}')"><span class="lb-icon-btn__icon lb-icon-btn__icon--close" aria-hidden="true"></span></button>`}</div>`}).join("");
- const q=s.q.trim().toLowerCase(),pool=wnPeople().filter(e=>!picks.includes(e.name)&&(!q||e.name.toLowerCase().includes(q)||(e.title||"").toLowerCase().includes(q)||crewName(e.crew).toLowerCase().includes(q)));
+ const chipFor=n=>{const st=wnStatus(n);return `<span class="wa-chip ${st==="ok"?"g":st==="no"?"r":"y"}">${L(st==="ok"?"nomOk":st==="no"?"nomNo":"nomWait")}</span>`};
+ const rows=picks.map(n=>{const e=EN(n)||{name:n,title:"",crew:null};return `<div class="nominee">${who(e)}${chipFor(n)}</div>`}).join("");
+ const chips=picks.map(n=>`<span class="chip"><span class="chip__label">${esc(n)}</span><button type="button" class="chip__remove" aria-label="${L("nomRemove")} ${esc(n)}" onclick="wnRemove('${esc(n).replace(/'/g,"\\'")}')"><img src="/assets/icons/x-close-badge.svg" width="20" height="20" alt=""></button></span>`).join("");
+ const sel=sent?rows:(chips?`<div class="nominate__chips">${chips}</div>`:"");
+ const q=s.q.trim().toLowerCase(),pool=wnPeople().filter(e=>!picks.includes(e.name)&&(!q||e.name.toLowerCase().split(" ").some(w=>w.startsWith(q))));
  const menu=full?`<div class="nominate__menu-empty">${L("nomFull")}</div>`:pool.length?pool.map(e=>`<div class="nominee nominee--option" role="option" onmousedown="event.preventDefault()" onclick="wnAdd('${esc(e.name).replace(/'/g,"\\'")}')">${who(e)}</div>`).join(""):`<div class="nominate__menu-empty">${L("nomEmpty")}</div>`;
- const find=sent?sel:`<div class="nominate__field${q?" is-open":""}"><label class="nominate__search">${wnGlass}<input id="wnQ" type="search" placeholder="${L("nomSearch")}" value="${esc(s.q)}" oninput="wnSearch(this.value)" autocomplete="off" role="combobox" aria-expanded="true">${q?`<button type="button" class="nominate__clear" aria-label="Clear" onmousedown="event.preventDefault()" onclick="wnSearch('')"><span aria-hidden="true"></span></button>`:""}</label></div>
-  ${sel}`;
+ const find=sent?sel:`<div class="nominate__field${q?" is-open":""}"><label class="nominate__search">${wnGlass}<input id="wnQ" type="search" placeholder="${L("nomSearch")}" value="${esc(s.q)}" oninput="wnSearch(this.value)" autocomplete="off"${full?" disabled":""} role="combobox" aria-expanded="true">${q?`<button type="button" class="nominate__clear" aria-label="Clear" onmousedown="event.preventDefault()" onclick="wnSearch('')"><span aria-hidden="true"></span></button>`:""}</label></div>
+  ${sel}${full?`<div class="nominate__note">${L("nomFull")}</div>`:""}`;
  const prog=`<span>${L("nomAdded")(picks.length,max)}</span><div class="wa-bar"><i style="width:${pct(picks.length,max)}%"></i></div>`;
  return `<div class="wa-page"><div class="wa-scroll wa-body nominate" onscroll="wnScroll(this)">
   <div class="wa-fbar"><button class="wa-back" aria-label="Back" onclick="wGo('list')">${back}</button><div class="nominate__mini" aria-hidden="true"><div class="nominate__mini-title">${esc(es?it.tes:it.t)}</div><div class="wa-prog">${prog}</div></div></div>
-  <div class="nominate__head"><h1>${esc(es?it.tes:it.t)}</h1><p class="nominate__desc">${L("nomInfo")(max)}</p><div class="wa-prog nominate__prog">${prog}</div>${full&&!sent?`<div class="nominate__note">${L("nomFull")}</div>`:""}${sent?`<span class="wa-chip g">${L("nomSent")} · ${sent.on}</span>`:chip(it)}</div>
+  <div class="nominate__head"><h1>${esc(es?it.tes:it.t)}</h1><p class="nominate__desc">${L("nomInfo")(max)}</p><div class="wa-prog nominate__prog">${prog}</div>${sent?`<p class="nominate__sent">${L("nomSentOn")(sent.on)}</p>`:chip(it)}</div>
   <div class="nominate__list">
   ${find}
   </div>

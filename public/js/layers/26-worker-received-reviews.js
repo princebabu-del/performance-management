@@ -78,7 +78,7 @@ function wResult(){const a=WA(),es=a.lang==="ES",x=wReceived().find(i=>i.cid===a
    <div class="wa-sub">${L("fromF")} · ${esc(x.by)}</div><p>“${esc(tr(d.c[0],d.c[1]))}”</p></div>
   <div class="wa-sec flush">${L("byArea")}</div>${areas}
   ${cn?`<div class="wa-sec flush">${L("contrib")}</div><div class="wa-res"><div class="wa-sub" style="margin-top:0"><b style="color:#111827">${esc(cn.by)}</b> · ${cn.hrs} ${es?"h juntos":"hrs together"} · ${esc(d.contrib.site)}</div><p>“${esc(tr(d.contrib.c[0],d.contrib.c[1]))}”</p></div>`:""}
-  ${d.self?`<button class="wa-link" onclick="wGo('form','${d.self}')">${es?"Ver su autoevaluación":"See Your Self-Evaluation"} ${chev}</button>`:""}
+  ${d.self?`<button class="wa-link" onclick="wGo('form','${d.self}')">${es?"Ver su autoevaluación":"See Your Self Review"} ${chev}</button>`:""}
   <button class="wa-link" onclick="toast('${es?"Mensaje enviado a RR. HH.":"Message sent to HR. They will reach out."}')">${L("ask")} ${chev}</button>
  </div>
  ${x.ack?"":`<div class="wa-foot"><div class="wa-sub" style="text-align:center;margin:0 0 8px">${L("ackNote")}</div><button class="wa-submit" onclick="wrAck('${x.cid}')">${L("ack")}</button></div>`}</div>`}
@@ -92,7 +92,7 @@ wForm=function(loading){const a=WA(),it=wItems().find(x=>x.id===a.item);
  if(x&&!loading)html=html.replace(`<div class="wa-scroll wa-body">`,`<div class="wa-scroll wa-body"><button class="wa-link card" onclick="WA().tab='me';wrOpen('${cid}')">${cdScoreBadge(x.r,"Rating","wa-rbadge")}<span class="grow">${L("view")}${x.ack?"":` <i class="wa-chip b" style="margin:0 0 0 6px">${L("newR")}</i>`}</span>${chev}</button>`);
  return html};
 
-workerPhone=function(){const a=WA();const scr=a.scr==="home"?wHome():a.scr==="menu"?wMenu():a.scr==="list"?wList():a.scr==="result"?wResult():wForm(a.scr==="loading");
+workerPhone=function(){const a=WA();const scr=a.scr==="home"?wHome():a.scr==="menu"?wMenu():a.scr==="list"?wList():a.scr==="result"?wResult():a.scr==="done"?wDone():wForm(a.scr==="loading");
  return `<div class="pm-device"><span class="pm-key act"></span><span class="pm-key vup"></span><span class="pm-key vdn"></span><span class="pm-key pwr"></span>
  <div class="phone2 wa ${["home","menu"].includes(a.scr)?"dark":""}"><span class="pm-island" aria-hidden="true"></span><div class="sbar">${PM_SBAR}</div><div class="wa-screen">${scr}</div><span class="pm-home" aria-hidden="true"></span></div></div>`};
 render();

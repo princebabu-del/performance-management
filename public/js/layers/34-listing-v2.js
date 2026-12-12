@@ -94,8 +94,9 @@ const lsV2Empty=(what,tab,base,tabEmpty)=>`<div class="listing-empty">${tabEmpty
 
 /* ---------- Review Cycles ---------- */
 const CYC_V2_TABS=[
- {id:"Active",label:"Active",f:c=>["Active","Paused"].includes(c.status)},
+ {id:"Active",label:"Active",f:c=>["Active","Paused"].includes(c.status)&&!c.reopened},
  {id:"Scheduled",label:"Scheduled",f:c=>c.status==="Scheduled"},
+ {id:"Reopened",label:"Reopened",f:c=>["Active","Paused"].includes(c.status)&&!!c.reopened},   // cycles reopened from the Archive; they leave Active while reopened
  {id:"Drafts",label:"Drafts",f:c=>c.status==="Draft"},
  {id:"Archive",label:"Archive",f:c=>c.status==="Closed"}];   // Closed + Cancelled (cycCancelled, layer 15)
 const _vCyclesV2=V.cycles;
@@ -107,7 +108,8 @@ V.cycles=()=>{if(!listpageV2())return _vCyclesV2();
  D.cycles.forEach(clStamp);
  let rows=D.cycles.filter(tab.f).filter(c=>!S.q||c.name.toLowerCase().includes(S.q.toLowerCase()));
  if(typeof lsFilterRows==="function")rows=lsFilterRows("cycles",rows);
- const list=lsSorted("cycles",rows,clSortVal),cols=clColsOn();
+ const list=lsSorted("cycles",rows,clSortVal).slice(),cols=clColsOn();
+ {const k=list.findIndex(c=>c.id===S.cycFlash);if(k>0)list.unshift(...list.splice(k,1))}   // just-reopened cycle shows first
  const sel=[...S.sel].filter(id=>list.some(c=>c.id===id)),all=list.length&&sel.length===list.length,some=sel.length&&!all;
  const seg=lsV2Seg(CYC_V2_TABS.map(t=>({...t,n:D.cycles.filter(t.f).length})),S.cycTab,"Review cycle status",id=>`nav('cycles',{cycTab:'${id}'})`);
  const pk="cycles-"+S.cycTab,tabEmpty=!D.cycles.some(tab.f);
@@ -115,14 +117,15 @@ V.cycles=()=>{if(!listpageV2())return _vCyclesV2();
  ${lsV2Tools({seg,empty:tabEmpty,bulk:sel.length?bulkBar(sel.length,clBulkActs(S.cycTab,sel)):"",id:"cq",label:"Search review cycles",ph:"Search cycle",add:S.cycTab==="Archive"?"":`<button type="button" class="lb-btn lb-btn--primary" onclick="startCycle()"><span class="lb-btn__icon lb-btn__icon--plus" aria-hidden="true"></span><span class="lb-btn__label">Add Cycle</span></button>`})}
  ${list.length?`<div class="card"><div class="tw"><table class="tbl cyctbl${clDotOn()?" has-dot":""}"><thead><tr><th class="cbx"><input type="checkbox" aria-label="Select all cycles" ${all?"checked":""} ${some?'data-indet="1" aria-checked="mixed"':""} onchange="S.sel=new Set(this.checked&&!this.hasAttribute('data-indet')?[${list.map(c=>`'${c.id}'`)}]:[]);S.menu=null;render()"></th>${clDotTh()}${cols.map(x=>lsTh("cycles",x.k,x.l,x.num?"num":"")).join("")}<th class="act"></th></tr></thead><tbody>${pgRows(list,pk).map(c=>{const n=D.packets.filter(p=>p.cid===c.id&&p.exc!=="Removed").length,draft=c.status==="Draft";
   const main=draft?`<button type="button" class="cd-tert" onclick="editDraft('${c.id}')">Continue Setup</button>`
-   :c.status==="Closed"?""
+   :c.status==="Closed"||c.reopened?""
    :`<button class="btn ghost s" aria-label="Assign review cycle" data-tip="Assign Review Cycle" onclick="assignCycle('${c.id}')">${ic("userplus")}</button>`;
   const on=S.sel.has(c.id);
-  return `<tr class="click ${S.hl===c.id?"hl":""} ${on?"sel":""}" onclick="${draft?`editDraft('${c.id}')`:`nav('cycle',{cid:'${c.id}',tab:'overview'})`}"><td class="cbx" onclick="event.stopPropagation()"><input type="checkbox" aria-label="Select ${esc(c.name)}" ${on?"checked":""} onchange="this.checked?S.sel.add('${c.id}'):S.sel.delete('${c.id}');S.menu=null;render()"></td>${clDotCell(c)}${cols.map(x=>x.td(c,n,draft)).join("")}
+  return `<tr class="click ${S.hl===c.id?"hl":""} ${on?"sel":""} ${S.cycFlash===c.id?"is-flash":""}" onclick="${draft?`editDraft('${c.id}')`:`nav('cycle',{cid:'${c.id}',tab:'overview'})`}"><td class="cbx" onclick="event.stopPropagation()"><input type="checkbox" aria-label="Select ${esc(c.name)}" ${on?"checked":""} onchange="this.checked?S.sel.add('${c.id}'):S.sel.delete('${c.id}');S.menu=null;render()"></td>${clDotCell(c)}${cols.map(x=>x.td(c,n,draft)).join("")}
   <td class="act" onclick="event.stopPropagation()"><div class="cyc-act">${main}${cycleMenu(c,false)}</div></td></tr>`}).join("")}</tbody>${clSizer(cols)}</table></div>${pgFoot(list.length,pk)}</div>`
   :lsV2Empty("review cycles",tab.label,CL_V2_EMPTY[S.cycTab]||CL_V2_EMPTY.Active,tabEmpty)}`};
 /* empty tab copy (V2): what lands in the tab and when */
-const CL_V2_EMPTY={Active:["No active review cycles","Cycles in progress show up here, so you can track completion and nudge reviewers. Add a cycle to get started."],
+const CL_V2_EMPTY={Reopened:["No reopened review cycles","Cycles you reopen from the Archive show up here until they are closed again."],
+ Active:["No active review cycles","Cycles in progress show up here, so you can track completion and nudge reviewers. Add a cycle to get started."],
  Scheduled:["No scheduled review cycles","Cycles with a future start date wait here, then move to Active on the day they start."],
  Drafts:["No draft review cycles","Cycles you save before launching show up here, so you can pick up setup where you left off."],
  Archive:["No archived review cycles","Closed and cancelled cycles move here with their results and ratings, ready to look back on."]};
@@ -130,7 +133,7 @@ const CL_V2_EMPTY={Active:["No active review cycles","Cycles in progress show up
 /* Review Cycles for the payroll admin (V2, view only): same toolbar and table card as the HR admin, minus what they can't do —
    no Drafts tab, no Add Cycle, no checkboxes / bulk bar, no row actions; a Results column (final results of all) at the end.
    The table has no checkbox column, so the name column pins as the first column (.pr-tbl, 20-payroll-viewer.css). */
-const CYC_PR_TABS=CYC_V2_TABS.filter(t=>t.id!=="Drafts");
+const CYC_PR_TABS=CYC_V2_TABS.filter(t=>!["Drafts","Reopened"].includes(t.id)).map(t=>t.id==="Active"?{...t,f:c=>["Active","Paused"].includes(c.status)}:t);
 const CL_PR_EMPTY={Active:["No active review cycles","Cycles in progress show up here, so you can follow their status and results."],
  Scheduled:["No scheduled review cycles","Cycles with a future start date wait here, then move to Active on the day they start."],
  Archive:["No archived review cycles","Closed and cancelled cycles move here with their final results and ratings."]};

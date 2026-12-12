@@ -78,7 +78,7 @@ const clReviewees=c=>c.status==="Scheduled"?(c.id==="c5"?14:24):D.packets.filter
 const clRevieweeN=c=>S.view==="cycles"&&["Active","Scheduled"].includes(S.cycTab)&&clReviewee(c)!=="—"?`${clReviewee(c)} (${clReviewees(c)})`:clReviewee(c);
 /* Needs attention dot (Active tab): any person in the cycle that the cycle detail table would flag (cdNeedsAttn, layer 17) */
 const clAttn=c=>D.packets.some(p=>p.cid===c.id&&(typeof cdNeedsAttn==="function"?cdNeedsAttn(c,p):needsAttn(p)));
-const clDotOn=()=>S.view==="cycles"&&S.cycTab==="Active"&&!(typeof PR==="function"&&PR());
+const clDotOn=()=>S.view==="cycles"&&["Active","Reopened"].includes(S.cycTab)&&!(typeof PR==="function"&&PR());
 const clDotCell=c=>clDotOn()?`<td class="cd-dot-c">${clAttn(c)?`<span class="${cdAttnDot(c,D.packets.filter(p=>p.cid===c.id))}" role="button" aria-label="Needs attention" ${cdAttnTip(c,D.packets.filter(p=>p.cid===c.id))} data-tip-trigger="click" tabindex="0"></span>`:""}</td>`:"";
 const clDotTh=()=>clDotOn()?'<th class="cd-dot-c"><span class="cd-vh">Needs attention</span></th>':"";
 const clReviewers=c=>{const x=clRx(c);if(x&&(x.revs.length||x.self||x.peers))return x.revs.length+(x.peers?1:0)+(x.self?1:0);return (c.types||[]).length||(c.status==="Draft"?"—":1)};
@@ -104,7 +104,7 @@ function clStamp(c){if(c.createdISO)return c;const seed=CL_SEED_CREATED[c.id],d=
    so every column is the same width on all three. Drafts uses the same sizing for the columns it shares. */
 const clSizer=cols=>{const pool=D.cycles.filter(c=>!["Draft","Archived"].includes(c.status));if(!pool.length)return"";
  const len=(x,c)=>String(x.sv?x.sv(c)??"":"").length;
- return `<tfoot class="cl-sizer" aria-hidden="true"><tr><td class="cbx"></td>${clDotOn()?'<td class="cd-dot-c"></td>':""}${cols.map(x=>x.td(pool.reduce((a,b)=>len(x,b)>len(x,a)?b:a),0,false)).join("")}<td class="act"><span class="cl-sizer-act${S.cycTab==="Archive"?" cl-sizer-act--kebab":""}"></span></td></tr></tfoot>`};
+ return `<tfoot class="cl-sizer" aria-hidden="true"><tr><td class="cbx"></td>${clDotOn()?'<td class="cd-dot-c"></td>':""}${cols.map(x=>x.td(pool.reduce((a,b)=>len(x,b)>len(x,a)?b:a),0,false)).join("")}<td class="act"><span class="cl-sizer-act${["Archive","Reopened"].includes(S.cycTab)?" cl-sizer-act--kebab":""}"></span></td></tr></tfoot>`};
 const clSortVal=(c,k)=>{const x=clCols().find(x=>x.k===k);return x&&x.sv?x.sv(c):""};
 const clT=t=>`<span class="cl-t">${t}</span>`;   // truncated text: the full text shows in the shared tooltip on hover (lsTruncTip, layer 34)
 const CL_COLS=[
@@ -158,7 +158,7 @@ V.cycles=()=>{
  ${tabBar(tabs.map(t=>({id:t[0],label:t[0],count:D.cycles.filter(t[1]).length})),{active:S.cycTab,label:"Review cycle status",onSelect:id=>`nav('cycles',{cycTab:'${id}'})`})}
  <div class="card">${list.length||S.q||fltOn("cycles")?toolbar(`<div class="cl-tools-l"><label class="srch">${ic("search")}<input id="cq" placeholder="Search cycle" value="${esc(S.q)}" oninput="S.q=this.value;render();const i=$('#cq');i.focus();i.setSelectionRange(i.value.length,i.value.length)"></label>${sel.length?bulkBar(sel.length,clBulkActs(S.cycTab,sel)):""}</div>`):""}
  ${list.length?`<div class="tw"><table class="tbl cyctbl"><thead><tr><th class="cbx"><input type="checkbox" aria-label="Select all cycles" ${all?"checked":""} ${some?'data-indet="1" aria-checked="mixed"':""} onchange="S.sel=new Set(this.checked&&!this.hasAttribute('data-indet')?[${list.map(c=>`'${c.id}'`)}]:[]);S.menu=null;render()"></th>${cols.map(x=>lsTh("cycles",x.k,x.l,x.num?"num":"")).join("")}<th class="act"></th></tr></thead><tbody>${pgRows(list,"cycles-"+S.cycTab).map(c=>{const n=D.packets.filter(p=>p.cid===c.id&&p.exc!=="Removed").length,draft=c.status==="Draft";
-  const act=draft?`<button type="button" class="cd-tert" onclick="editDraft('${c.id}')">Continue Setup</button>`:c.status==="Closed"?"":`<button class="btn ghost s" aria-label="Assign review cycle" data-tip="Assign Review Cycle" onclick="assignCycle('${c.id}')">${ic("userplus")}</button>`;
+  const act=draft?`<button type="button" class="cd-tert" onclick="editDraft('${c.id}')">Continue Setup</button>`:c.status==="Closed"||c.reopened?"":`<button class="btn ghost s" aria-label="Assign review cycle" data-tip="Assign Review Cycle" onclick="assignCycle('${c.id}')">${ic("userplus")}</button>`;
   const on=S.sel.has(c.id);
   return `<tr class="click ${S.hl===c.id?"hl":""} ${on?"sel":""}" onclick="${draft?`editDraft('${c.id}')`:`nav('cycle',{cid:'${c.id}',tab:'overview'})`}"><td class="cbx" onclick="event.stopPropagation()"><input type="checkbox" aria-label="Select ${esc(c.name)}" ${on?"checked":""} onchange="this.checked?S.sel.add('${c.id}'):S.sel.delete('${c.id}');S.menu=null;render()"></td>${cols.map(x=>x.td(c,n,draft)).join("")}
   <td class="act" onclick="event.stopPropagation()"><div class="cyc-act">${act}${cycleMenu(c,false)}</div></td></tr>`}).join("")}</tbody>${clSizer(cols)}</table></div>${pgFoot(list.length,"cycles-"+S.cycTab)}`:clEmpty()}</div>`};

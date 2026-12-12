@@ -53,7 +53,7 @@
 /* ---------- Employees tab: search, Filters and table match the Review Cycles landing page (25-listing-pages.css) ---------- */
 .cd-card{border:1px solid #EAECF0;border-radius:20px}
 /* search: 40px, 320px, 14px in, 8px to the 20px icon, #D0D5DD border; 14/20 medium #101828 text */
-.cd-tools .cd-srch{width:320px;height:40px;box-sizing:border-box;padding:0 14px;gap:8px;border:1px solid #D0D5DD;border-radius:8px;background:#fff;color:#667085}
+.cd-tools .cd-srch{width:240px;height:40px;box-sizing:border-box;padding:0 14px;gap:8px;border:1px solid #D0D5DD;border-radius:8px;background:#fff;color:#667085}
 .cd-tools .cd-srch .i{width:20px;height:20px}
 .cd-tools .cd-srch input{height:20px;font-size:14px;line-height:20px;font-weight:500;color:#101828}
 .cd-tools .cd-srch input::placeholder{color:#7D89B0;opacity:1}

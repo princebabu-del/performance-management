@@ -28,7 +28,6 @@
 .wq .lbl{font-size:16px;font-weight:500;color:#1F2937;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .wq .qn{color:var(--mute);font-variant-numeric:tabular-nums;min-width:20px}
 .wq .hlp{font-size:14px;color:#6B7FA3;margin-top:-4px}
-.wq.qerr{background:#FEF2F2;border-radius:10px;padding:14px 12px;margin:0 -12px}
 .lowc{margin-top:4px}
 .wrgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
 .ctxp{position:sticky;top:84px}

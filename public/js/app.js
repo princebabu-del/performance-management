@@ -89,10 +89,10 @@ function seed(){
  const empBy=n=>emps.find(e=>e.name===n);
 
  const templates=[
-  {id:"t1",fav:true,name:"Field Worker Self-Evaluation",type:"Self",aud:"Field employees",q:8,min:3,langs:["EN","ES"],status:"Active",ver:3,used:["c1","c2","c6"],upd:"Sep 28, 2026",starter:true},
+  {id:"t1",fav:true,name:"Field Worker Self-Evaluation",desc:"A quick look at your own work this quarter: safety, teamwork and where you want to grow. Takes about 2 minutes.",descEs:"Un vistazo rápido a su propio trabajo este trimestre: seguridad, trabajo en equipo y en qué quiere mejorar. Toma unos 2 minutos.",type:"Self",aud:"Field employees",q:8,min:3,langs:["EN","ES"],status:"Active",ver:3,used:["c1","c2","c6"],upd:"Sep 28, 2026",starter:true},
   {id:"t2",name:"Foreman Crew Review",type:"Manager",aud:"Field employees",q:12,min:5,langs:["EN","ES"],status:"Active",ver:4,used:["c1","c2","c6"],upd:"Oct 2, 2026",starter:true},
   {id:"t3",name:"Contributing Foreman Notes",type:"Contributor",aud:"Field employees",q:4,min:2,langs:["EN","ES"],status:"Active",ver:1,used:["c1","c2"],upd:"Aug 14, 2026"},
-  {id:"t4",name:"Peer Review (Short)",type:"Peer",aud:"Everyone",q:5,min:2,langs:["EN","ES"],status:"Active",ver:2,used:["c3"],upd:"Jul 30, 2026",starter:true},
+  {id:"t4",name:"Peer Review (Short)",desc:"Your answers are anonymous. Share honest, specific feedback about how this person works with the crew.",descEs:"Sus respuestas son anónimas. Comparta comentarios honestos y concretos sobre cómo trabaja esta persona con la cuadrilla.",type:"Peer",aud:"Everyone",q:5,min:2,langs:["EN","ES"],status:"Active",ver:2,used:["c3"],upd:"Jul 30, 2026",starter:true},
   {id:"t5",name:"Upward Review",type:"Upward",aud:"Managers & foremen",q:6,min:3,langs:["EN","ES"],status:"Active",ver:1,used:[],upd:"Jul 30, 2026",starter:true},
   {id:"t6",name:"Office Employee Annual",type:"Self + Manager",aud:"Office employees",q:18,min:12,langs:["EN"],status:"Active",ver:2,used:["c3"],upd:"Sep 3, 2026",starter:true},
   {id:"t7",name:"90-Day New Hire Check",type:"Manager",aud:"New hires",q:10,min:4,langs:["EN","ES"],status:"Active",ver:1,used:["c4"],upd:"Jun 10, 2026",starter:true},
@@ -112,7 +112,7 @@ function seed(){
    ctype:"Project Completion Review",probSched:"end",probEvery:1,projTillN:3,projMode:"specific",projs:["Riverside Medical Center"],
    desc:"Rate each worker on their part of the Riverside build: quality of work, safety on site and how they handled the final punch list.",
    phases:[PH("Self-evaluation","Completion","+7 days","cur"),PH("Manager review","Completion","+14 days",""),PH("Share results","+14 days","+21 days","")],todayPos:20},
-  {id:"c9",name:"Winter Crew Readiness Review",pattern:"Fixed window",status:"Scheduled",period:"Dec 1, 2026 – Jan 15, 2027",aud:"Field employees",tpls:["t1","t2"],types:["Self","Manager"],rating:"Stars",model:"HR pre-maps",calib:false,ack:true,approval:false,anon:3,recurring:"",auto:"—",
+  {id:"c9",name:"Winter Crew Readiness Review",pattern:"Fixed window",status:"Scheduled",period:"Dec 1, 2026 – Jan 15, 2027",aud:"Field employees",tpls:["t1","t2"],types:["Self","Manager"],rating:"Stars",model:"HR pre-maps",calib:false,ack:true,approval:false,anon:3,recurring:"Every year",auto:"—",
    desc:"Before the winter shutdown, check each crew member on cold-weather safety, equipment care and readiness for the January restart.",
    phases:[PH("Self-evaluation","Dec 1","Dec 12",""),PH("Manager review","Dec 8","Jan 8",""),PH("Share results","Jan 11","Jan 15","")],todayPos:0},
   {id:"c10",name:"2027 Annual Review — Office",pattern:"Annual",status:"Scheduled",period:"Jan 1 – Dec 31, 2027",aud:"Office employees",tpls:["t6","t4"],types:["Self","Manager","Peer"],rating:"1–5 with definitions",model:"Employee nominates, manager approves",calib:true,ack:true,approval:true,anon:3,recurring:"Every year",auto:"—",
@@ -172,6 +172,8 @@ function seed(){
  // c6 closed
  field.slice(0,22).forEach((e,i)=>packets.push({id:pid++,cid:"c6",eid:e.id,st:"Closed",exc:null,due:"Aug 7",self:{st:"Submitted"},mgr:{st:"Submitted",by:e.mgr},contrib:[],peers:[],rating:[4,3,4,5,3,4,2,4][i%8],ver:1,hist:[H("Aug 10","Anshika R.","Cycle closed","n")]}));
  field.slice(22,34).forEach((e,i)=>packets.push({id:pid++,cid:"c12",eid:e.id,st:"Closed",exc:null,due:"May 8",self:{st:"Submitted"},mgr:{st:"Submitted",by:e.mgr},contrib:[],peers:[],rating:[4,3,4,5,3,4,2,4][i%8],ver:1,hist:[H("May 11","Anshika R.","Cycle closed","n")]}));
+ // c9 scheduled + recurring (Every year): participants already assigned, nothing started yet (devs: no Send Reminder here, Remove still works)
+ field.slice(0,10).forEach(e=>packets.push({id:pid++,cid:"c9",eid:e.id,st:"Not started",exc:null,due:"Dec 12",self:{st:"Not started"},mgr:{st:"Not started",by:e.mgr},contrib:[],peers:[],rating:null,ver:1,hist:[H("Today","Anshika R.","Assigned to cycle · review links go out when it starts","b")]}));
 
  const goals=[
   {id:1,eid:3,title:"Renew Fall Protection certification",cat:"Certification and training",lvl:"Individual",due:"Nov 15, 2026",prog:40,st:"On track",src:"Created from certification gap in Q3 review"},
@@ -310,11 +312,11 @@ function nextStep(p){
 }
 
 /* ---------- reason modal helper ---------- */
-function reasonModal({title,desc="",affected="",confirm="Confirm",danger=false,extra="",reasonLabel="Reason",needReason=true,onOk}){
+function reasonModal({title,desc="",affected="",confirm="Confirm",danger=false,extra="",after="",placeholder="This is logged in the audit trail",reasonLabel="Reason",needReason=true,onOk}){
  window._ok=onOk;
  openModal(`<h3>${title}</h3>${desc?`<p class="dim" style="margin:0 0 12px;line-height:1.4">${desc}</p>`:""}
  ${affected?`<div class="warn" style="margin-bottom:12px">${affected}</div>`:""}
- <div class="fg">${extra}${needReason?`<div><label class="fl" for="mReason">${reasonLabel} <span class="req">*</span></label><textarea class="inp" id="mReason" placeholder="This is logged in the audit trail"></textarea><div class="err" id="mErr" hidden>Add a reason. It's saved to the audit trail.</div></div>`:""}</div>
+ <div class="fg">${extra}${needReason?`<div><label class="fl" for="mReason">${reasonLabel} <span class="req">*</span></label><textarea class="inp" id="mReason" placeholder="${placeholder}"></textarea><div class="err" id="mErr" hidden>Add a reason. It's saved to the audit trail.</div></div>`:""}${after}</div>
  <div class="mf"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn ${danger?"d solid":"p"}" onclick="const r=$('#mReason');if(r&&!r.value.trim()){$('#mErr').hidden=false;r.focus();return}window._ok(r?r.value.trim():'');">${confirm}</button></div>`);
  setTimeout(()=>{const r=$("#mReason");if(r)r.focus()},30);
 }
@@ -398,7 +400,7 @@ function actReopen(id){const p=PK(id),e=E(p.eid),c=cycOf(p);
   <div><div class="fl">Notify when it's closed again</div><label class="opt"><input type="checkbox" checked> Employee</label><label class="opt"><input type="checkbox" checked> Manager</label><label class="opt"><input type="checkbox"> Payroll admin</label></div>
   ${c.calib?`<div class="note">This cycle requires calibration, so the edited review goes back through calibration before re-sharing.</div>`:""}`,
   onOk:r=>{p.prev=p.st;p.st="Reopened";p.exc=null;p.reopen={by:"Anshika R.",editors:[p.mgr.by],reason:r};log(p,"Reopened · Reason: "+r,"a");after();toast(`Reopened. ${p.mgr.by} was asked to edit.`)}})}
-function actCancelReopen(id){const p=PK(id);reasonModal({title:"Cancel reopen",desc:"The review returns to its prior version and status. Edits made since the reopen are discarded.",confirm:"Cancel Reopen",danger:true,onOk:r=>{p.st=p.prev||"Closed";log(p,"Reopen cancelled · Reason: "+r,"a");after();toast("Reopen cancelled. Prior version restored.")}})}
+function actCancelReopen(id){const p=PK(id);reasonModal({title:"Cancel reopen",placeholder:"Enter reason",desc:"The review returns to its prior version and status. Edits made since the reopen are discarded.",confirm:"Cancel Reopen",danger:true,onOk:r=>{p.st=p.prev||"Closed";log(p,"Reopen cancelled · Reason: "+r,"a");after();toast("Reopen cancelled. Prior version restored.")}})}
 function actFinishReopen(id){const p=PK(id),c=cycOf(p);p.ver++;p.st=c.calib&&c.status!=="Closed"?"In calibration":"Approved";log(p,`Edits done · v${p.ver} created`,"g");render(true);if(S.pkOpen)openPacket(S.pkOpen);toast(`Edits saved as version ${p.ver}. Next: ${p.st==="In calibration"?"calibrate, then share":"share"}.`)}
 function actDispute(id){const p=PK(id),e=E(p.eid);
  openModal(`<h3>Resolve dispute · ${e.name}</h3>
@@ -591,7 +593,7 @@ function cycleMenu(c,big,noReopen){
  if(c.status==="Paused")items.push(["play","Resume Cycle",`cycResume('${c.id}')`]);
  if(c.status==="Archived")items.push(["undo","Restore",`cycRestore('${c.id}')`]);
  const danger=[];
- if(c.status==="Active"||c.status==="Paused"){danger.push(["prohibit","Close Cycle",`cycClose('${c.id}')`]);if(!cycIsNewHire(c))danger.push(["x","Cancel Cycle",`cycCancel('${c.id}')`])}
+ if(c.status==="Active"||c.status==="Paused"){danger.push(["prohibit","Close Cycle",`cycClose('${c.id}')`]);if(!cycIsNewHire(c)&&!c.reopened)danger.push(["x","Cancel Cycle",`cycCancel('${c.id}')`])}
  if(c.status==="Draft"||c.status==="Scheduled")danger.push([c.status==="Draft"?"trash":"x",c.status==="Draft"?"Delete":"Cancel Cycle",`cycCancel('${c.id}')`]);
  if(!items.length&&!danger.length)return "";   // nothing to offer (e.g. a closed cycle whose Reopen is a button): no More options button
  return `<div class="kebab"><button class="btn ${big?"":"ghost s"}" aria-label="${big?"More actions":"More options"}" ${big?"":'data-tip="More Options"'} onclick="toggleMenu('${id}',event)">${big?"More ":""}${ic("more")}</button>${S.menu===id?`<div class="action-menu" role="menu">${items.map(i=>i[3]?`<span class="action-menu__tip" data-tip="${esc(i[3])}"><button type="button" role="menuitem" class="action-menu__item" disabled aria-disabled="true">${ic(i[0],"action-menu__icon")}${i[1]}</button></span>`:(btn=>i[4]?`<span class="action-menu__tip" data-tip="${esc(i[4])}">${btn}</span>`:btn)(`<button type="button" role="menuitem" class="action-menu__item" onclick="S.menu=null;${i[2]}">${ic(i[0],"action-menu__icon")}${i[1]}</button>`)).join("")}${danger.map(i=>`<button type="button" role="menuitem" class="action-menu__item action-menu__item--danger" onclick="S.menu=null;${i[2]}">${ic(i[0],"action-menu__icon")}${i[1]}</button>`).join("")}</div>`:""}</div>`;
@@ -600,7 +602,7 @@ function cycRemind(cid){const ps=D.packets.filter(p=>p.cid===cid&&p.exc!=="Remov
  const opts=[["Everyone with an open review",ps.length],["Overdue only",ps.filter(p=>p.exc==="Overdue").length],["Managers only",new Set(ps.filter(p=>p.st.startsWith("Manager")||p.st==="Submitted").map(p=>p.mgr.by)).size]];
  cycleActionDialog({title:"Send reminders",desc:"Only people with an open review are reminded. Field workers get a text; office staff get app and email.",confirm:"Send Reminders",
   body:`<div class="choice-list" role="radiogroup" aria-label="Who to remind">${opts.map((o,i)=>`<label class="choice-item"><input class="radio" type="radio" name="rmd" value="${i}" ${i?"":"checked"}><span>${o[0]} <span class="confirm-dialog__count">· ${o[1]} ${o[1]===1?"person":"people"}</span></span></label>`).join("")}</div>`,
-  onOk:()=>{closeModal();toast("Reminders sent.")}})}
+  onOk:()=>{closeModal();if(typeof cdRemMarkCycle==="function")cdRemMarkCycle(cid);toast("Reminders sent.")}})}
 function cycExtend(cid){const c=C(cid);reasonModal({title:"Extend a phase",desc:"Everyone in the phase gets the new date. To extend for specific people, select them in Reviewees.",confirm:"Extend Phase",
  extra:`<div class="f2"><div><label class="fl">Phase</label><select class="inp" id="exPh">${c.phases.filter(p=>p.st!=="done").map(p=>`<option>${p.n} (closes ${p.e})</option>`).join("")}</select></div><div><label class="fl">New close date</label><select class="inp"><option>Oct 21</option><option selected>Oct 23</option><option>Oct 30</option></select></div></div><div class="note">Later phases shift by the same number of days. You can change them after.</div>`,
  onOk:r=>{closeModal();D.activity.unshift({t:"Today",txt:`Anshika R. extended ${$("#exPh")?"":""}a phase in ${c.name} · ${r}`,c:"a"});toast("Phase extended. Reviewers notified of the new date.")}})}
@@ -1729,7 +1731,7 @@ function wrSubmit(){wrCollect();const w=S.wr,p=PK(w.pid),e=E(p.eid),t=T(tplOf(p,
  const nx=myTodos()[0];
  if(nx){openWrite(nx.p.id,nx.kind);toast(`Submitted ${e.name.split(" ")[0]}'s review. Next: ${E(nx.p.eid).name}.`)}else{nav("myreviews",{mrTab:"Submitted"});toast("Submitted. You're all caught up.")}
 }
-function reqReopen(pid){const p=PK(pid);reasonModal({title:"Request reopen",desc:"HR decides. If approved, only you are asked to edit, and the employee hears about it when the review is closed again.",confirm:"Send Request",onOk:r=>{D.reopenReqs.unshift({pid,by:ME,on:"Today",reason:r});log(p,"Reopen requested · "+r,"a",ME);closeModal();toast("Request sent to HR.")}})}
+function reqReopen(pid){const p=PK(pid);reasonModal({title:"Request reopen",placeholder:"Enter reason",desc:"HR decides. If approved, only you are asked to edit, and the employee hears about it when the review is closed again.",confirm:"Send Request",onOk:r=>{D.reopenReqs.unshift({pid,by:ME,on:"Today",reason:r});log(p,"Reopen requested · "+r,"a",ME);closeModal();toast("Request sent to HR.")}})}
 
 /* ---------- EMPLOYEE DETAILS drawer (Lumber) with Performance tab ---------- */
 function openProfile(eid,tab){const e=E(eid);S.prTab=tab||S.prTab||"Employee Info";S.prE=eid;

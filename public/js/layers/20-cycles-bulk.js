@@ -3,7 +3,7 @@
    bulk action bar as the cycle detail Employees table (bulkBar in layer 17). Actions depend on the tab.
    Selection lives in S.sel (cycle ids are strings, so they never clash with review ids); nav() clears it on tab change. ===== */
 function clBulkActs(tab,sel){const ids=sel.map(id=>`'${id}'`).join(","),cs=sel.map(C);
- if(tab==="Active"){const A=[];
+ if(tab==="Active"||tab==="Reopened"){const A=[];
   if(cs.some(c=>c.status==="Active"))A.push(["bell","Send Reminders",`clBulkRemind([${ids}])`]);
   if(window.FEATURES&&FEATURES.pause&&cs.some(c=>c.status==="Active"))A.push(["pause","Pause",`clBulkPause([${ids}])`]);
   if(cs.some(c=>c.status==="Paused"))A.push(["play","Resume",`clBulkResume([${ids}])`]);
@@ -13,7 +13,7 @@ function clBulkActs(tab,sel){const ids=sel.map(id=>`'${id}'`).join(","),cs=sel.m
  return []}   // Closed / Archive: no bulk actions (no archive, no duplicate)
 const clN=n=>`${n} cycle${n===1?"":"s"}`;
 const clDone=()=>{S.sel=new Set();S.menu=null;closeModal();render()};
-function clBulkRemind(ids){const n=ids.filter(id=>C(id).status==="Active").length;S.sel=new Set();S.menu=null;render();toast(`Reminders sent for ${clN(n)}. Only people with an open review are reminded.`)}
+function clBulkRemind(ids){const n=ids.filter(id=>C(id).status==="Active").length;ids.filter(id=>C(id).status==="Active").forEach(cdRemMarkCycle);S.sel=new Set();S.menu=null;render();toast(`Reminders sent for ${clN(n)}. Only people with an open review are reminded.`)}
 function clBulkPause(ids){const cs=ids.map(C).filter(c=>c.status==="Active"),n=D.packets.filter(p=>cs.some(c=>c.id===p.cid)&&p.exc!=="Removed").length;
  reasonModal({title:`Pause ${clN(cs.length)}?`,affected:`${n} reviews pause. Reminders stop. Drafts are kept.`,desc:"Reviewers can't edit while a cycle is paused.",confirm:"Pause",danger:true,
   onOk:()=>{cs.forEach(c=>{c.status="Paused";c._paused=true});clDone();toast(`${clN(cs.length)} paused.`,()=>{cs.forEach(c=>c.status="Active");render()})}})}

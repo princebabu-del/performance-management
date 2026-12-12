@@ -33,7 +33,7 @@ function cycReopenWhy(c){if(cycCanReopen(c))return "";const x=csRx(c),until=cycR
 function cycReopenTip(c){const u=cycCanReopen(c)?cycReopenUntil(c):"";return u&&u!=="any"?`You can reopen this cycle until ${isoMDY(u)}.`:""}
 function cycReopen(cid){const c=C(cid);if(!cycCanReopen(c))return;const until=cycReopenUntil(c);
  cycleActionDialog({reason:true,title:"Reopen Cycle?",desc:`Reopening <b>${esc(c.name)}</b> for <b>${esc(c.period)}</b> will allow selected participants to reopen and resubmit their reviews. They'll be notified when the cycle is reopened.`,confirm:"Reopen Cycle",
-  onOk:r=>{c.status="Active";c.reopened={on:TODAY,reason:r};closeModal();render(true);toast(`${c.name} reopened.`,()=>{c.status="Closed";delete c.reopened;render(true)})}})}
+  onOk:r=>{c.status="Active";c.reopened={on:TODAY,reason:r};closeModal();S.sel=new Set();S.cycFlash=c.id;nav("cycles",{cycTab:"Reopened"});setTimeout(()=>{if(S.cycFlash===c.id){S.cycFlash=null;const t=document.querySelector("tr.is-flash");if(t)t.classList.remove("is-flash")}},700);toast(`${c.name} reopened.`,()=>{S.cycFlash=null;c.status="Closed";delete c.reopened;if(S.view==="cycles"&&S.cycTab==="Reopened")S.cycTab="Archive";render(true)})}})}   /* reopened: land on the Reopened tab with the cycle first and briefly outlined in blue (S.cycFlash, 34-listing-v2.js) */
 /* Notes reused from the editor so Overview says exactly what the person saw while creating the cycle:
    Repeats → fcRepeatInfo (13-focused-cycle-editor.js) · Rating System → the "What employees see" scale from rxRating (14-reviewee-reviewers.js). */
 /* Repeats → "View Cycles" link under the value; it opens a centered dialog listing this cycle and the next four

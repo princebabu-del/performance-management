@@ -75,6 +75,8 @@
 .perf-v2 .question-section__header--v2 .question-section__count{color:#667085}
 /* option labels: 20px line height — answer boxes on the edit card (typed labels), in previews and on the review screen, and the app's option rows */
 .answer-box__label,.answer-box__input,.wa-form .wscale label span,.wa-form .mrad label{line-height:20px}
+.wa-form .answer-box,.wa-form .answer-box__label,.wa-form .wscale label span,.wa-form .mrad label{font-weight:500}   /* mobile: the answer option text is medium */
+.wa-form :is(input,textarea)::placeholder{color:#667085;opacity:1}   /* mobile: every field's placeholder is the tertiary gray, same as the nominations search */
 .answer-box__number,.wa-form .wscale label b{line-height:20px}   /* scale level numbers: 20px line height, same as the labels */
 /* spacing: 24px between the module header and its first question, and 24px between questions */
 .perf-v2 .review-sheet .review-sheet__form>.question-section{gap:24px}
@@ -97,21 +99,18 @@
 /* ===== Mobile form (worker app + Preview › Mobile App): same type and spacing as the web form above, sized for the phone.
    Title 24/600 #000 · description 14/400 #344054 · module name 20/600 #000, a 1px #EAECF0 rule between modules (24px each side)
    · question "1. Text *" 16/500 #101828, number and * in the same colour · help 14/400 #667085 · 24px under the module name and between questions ===== */
-.wa-fh h1{font-size:24px;font-weight:600;line-height:1.2;letter-spacing:-.48px;color:#000}
+.wa-fh h1{font-size:24px;font-weight:600;line-height:1.2;letter-spacing:-.48px;color:#101828}
 .wa-sub2{font-size:14px;line-height:1.4;color:#344054}
-.wa-form .wsec,.wa-form .wsec:first-child{display:flex;flex-direction:column;gap:0;margin:0;padding:24px 0;border-top:1px solid #EAECF0}
+.wa-form .wsec,.wa-form .wsec:first-child{display:flex;flex-direction:column;gap:24px;margin:0;padding:24px 0;border-top:1px solid #EAECF0}
 .wa-form .wsec:first-child{padding-top:12px;border-top:0}
-.wa-form .wsec h3{font-size:20px;font-weight:600;line-height:28px;color:#000}
-.wa-form .wsec>*+*{margin-top:24px}   /* questions: 24px apart */
-.wa-form .wsec>h3{margin:0}
-.wa-form .wsec>h3+*{margin-top:20px}   /* module header → first question: exactly 20px */
+.wa-form .wsec h3{font-size:20px;font-weight:600;line-height:28px;color:#101828}
+.wa-form .wsec>h3{margin:0 0 -4px}   /* questions: 24px apart (flex gap); module header → first question: exactly 20px */
 .wa-form .wq{padding:0;gap:12px}
 .wa-form .wq .lbl{font-size:14px;font-weight:600;line-height:20px;color:#101828;padding-left:20px;text-indent:-20px}
 .wa-form .wq .qn{min-width:20px;box-sizing:border-box;padding-right:0;margin-right:0;color:#101828;font-variant-numeric:normal}
 .wa-form .wq .qn::after{content:"."}
 .wa-form .wq .lbl .req{color:inherit}
 .wa-form .wq .hlp{margin:0;font-size:14px;font-weight:400;line-height:1.4;color:#667085}
-.wa-form .wq.qerr{margin:0 -10px;padding:12px 10px}
 /* scale level number: same as web (.answer-box__number) — 14/500, label colour, not bold */
 .wa-form .wscale label b{min-width:12px;font-size:14px;font-weight:500;color:#344054}
 

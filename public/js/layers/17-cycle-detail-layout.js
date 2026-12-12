@@ -43,7 +43,7 @@ V.cycle=()=>{
  const rep=clRepeats(c);
  /* header: name + status badge, then one secondary line (reviewee • cycle type • period / schedule • created by and on) */
  const rv=clReviewee(c),sub=[rv==="—"?"":rv,clType(c),clType(c)!=="General Review"?clProbSched(c):per==="—"?c.period:per,`Created by ${c.createdBy} on ${isoMDY(c.createdISO)}`].filter(Boolean);
- const canAssign=!["Closed","Archived","Draft"].includes(c.status);
+ const canAssign=!["Closed","Archived","Draft"].includes(c.status)&&!c.reopened;
  const body=S.tab==="participants"?cdParticipants(c,ps,attn):S.tab==="calibration"?cycCalibration(c,ps):S.tab==="audit"?cycAudit(c):cdOverview(c,ps,attn);
  const acts=`${c.status==="Paused"?`<button type="button" class="cd-btn" onclick="cycResume('${c.id}')">Resume</button>`:""}${cycCanReopen(c)?`<button type="button" class="cd-btn"${cycReopenTip(c)?` data-tip="${esc(cycReopenTip(c))}"`:""} onclick="cycReopen('${c.id}')">${ic("undo")} Reopen</button>`:""}${cycKebab(c)}${canAssign?`<button type="button" class="cd-btn p" onclick="assignCycle('${c.id}')">${ic("useradd")} Assign</button>`:""}`;
  return `<div class="cd">
@@ -126,8 +126,13 @@ function cdPeerReject(id,name,after){const p=PK(id);if(!p||!cdPeerEntry(p,name))
 function cdKebab(id,label,items){return `<div class="kebab"><button type="button" class="cd-kb" aria-label="${esc(label)}" aria-haspopup="menu" aria-expanded="${S.menu===id}" onclick="toggleMenu('${id}',event)">${ic("kebab")}</button>${S.menu===id?`<div class="action-menu cd-kb-menu" role="menu">${items.map(i=>`<button type="button" role="menuitem" class="action-menu__item${i[3]?" action-menu__item--danger":""}" onclick="S.menu=null;${i[2].replace(/"/g,"&quot;")}">${ic(i[0],"action-menu__icon")}${esc(i[1])}</button>`).join("")}</div>`:""}</div>`}
 /* reviewers still owing a review (have a person, not done) */
 const cdOpenRevs=(c,p)=>cdRevs(c,p).filter(r=>r.by&&!CD_REV_DONE.has(r.st));
-function cdRemindAll(cid,id){const p=PK(id),R=cdOpenRevs(C(cid),p);if(!R.length){toast("Everyone has already submitted.");return}
- log(p,"Reminder sent to "+R.map(r=>r.by).join(", "));toast(`Reminder sent to ${R.length} reviewer${R.length>1?"s":""}.`);render(true)}
+/* cooldown key of a reviewer (see p.rem above) · who can be reminded now: open reviews, not in cooldown, never in a closed / cancelled cycle */
+function cdRevKey(r){return r.role==="Reviewee"?"__self":r.by}
+function cdNoRemind(c){return c.status==="Closed"||c.status==="Scheduled"}   // closed / cancelled cycles are over, scheduled ones have not started: nothing to remind
+function cdRemindable(c,p){return cdNoRemind(c)?[]:cdOpenRevs(c,p).filter(r=>!cdRemUntil(p,cdRevKey(r)))}
+function cdRemMarkCycle(cid){const c=C(cid);D.packets.filter(p=>p.cid===cid&&p.exc!=="Removed").forEach(p=>cdOpenRevs(c,p).forEach(r=>cdRemMark(p,cdRevKey(r))))}   // cycle-wide "Send Reminders" starts the cooldown for everyone it reached
+function cdRemindAll(cid,id){const p=PK(id),c=C(cid),R=cdRemindable(c,p);if(!R.length){toast(cdOpenRevs(c,p).length?"Everyone was reminded in the last 10 days.":"Everyone has already submitted.");return}
+ R.forEach(r=>cdRemMark(p,cdRevKey(r)));log(p,"Reminder sent to "+R.map(r=>r.by).join(", "));toast(`Reminder sent to ${R.length} reviewer${R.length>1?"s":""}.`);render(true)}
 /* remove one reviewer from a reviewee's review: their weight is shared by the others; undo from the toast */
 function cdRevRemove(id,role,name){const p=PK(id),self=role==="Reviewee";
  reasonModal({title:`Remove ${name} as ${role==="Reviewee"?"self-evaluator":role}`,desc:`${E(p.eid).name}'s review continues without this reviewer. Feedback already submitted is kept.`,confirm:"Remove",danger:true,
@@ -148,20 +153,24 @@ function cdDoneRevs(c,p){return cdRevs(c,p).filter(r=>r.by&&!r.missing&&!r.pendi
 /* due date for a reopened review: only "N days after assignment" applies here (assignment = the reopen). Default = the reviewer's setting from the cycle (when it counts from assignment), else 7. */
 function cdReopenN(c,r){const x=csRx(c),k=r.role==="Reviewee"?"Self":r.role==="Peer"?"Peers":r.role,o=(x.rows||{})[k]||{};return o.dueRef==="assign"&&+o.dueN>=1?+o.dueN:7}
 function cdReopenISO(n){const d=new Date(toISO(TODAY)+"T12:00:00");d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
-function cdReopenDuePv(){const el=$("#rvDueN"),pv=$("#rvDuePv");if(!el||!pv)return;let v=parseInt(el.value,10);if(!isNaN(v)&&v<1){v=1;el.value="1"}pv.textContent=isNaN(v)?"Enter the number of days.":`Due ${isoMDY(cdReopenISO(v))}`}
-function cdReopenGo(list,reason,n){const snap=list.map(([p,r,e])=>[p,r,e,e.st,(p.revDue||{})[r.role+"|"+r.by]]);
- list.forEach(([p,r,e])=>{const days=n||cdReopenN(C(p.cid),r);e.st="Reopened";(p.revDue=p.revDue||{})[r.role+"|"+r.by]=isoMDY(cdReopenISO(days));log(p,`${r.by} (${r.role}) review reopened, due ${isoMDY(cdReopenISO(days))} · Reason: ${reason}`,"a")});render(true);
+/* Reopen dialog "Due date" block: one row per reviewer role in the reopened reviews, each "N days after assignment" (the only rule that applies: the cycle's start / end rules can't, the cycle is already underway) */
+const cdReopenRoleLbl=role=>role==="Reviewee"?"Self":role;
+function cdReopenRoles(list){return [...new Set(list.map(([p,r])=>r.role))]}
+function cdReopenDuePv(el){const pv=el.closest(".rvdue__row").querySelector(".rvdue__pv");let v=parseInt(el.value,10);if(!isNaN(v)&&v<1){v=1;el.value="1"}pv.textContent=isNaN(v)?"Enter the number of days.":isoMDY(cdReopenISO(v))}
+function cdReopenDueRows(list){return `<div class="rvdue"><div class="fl">Due date</div>${cdReopenRoles(list).map(role=>{const n0=cdReopenN(C(list[0][0].cid),list.find(x=>x[1].role===role)[1]);
+  return `<div class="rvdue__row" data-role="${esc(role)}"><span class="rvdue__role">${esc(cdReopenRoleLbl(role))}</span><div class="row" style="gap:8px;align-items:center;flex-wrap:nowrap">${fcNumIn("rvDue"+cdReopenRoles(list).indexOf(role),n0,false,esc(cdReopenRoleLbl(role))+" due in days","cdReopenDuePv(this)",365)}<span>days after assignment</span></div><span class="dim sm rvdue__pv">${isoMDY(cdReopenISO(n0))}</span></div>`}).join("")}</div>`}
+function cdReopenGo(list,reason,ns){const snap=list.map(([p,r,e])=>[p,r,e,e.st,(p.revDue||{})[r.role+"|"+r.by]]);
+ list.forEach(([p,r,e])=>{const days=(ns||{})[r.role]||cdReopenN(C(p.cid),r);e.st="Reopened";cdRemMark(p,cdRevKey(r));(p.revDue=p.revDue||{})[r.role+"|"+r.by]=isoMDY(cdReopenISO(days));log(p,`${r.by} (${r.role}) review reopened, due ${isoMDY(cdReopenISO(days))} · Reason: ${reason}`,"a")});render(true);
  return snap}
-function cdReopenAsk(list,title,desc,pickDue){if(!list.length){toast("No submitted reviews to reopen.");return}
- const n0=cdReopenN(C(list[0][0].cid),list[0][1]);
- const extra=pickDue?`<div><label class="fl" for="rvDueN">Due date <span class="req">*</span></label><div class="row" style="gap:8px;align-items:center"><input class="inp" id="rvDueN" type="number" inputmode="numeric" min="1" max="365" value="${n0}" style="width:88px" onkeydown="if(['-','+','e','E','.',','].includes(event.key))event.preventDefault()" oninput="cdReopenDuePv()"><span>days after reopening</span></div><div class="dim sm" id="rvDuePv" style="margin-top:6px">Due ${isoMDY(cdReopenISO(n0))}</div></div>`:"";
- reasonModal({title,desc,extra,confirm:"Reopen",onOk:r=>{let n=0;if(pickDue){n=parseInt(($("#rvDueN")||{}).value,10);if(isNaN(n)||n<1){cdReopenDuePv();$("#rvDueN").focus();return}}
-  const snap=cdReopenGo(list,r,n);closeModal();
+function cdReopenAsk(list,title,desc){if(!list.length){toast("No submitted reviews to reopen.");return}
+ reasonModal({title,desc,placeholder:"Enter reason",after:cdReopenDueRows(list),confirm:"Reopen Review",onOk:r=>{const ns={};
+  for(const row of document.querySelectorAll(".rvdue__row")){const el=row.querySelector("input[type=number]"),n=parseInt(el.value,10);if(isNaN(n)||n<1){cdReopenDuePv(el);el.focus();return}ns[row.dataset.role]=n}
+  const snap=cdReopenGo(list,r,ns);closeModal();
   toast(list.length===1?`${list[0][1].by}'s review reopened. They were notified.`:`${list.length} reviews reopened. Reviewers were notified.`,()=>{snap.forEach(([p,rv,e,st,d])=>{e.st=st;if(d===undefined)delete p.revDue[rv.role+"|"+rv.by];else p.revDue[rv.role+"|"+rv.by]=d});render(true)})}})}
 function cdReopenRev(id,role,name){const p=PK(id),c=C(p.cid),r=cdRevs(c,p).find(x=>x.role===role&&x.by===name),e=cdRevEntry(p,role,name);if(!r||!e)return;
- cdReopenAsk([[p,r,e]],`Reopen ${name}'s review`,`${name} can edit and resubmit their ${role==="Reviewee"?"self-evaluation":"review"} of ${E(p.eid).name}. They're notified when it's reopened.`,true)}
+ cdReopenAsk([[p,r,e]],`Reopen ${name}'s review`,`${name} can edit and resubmit their ${role==="Reviewee"?"self-evaluation":"review"} of ${E(p.eid).name}. They're notified when it's reopened.`)}
 function cdReopenMany(ids){const list=[];ids2p(ids).forEach(p=>{if(p.exc==="Removed")return;cdDoneRevs(C(p.cid),p).forEach(r=>{const e=cdRevEntry(p,r.role,r.by);if(e)list.push([p,r,e])})});
- cdReopenAsk(list,ids.length===1?`Reopen ${E(PK(ids[0]).eid).name}'s reviews`:`Reopen reviews for ${ids.length} reviewees`,`All submitted reviews for ${ids.length===1?"this reviewee":"the selected reviewees"} are reopened. Reviewers can edit and resubmit, and they're notified. Due dates follow each reviewer's setting, counted from today.`)}
+ cdReopenAsk(list,ids.length===1?`Reopen ${E(PK(ids[0]).eid).name}'s reviews`:`Reopen reviews for ${ids.length} reviewees`,`All submitted reviews for ${ids.length===1?"this reviewee":"the selected reviewees"} will be reopened. Participants will be notified and they can resubmit.`)}
 /* Removed tab: put a removed reviewer back in the review (the reviewee-level one is actRestore) */
 function cdRevRestore(id,j){const p=PK(id),x=(p.removedRevs||[])[j];if(!x)return;
  const snap=JSON.stringify({self:p.self,mgr:p.mgr,contrib:p.contrib,peers:p.peers,noReviewer:p.noReviewer,extra:p.extra||{},removedRevs:p.removedRevs});
@@ -192,10 +201,10 @@ function cdLate(c,p,r){if(!r.by||r.pending||r.missing||CD_REV_DONE.has(r.st))ret
 function cdRowProg(p,r){const n=r.by&&!r.missing&&!r.pending?cdRevProg(p,r):null;return n==null?"":mtProgress(n)}   /* My Tasks donut + % (mtProgress, 06-admin-dashboard.js) */
 /* one review row: a sub-row under its reviewee (grouped tabs) or a flat row that names the reviewee first (Needs attention / Overdue / Not started / In progress / Removed tabs) */
 function cdRevRow(c,p,r,i,R,gid,flat){const inRem=flat&&S.quick==="Removed",nest=!flat&&S.quick==="Removed"&&p.exc==="Removed",e=E(p.eid),q=s=>esc(s).replace(/'/g,"\\'");const items=[];
-   if(r.by&&!r.pending&&!CD_REV_DONE.has(r.st)&&!cdRemUntil(p,r.role==="Reviewee"?"__self":r.by))items.push(["bell","Send Reminder",r.role==="Reviewee"?`actRemind([${p.id}])`:`cdRemind(${p.id},'${q(r.by)}')`]);
+   if(!cdNoRemind(c)&&r.by&&!r.pending&&!CD_REV_DONE.has(r.st)&&!cdRemUntil(p,r.role==="Reviewee"?"__self":r.by))items.push(["bell","Send Reminder",r.role==="Reviewee"?`actRemind([${p.id}])`:`cdRemind(${p.id},'${q(r.by)}')`]);
    if(CD_REV_DONE.has(r.st))items.push(["eye","View Review",`openPacket(${p.id})`]);
    if(cdReopenedCyc(c)&&r.by&&!r.missing&&!r.pending&&CD_REV_DONE.has(r.st))items.push(["undo","Reopen",`cdReopenRev(${p.id},'${q(r.role)}','${q(r.by)}')`]);
-   items.push(["trash","Remove",r.missing?`cdRoleSkip(${p.id},'${q(r.role)}')`:`cdRevRemove(${p.id},'${q(r.role)}','${q(r.by)}')`,1]);
+   if(c.status!=="Closed")items.push(["trash","Remove",r.missing?`cdRoleSkip(${p.id},'${q(r.role)}')`:`cdRevRemove(${p.id},'${q(r.role)}','${q(r.by)}')`,1]);
   return `<tr class="cd-sub-row${flat?" cd-flat-row":""}${r.missing?" is-missing":""}${!flat&&i===R.length-1?" last":""}" ${!flat&&!i?`id="${gid}"`:""}>${flat?cdFlatLead(c,p,e):'<td class="cbx"></td>'+cdChevTd()+cdDotTd()+'<td></td>'}
   <td>${r.by?`<div class="cd-who">${cdAv(r.by)}<div style="min-width:0"><div class="cd-n">${esc(r.by)}</div><div class="cd-s">${esc(r.role)}</div></div></div>`:`<div class="cd-who"><span class="cd-av cd-av-empty" aria-hidden="true">${ic("user")}</span><div style="min-width:0"><div class="cd-miss">Not assigned</div><div class="cd-s">${esc(r.role)}</div></div></div>`}</td>
   <td>${cdTplCell(r.tpl)}</td>
@@ -224,17 +233,17 @@ function cdEmpGroup(c,p){const e=E(p.eid),at=cdNeedsAttn(c,p),open=S.empOpen.has
   <td>${(n=>`<span class="cd-n tab-num" title="${n} questionnaire${n===1?"":"s"}">${n}</span>`)(new Set(R.map(r=>r.tpl).filter(Boolean)).size)}</td>
   <td class="tab-num">${cdDueSum(c,p,R)}</td>
   <td>${cdPill(p.exc==="Removed"?"Removed":allDone?"Completed":"In progress")}</td>
-  <td class="cd-act" onclick="event.stopPropagation()">${cdKebab("eg-"+p.id,`Actions for ${e.name}`,p.exc==="Removed"?[["undo","Add Back",`cdRestoreMany([${p.id}])`]]:[["user","View Employee Profile",`openProfile(${e.id},'Performance & Skills','${c.id}')`],["bell","Send Reminder for All",`cdRemindAll('${c.id}',${p.id})`],...(cdReopenedCyc(c)&&cdDoneRevs(c,p).length?[["undo","Reopen",`cdReopenMany([${p.id}])`]]:[]),["trash","Remove",`actRemove([${p.id}])`,1]])}</td></tr>`;
+  <td class="cd-act" onclick="event.stopPropagation()">${cdKebab("eg-"+p.id,`Actions for ${e.name}`,p.exc==="Removed"?[["undo","Add Back",`cdRestoreMany([${p.id}])`]]:[["user","View Employee Profile",`openProfile(${e.id},'Performance & Skills','${c.id}')`],...(cdRemindable(c,p).length?[["bell","Send Reminder for All",`cdRemindAll('${c.id}',${p.id})`]]:[]),...(cdReopenedCyc(c)&&cdDoneRevs(c,p).length?[["undo","Reopen",`cdReopenMany([${p.id}])`]]:[]),...(c.status==="Closed"?[]:[["trash","Remove",`actRemove([${p.id}])`,1]])])}</td></tr>`;
  if(!open)return head;
  return head+R.map((r,i)=>cdRevRow(c,p,r,i,R,gid)).join("")}
 /* Bulk action bar (Figma: Bulk Action Panel): "N selected" · actions · ✕, 12px after the segmented control.
    Actions that don't fit move, from the end, into a "More" dropdown — cdBulkFit() measures after every render and on resize. */
 function cdBulkBar(sel,selP){if(S.quick==="Removed")return bulkBar(sel.length,[["undo","Add Back",`cdRestoreMany([${sel}])`]]);
  const ap=selP.filter(p=>p.st==="Approved").map(p=>p.id);
- const A=[["bell","Send Reminder",`actRemind([${sel}])`]];
+ const closed=selP.length&&cycOf(selP[0]).status==="Closed",A=selP.length&&cdNoRemind(cycOf(selP[0]))?[]:[["bell","Send Reminder",`actRemind([${sel}])`]];
  if(ap.length)A.push(["check","Share Results",`actShare([${ap}])`]);
  if(selP.some(p=>cdReopenedCyc(cycOf(p))&&cdDoneRevs(cycOf(p),p).length))A.push(["undo","Reopen",`cdReopenMany([${sel}])`]);
- A.push(["trash","Remove",`actRemove([${sel}])`,1]);
+ if(!closed)A.push(["trash","Remove",`actRemove([${sel}])`,1]);
  return bulkBar(sel.length,A)}
 /* shared bar markup (also used by the Review Cycles table): A = [[icon, label, js, danger?], …] */
 function bulkBar(n,A){
