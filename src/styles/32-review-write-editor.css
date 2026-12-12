@@ -109,10 +109,10 @@
 /* panel body: 24px padding all round on the container itself (sections no longer carry their own 24px side margins) */
 .review-details__body{padding:24px}
 .review-details__body>.card{margin:0}
-/* Self-evaluation: one line, 14/400 secondary (#344054), 20px lines; View button (when it can be opened) 12px under it */
+/* Self Review: one line, 14/400 secondary (#344054), 20px lines; View button (when it can be opened) 12px under it */
 .review-details__self{display:flex;flex-direction:column;align-items:flex-start;gap:16px}   /* one body: status line, each question + answer, Show More — 16px apart */
 .review-details__self-text{margin:0;font-size:14px;font-weight:400;line-height:20px;color:var(--text-secondary)}
-/* section description under the heading, 4px apart (Self-evaluation status: Not submitted · Submitted, viewable later · Submitted on <date>): 12/500 tertiary #667085, 16px lines */
+/* section description under the heading, 4px apart (Self Review status: Not submitted · Submitted, viewable later · Submitted on <date>): 12/500 tertiary #667085, 16px lines */
 .review-details__body>.card>.hd.review-details__hd--described{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 .review-details__description{margin:0;font-size:12px;font-weight:500;line-height:16px;color:var(--text-tertiary)}
 
@@ -149,7 +149,7 @@
 .review-details__body>.card>.hd{padding-bottom:0;margin-bottom:0}
 .review-details__body>.card>.hd+.bd{padding-top:0;margin-top:0}
 
-/* Self-evaluation › Submitted: question 14/400 tertiary over the selected answer 14/500 primary (20px lines), pairs 16px apart;
+/* Self Review › Submitted: question 14/400 tertiary over the selected answer 14/500 primary (20px lines), pairs 16px apart;
    past 5 the rest are hidden until Show More (link-blue sm) */
 .self-answer{display:flex;flex-direction:column;gap:4px}
 .self-answer__question{font-size:14px;font-weight:400;line-height:20px;color:var(--text-tertiary)}
@@ -167,7 +167,7 @@
 .self-answer{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:4px;row-gap:4px;align-self:stretch}
 .self-answer__number{font-size:14px;font-weight:400;line-height:20px;color:var(--text-tertiary);font-variant-numeric:tabular-nums}
 .self-answer__value{grid-column:2}
-/* self-evaluation question (and its "1." number): 14px regular, tertiary #667085, 20px lines */
+/* Self Review question (and its "1." number): 14px regular, tertiary #667085, 20px lines */
 .self-answer__question,.self-answer__number{font-size:14px;font-weight:400;line-height:20px;color:var(--text-tertiary)}
 /* Credentials body: the cards, then Show More (more than 5) 16px below; extra cards hidden while collapsed */
 .credentials-body{display:flex;flex-direction:column;align-items:stretch;gap:16px}
@@ -203,7 +203,7 @@
 
 /* At a glance › Name: 24px gray avatar · 8px · name · 8px · arrow-up-right (20px, attached to the last word), both in the value colour (primary #101828); they turn blue (#2970FF) on hover; opens the profile */
 .glance-person{display:inline-flex;align-items:center;gap:8px;max-width:100%;margin:0;padding:0;border:0;background:none;font:inherit;color:var(--text-primary);text-align:left;cursor:pointer}
-.glance-person>.avatar{flex:none;width:24px;height:24px;background:#F2F4F7!important;color:#475467;font-size:10px;font-weight:600;line-height:1}
+.glance-person>.avatar{flex:none;width:24px;height:24px;font-size:10px;font-weight:600;line-height:1}
 .glance-person .glance-person__name{min-width:0;overflow-wrap:anywhere;font-size:14px;font-weight:500;line-height:20px;letter-spacing:-.28px;color:inherit}   /* value text: 14/500 primary (beats .kv span gray) */
 .glance-person .glance-person__icon{color:inherit;display:inline-block;width:20px;height:20px;margin-left:8px;vertical-align:-5px;background:currentColor;-webkit-mask:url(/assets/icons/arrow-up-right.svg) center/20px 20px no-repeat;mask:url(/assets/icons/arrow-up-right.svg) center/20px 20px no-repeat}
 .glance-person:hover,.glance-person:focus-visible{color:#2970FF}

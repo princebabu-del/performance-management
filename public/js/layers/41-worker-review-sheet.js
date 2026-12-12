@@ -1,5 +1,5 @@
 /* ===== Worker app (mobile only): "Review details" bottom sheet on the review form.
-   Same content as the web Review Details sidebar (At a glance · Self-evaluation · Additional notes · Credentials, built by V.write in
+   Same content as the web Review Details sidebar (At a glance · Self Review · Additional notes · Credentials, built by V.write in
    36-review-write-editor.js), shown in a bottom sheet. The reviewee name is plain text here (no profile link). Admin / payroll never see this. ===== */
 Object.assign(WX.EN,{rdBtn:"Review Details",rdTitle:"Review details",rdClose:"Close",lgTitle:"Select a language for review",lgSub:"Which language would you prefer for your review?",lgEN:"English",lgES:"Español",lgGo:"Start Review"});
 Object.assign(WX.ES,{rdBtn:"Detalles de la evaluación",rdTitle:"Detalles de la evaluación",rdClose:"Cerrar",lgTitle:"Elija un idioma",lgSub:"¿En qué idioma quiere completar esta evaluación?",lgEN:"English",lgES:"Español",lgGo:"Iniciar Evaluación"});
@@ -18,13 +18,13 @@ function wrsBody(it){const p=wrsPacket(it);if(!p)return "";
   const due=(((c.phases||[]).find(ph=>/manager/i.test(ph.n))||{}).e||"Oct 30"),d=(typeof cdDesc==="function"?cdDesc(c)||"":"").trim();
   const base=`<aside class="stack ctxp"><div class="card"><div class="hd"><h3>At a glance</h3><span class="dim sm">From Lumber</span></div><div class="bd kv"></div></div>
    <div class="card"><div class="hd"><h3>Certifications</h3></div><div class="bd"></div></div>
-   <div class="card"><div class="hd"><h3>Self-evaluation</h3></div><div class="bd sm"></div></div>
+   <div class="card"><div class="hd"><h3>Self Review</h3></div><div class="bd sm"></div></div>
    ${d?`<div class="card"><div class="hd"><h3>Additional notes</h3><span class="dim sm">From HR</span></div><div class="bd sm" style="white-space:pre-line;line-height:1.5">${esc(d)}</div></div>`:""}</aside>`;
   h=rwCredsLast(rwCredsCard(rwSelfCard(rwRows(base,e,{c,due,submitted:false}),p,e,c,false),e))}
  catch(err){console.error("Review details sheet:",err)}
  finally{S.wr=keep}
  const doc=new DOMParser().parseFromString(`<div>${h}</div>`,"text/html");
- doc.querySelectorAll(".hd h3").forEach(h=>{if(h.textContent.trim()==="Self-evaluation")h.textContent="Self review"});   /* mobile wording */
+ doc.querySelectorAll(".hd h3").forEach(h=>{if(h.textContent.trim()==="Self Review")h.textContent="Self Review"});   /* mobile wording */
  doc.querySelectorAll("[data-tip]").forEach(n=>n.removeAttribute("data-tip"));   /* touch screen: no hover tooltips */
  doc.querySelectorAll(".glance-person").forEach(b=>{const s=doc.createElement("span");s.className="glance-person glance-person--static";
   const a=b.querySelector(".avatar"),n=b.querySelector(".glance-person__name");
@@ -105,12 +105,12 @@ function wrsStrokes(){document.querySelectorAll(".wa-body--form,.wa-body.nominat
 const _renderWrsStroke=render;render=function(...a){const r=_renderWrsStroke(...a);wrsStrokes();return r};
 
 /* Review submitted: success screen (Figma "Success - No Credential"). X top left → back to the list; Close → list; Next Review → the next review still to do
-   (hidden when nothing is left, Close then fills the row). Copy follows what was submitted: self-evaluation or an anonymous peer review. */
+   (hidden when nothing is left, Close then fills the row). Copy follows what was submitted: Self Review or an anonymous peer review. */
 function wDone(){const a=WA(),it=wItems().find(x=>x.id===a.doneItem),es=a.lang==="ES";if(!it)return wList();
  const nx=wItems().find(x=>!x.done&&x.id!=="nom"&&x.id!==it.id),peer=!!it.who,cyc=esc(es?it.cyes:it.cy);
  const title=es?"Evaluación enviada":"Review Submitted";
  const body=peer?(es?`Su evaluación anónima de <b>${esc(it.who)}</b> en <b>${cyc}</b> se envió. Gracias por sus comentarios.`:`Your anonymous review of <b>${esc(it.who)}</b> for <b>${cyc}</b> has been submitted. Thanks for your feedback.`)
-  :(es?`Su autoevaluación de <b>${cyc}</b> se envió. Su gerente la revisará pronto.`:`Your self review for <b>${cyc}</b> has been submitted. Your manager will review it soon.`);
+  :(es?`Su autoevaluación de <b>${cyc}</b> se envió. Su gerente la revisará pronto.`:`Your Self Review for <b>${cyc}</b> has been submitted. Your manager will review it soon.`);
  const x=`<svg class="ph" viewBox="0 0 256 256" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg>`;
  const ok=`<svg class="ph" viewBox="0 0 256 256" width="36" height="36" fill="currentColor" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>`;
  return `<div class="wa-page wa-done"><div class="wa-done__head"><button type="button" class="wa-done__x" aria-label="${es?"Cerrar":"Close"}" onclick="wGo('list')">${x}</button></div>

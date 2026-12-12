@@ -83,7 +83,7 @@ function wResult(){const a=WA(),es=a.lang==="ES",x=wReceived().find(i=>i.cid===a
  </div>
  ${x.ack?"":`<div class="wa-foot"><div class="wa-sub" style="text-align:center;margin:0 0 8px">${L("ackNote")}</div><button class="wa-submit" onclick="wrAck('${x.cid}')">${L("ack")}</button></div>`}</div>`}
 
-/* Self-evaluation screen: replace the inline results card with a link to the full review in "About me" */
+/* Self Review screen: replace the inline results card with a link to the full review in "About me" */
 const _wForm=wForm;
 wForm=function(loading){const a=WA(),it=wItems().find(x=>x.id===a.item);
  let html=_wForm(loading);

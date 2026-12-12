@@ -2,7 +2,7 @@
    (33-questionnaire-editor.js). Styles: src/styles/32-review-write-editor.css
    Top bar: Exit | employee name (+ Draft / Submitted) · Save as Draft · Submit Review (the profile opens from the link after the name in Reviewee at a glance).
    Left: grey canvas with one white sheet (review type, cycle + due date, progress, then each module's questions as cards).
-   Right: 440px "Review Details" panel, always open and without a header (Reviewee at a glance · Credentials · Self-evaluation · Additional notes,
+   Right: 440px "Review Details" panel, always open and without a header (Reviewee at a glance · Credentials · Self Review · Additional notes,
    same cards as V.write's aside),
    No canvas toolbar or "n of N to do" pager: one form, its modules stacked. The fixed bottom bar (.wrfoot) is gone: its actions live in the top bar.
    Only for S.role==="admin" (and the payroll admin's peer reviews) on V2; foremen, supers and V1 keep the regular page. ===== */
@@ -57,9 +57,9 @@ function rwDueNum(d,c){const t=rwDueDate(d,c),m=t.match(/^([A-Za-z]{3}) (\d{2}),
 function rwStartDate(e){if(e.startDate)return esc(e.startDate);const m=rwHireDate(e).match(/^(\d\d)\/(\d\d)\/(\d{4})$/);if(!m)return "-";
  const d=new Date(+m[3],+m[1]-1,+m[2]+7*(e.id%3+1)),pad=n=>String(n).padStart(2,"0");return `${pad(d.getMonth()+1)}/${pad(d.getDate())}/${d.getFullYear()}`}
 /* Credentials goes last in the panel: cut its card out and append it (its markup holds no nested ".card") */
-/* Self-evaluation section: no badge, one line, 14/400 tertiary — when it was submitted and when it can be opened (View button once it can).
+/* Self Review section: no badge, one line, 14/400 tertiary — when it was submitted and when it can be opened (View button once it can).
    Same visibility rule as V.write (cycle selfVis: During review · After reviewer submits · Hidden until cycle end). The seed date is "Oct 9". */
-/* Scenarios › Self-evaluation (scenarios.js), three states (S.rwSelf; unset = what the data says):
+/* Scenarios › Self Review (scenarios.js), three states (S.rwSelf; unset = what the data says):
    "empty"     = not submitted yet            → "Not submitted. You can view it once <First> submits it (and you submit your review / when the cycle closes)."
    "hidden"    = submitted, not viewable yet  → "Submitted on <date>. You can view it after you submit your review." (or "when the cycle closes")
    "submitted" = submitted and viewable       → "Submitted on <date>." + the questions and selected answers (first 5, then Show More) */
@@ -68,9 +68,9 @@ function rwSelfData(p,c,submitted){const st=p.self.st,sv=(typeof csRx==="functio
  return sv==="During review"||(sv==="After reviewer submits"&&submitted)||c.status==="Closed"?"submitted":"hidden"}
 function rwSelfState(){const w=S.wr,p=w&&PK(w.pid);if(["empty","hidden","submitted"].includes(S.rwSelf))return S.rwSelf;if(!p)return "empty";
  const c=cycOf(p),it=rwItem(p,w.kind);return rwSelfData(p,c,!!(it&&it.st==="Submitted"))}
-/* Submitted self-evaluation, shown inside the Self-evaluation section: the cycle's self-evaluation form (rwSelfTpl), question + selected answer.
+/* Submitted Self Review, shown inside the Self Review section: the cycle's Self Review form (rwSelfTpl), question + selected answer.
    Answers: the saved ones when they fit this form, else rwSampleSelf (built from this form's own questions). */
-/* sample self-evaluation answers for the form shown: one per question, keyed like readForm ("module_question"), so every pick lines up with its box */
+/* sample Self Review answers for the form shown: one per question, keyed like readForm ("module_question"), so every pick lines up with its box */
 /* saved answers only count when they fit this form (seed data stores field-form answers even on office cycles) */
 function rwAnsFits(t,a){if(!a||!Object.keys(a).length)return false;
  return t.sections.every((s,si)=>s.qs.every((q,qi)=>{const v=a[si+"_"+qi];if(v===undefined||v==="")return true;
@@ -90,7 +90,7 @@ function rwSampleSelf(t,p){const a={},e=E(p.eid),txt=["Delivered the Riverside e
   else if(q.type==="Date")a[k]="10/09/2026";
   else if(q.type==="E-signature")a[k]=e.name}));return a}
 function rwSelfTpl(c){return (c.tpls||[]).find(id=>/Self/.test((T(id)||{}).type||""))||"t1"}
-/* inline self-evaluation (Submitted state): numbered question ("1. …") over the selected answer, first 5 shown, "Show More" reveals the rest in place (no re-render) */
+/* inline Self Review (Submitted state): numbered question ("1. …") over the selected answer, first 5 shown, "Show More" reveals the rest in place (no re-render) */
 const RW_SELF_MAX=5;
 function rwSelfAnswer(q,v,e){if(v===undefined||v===""||v===false||(Array.isArray(v)&&!v.length))return "";
  if(/scale|rating/i.test(q.type)){const l=qeLevels(q)[+v-1];return `${esc(v)} — ${esc(l?l[0]:"")}`}
@@ -104,10 +104,10 @@ function rwSelfList(p,e,c){const t=T(rwSelfTpl(c));if(!t||!t.sections)return {ht
  if(!rows.length)return {html:"",n:0,more:false};
  const more=rows.length>RW_SELF_MAX;
  return {n:rows.length,more,html:`${rows.map((r,i)=>`<div class="self-answer${i>=RW_SELF_MAX?" self-answer--extra":""}"><span class="self-answer__number">${i+1}.</span><span class="self-answer__question">${esc(r.q)}</span><span class="self-answer__value">${r.v}</span></div>`).join("")}${more?`<button type="button" class="lb-btn lb-btn--link-blue lb-btn--sm review-details__more" aria-expanded="false" onclick="rwMore(this)"><span class="lb-btn__label">Show More</span><span class="lb-btn__icon review-details__more-icon" aria-hidden="true"></span></button>`:""}`}}
-/* Show More / Show Less (Self-evaluation answers, Credentials): toggles .is-collapsed on the button's container, in place (no re-render) */
+/* Show More / Show Less (Self Review answers, Credentials): toggles .is-collapsed on the button's container, in place (no re-render) */
 function rwMore(btn){const body=btn.parentElement,open=body.classList.toggle("is-collapsed")===false;
  btn.setAttribute("aria-expanded",String(open));btn.querySelector(".lb-btn__label").textContent=open?"Show Less":"Show More"}
-function rwSelfCard(html,p,e,c,submitted){const a=html.indexOf('<div class="card"><div class="hd"><h3>Self-evaluation</h3>');if(a<0)return html;
+function rwSelfCard(html,p,e,c,submitted){const a=html.indexOf('<div class="card"><div class="hd"><h3>Self Review</h3>');if(a<0)return html;
  let b=html.indexOf('<div class="card"',a+1);if(b<0)b=html.length;
  const sv=(typeof csRx==="function"&&csRx(c).selfVis)||D.settings.selfVis,on=rwDueNum("Oct 9",c),state=rwSelfState();
  const first=esc(e.name.split(" ")[0]);
@@ -118,7 +118,7 @@ function rwSelfCard(html,p,e,c,submitted){const a=html.indexOf('<div class="card
   :`Submitted on ${on}. You can view it ${sv==="Hidden until cycle end"?"when the cycle closes":"after you submit your review"}.`;
  const list=state==="submitted"?rwSelfList(p,e,c):{html:"",n:0,more:false};
  /* status line = the section's description, 4px under the heading; the body (answers) only when submitted and viewable */
- const card=`<div class="card"><div class="hd review-details__hd--described"><h3>Self-evaluation</h3><p class="review-details__description">${txt}</p></div>${list.html?`<div class="bd review-details__self${list.more?" is-collapsed":""}">${list.html}</div>`:""}</div>`;
+ const card=`<div class="card"><div class="hd review-details__hd--described"><h3>Self Review</h3><p class="review-details__description">${txt}</p></div>${list.html?`<div class="bd review-details__self${list.more?" is-collapsed":""}">${list.html}</div>`:""}</div>`;
  return html.slice(0,a)+card+html.slice(b)}
 /* ---- Credentials section: Figma Exploration – Lumber Web App 916:885 (card) · 912:21891 (credential types) ----
    Verified check shows unless x.verified === false (Figma shows it on expired / expiring credentials too).
@@ -272,14 +272,14 @@ function rwRating(p,kind){const t=T(tplOf(p,kind)),a=(p.ans||{})[kind]||{};
  if(!r){const v=[];t.sections.forEach((s,si)=>s.qs.forEach((q,qi)=>{const x=a[si+"_"+qi];if(/scale|rating/i.test(q.type)&&x)v.push(+x)}));
   if(v.length)r=Math.round(v.reduce((x,y)=>x+y,0)/v.length)}
  return r>=1&&r<=5?r:0}
-/* the cycle's Reviewers › Allow edits after submission (x.revEdit, 14-reviewee-reviewers.js; it covers the self-evaluation too).
+/* the cycle's Reviewers › Allow edits after submission (x.revEdit, 14-reviewee-reviewers.js; it covers the Self Review too).
    Seeded cycles have no setting saved, so edits aren't allowed there. */
 /* FOR NOW: every review shows the edit note (RW_EDIT_ALWAYS). Set it to false to go back to following the cycle's setting. */
 var RW_EDIT_ALWAYS=true;
 function rwCanEdit(p){if(RW_EDIT_ALWAYS)return true;const c=cycOf(p),x=c&&(c.rx||(c.wz||{}).rx);return !!(x&&x.revEdit&&x.revEdit.on)}
 /* edit note: "until the due date" when this review has one, else "until the cycle end date".
    Due date = the reviewer row's Due Date in the cycle (rx.rows[key].dueN, 14-reviewee-reviewers.js): Peers for a peer review, Self for the
-   self-evaluation, the reviewer roles for a manager review. Seeded cycles have no saved setup; their phases carry the due dates. */
+   Self Review, the reviewer roles for a manager review. Seeded cycles have no saved setup; their phases carry the due dates. */
 function rwHasDue(p,kind){const c=cycOf(p),x=c&&(c.rx||(c.wz||{}).rx);if(!x||!x.rows)return true;
  const keys=kind==="peer"?["Peers"]:kind==="self"?["Self"]:(x.revs||[]).filter(k=>k!=="Peers");
  return keys.some(k=>{const r=x.rows[k];return !!r&&r.dueN!==""&&r.dueN!=null})}

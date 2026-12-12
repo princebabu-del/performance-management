@@ -30,9 +30,9 @@
  *        track   28px without badges, 32px with (from content), #F2F4F7 fill, 1px #D0D5DD (same colours as lg), 4px radius, 1px in, no gap, centred
  *        button  4px × 12px, 2px radius, 4px badge gap, label 12/600 lh 16px -0.24px #344054
  *        badge   20px tall, 1px × 8px, 1px #EAECF0, 16px radius, #F9FAFB, 12/500 lh 16px -0.24px #344054,
- *                max 100px; on the selected button the neutral badge turns subtle blue (#EFF4FF, #D1E0FF border, #155EEF text)
+ *                max 100px; on the selected button the neutral badge turns bold blue (#2970FF, white text)
  *     Selected (both): #FFFFFF with shadow sm (0 1px 3px rgba(16,24,40,.1), 0 1px 2px rgba(16,24,40,.06)),
- *              label in primary text #101828; neutral badge subtle blue.
+ *              label in primary text #101828; neutral badge bold blue.
  *     ├ .lb-bgrp__label                  Inter 14/20, weight 500
  *     └ .lb-bgrp__badge                  optional count pill
  *
@@ -58,7 +58,7 @@
  *   Tone                Background  Border    Text      Use for
  *   ──────────────────  ──────────  ────────  ────────  ──────────────────────────────────────────
  *   neutral             #F9FAFB     #EAECF0   #344054   Item counts (default)
- *   neutral, selected   #EFF4FF     #D1E0FF   #155EEF   Count on the selected button (subtle blue)
+ *   neutral, selected   #2970FF     #2970FF   #FFFFFF   Count on the selected button (bold blue)
  *   info                #EFF4FF     #D1E0FF   #155EEF   New or unread items worth noticing
  *   warning             #FFFAEB     #FEDF89   #B54708   Needs attention: items someone should look at
  *   danger              #FEF3F2     #FECDCA   #B42318   Errors / blocked items

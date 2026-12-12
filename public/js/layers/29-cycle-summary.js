@@ -24,12 +24,12 @@ function fcSumLines(w){const x=rxInit(w),L=[],t=w.ctype||"General Review",s=toIS
  if(!role)return L;
  const visT=(L,v)=>((L.find(o=>o.v===v)||{}).t||v||"").toLowerCase();
  const K=rxKeys(x),a=x.auto;
- L.push(`Self-evaluation is ${b(x.self?"on":"off")}.`);
+ L.push(`Self Review is ${b(x.self?"on":"off")}.`);
  if(!allProj)L.push(a&&a.on?`${b("Auto-assigns")} ${a.mode==="groups"?`${esc(role||"employees")} from specific groups`:`all ${esc(role||"employees")}`}.`:`People are ${b("added manually")}.`);
  if(!allProj)L.push(x.peers?`Employees nominate ${b(x.peerMode==="any"?"any number of peers":`up to ${x.peerMax||1} peer${(x.peerMax||1)===1?"":"s"}`)}, approved by their manager.`:`Peer nomination is ${b("off")}.`);
- /* Evaluation & Scoring: reviewer table, self-evaluation visibility, results visibility, editing submissions, overall rating */
- L.push(K.length?`Reviewed by ${K.map(k=>b(`${k==="Self"?"Self-evaluation":esc(rxName(k))} ${+rxRow(x,k).w||0}%`)).join(", ")}.`:`No reviewers are chosen yet.`);
- if(x.self)L.push(`Reviewers see the self-evaluation ${b(visT(RX_SELFVIS,x.selfVis))}.`);
+ /* Evaluation & Scoring: reviewer table, Self Review visibility, results visibility, editing submissions, overall rating */
+ L.push(K.length?`Reviewed by ${K.map(k=>b(`${k==="Self"?"Self Review":esc(rxName(k))} ${+rxRow(x,k).w||0}%`)).join(", ")}.`:`No reviewers are chosen yet.`);
+ if(x.self)L.push(`Reviewers see the Self Review ${b(visT(RX_SELFVIS,x.selfVis))}.`);
  L.push(x.results==="Never"?`Reviewees ${b("never")} see their results.`:`Reviewees see their results ${b(visT(RX_RESULTS,x.results))}.`);
  L.push(x.revEdit&&x.revEdit.on?`Submissions ${b("can be edited")} until they're due.`:`Submissions ${b("can't be edited")} once sent.`);
  const r=w.rating||"Numeric 1–5 with definitions";

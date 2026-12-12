@@ -6,7 +6,7 @@
  * that takes effect when the form is saved. For a setting that applies right away, use
  * ../toggle/Toggle.tsx. For one choice out of several, use ../radio/Radio.tsx.
  *
- *   ☐ Allow self-evaluation                        ← with label: 20px box, 8px gap, 14/20 or 16/500 #101828
+ *   ☐ Allow Self Review                        ← with label: 20px box, 8px gap, 14/20 or 16/500 #101828
  *   ☑ Anonymous peer feedback
  *     Reviewees won't see who wrote it.            ← optional description 14/400 #667085
  *   ☐                                              ← without label (table rows, select-all):

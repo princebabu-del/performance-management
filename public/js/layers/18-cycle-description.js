@@ -5,9 +5,9 @@
 const CD_DESC_MAX=500;
 /* demo descriptions for the seeded cycles (a saved description, even an empty one, wins) */
 const CD_SEED_DESC={
- c1:"Quarterly check-in for field crews. Workers answer a short self-evaluation on their phone, their crew manager completes the crew batch review on three metrics, and foremen who worked with them this quarter add notes. Results are calibrated by branch before they're shared, and every employee acknowledges receipt.",
- c2:"Quarterly check-in for field crews covering July through September: self-evaluation, crew batch review and contributing foreman notes, calibrated before sharing.",
- c3:"Annual review for office staff. Employees complete a self-evaluation, nominate up to three peers for their manager to approve, and receive a manager review. Ratings are calibrated and approved before results are shared."};
+ c1:"Quarterly check-in for field crews. Workers answer a short Self Review on their phone, their crew manager completes the crew batch review on three metrics, and foremen who worked with them this quarter add notes. Results are calibrated by branch before they're shared, and every employee acknowledges receipt.",
+ c2:"Quarterly check-in for field crews covering July through September: Self Review, crew batch review and contributing foreman notes, calibrated before sharing.",
+ c3:"Annual review for office staff. Employees complete a Self Review, nominate up to three peers for their manager to approve, and receive a manager review. Ratings are calibrated and approved before results are shared."};
 const cdDesc=c=>c?(c.desc!==undefined?c.desc:(CD_SEED_DESC[c.id]||"")):"";
 /* Overview › Cycle Details › Additional Notes: clamped to 3 lines; "More" only when it's actually cut off, "Less" collapses it */
 function cdDescBlock(c){const d=(cdDesc(c)||"").trim();if(!d)return`<span class="dim">—</span>`;const open=S.descOpen===c.id;

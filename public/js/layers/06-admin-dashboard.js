@@ -55,7 +55,7 @@ attention=function(){
  const nr=P.filter(p=>p.noReviewer&&p.exc!=="Removed");
  if(nr.length)it.push(["r",`${nr.length} worker${nr.length>1?"s have":" has"} no manager reviewer`,`${C(nr[0].cid).name} · Their manager left on 10/09/2026`,"Assign reviewer","nr_fix()"]);
  const od=P.filter(p=>p.exc==="Overdue");
- if(od.length)it.push(["a",`${od.length} self-evaluation${od.length>1?"s are":" is"} overdue`,`${C(od[0].cid).name} · Closed ${phaseEnd(od[0].cid,/self/i)}, late submissions still accepted`,"Remind all",`actRemind([${od.map(p=>p.id)}])`]);
+ if(od.length)it.push(["a",`${od.length} Self Review${od.length>1?"s are":" is"} overdue`,`${C(od[0].cid).name} · Closed ${phaseEnd(od[0].cid,/self/i)}, late submissions still accepted`,"Remind all",`actRemind([${od.map(p=>p.id)}])`]);
  const nc=P.filter(p=>p.cid==="c1"&&p.exc!=="Removed"&&!E(p.eid).phone&&!E(p.eid).email);
  if(nc.length)it.push(["a",`${nc.length} worker${nc.length>1?"s":""} can't be reached`,`${C("c1").name} · No phone or email on file`,"Update contact",`actContact(${nc[0].id})`]);
  if(D.reopenReqs.length){const r=D.reopenReqs[0],p=PK(r.pid);if(p)it.push(["a",`${r.by} asked to reopen a review`,`${E(p.eid).name} · Q2 2026 · “${r.reason}”`,"Review request","openReopenReq(0)"])}
@@ -104,16 +104,16 @@ function mtRole(c){const r=typeof clReviewee==="function"?clReviewee(c):"";retur
 function mtPct(t){const p=t.p;
  try{if(typeof answered==="function"&&(p.ans||{})[t.k]){const a=answered(p,t.k);if(a.tot&&a.done)return Math.round(a.done/a.tot*100)}}catch(err){}
  let h=(typeof p.id==="number"?p.id:String(p.id).length)*31;for(const ch of String(t.k||"")+String(p.eid||""))h=(h*7+ch.charCodeAt(0))%997;return 20+(h%7)*10}
-/* 24×24 donut (gray track, green arc from 12 o'clock) + "N%" label, left of Continue */
-function mtProgress(pct){const r=10,C=2*Math.PI*r;
- return `<span class="task-row__progress" role="img" aria-label="${pct}% complete"><svg class="task-row__donut" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle class="task-row__donut-track" cx="12" cy="12" r="${r}"/><circle class="task-row__donut-arc" cx="12" cy="12" r="${r}" stroke-dasharray="${(C*pct/100).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 12 12)"/></svg><span class="task-row__percent" aria-hidden="true">${pct}%</span></span>`}
+/* 20×20 donut (gray track, green arc from 12 o'clock) + "N%" label, left of Continue */
+function mtProgress(pct){const r=8,C=2*Math.PI*r;
+ return `<span class="task-row__progress" role="img" aria-label="${pct}% complete"><svg class="task-row__donut" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle class="task-row__donut-track" cx="10" cy="10" r="${r}"/><circle class="task-row__donut-arc" cx="10" cy="10" r="${r}" stroke-dasharray="${(C*pct/100).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 10 10)"/></svg><span class="task-row__percent" aria-hidden="true">${pct}%</span></span>`}
 function mtRow(t){const p=t.p,e=E(p.eid),c=C(p.cid),pid=typeof p.id==="number"?p.id:"'"+p.id+"'";
  let label,meta,acts,prog="";
  if(t.kind==="review"){const ip=t.st==="In progress";
   label=mtName(e,c);meta=[mtRole(c),esc(c.name),t.due?`Due ${t.due}`:""];
   acts=[[ip?"Continue":"Start Review",`openWrite(${pid},'${t.k}')`]];if(ip)prog=mtProgress(mtPct(t))}
  else if(t.kind==="remind"){const ps=t.ps,n=ps.length,sent=ps.every(x=>x.remindedAt),due=[...new Set(ps.map(x=>mtDue(x.due)))];
-  label=`${n} self-evaluation${n>1?"s are":" is"} overdue`;meta=[esc(c.name),mtRole(c),due.length===1?`Due ${due[0]}`:"Multiple due dates",sent?"Reminded today":""];
+  label=`${n} Self Review${n>1?"s are":" is"} overdue`;meta=[esc(c.name),mtRole(c),due.length===1?`Due ${due[0]}`:"Multiple due dates",sent?"Reminded today":""];
   acts=[[sent?"Remind Again":n>1?"Remind All":"Remind",`mtRemindDlg('${c.id}')`]]}
  else if(t.kind==="assign"){
   const due=phaseEnd(p.cid,/manager/i)||(p.due?mtDue(p.due):"");
@@ -204,16 +204,16 @@ function mtAssign(id,role){const names=[...(window._asg?window._asg.sel:[])];if(
  else{p.extra=p.extra||{};p.extra[role]=[...(p.extra[role]||[]),...names.map(n=>({by:n,st:"Not started"}))]}
  log(p,`${role} assigned: ${names.join(", ")}`,"g");closeModal();if(S.empOpen)S.empOpen.add(id);render(true);if(typeof cdRemRefreshProfile==="function")cdRemRefreshProfile();toast(`${names.join(", ")} assigned as ${role} reviewer for ${E(p.eid).name}.`)}
 
-/* Remind (bulk, per cycle): one editable message for everyone with an overdue self-evaluation in the cycle.
+/* Remind (bulk, per cycle): one editable message for everyone with an overdue Self Review in the cycle.
    {First name} and {Due date} are filled in for each person when it's sent; SMS and/or email depending on what's on file */
 function mtRemindPs(cid){return D.packets.filter(p=>p.cid===cid&&p.exc==="Overdue")}
-function mtRemindText(cid){return `Hi {First name},\n\nYour self-evaluation for ${C(cid).name} was due on {Due date}. It only takes a few minutes and your manager is waiting on it to finish your review.\n\nOpen it from the link in this message or from the Lumber app.\n\nThanks,\n${ADMIN_ME}`}
+function mtRemindText(cid){return `Hi {First name},\n\nYour Self Review for ${C(cid).name} was due on {Due date}. It only takes a few minutes and your manager is waiting on it to finish your review.\n\nOpen it from the link in this message or from the Lumber app.\n\nThanks,\n${ADMIN_ME}`}
 function mtRemindDlg(cid){const ps=mtRemindPs(cid),n=ps.length;if(!n)return;
  const body=`<div class="field"><span class="field__label">Recipients (${n})</span><div class="remind-chips">${ps.map(p=>{const nm=E(p.eid).name;return `<span class="chip"><span class="chip__label">${esc(nm)}</span></span>`}).join("")}</div></div>
   <div class="field"><div class="field__label-row"><label class="field__label" for="mtRemMsg">Message</label><button type="button" class="link-button" onclick="const t=document.getElementById('mtRemMsg');t.value=mtRemindText('${cid}');t.focus();mtRemOk()">Reset</button></div>
   <textarea class="input input--textarea confirm-dialog__message" id="mtRemMsg" rows="9" oninput="mtRemOk()">${esc(mtRemindText(cid))}</textarea>
   <p class="field__hint">{First name} and {Due date} are filled in for each person. Edits apply to this reminder only.</p></div>`;
- cycleActionDialog({title:"Send Reminders",desc:`Their self-evaluations in ${esc(C(cid).name)} are overdue.`,body,confirm:`Send Reminder${n>1?"s":""}`,onOk:()=>mtRemind(cid)});
+ cycleActionDialog({title:"Send Reminders",desc:`Their Self Reviews in ${esc(C(cid).name)} are overdue.`,body,confirm:`Send Reminder${n>1?"s":""}`,onOk:()=>mtRemind(cid)});
  const ok=document.getElementById("cdlgOk");if(ok)ok.id="mtRemOk";
  const t=document.getElementById("mtRemMsg");if(t){t.focus();t.setSelectionRange(0,0);t.scrollTop=0}}
 function mtRemOk(){const b=document.getElementById("mtRemOk"),t=document.getElementById("mtRemMsg");if(b&&t)b.disabled=!t.value.trim()}

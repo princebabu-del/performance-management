@@ -1,7 +1,7 @@
 /* ===== Participants · Evaluation & Scoring for the focused cycle editor (Cycle Details is in 13-focused-cycle-editor.js).
-   Participants = reviewed role + self-evaluation · reviewer roles (multi-select) · peer nomination · auto-assignment by group.
-   Evaluation & Scoring = reviewer table (weightage, questionnaire, due date, sees self-evaluation, reviewee can view, anonymous, remove)
-   · rating format · credentials · results / self-evaluation visibility · edits after submission.
+   Participants = reviewed role + Self Review · reviewer roles (multi-select) · peer nomination · auto-assignment by group.
+   Evaluation & Scoring = reviewer table (weightage, questionnaire, due date, sees Self Review, reviewee can view, anonymous, remove)
+   · rating format · credentials · results / Self Review visibility · edits after submission.
    Choices are synced back into w.roles so assignment, questionnaires and launch checks keep working. ===== */
 const RX_ROLES=["Worker","Foreman","Crew Manager","Project Manager","Department Manager","Branch Manager","HR Manager"];
 /* reviewer-only option: the manager on the reviewee's profile, whatever their role. Not a reviewee role, so it's only in the
@@ -76,16 +76,16 @@ function rxNum(f,el,err){const x=rxInit(W());x[f]=parseInt(el.value,10)||0;rxCle
 function rxPeerMode(v){const x=rxInit(W());x.peerMode=v;if(v==="count"&&!(x.peerMax>=1))x.peerMax=1;rxClear("peerMax");render()}
 /* Peer nomination: the first time it's turned on it starts a specific count at 1 and puts the cursor in the count, ready to type.
    Turning it off keeps what was set (x.peerPrev), so turning it back on in this session shows it again. The Peer nominees row in the
-   reviewer table (weightage, questionnaire, due date, checkboxes) is kept in x.rows the same way, as is the Reviewee row for self-evaluation. */
+   reviewer table (weightage, questionnaire, due date, checkboxes) is kept in x.rows the same way, as is the Reviewee row for Self Review. */
 function rxPeersSet(on){const x=rxInit(W());if(on){const p=x.peerPrev;x.peerMode=p?p.mode:"count";x.peerMax=p?p.max:1}else x.peerPrev={mode:x.peerMode,max:x.peerMax};rxSet("peers",on);
  if(on){const i=$("#rxPeerMax");if(i){i.focus({preventScroll:true});i.select()}}}
 /* the count never goes below 1 (or above 50): 0 or less snaps to 1; an empty field is allowed while typing and becomes 1 on leaving */
 function rxPeerMaxIn(el){if(el.value!==""){const v=parseInt(el.value,10);if(!(v>=1))el.value=1;else if(v>50)el.value=50}rxNum("peerMax",el,"peerMax")}
 function rxPeerMaxOut(el){if(el.value===""||!(parseInt(el.value,10)>=1)){el.value=1;rxPeerMaxIn(el)}}
 function rxRevSees(k,on){const r=rxRow(rxInit(W()),k);r.revSees=on;if(!on)r.anon=false;render()}
-/* ---- Allow edits after submission: one setting for the reviewee (self-evaluation), one for reviewers.
+/* ---- Allow edits after submission: one setting for the reviewee (Self Review), one for reviewers.
    Edits stay open until the due date, or the cycle end date when there's no due date. ---- */
-/* Reviewers › Allow edits after submission also covers the reviewee's self-evaluation: x.selfEdit mirrors x.revEdit
+/* Reviewers › Allow edits after submission also covers the reviewee's Self Review: x.selfEdit mirrors x.revEdit
    (kept so the cycle detail page, which reads selfEdit, shows the same answer) */
 function rxEditSet(k,f,v){const x=rxInit(W());x[k][f]=v;if(k==="revEdit"&&f==="on")x.selfEdit={...(x.selfEdit||{}),on:v};render()}
 
@@ -198,14 +198,14 @@ function rxDueCell(w,k,r){rxDueMig(r);r.due=rxDueISO(w,r);
   ${fcSel({id:`rxDref${rxKeys(rxInit(w)).indexOf(k)}`,value:r.dueRef,options:[{v:"assign",t:"after assignment"},{v:"start",t:"after cycle starts"},{v:"end",t:"before cycle ends"}],ph:"Select",pick:"rxDrefPick",cls:"due-date__from",label:`Due date for ${rxName(k)}: days counted from`,
    head:rxKeys(rxInit(w)).length>1?`<label class="dropdown__option dropdown__apply-all"><input class="checkbox" type="checkbox" ${RXP.dueAll?"checked":""} onchange="rxDueAll('${k}',this.checked)"><span>Apply to all reviewers</span></label>`:""})}</div>`}
 /* reviewer table header: every column has a resize handle on its right edge (1px #EAECF0 stroke, none on the last column,
-   blue while hovered / dragged), same as the Review Cycles table. View self-evaluation and Visible to reviewee show a dark
+   blue while hovered / dragged), same as the Review Cycles table. View Self Review and Visible to reviewee show a dark
    tooltip (pointer bottom centre) on hover of the header cell. */
 function rxHead(sv){const H=[["Reviewer"],["Wgt. (%)","","Weightage"],["Questionnaire"],['Due Date <span class="reviewer-table__optional">(optional)</span>']];   // header text in title case; Wgt. is spelled out in its tooltip
- if(sv)H.push(["View Self-Evaluation","c","Reviewers can view the reviewee's self-evaluation"]);
+ if(sv)H.push(["View Self Review","c","Reviewers can view the reviewee's Self Review"]);
  H.push(["Visible to Reviewee","c","The reviewee can view this reviewer's review"]);
  H.push(["Anonymous","c reviewer-table__anonymous"]);
  return `<div class="reviewer-table__row reviewer-table__row--head" aria-hidden="true">${H.map(([t,c,tip],i)=>`<div class="reviewer-table__heading ${c||""}" ${tip?`data-tip="${esc(tip)}"`:""}><span class="reviewer-table__heading-text">${t}</span><span class="ls-rz reviewer-table__resizer" onmousedown="rxRzStart(event,${i})"></span></div>`).join("")}</div>`}
-/* column widths after a drag, per layout (with / without the View self-evaluation column); kept for the session */
+/* column widths after a drag, per layout (with / without the View Self Review column); kept for the session */
 const RX_COL_MIN=80;   // narrowest a column can be dragged
 /* V2 (layers/34-listing-v2.js) wording for the cycle's Overview › Settings (15-cycle-settings-kv.js); the editor is the same on V1 and V2 */
 const rxV2=()=>typeof perfV2==="function"&&perfV2();
@@ -236,7 +236,7 @@ function rxTable(w,x){const K=rxKeys(x),t=rxTotal(x),sv=x.self,s=toISO(w.start),
    <div class="reviewer-table__weight"><div class="sr-only" aria-hidden="true">Weightage (%)</div><div class="percent-input"><input type="number" inputmode="numeric" min="0" max="100" step="1" value="${r.w}" aria-label="Weightage for ${rxName(k)}, percent" oninput="rxW('${k}',this)" onblur="rxWBlur('${k}',this)">${rxStepB}</div></div>
    <div class="reviewer-table__questionnaire"><div class="sr-only" aria-hidden="true">Questionnaire</div>${rxTplField(x,k)}</div>
    <div class="reviewer-table__due"><div class="sr-only" aria-hidden="true">Due date</div>${rxDueCell(w,k,r)}</div>
-   ${sv?`<div class="c ${self?"na":""}">${self?na:rxCk(r.seeSelf,`rxRowSet('${k}','seeSelf',this.checked)`,"Can view self-evaluation")}</div>`:""}
+   ${sv?`<div class="c ${self?"na":""}">${self?na:rxCk(r.seeSelf,`rxRowSet('${k}','seeSelf',this.checked)`,"Can view Self Review")}</div>`:""}
    <div class="c ${self?"na":""}">${self?na:never?`<span data-tip="${RX_NEVER_TIP}">${rxCk(false,"",`${rxName(k)}'s review visible to reviewee`).replace('type="checkbox"','type="checkbox" disabled')}</span>`
     :rxCk(r.revSees,`rxRevSees('${k}',this.checked)`,`${rxName(k)}'s review visible to reviewee`)}</div>
    <div class="reviewer-table__anonymous c ${self?"na":""}">${self?na:`<span ${never?`data-tip="${RX_NEVER_TIP}"`:r.revSees?"":`title="Only available when the reviewee can view this review"`}>${rxCk(r.anon&&!never,`rxRowSet('${k}','anon',this.checked)`,"Keep anonymous").replace('type="checkbox"',`type="checkbox" ${r.revSees&&!never?"":"disabled"}`)}</span>`}</div></div>`}).join("");
@@ -248,10 +248,10 @@ function rxTable(w,x){const K=rxKeys(x),t=rxTotal(x),sv=x.self,s=toISO(w.start),
  ${rxDefaultsNote(x,K)}
  ${fcInfo("If an employee doesn't have one of the assigned reviewers, that reviewer's weightage is distributed evenly among their remaining reviewers.",{cls:"split-note"})}</div>`}
 /* Settings › Performance › Review defaults apply to every cycle. When this table turns on
-   "View self-evaluation" or "Visible to reviewee", say when that actually happens and where to change it. */
-/* Reviewer sees self-evaluation / Reviewee sees results: per-cycle choices (values kept from the old company settings) */
+   "View Self Review" or "Visible to reviewee", say when that actually happens and where to change it. */
+/* Reviewer sees Self Review / Reviewee sees results: per-cycle choices (values kept from the old company settings) */
 const RX_SELFVIS=[{v:"After reviewer submits",t:"After the reviewer submits"},{v:"During review",t:"While the reviewer is reviewing"},{v:"Hidden until cycle end",t:"After the cycle ends"}];
-/* V2 Overview › Settings (15-cycle-settings-kv.js): whether a reviewer sees the self-evaluation at all is the View Self-Evaluation column;
+/* V2 Overview › Settings (15-cycle-settings-kv.js): whether a reviewer sees the Self Review at all is the View Self Review column;
    this only says when — before or after they write their own review. "After the cycle ends" reads as "After submitting their review". */
 function rxSelfVisOpts(){return rxV2()?[{v:"During review",t:"Before writing their review"},{v:"After reviewer submits",t:"After submitting their review"}]:RX_SELFVIS}
 function rxSelfVisVal(x){return rxV2()&&x.selfVis==="Hidden until cycle end"?"After reviewer submits":x.selfVis}
@@ -265,7 +265,7 @@ const RX_RESULTS_TXT={"After cycle closes":"after the cycle closes","As soon as 
 function rxGoSettings(){wzSave(true);nav("settings");toast("Cycle saved as a draft.")}
 function rxDefaultsNote(){return ""}   // visibility is now chosen in this cycle (Reviewers section), so no "change it in settings" note
 function rxDefaultsNoteOld(x,K){const st=D.settings,others=K.filter(k=>k!=="Self").map(k=>rxRow(x,k)),lines=[];
- if(x.self&&others.some(r=>r.seeSelf))lines.push(`Reviewers can view the self-evaluation <b>${RX_SELFVIS_TXT[st.selfVis]||esc(String(st.selfVis).toLowerCase())}</b>.`);
+ if(x.self&&others.some(r=>r.seeSelf))lines.push(`Reviewers can view the Self Review <b>${RX_SELFVIS_TXT[st.selfVis]||esc(String(st.selfVis).toLowerCase())}</b>.`);
  if(others.some(r=>r.revSees))lines.push(st.results==="Never"?`Reviewees <b>don't see</b> their reviews.`:`Reviewees see their reviews <b>${RX_RESULTS_TXT[st.results]||esc(String(st.results).toLowerCase())}</b>.`);
   return `<div id="rxDefNote">${lines.length?fcInfo(`${lines.join(" ")} This applies to all cycles and can only be changed in settings. <button type="button" class="inline-link" onclick="rxGoSettings()">Go to Performance settings</button>`,{cls:"defaults-note"}):""}</div>`}
 /* ---- Peer nomination row (Reviewers section, above the reviewer table): on/off + how many peers ---- */
@@ -273,14 +273,14 @@ function rxPeerOpt(w,x){
  return rxOpt(x.peers,"rxPeersSet(this.checked)","Peer nomination","Reviewees suggest their peers, and an admin or reporting manager approves or rejects them.",rxPeerNest(w,x))}
 function rxPeerNest(w,x,rm=""){   // rm: the White editor's Remove button, last in the fields row
  const peerErr=fcErr(w,"peerMax");
- /* edits to a submitted self-evaluation follow Reviewers › Allow edits after submission (no separate option here) */
+ /* edits to a submitted Self Review follow Reviewers › Allow edits after submission (no separate option here) */
  const selfNest="";
  const peerNest=x.peers?`<div class="sub-settings"><div class="field"><span class="sr-only" id="rxPeerModeQ">How many peers can they nominate?</span>
    <div class="inline-fields">${fcSel({id:"rxPeerMode",value:x.peerMode,options:[{v:"count",t:"Specific count"},{v:"any",t:"Unlimited"}],ph:"Select",pick:"rxPeerMode",cls:"reopen-settings__select"})}
     ${x.peerMode==="count"?`<span class="number-stepper number-stepper--fluid"><input class="input input--number ${peerErr?"bad":""}" id="rxPeerMax" type="number" inputmode="numeric" min="1" max="50" step="1" value="${x.peerMax||1}" aria-label="Maximum peers they can nominate" onkeydown="if(['-','+','e','E','.',','].includes(event.key))event.preventDefault()" oninput="rxPeerMaxIn(this)" onblur="rxPeerMaxOut(this)">${rxStepB}</span><span class="choice-item__text">peers</span>`:""}${rm}</div>
    ${fcMsg(w,"peerMax")}</div></div>`:"";
  return peerNest}
-/* ---- Participants: reviewees (projects · role + self-evaluation) · reviewer roles · peer nomination · auto-assignment.
+/* ---- Participants: reviewees (projects · role + Self Review) · reviewer roles · peer nomination · auto-assignment.
    Everything after the reviewee row shows once a reviewee role is picked. Project Completion Reviews have no peer nomination
    and no auto-assignment (reviewees come from the selected projects). ---- */
 function rxParticipants(w,x){const ready=rxReady(w,x),proj=rxAllInProject(w);
@@ -347,14 +347,14 @@ function rxProjects(w){if(w.ctype!=="Project Completion Review")return"";fcTypeI
   <div class="choice-group project-scope"><div class="choice-list" role="radiogroup" aria-labelledby="rxProjL" aria-required="true"${fcErr(w,"projMode")?' aria-invalid="true"':""}>${rad("all","All projects")}${rad("specific","Specific projects")}</div>
   ${w.projMode==="specific"?`<div class="sub-settings project-scope__pick">${rxProjField(w)}</div>`:""}</div>${fcMsg(w,"projMode")}${fcMsg(w,"projs")}</div>`}
 /* ---- Evaluation & Scoring: reviewer table (weightage · questionnaire · due date · per-reviewer visibility and anonymity)
-   → reviewee sees results → reviewer sees self-evaluation → allow edits after submission → rating format ---- */
+   → reviewee sees results → reviewer sees Self Review → allow edits after submission → rating format ---- */
 function rxEvaluation(w,x){
  /* Overall Rating's final card (15-cycle-settings-kv.js + 27-section-rows.js), minus its frame and heading */
  const rating=rxRating(w).replace(/^\s*<section class="section"[^>]*>\s*<h2 class="section-hd">[\s\S]*?<\/h2>/,"").replace(/<\/section>\s*$/,"");
  return `<section class="section">${rxHd("Evaluation &amp; Scoring")}
   ${rxTable(w,x)}
   <div class="setting-list">
-   ${x.self?`<div class="setting">${fcQ("Reviewers view self-evaluation"+FC_REQ,{id:"rxSelfVisQ",d:"When reviewers can read the reviewee's self-evaluation.",did:"rxSelfVisD"})}
+   ${x.self?`<div class="setting">${fcQ("Reviewers view Self Review"+FC_REQ,{id:"rxSelfVisQ",d:"When reviewers can read the reviewee's Self Review.",did:"rxSelfVisD"})}
     ${fcSel({id:"rxSelfVis",value:x.selfVis,options:RX_SELFVIS.map(o=>({v:o.v,t:o.t})),ph:"Select",pick:"rxVisPick"}).replace('aria-haspopup="listbox"','aria-haspopup="listbox" aria-describedby="rxSelfVisD"')}</div>`:""}
    <div class="setting">${fcQ("Reviewee view reviews"+FC_REQ,{id:"rxResultsQ",d:"When reviewees can see their reviewers' reviews.",did:"rxResultsD"})}
     ${fcSel({id:"rxResults",value:x.results,options:RX_RESULTS.map(o=>({v:o.v,t:o.t})),ph:"Select",pick:"rxVisPick"}).replace('aria-haspopup="listbox"','aria-haspopup="listbox" aria-describedby="rxResultsD"')}</div>
@@ -375,7 +375,7 @@ function rxGuidance(w,x){
    under it). It must sit directly in a .setting-list so fcWrapAnswers (27-section-rows.js) moves .setting__options into the answer column. */
 const RX_OPT_SHORT={"Editing submissions":"Allow edits after submission","Eligibility criteria":"Allow",
  "Credentials":"Include credentials in review","Reopen cycle":"Allow reopening after the end date",
- "Self-evaluation":"Allow","Peer nomination":"Allow"};
+ "Self Review":"Allow","Peer nomination":"Allow"};
 let rxRowN=0;
 function rxOpt(on,act,t,d,extra=""){const id="rxRow"+(++rxRowN);
  return `<div class="setting" role="group" aria-labelledby="${id}t">
@@ -603,7 +603,7 @@ fcCreate=function(){wzCollect();RXP.id=null;const w=W(),x=rxInit(w),s=toISO(w.st
  if(w.ctype==="Project Completion Review"&&!w.projMode)errs.projMode="Select which projects to include";
  if(w.ctype==="Project Completion Review"&&w.projMode==="specific"&&!(w.projs||[]).length)errs.projs="Select at least one project";
  if(!rxReady(w,x))errs.reviewee="Select who is going to be reviewed";
- if(!K.length)errs.revs="Pick at least one reviewer, or include a self-evaluation";
+ if(!K.length)errs.revs="Pick at least one reviewer, or include a Self Review";
  else if(t!==100)errs.weight=`Weightage must add up to 100%. It's ${t}% now.`;
  const noTpl=K.filter(k=>!rxRow(x,k).tpl);
  if(noTpl.length)errs.tpl=`Select a questionnaire for ${noTpl.map(rxName).join(", ")}`;

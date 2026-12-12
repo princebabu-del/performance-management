@@ -75,7 +75,7 @@ const clReviewee=c=>{const x=clRx(c);if(x&&x.reviewee)return x.reviewee;const a=
  if(/field|new hire|worker/i.test(a))return "Worker";if(/office/i.test(a))return "Project Manager";return c.status==="Draft"?"—":"Worker"};
 /* Active tab: the Reviewee role is followed by how many people are in the cycle, e.g. "Worker (24)" (removed ones excluded) */
 const clReviewees=c=>c.status==="Scheduled"?(c.id==="c5"?14:24):D.packets.filter(p=>p.cid===c.id&&p.exc!=="Removed").length;   /* scheduled cycles have no reviews yet: expected headcount, same figure the old table showed as ~24 */
-const clRevieweeN=c=>S.view==="cycles"&&["Active","Scheduled"].includes(S.cycTab)&&clReviewee(c)!=="—"?`${clReviewee(c)} (${clReviewees(c)})`:clReviewee(c);
+const clRevieweeN=c=>S.view==="cycles"&&["Active","Scheduled","Archive","Reopened"].includes(S.cycTab)&&clReviewee(c)!=="—"?`${clReviewee(c)} (${clReviewees(c)})`:clReviewee(c);
 /* Needs attention dot (Active tab): any person in the cycle that the cycle detail table would flag (cdNeedsAttn, layer 17) */
 const clAttn=c=>D.packets.some(p=>p.cid===c.id&&(typeof cdNeedsAttn==="function"?cdNeedsAttn(c,p):needsAttn(p)));
 const clDotOn=()=>S.view==="cycles"&&["Active","Reopened"].includes(S.cycTab)&&!(typeof PR==="function"&&PR());
@@ -120,7 +120,7 @@ const CL_COLS=[
  {k:"created",l:"Created On",off:true,sv:c=>clStamp(c).createdISO,td:c=>`<td class="nw">${isoMDYT(clStamp(c).createdISO,c.createdTime,c.id+"c")}</td>`},
  {k:"archBy",l:"Archived By",archive:true,sv:c=>clArch(c).by,td:c=>`<td>${clT(esc(clArch(c).by))}</td>`},   // Archive tab only
  {k:"archOn",l:"Archived On",archive:true,off:true,sv:c=>clArch(c).iso,td:c=>`<td class="nw">${isoMDYT(clArch(c).iso,c.archTime,c.id+"a")}</td>`}];
-/* Drafts tab: Cycle Name · Review Type · Last Modified By · Last Modified On (Created By / On are in Columns, off by default). Last modified falls back to created
+/* Drafts tab: Cycle Name · Review Type · Last Modified By · Last Modified On (no Created By / On: whoever publishes it becomes the creator). Last modified falls back to created
    until the draft is saved again (wzSave stamps modBy / modISO, layer 31). */
 const clMod=c=>{clStamp(c);return {by:c.modBy||c.createdBy,iso:c.modISO||c.createdISO}};
 /* archived: who (archBy, else its creator) and when (archISO, else the day it ended, else last modified) */
@@ -130,7 +130,7 @@ function lsArchCols(tag,key,cols){S._archK=S._archK||{};if(S._archK[tag]||!Array
  cols.filter(x=>x.archive&&!x.off&&!S[key].includes(x.k)).forEach(x=>S[key].push(x.k))}
 /* autoClosed = it closed by itself when its end date passed, so nobody archived it: "—". An admin can close one by hand, so every other cycle shows a name. */
 const clArch=c=>({by:c.archBy||(c.autoClosed?"—":clStamp(c).createdBy),iso:c.archISO||cycDates(c)[1]||clMod(c).iso});
-const CL_DRAFT_COLS=[CL_COLS[0],CL_COLS.find(x=>x.k==="type"),...["createdBy","created"].map(k=>CL_COLS.find(x=>x.k===k)),
+const CL_DRAFT_COLS=[CL_COLS[0],CL_COLS.find(x=>x.k==="type"),
  {k:"modBy",l:"Last Modified By",sv:c=>clMod(c).by,td:c=>`<td>${clT(esc(clMod(c).by))}</td>`},
  {k:"modified",l:"Last Modified On",off:true,sv:c=>clMod(c).iso,td:c=>`<td class="nw">${isoMDYT(clMod(c).iso,c.modTime,c.id+"m")}</td>`}];
 const clDraftTab=()=>S.view==="cycles"&&S.cycTab==="Drafts"&&!(typeof PR==="function"&&PR());

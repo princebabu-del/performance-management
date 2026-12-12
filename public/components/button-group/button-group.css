@@ -25,7 +25,7 @@
  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
  font-size:12px;font-weight:500;line-height:16px;text-align:center;font-variant-numeric:tabular-nums;
  background:#F9FAFB;color:#344054}
-.lb-bgrp__btn.is-selected .lb-bgrp__badge:not([class*="--"]){background:#EFF4FF;border-color:#D1E0FF;color:#155EEF}   /* selected button: subtle blue badge */
+.lb-bgrp__btn.is-selected .lb-bgrp__badge:not([class*="--"]){background:#2970FF;border-color:#2970FF;color:#FFFFFF}   /* selected button: bold blue badge */
 .lb-bgrp__badge--info{background:#EFF4FF;border-color:#D1E0FF;color:#155EEF}
 .lb-bgrp__badge--warning{background:#FFFAEB;border-color:#FEDF89;color:#B54708}
 .lb-bgrp__badge--danger{background:#FEF3F2;border-color:#FECDCA;color:#B42318}
@@ -52,4 +52,4 @@
 .lb-bgrp--segmented.lb-bgrp--sm .lb-bgrp__btn{height:auto;padding:4px 12px;gap:4px;border-radius:2px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:-.24px}
 .lb-bgrp--segmented.lb-bgrp--sm .lb-bgrp__btn:hover:not(.is-selected):not(:disabled){background:rgba(255,255,255,.7)}
 .lb-bgrp--segmented.lb-bgrp--sm .lb-bgrp__badge{height:20px;padding:1px 8px;font-size:12px;font-weight:500;line-height:16px;letter-spacing:-.24px}
-.lb-bgrp--segmented.lb-bgrp--sm .lb-bgrp__btn.is-selected .lb-bgrp__badge:not([class*="--"]){background:#EFF4FF;border-color:#D1E0FF;color:#155EEF}
+.lb-bgrp--segmented.lb-bgrp--sm .lb-bgrp__btn.is-selected .lb-bgrp__badge:not([class*="--"]){background:#2970FF;border-color:#2970FF;color:#FFFFFF}

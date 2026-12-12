@@ -81,7 +81,17 @@ function tipHide(){
  tipFor=null;tipPinned=false;tipEl.hidden=true;clearTimeout(tipWait);tipWaitFor=null}
 
 /* hover: show (after data-tip-delay if set) */
-document.addEventListener("mouseover",e=>{if(tipPinned)return;if(tipEl.contains(e.target)){clearTimeout(tipLeave);return}const el=e.target.closest&&e.target.closest("[data-tip]");
+/* tables (admin + payroll admin): a cell whose text is cut off (…) gets its full text as an auto tooltip, bottom-center pointer (default) */
+function tipAutoTruncated(t){
+ if(!t||!t.closest)return;const scope=t.closest("table,[role=table],.reviewer-table,.col-ghost");if(!scope||t.closest(".phone2,.wa-sheet,.wa-app"))return;
+ for(let n=t;n&&n!==scope.parentElement;n=n.parentElement){
+  if(n.dataset.tip&&!n.dataset.tipAuto)return;
+  const cs=getComputedStyle(n),clamp=cs.webkitLineClamp&&cs.webkitLineClamp!=="none";
+  const cut=(cs.textOverflow==="ellipsis"&&n.scrollWidth>n.clientWidth+1)||(clamp&&n.scrollHeight>n.clientHeight+1);
+  if(cut){const txt=(n.textContent||"").replace(/\s+/g," ").trim();if(txt){n.dataset.tip=txt;n.dataset.tipAuto="1"}return}
+  if(n.dataset.tipAuto){delete n.dataset.tip;delete n.dataset.tipAuto}
+  if(n===scope)return}}
+document.addEventListener("mouseover",e=>{if(tipPinned)return;if(tipEl.contains(e.target)){clearTimeout(tipLeave);return}tipAutoTruncated(e.target);const el=e.target.closest&&e.target.closest("[data-tip]");
  if(el&&el.dataset.tipTrigger==="click")return;
  if(!el){if(tipFor||tipWaitFor)tipHide();return}
  if(el===tipFor||el===tipWaitFor)return;

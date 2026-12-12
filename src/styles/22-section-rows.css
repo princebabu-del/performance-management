@@ -113,7 +113,7 @@ html.is-keyboard .input.bad:is(:focus,:focus-visible,.open){border-color:#DC2626
 /* reviewer table cells: 16px left/right padding in every cell (header and rows), no column gap and no row padding.
    Each column is its old content width + 32px, so the fields inside keep their size (14 → 0 gaps, 16 → per-cell padding). */
 .editor__main .reviewer-table__row{column-gap:0;padding:0;min-width:1304px;
-  grid-template-columns:200px 96px 248px 296px 184px 160px 120px}   /* View Self-Evaluation: 184px (fits the longer header) · Due Date 296px (168px "counted from" dropdown) · Wgt. (%) 96px */
+  grid-template-columns:200px 96px 248px 296px 184px 160px 120px}   /* View Self Review: 184px (fits the longer header) · Due Date 296px (168px "counted from" dropdown) · Wgt. (%) 96px */
 .editor__main .reviewer-table__frame.noself .reviewer-table__row{min-width:1120px;grid-template-columns:200px 96px 248px 296px 160px 120px}
 .editor__main .reviewer-table__row>*{box-sizing:border-box;padding-left:16px;padding-right:16px}
 .editor__main .reviewer-table__row>:first-child{margin-left:0}
@@ -168,7 +168,7 @@ html.is-keyboard .input.bad:is(:focus,:focus-visible,.open){border-color:#DC2626
 .questionnaire-picker__menu .questionnaire-picker__check{margin-left:12px}
 
 
-/* checkbox cells (View self-evaluation, Visible to reviewee, Anonymous): the checkbox sits at the exact vertical centre of the 44px row.
+/* checkbox cells (View Self Review, Visible to reviewee, Anonymous): the checkbox sits at the exact vertical centre of the 44px row.
    Anonymous wraps its checkbox in a <span> (for the disabled hint), which otherwise put it on the text line, ~3px high. */
 .editor__main .reviewer-table__row--body>.c{line-height:0}
 .editor__main .reviewer-table__row--body>.c>span,.editor__main .reviewer-table__row--body>.c .reviewer-table__check{display:flex;align-items:center;justify-content:center}
@@ -186,7 +186,7 @@ html.is-keyboard .input.bad:is(:focus,:focus-visible,.open){border-color:#DC2626
 /* Split Evenly: disabled once the weightage is already split evenly */
 .link-button:disabled{color:#98A2B3;cursor:not-allowed;text-decoration:none}
 
-/* "Allow self-evaluation" checkbox under the Who is going to be reviewed? field (12px below it) */
+/* "Allow Self Review" checkbox under the Who is going to be reviewed? field (12px below it) */
 .editor__main .choice--self-eval{align-self:flex-start;margin-top:4px}
 
 /* Repeats note (warning / info): inside the Repeats answer column, under the fields. One 12px gap (the column's own gap, no margin) */
@@ -265,3 +265,7 @@ html.is-keyboard .input.bad:is(:focus,:focus-visible,.open){border-color:#DC2626
 
 /* reviewer menu: 1px divider under Reporting Manager, inside the menu padding like the options */
 .dropdown__divider{height:1px;margin:4px 0;background:var(--fc-card-line)}
+
+/* Editing a started (active / paused) cycle: only the reviewers' setup is open; the rest is shown but locked */
+.is-locked{opacity:.5;pointer-events:none;user-select:none}
+.edit-limit-note{margin-bottom:16px}

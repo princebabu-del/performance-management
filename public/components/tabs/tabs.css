@@ -24,6 +24,6 @@
 .lb-tab__badge{display:inline-block;min-width:0;height:20px;padding:1px 8px;border:1px solid #EAECF0;border-radius:16px;box-sizing:border-box;
  font-size:12px;font-weight:500;line-height:16px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap;
  background:#F9FAFB;color:#344054}
-.lb-tab.is-selected .lb-tab__badge:not([class*="--"]){background:#EFF4FF;border-color:#D1E0FF;color:#155EEF}   /* selected tab: subtle blue badge */
+.lb-tab.is-selected .lb-tab__badge:not([class*="--"]){background:#2970FF;border-color:#2970FF;color:#FFFFFF}   /* selected tab: bold blue badge */
 .lb-tab__badge--info{background:#EFF4FF;border-color:#D1E0FF;color:#155EEF}
 .lb-tab__badge--danger{background:#FEF3F2;border-color:#FECDCA;color:#B42318}

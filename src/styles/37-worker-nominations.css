@@ -37,7 +37,6 @@
 .nominate__head>.wa-prog,.nominate__head>.nominate__note{align-self:stretch}   /* progress and note span the block; the heading block's own gap spaces everything */
 .nominate__head h1{font-size:24px;font-weight:600;line-height:1.2;letter-spacing:-.48px;margin:0;color:#101828}   /* same title as the review form header */
 .nominate__list{padding:0 16px 8px}
-.nominee .avatar{background:#F2F4F7 !important;color:#667085;box-shadow:inset 0 0 0 .5px rgba(16,24,40,.08)}   /* gray avatars (overrides the per-name color inline) */
 .nominate__search input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}   /* the browser's own clear x */
 .nominate__clear{flex:none;display:flex;align-items:center;justify-content:center;width:20px;height:20px;padding:0;border:0;background:none;cursor:pointer}
 .nominate__clear span{display:block;width:20px;height:20px;background:#667085;-webkit-mask:url(/assets/x-close-20.svg) center/20px 20px no-repeat;mask:url(/assets/x-close-20.svg) center/20px 20px no-repeat}   /* same gray as the search icon */

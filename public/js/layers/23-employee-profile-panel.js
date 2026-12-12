@@ -41,7 +41,7 @@ function epInfo(e){const [first,...rest]=e.name.split(" "),role=epRole(e);
 
 /* Performance: the overall rating card, then a toolbar — segmented control (As Reviewee · As Reviewer) and status dropdown button
    (All cycles · Active · Scheduled · Past) on the left, search (280px) on the right — then the selected role's cycles:
-   - As Reviewee: one section per cycle where they're reviewed (their self-evaluation lives here), same as the cycle's employee drawer minus its
+   - As Reviewee: one section per cycle where they're reviewed (their Self Review lives here), same as the cycle's employee drawer minus its
      Next step box. Live cycle first, then past cycles newest first.
    - As Reviewer: one section per cycle where they review someone else (manager, contributor, peer…), one row per person they review.
    The status dropdown and the search apply to the selected role; opening the profile from a cycle
@@ -49,7 +49,7 @@ function epInfo(e){const [first,...rest]=e.name.split(" "),role=epRole(e);
 const EP_CYC_GRP={active:["Active"],scheduled:["Scheduled"],closed:["Closed","Archived"]};
 function epCycStart(c){return cycDates(c)[0]||""}
 function epCycPs(e){return D.packets.filter(x=>x.eid===e.id&&cycOf(x)).sort((a,b)=>epCycStart(cycOf(b)).localeCompare(epCycStart(cycOf(a))))}
-/* cycles where e reviews others: [{c, rows:[{x,rv}]}], newest first; the reviewee's own self-evaluation never counts */
+/* cycles where e reviews others: [{c, rows:[{x,rv}]}], newest first; the reviewee's own Self Review never counts */
 function epRevCycs(e){const by=new Map();
  D.packets.forEach(x=>{const c=cycOf(x);if(!c||x.eid===e.id||x.exc==="Removed")return;
   cdRevs(c,x).filter(rv=>rv.role!=="Reviewee"&&rv.by===e.name).forEach(rv=>{if(!by.has(c.id))by.set(c.id,{c,rows:[]});by.get(c.id).rows.push({x,rv})})});
@@ -84,7 +84,7 @@ function epCycListHTML(e){const f=S.prCyc||"all",q=(S.prQ||"").trim().toLowerCas
   const revs=rg.filter(g=>epCycOk(g.c,f)&&g.rows.some(({x})=>epQ(q,g.c.name,g.c.period,g.c.status,E(x.eid).name)));
   return revs.length?`<div class="pk-stack">${revs.map(g=>epRevSection(g,q)).join("")}</div>`:none()}
  const ps=epCycPs(e),cur=ps.find(x=>cycOf(x).status==="Active");
- if(!ps.length)return empty(`${first} isn't in any review cycle`,`Cycles where ${first} is reviewed, including their self-evaluation, show here.`);
+ if(!ps.length)return empty(`${first} isn't in any review cycle`,`Cycles where ${first} is reviewed, including their Self Review, show here.`);
  const mine=ps.filter(x=>{const c=cycOf(x);return epCycOk(c,f)&&epQ(q,c.name,c.period,c.status,empStatus(x))});
  return mine.length?`<div class="pk-stack">${mine.map(x=>cdPkSection(x,x===cur,true)).join("")}</div>`:none()}
 /* toolbar. Role counts = that role's cycles; status counts = the selected role's cycles. All is selected by default; opened from a cycle,

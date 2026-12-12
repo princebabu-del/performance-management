@@ -17,7 +17,7 @@
 .assign-menu[hidden]{display:none}
 .assign-menu .dropdown__option{width:100%;border:0;background:none;font-family:inherit;text-align:left}
 .assign-menu .dropdown__option:hover{background:#F9FAFB}
-.assign-menu .avatar,.assign-chips .avatar{background:#F2F4F7!important;color:#475467;font-weight:600}   /* gray avatars (overrides the per-name color inline) */
+.assign-menu .avatar,.assign-chips .avatar{font-weight:600}   /* gray avatars (overrides the per-name color inline) */
 .assign-chips{display:flex;flex-wrap:wrap;gap:8px;min-height:0;overflow-y:auto}
 .assign-chips:empty{display:none}
 /* Remind dialog: recipients as plain name chips (no field, no remove), wrapping; scrolls past ~3 lines */
@@ -60,3 +60,10 @@
 .confirm-dialog__body .check-option__title{font-size:14px;font-weight:500;line-height:20px;color:var(--text-secondary,#344054)}   /* "Also cancel all future occurrences": 20px box beside a 14/20 label */
 /* Reason fields in dialogs: the required asterisk takes the label colour, not red (reasonModal, cycleActionDialog) */
 .mbg .fl .req,.confirm-dialog .required-mark{color:inherit}
+/* forms without a rated question (publish / save check): Figma LMS 1053:20047 */
+.unrated-forms{display:flex;flex-direction:column;border:1px solid #EAECF0;border-radius:12px;overflow:hidden}
+.unrated-forms__row{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:12px 16px;border-bottom:1px solid #EAECF0}
+.unrated-forms__row:last-child{border-bottom:0}
+.unrated-forms__name{min-width:100%;font-size:14px;font-weight:600;line-height:1.4;letter-spacing:.07px;color:#101828}
+.unrated-forms__meta{flex:none;font-size:12px;font-weight:500;line-height:1.3;letter-spacing:.12px;color:#667085;white-space:nowrap}
+.unrated-forms__dot{color:#D0D5DD}

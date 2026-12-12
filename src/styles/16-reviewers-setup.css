@@ -106,6 +106,7 @@
 .number-stepper__buttons img{display:block;width:12px;height:12px}
 .number-stepper__buttons img.up{transform:rotate(180deg)}
 .number-stepper--fluid{display:inline-block;width:88px;flex:0 0 88px}
+.answer-field>.number-stepper--fluid{flex:none}   /* in a column (answer field) the 88px flex-basis would be its height */
 .number-stepper--fluid .input--number{width:100%;box-sizing:border-box}
 .due-date.bad .due-date__days{border-color:var(--red)}
 .reviewer-table__check{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;line-height:20px;color:#101828}
@@ -119,7 +120,7 @@
 .reviewer-table__total-value.is-bad{color:var(--red)}
 .link-button{margin-left:auto;border:0;background:none;padding:0;color:var(--fc-blue);font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
 .link-button:hover{text-decoration:underline}
-/* self-evaluation / peers / additional settings: checkbox + label + description */
+/* Self Review / peers / additional settings: checkbox + label + description */
 .sub-settings{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:14px;color:var(--fc-ink)}
 .input--number{width:80px;height:40px;font-size:14px}
 .input--number:disabled{background:#F9FAFB;color:#98A2B3;cursor:not-allowed}
@@ -204,7 +205,7 @@ input.radio:focus-visible{outline:2px solid var(--fc-blue);outline-offset:2px}
 @media (max-width:700px){.auto-assign__group{grid-template-columns:minmax(0,1fr) 40px}.auto-assign__group .dropdown{grid-column:1}}
 
 /* nested option stack (allow edits after submission · reopen details). Checkboxes reuse .choice-item + .checkbox (20px box next to the 14px label),
-   the same as "Allow self-evaluation"; text next to a number field matches that label. */
+   the same as "Allow Self Review"; text next to a number field matches that label. */
 .sub-settings--column{flex-direction:column;align-items:flex-start;gap:12px}
 .sub-settings--column>.sub-settings{margin-top:0}
 .choice-item__text{font-size:16px;font-weight:500;line-height:1.4;color:#000}

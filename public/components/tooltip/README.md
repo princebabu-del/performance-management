@@ -33,3 +33,8 @@ Both runtime files are linked from `index.html`.
 | `data-tip-delay` | Milliseconds to wait on hover before showing. Keyboard focus shows it at once |
 
 The tooltip hides as soon as the pointer leaves the element. It also hides on mousedown, scroll, Escape, window blur, or when the element is re-rendered away. `top` and `bottom` flip when there's no room. Icon-only buttons still need an `aria-label`.
+
+
+## Truncated table text (automatic)
+
+In any table (`table`, `[role=table]`, `.reviewer-table`, `.col-ghost`) a cell or element whose text is cut off with an ellipsis (or a line clamp) shows its full text on hover, bubble above with the pointer at bottom center. `tooltip.js` sets `data-tip` on hover only while the text is actually truncated, so no per-table markup is needed. An element with its own `data-tip` keeps it.

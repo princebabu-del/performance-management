@@ -62,7 +62,7 @@ Standing rules for the Performance Management prototype. Read before making chan
 - **Review Form editor**: card layout with shared review-form styles; language bar with **Translate with AI** button; Spanish name/description; "Questionnaire starters" feature flag; full-page admin review editor; full-screen preview from cycle setup; exit dialog; overall rating shown once submitted; e-signature field (uses the standard tabs).
 - **Review Details**: Overview / Participants tabs, V2 breadcrumb. Employees tab shows a "My review tasks" note. Project Completion Review is a feature flag.
 - **My Tasks (V2)**: rebuilt by task kind, rows with avatars and progress. **Payroll admin V2** = My Tasks + view-only Review Cycles. Employee profile has a Performance tab with metric cards.
-- **Scenarios**: Self-evaluation states unlocked; some options are locked.
+- **Scenarios**: Self Review states unlocked; some options are locked.
 - **Worker app**: To-do / For me tabs with circle check icons; shared score badge for ratings; received reviews use segmented tabs; **Nominate peers** task (gray avatars, employee code under names, icon add/remove, **Add** = small tertiary text button); **Save as Draft** next to Submit; pressed state on task rows; shared **EN/ES** segmented switch; **no voice/mic answers**; no logo in form headers; filled overdue icon; mobile form type matches web form.
 
 ---

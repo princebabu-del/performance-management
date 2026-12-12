@@ -6,7 +6,7 @@ function cycEdit(cid,sec){const c=C(cid);if(!c)return;
  else{
   const pat=Object.keys(PATTERNS).find(k=>k===c.pattern)||"Quarterly crew check-in";
   const w=c.wz?JSON.parse(JSON.stringify(c.wz)):newWz(pat,cid);
-  Object.assign(w,{id:cid,name:c.name,saved:true,editing:true,live:true,errs:{}});
+  Object.assign(w,{id:cid,name:c.name,saved:true,editing:true,live:true,errs:{},limited:cycLimited(c)});
   if(!c.wz){const[s,e]=cycDates(c);if(s&&e)Object.assign(w,{start:fromISO(s),end:fromISO(e),opens:s,datesSet:true});
    w.recur=c.recurring||"";if(c.rating)w.rating=c.rating}
   w.rx=JSON.parse(JSON.stringify(csRx(c)));w.desc=cdDesc(c);
@@ -23,6 +23,22 @@ function fcFocusSec(sec){const el=fcSecEl(sec);if(!el)return;if(sec>0&&document.
  let done=false;const go=()=>{if(done)return;done=true;removeEventListener("scrollend",go);flash()};
  addEventListener("scrollend",go,{once:true});setTimeout(go,900);   // fallback where scrollend isn't supported
  window.scrollTo({top,behavior:"smooth"})}
+/* Active / paused cycles have already started, so only the reviewers' setup can change: the reviewee form (Self), which reviewer roles are in, weightage, questionnaires,
+   due dates and visibility. Everything else (Cycle Details, who is reviewed, Additional Options, edits after submission, rating format, Review Guidance) is shown but locked.
+   Scheduled cycles stay fully editable. */
+function cycLimited(c){return !!c&&(c.status==="Active"||c.status==="Paused")}
+function fcLockAll(el){if(!el)return;el.setAttribute("inert","");el.classList.add("is-locked")}
+function fcLimitApply(){const w=W();if(S.view!=="wizard"||!w||!w.limited)return;const main=document.querySelector(".editor__main");if(!main)return;
+ const keep='#rxRevs,#rxSelfVis,#rxResults,.reviewer-table';
+ main.querySelectorAll("section.section").forEach(sec=>{const id=sec.id;
+  if(id==="cycle-details"||id==="guidance"){fcLockAll(sec);return}
+  sec.querySelectorAll(".setting").forEach(st=>{if(!st.querySelector(keep)&&!st.closest(".reviewer-table"))fcLockAll(st)});
+  if(id==="participants")sec.querySelectorAll(".more-options__wrap,.more-options,#rxMoreList").forEach(fcLockAll);
+  if(id==="evaluation"){const f=sec.querySelector("#rxFmt");if(f){const l=f.closest(".setting-list");if(l){fcLockAll(l);const n=l.nextElementSibling;if(n)fcLockAll(n)}}}})
+ if(!main.querySelector(".edit-limit-note"))main.insertAdjacentHTML("afterbegin",`<div class="edit-limit-note">${fcInfo(`This cycle has started. You can edit the reviewee form, reviewer roles, weightage, due dates and visibility. Everything else is locked.`)}</div>`)}
+const _renderLimit=render;render=function(...a){const r=_renderLimit(...a);fcLimitApply();return r};
+/* upcoming occurrences of the same recurring cycle: not started yet (Scheduled / Draft), same pattern and repeat setting, starting after this one */
+function cycUpcoming(c){if(!c||!cycIsRecurring(c))return[];return D.cycles.filter(o=>o.id!==c.id&&["Scheduled","Draft"].includes(o.status)&&o.pattern===c.pattern&&o.recurring===c.recurring&&(!c.startISO||!o.startISO||o.startISO>c.startISO))}
 /* unsaved-change check for Cancel (leaves out the snapshot itself) */
 const liveSnap=w=>{const{_live,...r}=w;return fcSnap(r)};
 /* header: Exit + Cancel / Save instead of Save as Draft / Create */
@@ -31,19 +47,33 @@ const _vwzLive=V.wizard;V.wizard=()=>{const h=_vwzLive(),w=W();if(!w||!w.live)re
   .replace(/<div class="editor__actions">[\s\S]*?<\/div>/,`<div class="editor__actions"><button type="button" class="lb-btn lb-btn--secondary" onclick="fcLiveCancel()">Cancel</button><button type="button" class="lb-btn lb-btn--primary" onclick="fcCreate()">Save</button></div>`)};
 function fcLiveBack(){const id=W().id;S.wz=null;nav("cycle",{cid:id,tab:"overview"})}
 function fcLiveCancel(){wzCollect();const w=W();if(w._live===liveSnap(w))return fcLiveBack();
- openModal(`<h3>Discard changes?</h3><p class="dim" style="margin:0 0 12px">Your edits to this review cycle haven't been saved.</p>
- <div class="mf"><button class="btn" onclick="closeModal()">Keep Editing</button><button class="btn d" onclick="closeModal();fcLiveBack()">Discard</button></div>`)}
+ const ex=$("#layer .mbg");if(ex)ex.remove();
+ $("#layer").insertAdjacentHTML("beforeend",`<div class="mbg" onclick="if(event.target===this)closeModal()"><div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="fcDlgT" aria-describedby="fcDlgD">
+  <div class="dialog__backdrop" aria-hidden="true"><img src="/assets/dlg-pattern.svg" width="336" height="336" alt=""></div>
+  <button type="button" class="lb-icon-btn lb-icon-btn--tertiary dialog__close" aria-label="Close" onclick="closeModal()"><span class="lb-icon-btn__icon lb-icon-btn__icon--close" aria-hidden="true"></span></button>
+  <div class="dialog__header"><span class="dialog__icon" aria-hidden="true"><img src="/assets/x-close-featured.svg" width="24" height="24" alt=""></span>
+   <div class="dialog__title"><h2 id="fcDlgT">Are you sure you want to exit?</h2><p id="fcDlgD">Your edits to this review cycle haven't been saved. Discarding them keeps the cycle as it was.</p></div></div>
+  <div class="dialog__actions"><button type="button" class="lb-btn lb-btn--secondary" onclick="closeModal()">Keep Editing</button><button type="button" class="lb-btn lb-btn--primary" id="fcDlgSave" onclick="closeModal();fcLiveBack()">Discard Changes</button></div></div></div>`);
+ $("#fcDlgSave").focus()}
 /* fcCreate validates the form, then calls createCycle(): for a live edit, confirm and save onto the cycle instead */
 const _createLive=createCycle;createCycle=function(...a){const w=W();if(!w||!w.live)return _createLive(...a);
- const c=C(w.id),n=D.packets.filter(p=>p.cid===c.id&&p.exc!=="Removed").length;
- openModal(`<h3>Save changes?</h3><div class="warn" style="margin:8px 0 12px">This cycle is ${c.status.toLowerCase()}. <b>${n} ${n===1?"employee is":"employees are"}</b> in it. Reviews that haven't started use the new setup; reviews already started keep the version they began with.</div>
- <div class="mf"><button class="btn" onclick="closeModal()">Keep Editing</button><button class="btn p" onclick="closeModal();fcLiveSave()">Save Changes</button></div>`)};
-function fcLiveSave(){const w=W(),c=C(w.id),s=toISO(w.start),e=toISO(w.end);
+ const c=C(w.id),n=D.packets.filter(p=>p.cid===c.id&&p.exc!=="Removed").length,up=cycUpcoming(c),rad=(v,t,on)=>`<label class="choice-item"><input class="radio" type="radio" name="liveApply" value="${v}" ${on?"checked":""}><span>${t}</span></label>`;
+ /* rated cycle: forms without a rated question are listed here too; saving removes the reviewers using them (same check as publishing, 31-listing-filters.js) */
+ const bad=typeof cdUnratedRows==="function"?cdUnratedRows(w):[],list=bad.length?`${cdUnratedList(bad)}`:"",
+  apply=up.length?`<div class="field"><label class="field__label">This is a recurring cycle. Apply these changes to:</label><div class="choice-list" role="radiogroup">${rad("this","Only this cycle",true)}${rad("all",`This cycle and all ${up.length} upcoming recurring ${up.length===1?"cycle":"cycles"}`,false)}</div></div>`:"";
+ cycleActionDialog({icon:"warning",warn:true,title:bad.length?"Some forms have no rated questions":"Save changes?",
+  desc:bad.length?"This cycle uses a rating, so every form needs at least one rated question. Change these forms, or they will be removed from the cycle.":`This cycle is ${c.status.toLowerCase()} with <b>${n} ${n===1?"employee":"employees"}</b> in it. Reviews that haven't started use the new setup; reviews already started keep the version they began with.`,
+  body:list+apply,confirm:bad.length?"Remove and Save":"Save Changes",dismiss:bad.length?"Change Forms":"Keep Editing",onOk:()=>{const r=document.querySelector("input[name=liveApply]:checked");if(bad.length)cdUnratedGo();closeModal();fcLiveSave(r&&r.value==="all")}})};
+function fcLiveSave(all){const w=W(),c=C(w.id),s=toISO(w.start),e=toISO(w.end);
  Object.assign(c,{name:w.name.trim(),recurring:w.recur||"",rating:w.rating,rx:JSON.parse(JSON.stringify(w.rx))});
  if(w.ctype==="General Review"&&s&&e)Object.assign(c,{startISO:s,endISO:e,period:`${w.start} – ${w.end}`});
  else if(w.ctype!=="General Review")Object.assign(c,{startISO:"",endISO:"",period:"Rolling"});   // New Hire / Project Completion: no cycle period
  FC_TYPE_KEYS.forEach(k=>c[k]=fcCopy(w[k]));
- const keep={...w};["live","_live","_snap","editing","errs"].forEach(k=>delete keep[k]);c.wz=JSON.parse(JSON.stringify(keep));
- D.activity.unshift({t:"Just now",txt:`${c.name} settings updated`,c:"b"});
- fcLiveBack();toast("Changes saved. Logged in the activity log.")}
+ const keep={...w};["live","_live","_snap","editing","errs","limited"].forEach(k=>delete keep[k]);c.wz=JSON.parse(JSON.stringify(keep));
+ /* "apply to upcoming": the reviewers' setup carries over; the upcoming cycles keep their own dates, name and the rest of their settings */
+ const up=all?cycUpcoming(c):[];
+ up.forEach(o=>{const base=JSON.parse(JSON.stringify(csRx(o))),src=JSON.parse(JSON.stringify(w.rx));["revs","self","rows","selfVis","results","wSet"].forEach(k=>{if(src[k]!==undefined)base[k]=src[k]});o.rx=base;
+  if(o.wz)o.wz.rx=JSON.parse(JSON.stringify(base))});
+ D.activity.unshift({t:"Just now",txt:`${c.name} settings updated`+(up.length?` · applied to ${up.length} upcoming ${up.length===1?"cycle":"cycles"}`:""),c:"b"});
+ fcLiveBack();toast(up.length?`Changes saved and applied to ${up.length} upcoming ${up.length===1?"cycle":"cycles"}.`:"Changes saved. Logged in the activity log.")}
 render();

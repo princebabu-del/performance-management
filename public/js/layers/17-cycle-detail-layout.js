@@ -24,7 +24,7 @@ const CD_TYPE_TILE={
  "Project Completion Review":{k:"project",svg:'<path d="M216,56H176V48a24,24,0,0,0-24-24H104A24,24,0,0,0,80,48v8H40A16,16,0,0,0,24,72V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V72A16,16,0,0,0,216,56ZM96,48a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96ZM216,72v41.61A184,184,0,0,1,128,136a184.07,184.07,0,0,1-88-22.38V72Zm0,128H40V131.64A200.19,200.19,0,0,0,128,152a200.25,200.25,0,0,0,88-20.37V200ZM104,112a8,8,0,0,1,8-8h32a8,8,0,0,1,0,16H112A8,8,0,0,1,104,112Z"/>'},};
 const cdTypeTile=c=>{const t=clType(c),d=CD_TYPE_TILE[t]||CD_TYPE_TILE["General Review"];
  return `<span class="cd-tile cd-tile--${d.k}" role="img" aria-label="${esc(t)}" title="${esc(t)}">${d.line?`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">`:`<svg class="ph" viewBox="0 0 256 256" width="24" height="24" fill="currentColor" aria-hidden="true">`}${d.svg}</svg></span>`};
-const cdAv=n=>`<span class="cd-av" aria-hidden="true">${initials(n)}</span>`;
+const cdAv=n=>`<span class="cd-av" aria-hidden="true">${avInner(n)}</span>`;
 /* header kebab: the existing More menu behind a 44px icon button */
 /* the header shows Reopen as its own button, so the ⋮ menu leaves it out */
 /* aria-expanded marks the open menu, so the button keeps its focus ring while the menu is showing */
@@ -79,7 +79,7 @@ const CD_REV_DONE=new Set(["Submitted","Approved","Shared","Acknowledged","Close
 const cdPill=s=>`<span class="pill ${CD_ATTN.has(s)?"a":s==="Completed"||s==="Submitted"?"g":PILL[s]||"n"}"><i></i>${esc(String(s==="No reviewer"?"Missing reviewer":s||"").replace(/\b\w/g,m=>m.toUpperCase()))}</span>`;
 S.empOpen=S.empOpen||new Set();
 /* Reminder cooldown: once a reviewer is reminded about a review, they can't be reminded about it again for 10 days.
-   p.rem = {reviewer key: ISO date reminded}; the key is the reviewer's name, or "__self" for the reviewee's self-evaluation.
+   p.rem = {reviewer key: ISO date reminded}; the key is the reviewer's name, or "__self" for the reviewee's Self Review.
    While it runs, Remind is disabled with a tooltip saying when it opens again. */
 function CD_REM_DAYS(){return 10}
 function cdISOAdd(iso,n){const d=new Date(iso+"T00:00:00");d.setDate(d.getDate()+n);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
@@ -89,7 +89,7 @@ function cdRemUntil(p,key){const at=p&&p.rem&&p.rem[key];if(!at)return"";const e
 function cdRemTip(p,key){const end=cdRemUntil(p,key);return end?`Reminded on ${isoMDY(p.rem[key])}. You can remind again on ${isoMDY(end)}.`:""}
 function cdRemind(id,name){const p=D.packets.find(x=>x.id===id);if(p&&cdRemUntil(p,name)){toast(cdRemTip(p,name));return}
  if(p){log(p,"Reminder sent to "+name);cdRemMark(p,name)}toast(`Reminder sent to ${name}.`);render(true);cdRemRefreshProfile()}
-/* self-evaluation / manager reminders go through actRemind (app.js): mark the cooldown, and skip anyone still cooling down */
+/* Self Review / manager reminders go through actRemind (app.js): mark the cooldown, and skip anyone still cooling down */
 if(!window._cdActRemind){window._cdActRemind=actRemind;
  actRemind=function(ids,who="self"){const key=p=>who==="mgr"?p.mgr.by:who==="self"?"__self":"";
   const ps=ids2p(ids),ok=ps.filter(p=>!key(p)||!cdRemUntil(p,key(p)));
@@ -123,12 +123,17 @@ function cdPeerReject(id,name,after){const p=PK(id);if(!p||!cdPeerEntry(p,name))
  if(!(window.FEATURES&&FEATURES.rejectReason))return run("");
  cycleActionDialog({title:"Reject Nomination?",desc:`<b>${esc(name)}</b> was nominated to review <b>${esc(E(p.eid).name)}</b>. Rejecting drops the nomination.`,
   danger:true,confirm:"Reject",reason:true,onOk:r=>{closeModal();run(r)}})}
-function cdKebab(id,label,items){return `<div class="kebab"><button type="button" class="cd-kb" aria-label="${esc(label)}" aria-haspopup="menu" aria-expanded="${S.menu===id}" onclick="toggleMenu('${id}',event)">${ic("kebab")}</button>${S.menu===id?`<div class="action-menu cd-kb-menu" role="menu">${items.map(i=>`<button type="button" role="menuitem" class="action-menu__item${i[3]?" action-menu__item--danger":""}" onclick="S.menu=null;${i[2].replace(/"/g,"&quot;")}">${ic(i[0],"action-menu__icon")}${esc(i[1])}</button>`).join("")}</div>`:""}</div>`}
+function cdKebab(id,label,items){return `<div class="kebab"><button type="button" class="cd-kb" aria-label="${esc(label)}" aria-haspopup="menu" aria-expanded="${S.menu===id}" onclick="toggleMenu('${id}',event)">${ic("kebab")}</button>${S.menu===id?`<div class="action-menu cd-kb-menu" role="menu">${items.map(i=>i[4]?`<button type="button" role="menuitem" class="action-menu__item action-menu__item--disabled" aria-disabled="true" data-tip="${esc(i[4])}" data-tip-pos="top" onclick="event.stopPropagation()">${ic(i[0],"action-menu__icon")}${esc(i[1])}</button>`:`<button type="button" role="menuitem" class="action-menu__item${i[3]?" action-menu__item--danger":""}" onclick="S.menu=null;${i[2].replace(/"/g,"&quot;")}">${ic(i[0],"action-menu__icon")}${esc(i[1])}</button>`).join("")}</div>`:""}</div>`}
 /* reviewers still owing a review (have a person, not done) */
 const cdOpenRevs=(c,p)=>cdRevs(c,p).filter(r=>r.by&&!CD_REV_DONE.has(r.st));
 /* cooldown key of a reviewer (see p.rem above) · who can be reminded now: open reviews, not in cooldown, never in a closed / cancelled cycle */
 function cdRevKey(r){return r.role==="Reviewee"?"__self":r.by}
 function cdNoRemind(c){return c.status==="Closed"||c.status==="Scheduled"}   // closed / cancelled cycles are over, scheduled ones have not started: nothing to remind
+/* kebab "Send Reminder" items: shown for every open review; while cooling down it is disabled and its tooltip explains the limit (item[4]) */
+function cdRemCoolTip(end){return `Reminders can be sent once every ${CD_REM_DAYS()} days so reviewers aren't flooded. You can remind again on ${isoMDY(end)}.`}
+function cdRemAllItem(c,p){if(cdNoRemind(c))return[];const open=cdOpenRevs(c,p);if(!open.length)return[];
+ if(cdRemindable(c,p).length)return[["bell","Send Reminder for All",`cdRemindAll('${c.id}',${p.id})`]];
+ const end=open.map(r=>cdRemUntil(p,cdRevKey(r))).filter(Boolean).sort()[0];return[["bell","Send Reminder for All","",0,cdRemCoolTip(end)]]}
 function cdRemindable(c,p){return cdNoRemind(c)?[]:cdOpenRevs(c,p).filter(r=>!cdRemUntil(p,cdRevKey(r)))}
 function cdRemMarkCycle(cid){const c=C(cid);D.packets.filter(p=>p.cid===cid&&p.exc!=="Removed").forEach(p=>cdOpenRevs(c,p).forEach(r=>cdRemMark(p,cdRevKey(r))))}   // cycle-wide "Send Reminders" starts the cooldown for everyone it reached
 function cdRemindAll(cid,id){const p=PK(id),c=C(cid),R=cdRemindable(c,p);if(!R.length){toast(cdOpenRevs(c,p).length?"Everyone was reminded in the last 10 days.":"Everyone has already submitted.");return}
@@ -149,6 +154,22 @@ function cdRevRemove(id,role,name){const p=PK(id),self=role==="Reviewee";
 const cdReopenedCyc=c=>!!c&&!!c.reopened&&c.status==="Active";
 function cdRevEntry(p,role,name){if(role==="Reviewee")return p.self;if(p.mgr&&p.mgr.by===name&&role!=="Peer")return p.mgr;
  const f=L=>(L||[]).find(x=>(x.by||x.name)===name);return f(p.contrib)||f(p.peers)||f(p.extra&&p.extra[role])||null}
+/* View Review: opens the read-only form drawer (37-cycle-form-preview.js) for one submitted review; function declaration so it is hoisted */
+/* Reopened review: until the new one is submitted, clicking the row shows the last submitted review (its saved answers); once resubmitted it shows the new one */
+function cdReopenedView(r){return r.st==="Reopened"&&!!r.by&&!r.missing&&!r.pending}
+function cdViewJs(p,r){const q=v=>esc(v||"").replace(/'/g,"\\'");return `wzPvView(${p.id},'${r.role==="Reviewee"?"self":r.mgr?"mgr":"c"}','${q(r.by)}','${q(r.tpl)}','${q(r.role)}')`}
+/* Rating column (Participants): only for rated cycles. Reviewee row = the final rating once every review is submitted, else "—" (not final yet); each review row = that review's rating */
+function cdRated(c){return clRating(c)!=="No rating"}
+function cdRateTh(c){return cdRated(c)?cdSortTh("Rating","Rating"):""}   /* sortable ls-th, like the other headers (divider + resize handle) */
+EMP_SORT.Rating=p=>{const c=C(p.cid);return c&&cdRated(c)?cdRateAll(c,p)||null:null};
+function cdRateAll(c,p){const R=cdRevs(c,p);if(!R.length||!R.every(r=>r.by&&!r.missing&&!r.pending&&CD_REV_DONE.has(r.st)))return 0;return csPkScore(c,p)}
+function cdRateTd(c,p,r){if(!cdRated(c))return "";if(c.status==="Scheduled")return '<td class="cd-rate-c"></td>';   /* not started yet: empty cell */const v=r?(r.by&&CD_REV_DONE.has(r.st)&&!r.missing&&!r.pending?(wzPvScore(p,r.role==="Reviewee"?"self":r.mgr?"mgr":"c",r.by,r.tpl)||{}).r:0):cdRateAll(c,p);
+ return `<td class="cd-rate-c">${v>=1?cdScoreText(v):'<span class="dim">—</span>'}</td>`}
+/* "Submitted" date shown after the badge: the review's own subOn (MM/DD/YYYY) if it has one, else a stable demo date 1–4 days before its due date, never after today */
+function cdSubDate(c,p,r){if(r.subOn)return cdMDY(r.subOn,c);
+ const due=cdMDYiso(cdRevDue(c,p,r)),base=due||cycDates(c)[0]||toISO(TODAY),h=[...String(r.by||"")+r.role].reduce((n,ch)=>n+ch.charCodeAt(0),p.id);
+ const d=new Date(base+"T00:00:00");d.setDate(d.getDate()-1-h%4);let iso=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;const t=toISO(TODAY);if(iso>t)iso=t;
+ return `${iso.slice(5,7)}/${iso.slice(8)}/${iso.slice(0,4)}`}
 function cdDoneRevs(c,p){return cdRevs(c,p).filter(r=>r.by&&!r.missing&&!r.pending&&CD_REV_DONE.has(r.st))}
 /* due date for a reopened review: only "N days after assignment" applies here (assignment = the reopen). Default = the reviewer's setting from the cycle (when it counts from assignment), else 7. */
 function cdReopenN(c,r){const x=csRx(c),k=r.role==="Reviewee"?"Self":r.role==="Peer"?"Peers":r.role,o=(x.rows||{})[k]||{};return o.dueRef==="assign"&&+o.dueN>=1?+o.dueN:7}
@@ -166,9 +187,9 @@ function cdReopenAsk(list,title,desc){if(!list.length){toast("No submitted revie
  reasonModal({title,desc,placeholder:"Enter reason",after:cdReopenDueRows(list),confirm:"Reopen Review",onOk:r=>{const ns={};
   for(const row of document.querySelectorAll(".rvdue__row")){const el=row.querySelector("input[type=number]"),n=parseInt(el.value,10);if(isNaN(n)||n<1){cdReopenDuePv(el);el.focus();return}ns[row.dataset.role]=n}
   const snap=cdReopenGo(list,r,ns);closeModal();
-  toast(list.length===1?`${list[0][1].by}'s review reopened. They were notified.`:`${list.length} reviews reopened. Reviewers were notified.`,()=>{snap.forEach(([p,rv,e,st,d])=>{e.st=st;if(d===undefined)delete p.revDue[rv.role+"|"+rv.by];else p.revDue[rv.role+"|"+rv.by]=d});render(true)})}})}
+  snackbar({title:list.length===1?"Review reopened":"Reviews reopened",text:list.length===1?`${list[0][1].by}'s review reopened. They were notified.`:`${list.length} reviews reopened. Reviewers were notified.`})}})}
 function cdReopenRev(id,role,name){const p=PK(id),c=C(p.cid),r=cdRevs(c,p).find(x=>x.role===role&&x.by===name),e=cdRevEntry(p,role,name);if(!r||!e)return;
- cdReopenAsk([[p,r,e]],`Reopen ${name}'s review`,`${name} can edit and resubmit their ${role==="Reviewee"?"self-evaluation":"review"} of ${E(p.eid).name}. They're notified when it's reopened.`)}
+ cdReopenAsk([[p,r,e]],`Reopen ${name}'s review`,`${name} can edit and resubmit their ${role==="Reviewee"?"Self Review":"review"} of ${E(p.eid).name}. They're notified when it's reopened.`)}
 function cdReopenMany(ids){const list=[];ids2p(ids).forEach(p=>{if(p.exc==="Removed")return;cdDoneRevs(C(p.cid),p).forEach(r=>{const e=cdRevEntry(p,r.role,r.by);if(e)list.push([p,r,e])})});
  cdReopenAsk(list,ids.length===1?`Reopen ${E(PK(ids[0]).eid).name}'s reviews`:`Reopen reviews for ${ids.length} reviewees`,`All submitted reviews for ${ids.length===1?"this reviewee":"the selected reviewees"} will be reopened. Participants will be notified and they can resubmit.`)}
 /* Removed tab: put a removed reviewer back in the review (the reviewee-level one is actRestore) */
@@ -182,8 +203,9 @@ function cdRevRestore(id,j){const p=PK(id),x=(p.removedRevs||[])[j];if(!x)return
  toast(`${x.by} added back to ${E(p.eid).name}'s review.`,()=>{Object.assign(p,JSON.parse(snap));log(p,"Reviewer add-back undone","g");render(true)})}
 function cdRestoreMany(ids){const ps=ids2p(ids).filter(p=>p.exc==="Removed");ps.forEach(p=>{p.exc=null;p.st=p.prev||p.st;log(p,"Restored to cycle","g")});S.sel=new Set();render(true);toast(ps.length===1?`${E(ps[0].eid).name} added back to the cycle.`:`${ps.length} employees added back to the cycle.`,()=>{ps.forEach(p=>{p.prev=p.st;p.exc="Removed";log(p,"Add-back undone","r")});render(true)})}
 /* questionnaire cell: questionnaire name + eye (opens it in the side drawer, "View Questionnaire" tooltip) */
-function cdTplCell(id){const t=id&&T(id);if(!t)return '<span class="dim">—</span>';
- return `<div class="cd-tpl"><span class="cd-n cd-tpl-n">${esc(t.name)}</span><span class="cs-q-tip" onclick="event.stopPropagation()"><button type="button" class="cs-rv-eye" aria-label="Preview template ${esc(t.name)}" data-tip="Preview Template" onclick="previewTpl('${t.id}')">${ic("eye")}</button></span></div>`}
+function cdTplCell(id,prev){const t=id&&T(id);if(!t)return '<span class="dim">—</span>';
+ /* prev (review not submitted yet): 20px eye 4px after the form name, opens the form preview with language + device controls; submitted reviews have none (their row opens the review) */
+ return `<div class="cd-tpl"><span class="cd-n cd-tpl-n">${esc(t.name)}</span>${prev?`<span class="cs-q-tip" onclick="event.stopPropagation()"><button type="button" class="cs-rv-eye" aria-label="Preview Form" data-tip="Preview Form" onclick="wzPvOpen('${t.id}')">${ic("eye")}</button></span>`:""}</div>`}
 /* a role nobody fills: Remove drops it from this reviewee's review (undo from the toast) */
 function cdRoleSkip(id,role){const p=PK(id);p.skip=[...(p.skip||[]),role];if(/Manager/.test(role))p.noReviewer=false;log(p,`${role} not required for this review`,"a");render(true);
  toast(`${role} removed from ${E(p.eid).name}'s review.`,()=>{p.skip=p.skip.filter(r=>r!==role);if(/Manager/.test(role)&&!(p.mgr&&p.mgr.by))p.noReviewer=true;log(p,"Role removal undone","g");render(true)})}
@@ -193,29 +215,38 @@ function cdAssignDlg(cid,id,role){mtAssignDlg(id,role)}
 /* a reviewer's due date (their own, else the review's); parent row rolls them up: one shared date → that date,
    none at all → "No due date", anything else (different dates, or some with and some without) → "Multiple" */
 function cdRevDue(c,p,r){return cdMDY(r.due!==undefined?r.due:p.due,c)}
+/* due soon: today = "(Last day)", then "(1 day)", "(2 days)", "(3 days)" in warning yellow after the date; nothing once it is further out or past */
+/* past due dates are only shown for overdue reviews; otherwise they read as an em dash */
+function cdDuePast(d){const iso=cdMDYiso(d);return !!iso&&iso<toISO(TODAY)}
+function cdDueSoon(d){const iso=cdMDYiso(d),t=toISO(TODAY);if(!iso||!t)return"";const n=Math.round((Date.parse(iso)-Date.parse(t))/864e5);
+ return n>=0&&n<=3?` <span class="cd-due-soon">(${n===0?"Last day":n===1?"1 day":n+" days"})</span>`:""}
 function cdDueSum(c,p,R){if(!R.length)return'<span class="dim">No due date</span>';const d=new Set(R.map(r=>cdRevDue(c,p,r)));
- if(d.size>1)return"Multiple";const v=[...d][0];return v?v:'<span class="dim">No due date</span>'}
+ if(d.size>1)return"Multiple";const v=[...d][0];if(v&&cdDuePast(v)&&!R.some(r=>cdLate(c,p,r)))return'<span class="dim">—</span>';return v?v+(R.every(r=>CD_REV_DONE.has(r.st)||r.pending||r.missing)?"":cdDueSoon(v)):'<span class="dim">No due date</span>'}
 /* in-progress reviewer row: how much of the form is answered (same % as the employee profile ring, cdRevPct), drawn with the My Tasks progress donut */
 /* Overdue (red): a reviewer who hasn't submitted and is past their due date, or a packet HR flagged overdue */
-function cdLate(c,p,r){if(!r.by||r.pending||r.missing||CD_REV_DONE.has(r.st))return false;if(r.st==="Overdue"||p.exc==="Overdue")return true;const d=cdMDYiso(cdRevDue(c,p,r));return !!d&&d<toISO(TODAY)}
+function cdLate(c,p,r){if(cycCancelled(c))return false;if(!r.by||r.pending||r.missing||CD_REV_DONE.has(r.st))return false;if(r.st==="Overdue"||p.exc==="Overdue")return true;const d=cdMDYiso(cdRevDue(c,p,r));return !!d&&d<toISO(TODAY)}
 function cdRowProg(p,r){const n=r.by&&!r.missing&&!r.pending?cdRevProg(p,r):null;return n==null?"":mtProgress(n)}   /* My Tasks donut + % (mtProgress, 06-admin-dashboard.js) */
 /* one review row: a sub-row under its reviewee (grouped tabs) or a flat row that names the reviewee first (Needs attention / Overdue / Not started / In progress / Removed tabs) */
 function cdRevRow(c,p,r,i,R,gid,flat){const inRem=flat&&S.quick==="Removed",nest=!flat&&S.quick==="Removed"&&p.exc==="Removed",e=E(p.eid),q=s=>esc(s).replace(/'/g,"\\'");const items=[];
-   if(!cdNoRemind(c)&&r.by&&!r.pending&&!CD_REV_DONE.has(r.st)&&!cdRemUntil(p,r.role==="Reviewee"?"__self":r.by))items.push(["bell","Send Reminder",r.role==="Reviewee"?`actRemind([${p.id}])`:`cdRemind(${p.id},'${q(r.by)}')`]);
-   if(CD_REV_DONE.has(r.st))items.push(["eye","View Review",`openPacket(${p.id})`]);
+   if(!cdNoRemind(c)&&r.by&&!r.pending&&!CD_REV_DONE.has(r.st)){const end=cdRemUntil(p,cdRevKey(r));
+    items.push(end?["bell","Send Reminder","",0,cdRemCoolTip(end)]:["bell","Send Reminder",r.role==="Reviewee"?`actRemind([${p.id}])`:`cdRemind(${p.id},'${q(r.by)}')`])}
+   if(CD_REV_DONE.has(r.st))items.push(["eye","View Review",cdViewJs(p,r)]);
+   else if(cdReopenedView(r))items.push(["eye","View Last Review",cdViewJs(p,r)]);
    if(cdReopenedCyc(c)&&r.by&&!r.missing&&!r.pending&&CD_REV_DONE.has(r.st))items.push(["undo","Reopen",`cdReopenRev(${p.id},'${q(r.role)}','${q(r.by)}')`]);
    if(c.status!=="Closed")items.push(["trash","Remove",r.missing?`cdRoleSkip(${p.id},'${q(r.role)}')`:`cdRevRemove(${p.id},'${q(r.role)}','${q(r.by)}')`,1]);
-  return `<tr class="cd-sub-row${flat?" cd-flat-row":""}${r.missing?" is-missing":""}${!flat&&i===R.length-1?" last":""}" ${!flat&&!i?`id="${gid}"`:""}>${flat?cdFlatLead(c,p,e):'<td class="cbx"></td>'+cdChevTd()+cdDotTd()+'<td></td>'}
+  const sub=!inRem&&r.by&&!r.missing&&!r.pending&&CD_REV_DONE.has(r.st),rowJs=sub||(!inRem&&cdReopenedView(r))?cdViewJs(p,r):"";   /* click the row: only a submitted review opens (read-only review); the form preview opens only from the eye next to the form name */
+  return `<tr class="cd-sub-row${rowJs?" click":""}${flat?" cd-flat-row":""}${r.missing?" is-missing":""}${!flat&&i===R.length-1?" last":""}" ${!flat&&!i?`id="${gid}"`:""} ${rowJs?`onclick="${rowJs.replace(/"/g,"&quot;")}" tabindex="0" onkeydown="if(event.key==='Enter')this.click()"`:""}>${flat?cdFlatLead(c,p,e):'<td class="cbx"></td>'+cdChevTd()+cdDotTd()+'<td></td>'}
   <td>${r.by?`<div class="cd-who">${cdAv(r.by)}<div style="min-width:0"><div class="cd-n">${esc(r.by)}</div><div class="cd-s">${esc(r.role)}</div></div></div>`:`<div class="cd-who"><span class="cd-av cd-av-empty" aria-hidden="true">${ic("user")}</span><div style="min-width:0"><div class="cd-miss">Not assigned</div><div class="cd-s">${esc(r.role)}</div></div></div>`}</td>
-  <td>${cdTplCell(r.tpl)}</td>
-  <td class="tab-num">${inRem||CD_REV_DONE.has(r.st)||r.pending?'<span class="dim">—</span>':(cdRevDue(c,p,r)||'<span class="dim">No due date</span>')}</td>
-  <td><div class="cd-st">${cdPill(inRem?"Removed":cdLate(c,p,r)?"Overdue":r.st)}${inRem?"":cdRowProg(p,r)}</div></td>
+  <td>${cdTplCell(r.tpl,!sub&&!inRem&&!cdReopenedView(r))}</td>
+  <td class="tab-num">${inRem||CD_REV_DONE.has(r.st)||r.pending?'<span class="dim">—</span>':(cdRevDue(c,p,r)?(cdDuePast(cdRevDue(c,p,r))&&!cdLate(c,p,r)?'<span class="dim">—</span>':cdRevDue(c,p,r)+cdDueSoon(cdRevDue(c,p,r))):'<span class="dim">No due date</span>')}</td>
+  ${cdRateTd(c,p,r)}
+  <td><div class="cd-st">${cdPill(inRem?"Removed":cycCancelled(c)&&!CD_REV_DONE.has(r.st)&&!r.missing?"Cancelled":c.status==="Scheduled"?"Not started":cdLate(c,p,r)?"Overdue":r.st)}${sub?`<span class="cd-sub-on">On ${cdSubDate(c,p,r)}</span>`:""}${inRem||c.status==="Scheduled"||cycCancelled(c)?"":cdRowProg(p,r)}</div></td>
   <td class="cd-act" onclick="event.stopPropagation()"><div class="cd-acts-c">${nest?"":inRem?cdKebab(`er-${p.id}-${r.removedIdx!=null?r.removedIdx:"x"+r.role+r.by}`,`Actions for ${r.by||r.role}`,[["undo","Add Back",r.removedIdx!=null?`cdRevRestore(${p.id},${r.removedIdx})`:`cdRestoreMany([${p.id}])`]]):r.pending?`<button type="button" class="lb-icon-btn lb-icon-btn--primary lb-icon-btn--sm" aria-label="Approve ${esc(r.by)}" data-tip="Approve" onclick="cdPeerApprove(${p.id},'${q(r.by)}')">${ic("check")}</button><button type="button" class="lb-icon-btn lb-icon-btn--tertiary lb-icon-btn--sm peer-approval__reject" aria-label="Reject ${esc(r.by)}" data-tip="Reject" onclick="cdPeerReject(${p.id},'${q(r.by)}')">${ic("x")}</button>`:r.missing?`<button type="button" class="cd-tert" onclick="cdAssignDlg('${c.id}',${p.id},'${q(r.role)}')">Assign</button>`:""}${nest||inRem||r.pending||!items.length?"":cdKebab(`er-${p.id}-${i}`,`Actions for ${r.by||r.role}`,items)}</div></td></tr>`}
 /* flat row lead cells: checkbox (selects the reviewee) · empty chevron slot · attention dot · reviewee name + code */
 function cdFlatLead(c,p,e){const at=cdNeedsAttn(c,p);
  return `<td class="cbx"><input type="checkbox" aria-label="Select ${esc(e.name)}" ${S.sel.has(p.id)?"checked":""} onchange="this.checked?S.sel.add(${p.id}):S.sel.delete(${p.id});render()"></td>${cdChevTd()}
   ${cdDotTd(at?`<span class="${cdAttnDot(c,[p])}" role="img" aria-label="Needs attention" ${cdAttnTip(c,[p],true)}></span>`:"")}
-  <td class="cd-emp-c"><div class="cd-who">${cdAv(e.name)}<div style="min-width:0"><button type="button" class="cd-n cd-n-link" title="View employee profile" onclick="openProfile(${e.id},'Performance & Skills','${c.id}')"><span class="cd-n-link__name">${esc(e.name)}</span><span class="cd-n-link__icon" aria-hidden="true"></span></button><div class="cd-s">${e.code?esc(e.code):"—"}</div></div></div></td>`}
+  <td class="cd-emp-c"><div class="cd-who">${cdAv(e.name)}<div style="min-width:0"><button type="button" class="cd-n cd-n-link" title="View employee profile" onclick="event.stopPropagation();openProfile(${e.id},'Performance & Skills','${c.id}')"><span class="cd-n-link__name">${esc(e.name)}</span><span class="cd-n-link__icon" aria-hidden="true"></span></button><div class="cd-s">${e.code?esc(e.code):"—"}</div></div></div></td>`}
 /* which of the two narrow leading columns the table has: the chevron only where rows expand (grouped tabs), the blocker dot only when someone in the list is flagged (set by cycPeople before it draws) */
 function cdCols(){return window.__cdc||(window.__cdc={chev:true,dot:true})}
 const cdChevTd=h=>cdCols().chev?`<td class="cd-chev-c">${h||""}</td>`:"",cdDotTd=h=>cdCols().dot?`<td class="cd-dot-c">${h||""}</td>`:"";
@@ -232,8 +263,9 @@ function cdEmpGroup(c,p){const e=E(p.eid),at=cdNeedsAttn(c,p),open=S.empOpen.has
   <td><span class="cd-n tab-num" title="${R.length} reviewer${R.length===1?"":"s"}">${R.length}</span></td>
   <td>${(n=>`<span class="cd-n tab-num" title="${n} questionnaire${n===1?"":"s"}">${n}</span>`)(new Set(R.map(r=>r.tpl).filter(Boolean)).size)}</td>
   <td class="tab-num">${cdDueSum(c,p,R)}</td>
-  <td>${cdPill(p.exc==="Removed"?"Removed":allDone?"Completed":"In progress")}</td>
-  <td class="cd-act" onclick="event.stopPropagation()">${cdKebab("eg-"+p.id,`Actions for ${e.name}`,p.exc==="Removed"?[["undo","Add Back",`cdRestoreMany([${p.id}])`]]:[["user","View Employee Profile",`openProfile(${e.id},'Performance & Skills','${c.id}')`],...(cdRemindable(c,p).length?[["bell","Send Reminder for All",`cdRemindAll('${c.id}',${p.id})`]]:[]),...(cdReopenedCyc(c)&&cdDoneRevs(c,p).length?[["undo","Reopen",`cdReopenMany([${p.id}])`]]:[]),...(c.status==="Closed"?[]:[["trash","Remove",`actRemove([${p.id}])`,1]])])}</td></tr>`;
+  ${p.exc==="Removed"?(cdRated(c)?`<td class="cd-rate-c">${c.status==="Scheduled"?"":'<span class="dim">—</span>'}</td>`:""):cdRateTd(c,p)}
+  <td>${cdPill(p.exc==="Removed"?"Removed":c.status==="Scheduled"?"Not started":cycCancelled(c)&&!allDone?"Cancelled":allDone?"Completed":"In progress")}</td>
+  <td class="cd-act" onclick="event.stopPropagation()">${cdKebab("eg-"+p.id,`Actions for ${e.name}`,p.exc==="Removed"?[["undo","Add Back",`cdRestoreMany([${p.id}])`]]:[["user","View Employee Profile",`openProfile(${e.id},'Performance & Skills','${c.id}')`],...cdRemAllItem(c,p),...(cdDoneRevs(c,p).length===1?[["eye","View Review",cdViewJs(p,cdDoneRevs(c,p)[0])]]:[]),...(cdReopenedCyc(c)&&cdDoneRevs(c,p).length?[["undo","Reopen",`cdReopenMany([${p.id}])`]]:[]),...(c.status==="Closed"?[]:[["trash","Remove",`actRemove([${p.id}])`,1]])])}</td></tr>`;
  if(!open)return head;
  return head+R.map((r,i)=>cdRevRow(c,p,r,i,R,gid)).join("")}
 /* Bulk action bar (Figma: Bulk Action Panel): "N selected" · actions · ✕, 12px after the segmented control.
@@ -284,9 +316,9 @@ cycPeople=function(c,ps,attn){
   <div class="cd-tools"><div class="cd-tools-l">${btnGroup(Q.map(q=>({id:q,label:q,count:cnt(q),tone:q!==S.quick?undefined:q==="Needs attention"?"warning":undefined})),{active:S.quick,label:"Show employees",variant:"segmented",onSelect:q=>`S.quick='${q}';S.blk='';S.sel=new Set();render()`})}${S.quick==="Needs attention"&&S.blk&&S.blkCid===c.id?`<span class="tag x" onclick="S.blk='';render()">${CD_BLK_NAME[S.blk]} ✕</span>`:""}${sel.length?cdBulkBar(sel,selP):""}</div>
    <div class="cd-tools-r">${fCount()?`<button type="button" class="lb-btn lb-btn--tertiary" onclick="cdFltReset()"><span class="lb-btn__label">Reset</span></button>`:""}<label class="cd-srch">${ic("search")}<input id="rq" placeholder="Search participants" aria-label="Search participants" value="${esc(S.q)}" oninput="S.q=this.value;render();const i=$('#rq');i.focus();i.setSelectionRange(i.value.length,i.value.length)"></label>
    <button type="button" class="cd-btn" onclick="openFilters()">${ic("filter")} Filters${fCount()?` · ${fCount()}`:""}</button>
-   <button type="button" class="cd-btn" onclick="toast('Participants exported.')">${ic("down","s")} Export</button></div></div>
+   <button type="button" class="cd-btn" onclick="snackbar({title:'Participants exported'})">${ic("down","s")} Export</button></div></div>
 
-  ${fr.length?`<div class="tw"><table class="tbl cd-tbl cd-tbl-fixed"><colgroup><col class="c-cbx">${cdCols().chev?'<col class="c-chev">':""}${cdCols().dot?'<col class="c-dot">':""}<col class="c-emp"><col class="c-rev"><col class="c-tpl"><col class="c-due"><col class="c-st"><col class="c-act"></colgroup><thead><tr><th class="cbx"><input type="checkbox" aria-label="Select all" ${sel.length&&sel.length===rows.length?"checked":""} ${sel.length&&sel.length<rows.length?'data-indet="1" aria-checked="mixed"':""} onchange="S.sel=new Set(this.checked&&!this.hasAttribute('data-indet')?[${rows.map(p=>p.id)}]:[]);render()"></th>${cdCols().chev?'<th class="cd-chev-c"><span class="cd-vh">Expand</span></th>':""}${cdCols().dot?'<th class="cd-dot-c"><span class="cd-vh">Needs attention</span></th>':""}${cdSortTh("Employee","Reviewee")}${cdSortTh("Reviewer","Reviewer")}${cdSortTh("Questionnaire","Questionnaire")}${cdSortTh("Due","Due Date")}${cdSortTh("Status","Status")}<th class="cd-act"><span class="cd-vh">Actions</span></th></tr></thead><tbody>
+  ${fr.length?`<div class="tw"><table class="tbl cd-tbl cd-tbl-fixed"><colgroup><col class="c-cbx">${cdCols().chev?'<col class="c-chev">':""}${cdCols().dot?'<col class="c-dot">':""}<col class="c-emp"><col class="c-rev"><col class="c-tpl"><col class="c-due">${cdRated(c)?'<col class="c-rate">':""}<col class="c-st"><col class="c-act"></colgroup><thead><tr><th class="cbx"><input type="checkbox" aria-label="Select all" ${sel.length&&sel.length===rows.length?"checked":""} ${sel.length&&sel.length<rows.length?'data-indet="1" aria-checked="mixed"':""} onchange="S.sel=new Set(this.checked&&!this.hasAttribute('data-indet')?[${rows.map(p=>p.id)}]:[]);render()"></th>${cdCols().chev?'<th class="cd-chev-c"><span class="cd-vh">Expand</span></th>':""}${cdCols().dot?'<th class="cd-dot-c"><span class="cd-vh">Needs attention</span></th>':""}${cdSortTh("Employee","Reviewee")}${cdSortTh("Reviewer","Reviewer")}${cdSortTh("Questionnaire","Questionnaire")}${cdSortTh("Due","Due Date")}${cdRateTh(c)}${cdSortTh("Status","Status")}<th class="cd-act"><span class="cd-vh">Actions</span></th></tr></thead><tbody>
   ${flat?pgRows(fr,pk).map(x=>x.group?cdEmpGroup(c,x.p):cdRevRow(c,x.p,x.r,0,[],"",true)).join(""):pgRows(rows,pk).map(p=>cdEmpGroup(c,p)).join("")}
   </tbody></table></div>${pgFoot(fr.length,pk)}`:cdPeopleEmpty(ps)}
  </div>`};
@@ -307,7 +339,7 @@ function cdPeopleEmpty(ps){const live=ps.filter(p=>p.exc!=="Removed").length;
 /* Needs attention (Employees table segmented control + row dot): only the three blockers (cdAttnIssues): a peer nomination awaiting approval, an overdue review, or no reviewer assigned */
 function cdMDYiso(d){return /^\d{2}\/\d{2}\/\d{4}$/.test(d||"")?`${d.slice(6)}-${d.slice(0,2)}-${d.slice(3,5)}`:""}
 function cdMineIds(){return (S.role||"admin")==="admin"&&typeof myAdminTasks==="function"?new Set(myAdminTasks().map(t=>t.p.id)):new Set()}
-function cdNeedsAttn(c,p){return p.exc!=="Removed"&&cdAttnIssues(c,[p]).length>0}
+function cdNeedsAttn(c,p){return !cycCancelled(c)&&p.exc!=="Removed"&&cdAttnIssues(c,[p]).length>0}
 /* Blockers tooltip (hover on the needs-attention dot, Figma Tooltip 4584:38427): every category of issue among the given people, with how many.
    Only the three blockers: peer nomination awaiting approval, overdue reviews (incl. past due date), no reviewer assigned. Returns [{t:category, s:caption}]. byPerson: caption is the area it lives in instead of a count. */
 function cdAttnIssues(c,ps,byPerson){const today=toISO(TODAY),K={};
@@ -340,7 +372,7 @@ function cdSearchPk(c,ps){const q=(S.q||"").trim().toLowerCase(),kq=S.q,kk=S.qui
    Counts = every review slot, including peer nominees waiting for approval (yellow) and unfilled roles (Missing Reviewer, yellow).
    Clicking a card applies a regular table filter — Filters › Pending Reviews = that role (S.flt.cycle, counted in the Filters button badge) —
    and opens the Participants tab, so the table shows people whose review from that role isn't submitted yet; Reset on the table toolbar clears it. ===== */
-function cdRoleLbl(k){return k==="Self"?"Self-evaluations":k==="Peers"?"Peer reviews":`${k} reviews`}
+function cdRoleLbl(k){return k==="Self"?"Self Reviews":k==="Peers"?"Peer reviews":`${k} reviews`}
 function cdRoleMatch(k,r){return k==="Self"?r.role==="Reviewee":k==="Peers"?r.role==="Peer":r.role===k}
 function cdRoleStats(c,k){const o={tot:0,done:0,prog:0,todo:0,over:0,pend:0,miss:0,due:new Set(),by:new Set(),open:[]};
  D.packets.filter(p=>p.cid===c.id&&p.exc!=="Removed").forEach(p=>cdRevs(c,p).forEach(r=>{if(!cdRoleMatch(k,r))return;
@@ -360,6 +392,10 @@ function cdPendKeep(c,p){const K=cdPendSel(c);if(!K.length)return true;return cd
 /* card click: Pending Reviews = just this role (every click re-applies it, never toggles it off), then open the Participants tab; Reset on the table clears it */
 function cdRoleFilter(k){const f=((S.flt=S.flt||{}).cycle=S.flt.cycle||{});
  f[CD_PEND]=[cdRoleLbl(k)];
+ Object.keys(S.pg||{}).filter(key=>key.startsWith("emp-")).forEach(key=>S.pg[key].p=1);
+ nav("cycle",{cid:S.cid,tab:"participants",quick:"All"})}
+/* Rating Summary bar click: Participants tab filtered to that score range (replaces any other applied filter) */
+function cdRatingFilter(i){(S.flt=S.flt||{}).cycle={Rating:[CS_LVL_RANGE[i]]};
  Object.keys(S.pg||{}).filter(key=>key.startsWith("emp-")).forEach(key=>S.pg[key].p=1);
  nav("cycle",{cid:S.cid,tab:"participants",quick:"All"})}
 /* Reset (Participants toolbar, shown while any filter is applied): clears every filter on this page, incl. the one a Reviewer Summary card set */
@@ -453,7 +489,7 @@ function cdPkSection(x,cur,noNext){/* noNext: employee profile: hide the Next st
   <div class="pk-steps">
    ${[...cdRevs(c,x).map(rv=>{const self=rv.role==="Reviewee",t=rv.tpl&&typeof T==="function"?T(rv.tpl):null,done=CD_REV_DONE.has(rv.st),due=done||rv.missing?"":cdRevDue(c,x,rv),q=v=>esc(v).replace(/'/g,"\\'");
     /* employee profile (noNext): the reviewer's name is the title, their role ("Crew Manager", no "review") leads the secondary line, then the review form name; the drawer keeps role → name · form */
-    const roleL=self?"Self-evaluation":`${rv.role} review`,who=[noNext?(self?"Self-evaluation":rv.pending?"Peer nominee":rv.role):(rv.by||"Not assigned"),t&&t.name,due&&`Due ${due}`].filter(Boolean).join(noNext?" • ":" · ");   /* employee profile: big dots, like the card header's secondary line */
+    const roleL=self?"Self Review":`${rv.role} review`,who=[noNext?(self?"Self Review":rv.pending?"Peer nominee":rv.role):(rv.by||"Not assigned"),t&&t.name,due&&`Due ${due}`].filter(Boolean).join(noNext?" • ":" · ");   /* employee profile: big dots, like the card header's secondary line */
     const a=rv.missing?(noNext?[["Assign Reviewer",`cdAssignDlg('${c.id}',${x.id},'${q(rv.role)}')`]]:acts([["Assign",`cdAssignDlg('${c.id}',${x.id},'${q(rv.role)}')`]]))   /* employee profile: Assign Reviewer instead of the No reviewer badge */
      :rv.pending&&noNext?[["Approve",`epPeerApprove(${x.id},'${q(rv.by)}')`],["Reject",`epPeerReject(${x.id},'${q(rv.by)}')`]]   /* employee profile: a nominated peer waits for the admin: Approve · Reject */
      :done?(noNext?[["View",`wzPvView(${x.id},'${self?"self":rv.mgr?"mgr":"c"}','${q(rv.by)}','${q(rv.tpl||"")}','${q(rv.role)}')`]]   /* employee profile: View Review opens the read-only form drawer (37-cycle-form-preview.js) */
@@ -477,12 +513,12 @@ function cdResultsDlg(id){const x=PK(id),c=cycOf(x),e=E(x.eid),r=x.adj||x.rating
    ${pill(shared?"Shared":"Not shared")}</div>
   <div class="results-dialog__k">Reviews</div>
   <div class="results-dialog__list">${revs.length?revs.map(rv=>{const self=rv.role==="Reviewee",k=self?"self":rv.mgr?"mgr":"";
-   return `<div class="results-dialog__row"><div class="results-dialog__who"><b>${esc(rv.by)}</b><span>${self?"Self-evaluation":esc(rv.role)+" review"}</span></div>${k?`<button type="button" class="lb-btn lb-btn--link-blue lb-btn--sm" onclick="viewForm(${x.id},'${k}')">View</button>`:""}</div>`}).join("")
+   return `<div class="results-dialog__row"><div class="results-dialog__who"><b>${esc(rv.by)}</b><span>${self?"Self Review":esc(rv.role)+" review"}</span></div>${k?`<button type="button" class="lb-btn lb-btn--link-blue lb-btn--sm" onclick="viewForm(${x.id},'${k}')">View</button>`:""}</div>`}).join("")
    :`<p class="results-dialog__none">No submitted reviews.</p>`}</div>
   <div class="mf"><button type="button" class="lb-btn lb-btn--secondary" onclick="closeModal()">Close</button></div></div>`,560)}
 openPacket=function(id){const p=PK(id),e=E(p.eid),start=x=>cycDates(cycOf(x))[0]||"";
  const others=D.packets.filter(x=>x.eid===p.eid&&x.id!==id&&cycOf(x)).sort((a,b)=>start(b).localeCompare(start(a)));
- openDrawer({avatar:initials(e.name),title:esc(e.name),sub:`${esc(e.title)} · ${crewName(e.crew)}${e.code?` · #${esc(e.code)}`:""}`,w:720,
+ openDrawer({avatar:avInner(e.name),title:esc(e.name),sub:`${esc(e.title)} · ${crewName(e.crew)}${e.code?` · #${esc(e.code)}`:""}`,w:720,
   body:`<div class="pk-stack">${[p,...others].map(x=>cdPkSection(x,x.id===id)).join("")}${others.length?"":`<p class="dim sm pk-none">No past cycles for ${esc(e.name.split(" ")[0])} yet.</p>`}</div>`,
   foot:`${p.exc==="Removed"?`<button class="btn" onclick="actRestore(${p.id})">Restore</button>`:`<button class="btn d" onclick="actRemove([${p.id}])">Remove</button>`}<span style="flex:1"></span><button class="btn" onclick="toast('PDF downloaded.')">${ic("down","s")} PDF</button><button class="btn p" onclick="closeLayer()">Done</button>`});
  S.pkOpen=id};

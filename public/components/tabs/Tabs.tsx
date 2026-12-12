@@ -41,13 +41,13 @@
  * ─────────────────────────────────────────────────────────────────────────────
  * BADGE
  * ─────────────────────────────────────────────────────────────────────────────
- *   Shared with ButtonGroup (segmented control): same size and tones. On a selected tab the neutral badge turns subtle blue.
+ *   Shared with ButtonGroup (segmented control): same size and tones. On a selected tab the neutral badge turns bold blue.
  *   20px tall (1px border + 1px × 8px padding + 16px line), 16px radius, 12/500 Inter, line height 16px, tabular figures.
  *
  *   Tone                Background  Border    Text      Use for
  *   ──────────────────  ──────────  ────────  ────────  ──────────────────────────────────────────
  *   neutral             #F9FAFB     #EAECF0   #344054   Item counts (default)
- *   neutral, selected   #EFF4FF     #D1E0FF   #155EEF   Count on the selected tab (subtle blue)
+ *   neutral, selected   #2970FF     #2970FF   #FFFFFF   Count on the selected tab (bold blue)
  *   info                #EFF4FF     #D1E0FF   #155EEF   New or unread items worth noticing
  *   danger              #FEF3F2     #FECDCA   #B42318   Items that need action (Issues, Overdue, open tasks)
  *

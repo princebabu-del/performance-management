@@ -186,7 +186,7 @@ body.listpage-v2 .cyctbl .cl-sub{display:block;margin-top:2px;font-size:12px;fon
 .person-cell>.avatar{width:32px;height:32px;flex:none;font-size:12px}
 .person-cell__name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* V2: avatars inside any table are gray (#F2F4F7 fill, #475467 initials) instead of the per-name color set inline by av() */
-:is(body.listpage-v2,body.cd-v2,body.perf-head) table .avatar{background:#F2F4F7!important;color:#475467}
+
 /* V2: table header text is medium (500) in every table, including the sortable header buttons
    (the selector matches the listing / Review Details header rules' weight — .card .tbl th — so it wins by coming later) */
 :is(body.listpage-v2,body.cd-v2,body.perf-head) :is(.card,.cd-card,div) :is(.tbl,.cd-tbl,table) th,
@@ -251,3 +251,6 @@ body.listpage-v2 .listing-empty .es{padding:96px 20px}
 .action-menu__tip{display:block}
 .action-menu__item:disabled{color:#98A2B3;cursor:not-allowed;pointer-events:none}
 .action-menu__item:disabled .action-menu__icon{color:#98A2B3}
+/* disabled but hoverable, so its tooltip can explain why (aria-disabled) */
+.action-menu__item.action-menu__item--disabled,.action-menu__item.action-menu__item--disabled:is(:hover,:focus-visible){color:#98A2B3;cursor:not-allowed;background:transparent}
+.action-menu__item.action-menu__item--disabled .action-menu__icon,.action-menu__item.action-menu__item--disabled:is(:hover,:focus-visible) .action-menu__icon{color:#98A2B3}

@@ -8,7 +8,7 @@
 const NOTES={
  tasks:{label:"Overview / My Tasks",items:[
   ["What it lists","Only tasks assigned to the signed-in user: reviews to write, peer nominations to approve, results to acknowledge. Not company-wide."],
-  ["Task kinds","Grouped by kind (self review, manager review, peer review, nomination approval). Each row has avatar, name, cycle, due date and progress."],
+  ["Task kinds","Grouped by kind (Self Review, manager review, peer review, nomination approval). Each row has avatar, name, cycle, due date and progress."],
   ["Overdue","A task is overdue the day after its due date. Overdue rows show the filled overdue icon and sort to the top."],
   ["Tab badge","The My Tasks tab count is the number of open tasks. It drops as soon as a review is submitted."],
   ["Click a row","Opens the review form for that person (full-page editor), not a modal. Save as Draft keeps the task open."],
@@ -91,7 +91,7 @@ const NOTES={
   ["Who sees it","The reviewer only. Save as Draft is visible only to them until Submit."],
   ["Save","Keeps answers, does not validate required questions. The task stays open and shows Draft."],
   ["Submit","Validates required questions and the signature. After Submit the review is read-only. Only an admin can reopen it, inside the reopen window."],
-  ["Self-evaluation","Shown in Review Details on the right. Three states: not submitted, submitted but hidden (opens after the reviewer submits), submitted and visible. Respect the cycle's visibility setting."],
+  ["Self Review","Shown in Review Details on the right. Three states: not submitted, submitted but hidden (opens after the reviewer submits), submitted and visible. Respect the cycle's visibility setting."],
   ["Reviewee at a glance","Hours, job sites, last cycle rating, certifications. Data is read-only from Lumber, never editable here."],
   ["Autosave","Prototype has none. Dev: autosave answers every few seconds and on blur, with a Saved indicator."],
   ["Rating","Overall rating appears once submitted. Calculated as the weighted average of reviewer ratings, rounded per the rating scale."],
@@ -108,7 +108,7 @@ const NOTES={
   ["Scope","Company-wide defaults. A cycle can override rating format and reopen window; everything else is inherited."],
   ["Who can reopen","Choose roles here. A cycle can only be reopened by these roles, inside the cycle's reopen window."],
   ["Rating Scale","1–5 with definitions. Changing it does not rewrite past ratings; closed cycles keep the scale they ran with."],
-  ["Self-evaluation visibility","Hidden until the reviewer submits (default), or visible immediately."],
+  ["Self Review visibility","Hidden until the reviewer submits (default), or visible immediately."],
   ["Results visibility","After cycle closes, or when the Share results phase starts."],
   ["Anonymity minimum","Anonymous feedback is shown only when at least N responses exist (default 3), otherwise hidden."],
   ["Peer nomination escalation","If a manager doesn't approve nominations in N days, auto-approve."],

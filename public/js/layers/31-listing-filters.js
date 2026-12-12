@@ -39,10 +39,10 @@ const LF_CATS={
   "Archived On":{date:true,day:t=>tplArch(t).iso}}};
 /* which categories each tab's drawer shows (in this order) */
 const LF_TABS={
- cycles:{Drafts:["Review Type","Last Modified By","Last Modified On","Created By","Created On"],
+ cycles:{Drafts:["Review Type","Last Modified By","Last Modified On"],
   Archive:["Review Type","Cycle Period","Repeats","Reviewee","Rating System","Created By","Created On","Status"],
   _:["Review Type","Cycle Period","Repeats","Reviewee","Rating System","Created By","Created On"]},
- templates:{Drafts:["Last Modified By","Last Modified On","Created By","Created On"],
+ templates:{Drafts:["Last Modified By","Last Modified On"],
   Archive:["Languages","Used in Review Cycles","Created By","Created On","Archived By","Archived On"],
   _:["Languages","Used in Review Cycles","Created By","Created On"]}};
 function lfKeys(view){const t=LF_TABS[view];if(!t)return Object.keys(LF_CATS[view]||{});return t[view==="cycles"?S.cycTab:S.tplTab]||t._}
@@ -58,16 +58,18 @@ LF_CATS.cycle={
  "Department":{search:"Search departments",opts:()=>lfSorted(lfParts().map(p=>E(p.eid).dept))},
  "Branch":{search:"Search branches",opts:()=>lfSorted(lfParts().map(p=>E(p.eid).branch))},
  "Reviewer":{search:"Search reviewers",groups:()=>[lfRoles(),lfRevNames()]},
+ "Rating":{opts:()=>{const c=C(S.cid);return c&&csRatingKey(c.rating||(c.wz||{}).rating||"")!=="No rating"?[...CS_LVL_RANGE,"No rating"]:[]}},   // the score ranges of the Rating Summary bars, then "No rating" for people with no score yet
  "Status":{opts:()=>{const c=C(S.cid);if(!c)return [];const have=new Set(lfParts().flatMap(p=>[...lfPartSt(c,p)]));
   return [...LF_PART_ST.filter(s=>have.has(s)),...[...have].filter(s=>!LF_PART_ST.includes(s)).sort()]}}};
 /* the statuses a participant's rows show (cdEmpGroup / cdRevRow, 17-cycle-detail-layout.js): the reviewee row's In progress / Completed,
    and each review's pill (Overdue when late; "No reviewer" shows as Missing reviewer). A participant matches the filter if any of them is picked. */
 const LF_PART_ST=["Not started","In progress","Overdue","Pending approval","Missing reviewer","Submitted","Manager submitted","Approved","Shared","Acknowledged","Completed"];
-function lfPartSt(c,p){const R=cdRevs(c,p),done=R.length&&R.every(r=>r.by&&CD_REV_DONE.has(r.st)),out=new Set([done?"Completed":"In progress"]);
+function lfPartSt(c,p){if(c.status==="Scheduled")return new Set(["Not started"]);const R=cdRevs(c,p),done=R.length&&R.every(r=>r.by&&CD_REV_DONE.has(r.st)),out=new Set([done?"Completed":"In progress"]);
  R.forEach(r=>out.add(cdLate(c,p,r)?"Overdue":r.st==="No reviewer"?"Missing reviewer":r.st||"Not started"));return out}
 function lfPartKeep(c,p){const f=(S.flt||{}).cycle||{},e=E(p.eid),has=k=>f[k]&&f[k].length;
  if(has("Department")&&!f.Department.includes(e.dept))return false;
  if(has("Branch")&&!f.Branch.includes(e.branch))return false;
+ if(has("Rating")){const s=Math.round(csPkScore(c,p)*10)/10,i=s>=1&&s<=5?Math.min(5,Math.floor(s))-1:-1;if(!f.Rating.includes(i<0?"No rating":CS_LVL_RANGE[i]))return false}
  if(has("Status")&&![...lfPartSt(c,p)].some(s=>f.Status.includes(s)))return false;
  if(has("Reviewer")){const roles=lfRoles().filter(k=>f.Reviewer.includes(k)),names=f.Reviewer.filter(v=>!roles.includes(v));
   if(!cdRevs(c,p).some(r=>r.by&&!r.pending&&(!roles.length||roles.some(k=>cdRoleMatch(k,r)))&&(!names.length||names.includes(r.by))))return false}
@@ -186,7 +188,19 @@ function confirmDialog({title,desc,note="",confirm="Confirm",cancel="Cancel",ico
 
 /* Create confirmation (Figma LMS 1161:13618): Create on a new review cycle asks first, then createCycle() runs and shows the
    success dialog. Editing a live cycle (w.live) keeps its own "Save changes" path (16-edit-cycle.js), no confirmation. */
+/* Rated cycle: every form in it needs at least one rated question (scale / rating). Forms without one are listed; the admin goes back to change them, or those reviewers are removed from the cycle. */
+function cdUnratedRows(w){if(!w||!w.rating||w.rating==="No rating")return[];const x=rxInit(w);
+ return rxKeys(x).map(k=>({k,t:T(rxRow(x,k).tpl)})).filter(o=>o.t&&!(o.t.sections||sampleSections(o.t.id)).some(s=>s.qs.some(q=>/scale|rating/i.test(q.type))))}
+/* flagged forms (Figma LMS 1053:20047): bordered card, one row each — form name left, "N questions • role" right */
+function cdUnratedList(bad){return `<div class="unrated-forms">${bad.map(o=>{const q=(o.t.sections||sampleSections(o.t.id)).reduce((n,s)=>n+s.qs.length,0);
+ return `<div class="unrated-forms__row"><span class="unrated-forms__name">${esc(o.t.name)}</span><span class="unrated-forms__meta">${q} question${q===1?"":"s"} <span class="unrated-forms__dot" aria-hidden="true">•</span> ${esc(rxName(o.k))}</span></div>`}).join("")}</div>`}
+function cdUnratedGo(){const w=W(),bad=cdUnratedRows(w).map(o=>o.k);bad.forEach(k=>{if(k==="Self")rxToggle(RX_SELF_OPT,false);else if(k==="Peers")rxPeersSet(false);else rxToggle(k,false)});closeModal();render()}
 var _createConfirm=createCycle;createCycle=function(...a){const w=W();if(!w||w.live)return _createConfirm(...a);
+ const bad=cdUnratedRows(w);
+ if(bad.length)return cycleActionDialog({icon:"warning",warn:true,title:"Some forms have no rated questions",
+  desc:"This cycle uses a rating, so every form needs at least one rated question. Change these forms, or they will be removed from the cycle.",
+  body:cdUnratedList(bad),
+  dismiss:"Change Forms",confirm:"Remove and Continue",onOk:()=>{cdUnratedGo();if(!cdUnratedRows(W()).length&&rxKeys(rxInit(W())).length)createCycle()}});
  confirmDialog({icon:"check",tone:"primary",title:"Are you sure you want to create?",
   desc:"Once created, this review cycle shows up in Review Cycles and you can start assigning employees to it.",
   cancel:"Keep Editing",confirm:"Create",onOk:()=>{closeModal();_createConfirm(...a)}})};

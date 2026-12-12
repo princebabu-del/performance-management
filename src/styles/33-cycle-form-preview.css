@@ -34,10 +34,10 @@ body.form-preview-open{overflow:hidden}
 
 /* Employee profile › View Review (wzPvView): the drawer opens over the profile panel (.dbg is z-index 50) */
 .form-preview.form-preview--view{z-index:55}
-/* Rating card (wzPvRating): its own 48px-tall card above the form (1px #EAECF0, 12px corners, 40px sides), filled with the tone tint.
+/* Rating card (wzPvRating): its own 48px-tall card above the form (1px stroke in the rating tone at 35% over white, 12px corners, 40px sides), filled with the tone tint.
    Left: 32px-tall tone box (min 32px wide, 6px sides) with the score to one decimal (16/600 white, 6px radius) over 160px rays in the tone at 50% opacity (the Review Submitted hero, smaller and softer) · 24px · level 16/500 primary; box + level centered in the card */
 .review-rating{--tone:#079455;--tone-bg:#DCFAE6;position:relative;display:flex;align-items:center;justify-content:center;gap:24px;height:48px;padding:0 40px;box-sizing:border-box;overflow:hidden;
- border:1px solid #EAECF0;border-radius:12px;background:var(--tone-bg)}
+ border:1px solid color-mix(in srgb,var(--tone) 35%,#fff);border-radius:12px;background:var(--tone-bg)}
 .review-rating--r1{--tone:#D92D20;--tone-bg:#FEE4E2}
 .review-rating--r2{--tone:#DC6803;--tone-bg:#FEF0C7}
 .review-rating--r3{--tone:#1570EF;--tone-bg:#D1E9FF}

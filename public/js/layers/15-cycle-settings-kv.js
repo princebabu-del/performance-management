@@ -3,7 +3,7 @@
    Key/value rows: fixed 200px key, value 12px after it. Each section header has an Edit button that opens
    the editor (Edit Review Cycle) scrolled to that section — see 16-edit-cycle.js.
    Reads the saved editor state (c.rx, c.ctype, c.rating…); seeded cycles get an equivalent rx built from their older fields. ===== */
-/* Older seeded cycles: Self → self-evaluation, Peer → peer nomination, Manager → the employee's manager
+/* Older seeded cycles: Self → Self Review, Peer → peer nomination, Manager → the employee's manager
    (Crew Manager for field crews, Department Manager for office), Contributor → other foremen (Foreman).
    Questionnaires line up with c.types; weightage is split evenly. */
 const CS_SEED_ROLE={field:{Manager:"Crew Manager",Contributor:"Foreman"},office:{Manager:"Department Manager",Contributor:"Project Manager"}};
@@ -33,7 +33,7 @@ function cycReopenWhy(c){if(cycCanReopen(c))return "";const x=csRx(c),until=cycR
 function cycReopenTip(c){const u=cycCanReopen(c)?cycReopenUntil(c):"";return u&&u!=="any"?`You can reopen this cycle until ${isoMDY(u)}.`:""}
 function cycReopen(cid){const c=C(cid);if(!cycCanReopen(c))return;const until=cycReopenUntil(c);
  cycleActionDialog({reason:true,title:"Reopen Cycle?",desc:`Reopening <b>${esc(c.name)}</b> for <b>${esc(c.period)}</b> will allow selected participants to reopen and resubmit their reviews. They'll be notified when the cycle is reopened.`,confirm:"Reopen Cycle",
-  onOk:r=>{c.status="Active";c.reopened={on:TODAY,reason:r};closeModal();S.sel=new Set();S.cycFlash=c.id;nav("cycles",{cycTab:"Reopened"});setTimeout(()=>{if(S.cycFlash===c.id){S.cycFlash=null;const t=document.querySelector("tr.is-flash");if(t)t.classList.remove("is-flash")}},700);toast(`${c.name} reopened.`,()=>{S.cycFlash=null;c.status="Closed";delete c.reopened;if(S.view==="cycles"&&S.cycTab==="Reopened")S.cycTab="Archive";render(true)})}})}   /* reopened: land on the Reopened tab with the cycle first and briefly outlined in blue (S.cycFlash, 34-listing-v2.js) */
+  onOk:r=>{c.status="Active";c.reopened={on:TODAY,reason:r};closeModal();S.sel=new Set();S.cycFlash=null;S.cycTab="Reopened";nav("cycle",{cid:c.id,tab:"overview"});setTimeout(()=>{if(S.cycFlash===c.id){S.cycFlash=null;const t=document.querySelector("tr.is-flash");if(t)t.classList.remove("is-flash")}},700);snackbar({title:"Cycle reopened",text:`${c.name} reopened.`})}})}   /* reopened: land on the Reopened tab with the cycle first and briefly outlined in blue (S.cycFlash, 34-listing-v2.js) */
 /* Notes reused from the editor so Overview says exactly what the person saw while creating the cycle:
    Repeats → fcRepeatInfo (13-focused-cycle-editor.js) · Rating System → the "What employees see" scale from rxRating (14-reviewee-reviewers.js). */
 /* Repeats → "View Cycles" link under the value; it opens a centered dialog listing this cycle and the next four
@@ -99,7 +99,7 @@ function csRatingDist(c,key){
  const grid=Array.from({length:Math.floor(top/step)+1},(_,k)=>k*step).map(v=>`<span class="rating-dist__grid${v?"":" rating-dist__grid--zero"}" style="--h:${hPc(v)}"><span class="rating-dist__tick">${v}</span></span>`).join("");
  /* tooltip sits on the bar itself; a level with no reviews has no bar, so no tooltip (its 0 is read from the screen-reader table) */
  const cols=n.map((v,i)=>`<div class="rating-dist__col">
-   ${v?`<span class="rating-dist__count">${v}</span>`:""}${v?`<span class="rating-dist__bar n${i+1}" tabindex="0" style="--h:${hPc(v)}" aria-label="${esc(`${i+1} · ${names[i]} (${CS_LVL_RANGE[i]}): ${unit(v)}, ${pct(v)}%`)}" data-tip="${esc(`${unit(v)} (${pct(v)}%)`)}" data-tip-sub="${esc(`${names[i]} (${CS_LVL_RANGE[i]})`)}" data-tip-dot="${CS_LVL_COLOR[i]}"></span>`:""}</div>`).join("");
+   ${v?`<span class="rating-dist__count">${v}</span>`:""}${v?`<span class="rating-dist__bar n${i+1}" tabindex="0" role="button" onclick="cdRatingFilter(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();cdRatingFilter(${i})}" style="--h:${hPc(v)}" aria-label="${esc(`${i+1} · ${names[i]} (${CS_LVL_RANGE[i]}): ${unit(v)}, ${pct(v)}%`)}" data-tip="${esc(`${unit(v)} (${pct(v)}%)`)}" data-tip-sub="${esc(`${names[i]} (${CS_LVL_RANGE[i]})`)}" data-tip-dot="${CS_LVL_COLOR[i]}"></span>`:""}</div>`).join("");
  const axis=n.map((v,i)=>`<li class="rating-dist__lvl">${badge(i)}<span class="rating-dist__range n${i+1}">${CS_LVL_RANGE[i]}</span><span class="rating-dist__name">${esc(names[i])}</span></li>`).join("");
  return `<figure class="rating-dist">
   <figcaption class="rating-dist__summary">${tot?`${unit(tot)} rated`:"No ratings yet. The chart fills in as reviews are submitted."}${pending&&tot?` · ${pending} not submitted yet`:""}</figcaption>
@@ -110,8 +110,8 @@ function csRatingDist(c,key){
  </figure>`}
 /* Sections, their order and their rows follow the New / Edit Review Cycle editor (V.wizard in 14-reviewee-reviewers.js):
    Cycle Details (name · type · review schedule, or period + repeats · cycle reopening)
-   · Participants (projects · who is reviewed · self-evaluation · reviewers · peer nomination · auto-assign)
-   · Evaluation & Scoring (reviewer table · reviewee view reviews · reviewers view self-evaluation · editing submissions · rating format)
+   · Participants (projects · who is reviewed · Self Review · reviewers · peer nomination · auto-assign)
+   · Evaluation & Scoring (reviewer table · reviewee view reviews · reviewers view Self Review · editing submissions · rating format)
    · Review Guidance (additional notes · credentials). */
 function csSections(c){const x=csRx(c),type=clType(c),rev=clReviewee(c),rep=clRepeats(c),per=clPeriod(c),gen=type==="General Review",proj=type==="Project Completion Review";
  const peerN=x.peerMax||3,peerTxt=(!x.peers?"Not allowed":x.peerMode==="any"?"Unlimited":`${peerN} peer${peerN===1?"":"s"}`)+(x.peers&&rxV2()?(x.peerAuto?" · Auto-approved":" · Needs approval"):"");
@@ -120,11 +120,11 @@ function csSections(c){const x=csRx(c),type=clType(c),rev=clReviewee(c),rep=clRe
  const details=[csRow("Cycle name",c.name),csRow("Review type",type)];
  if(gen)details.push(csRow("Cycle period",per==="—"?c.period:per),csRow("Recurring cycles",rep==="—"?"":rep,csRepeatLink(c)),csRow("Reopen cycle",reopen));
  else details.push(csRow("Review schedule",clProbSched(c)));
- const people=[...(proj?[csRow("Projects",clProjects(c))]:[]),csRow("Who is reviewed",rev),csRow("Self-evaluation",x.self?"Allowed":"Not allowed"),
+ const people=[...(proj?[csRow("Projects",clProjects(c))]:[]),csRow("Who is reviewed",rev),csRow("Self Review",x.self?"Allowed":"Not allowed"),
   csRow("Reviewers",K.map(rxName).join(", "))];
  if(!proj)people.push(csRow("Peer nomination",peerTxt),{k:"Eligibility criteria",html:csAutoAssign(x,rev)||"Off"});
  const evals=csReviewerRows(c,x);
- if(x.self)evals.push(csRow("Reviewers view self-evaluation",visT(rxSelfVisOpts(),rxSelfVisVal({selfVis:x.selfVis||D.settings.selfVis}))));
+ if(x.self)evals.push(csRow("Reviewers view Self Review",visT(rxSelfVisOpts(),rxSelfVisVal({selfVis:x.selfVis||D.settings.selfVis}))));
  evals.push(csRow(rxResultsLbl(),visT(rxResultsOpts(),x.results||D.settings.results)));
  if(K.length)evals.push(csRow("Editing submissions",x.revEdit&&x.revEdit.on?"Allowed until the due date, or the cycle end date if there's no due date":"Not allowed"));
  const rk=csRatingKey(c.rating||(c.wz||{}).rating||"");   // just the scale (the format's name isn't repeated)
@@ -132,7 +132,7 @@ function csSections(c){const x=csRx(c),type=clType(c),rev=clReviewee(c),rep=clRe
  const guide=[{k:"Additional notes",html:cdDescBlock(c)},csRow("Credentials",x.creds?"Shown on the review":"Not included")];
  return [["Cycle Details",details],["Participants",people],["Evaluation & Scoring",evals],["Review Guidance",guide]]}
 /* Evaluation & Scoring: everything set in the editor's reviewer table, per reviewer —
-   Weightage (stacked bar + legend below) · Questionnaire (each questionnaire with a View eye → side drawer, reviewers using it below) · View Self-Evaluation · Visible to Reviewee (Anonymous in brackets) · Edits after submission. */
+   Weightage (stacked bar + legend below) · Questionnaire (each questionnaire with a View eye → side drawer, reviewers using it below) · View Self Review · Visible to Reviewee (Anonymous in brackets) · Edits after submission. */
 function csDueText(c,r){r={...r};rxDueMig(r);if(r.dueN===""||r.dueN==null)return"No due date";const n=+r.dueN,d=`${n} day${n===1?"":"s"}`;
  if(r.dueRef==="start"){const s=cycDates(c)[0];if(!s)return `Due ${d} after the start date`;const t=new Date(s+"T12:00:00");t.setDate(t.getDate()+n);return `Due ${d} after the start date (${isoMDY(t.toISOString().slice(0,10))})`}
  if(r.dueRef!=="end")return `Due ${d} after assignment`;const e=cycDates(c)[1];if(!e)return `Due ${d} before the end date`;
@@ -158,7 +158,7 @@ function csReviewerRows(c,x){const K=rxKeys(x);if(!K.length)return[];
  const qs=`<div class="cs-qs">${tpls.map(g=>`<div><div class="cs-q-n">${g.t?`<span class="cs-q-n__name" onclick="previewTpl('${g.t.id}')">${esc(g.t.name)}</span><span class="hint cs-q-tip"><button type="button" class="cs-rv-eye" aria-label="View questionnaire ${esc(g.t.name)}" onclick="previewTpl('${g.t.id}')">${ic("eye")}</button><span class="hint__box" role="tooltip">View Questionnaire</span></span>`:"No questionnaire"}</div><div class="cs-q-who">${esc(g.who.join(", "))}</div></div>`).join("")}</div>`;
  const rows=[{k:"Weightage (%)",html:weight},{k:"Questionnaire",html:qs}];
  if(others.length){
-  if(x.self)rows.push({k:"View Self-Evaluation",tip:"Reviewers can view the reviewee's self-evaluation",html:list(others.filter(o=>o.r.seeSelf).map(o=>o.n))});
+  if(x.self)rows.push({k:"View Self Review",tip:"Reviewers can view the reviewee's Self Review",html:list(others.filter(o=>o.r.seeSelf).map(o=>o.n))});
   if(rxV2())rows.push({k:"Anonymous",tip:"The reviewee sees these reviews without the reviewer's name",html:list(others.filter(o=>o.r.anon).map(o=>o.n))});
   else rows.push({k:"Visible to Reviewee",tip:"The reviewee can view this reviewer's review",html:list(others.filter(o=>o.r.revSees).map(o=>o.n+(o.r.anon?" (Anonymous)":"")))});}
  return rows}
@@ -185,7 +185,7 @@ const CS_LEAD_COLS=[[0,1],[2,3]],CS_LEAD_ORD=[1,2,0,3];   // section indexes (0 
 /* Edit icon: Untitled UI edit-02, 20px (Figma "Exploration – Lumber Web App" 797:34489); stroke follows the button's text color */
 const CS_EDIT_ICO='<svg class="ph cs-edit-i" width="2" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.68,147.31,64l24-24L216,84.68Z"/></svg>';
 cycSettings=function(c,ps,lead){
- const ro=["Closed","Archived"].includes(c.status),cols=[[],[]];
+ const ro=cycLocked(c),cols=[[],[]];
  csSections(c).forEach(([title,rows],i)=>{
   const col=lead?CS_LEAD_COLS.findIndex(x=>x.includes(i)):i%2;cols[col][lead?CS_LEAD_COLS[col].indexOf(i):cols[col].length]=(`<section class="card cs-card" style="--o:${lead?CS_LEAD_ORD[i]:i}"><div class="hd"><h3>${title}</h3>${ro?"":`<button type="button" class="cs-edit" aria-label="Edit ${title.toLowerCase()}" data-tip="Edit" onclick="cycEdit('${c.id}',${i})">${CS_EDIT_ICO}</button>`}</div>
   <div class="cs-kv-list">${rows.length?rows.map(r=>`<div class="cs-kv"><div class="cs-kv-k">${esc(r.k)}${r.tip?CS_INFO(r.tip):""}</div><div class="cs-kv-v">${r.html!==undefined?(r.html||CS_EMPTY):(r.v==null||r.v===""||r.v==="—"?CS_EMPTY:esc(r.v))}${r.note?`<div class="cs-kv-note">${r.note}</div>`:""}</div></div>`).join("")

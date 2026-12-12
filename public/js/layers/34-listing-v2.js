@@ -289,7 +289,7 @@ render=function(...a){
    The table is fixed-layout with a <colgroup>, so widths go on the <col>s. The first drag freezes every data column at its
    current width; only the dragged one changes after that (min 80px). If the columns don't fill the card, the last data
    column (Status) takes the spare room. Checkbox / chevron / actions keep their widths. Kept per session in S.colW.emp. */
-const CD_RZ_COL={Employee:"c-emp",Reviewer:"c-rev",Questionnaire:"c-tpl",Due:"c-due",Status:"c-st"};
+const CD_RZ_COL={Employee:"c-emp",Reviewer:"c-rev",Questionnaire:"c-tpl",Due:"c-due",Rating:"c-rate",Status:"c-st"};
 const cdRzTable=()=>document.querySelector("#main .cd-card .cd-tbl-fixed");
 function cdRzAdd(){const t=cdRzTable();if(!t)return;
  t.querySelectorAll("thead th.ls-th").forEach(th=>{const k=th.querySelector(".ls-sort")?.dataset.k;if(!k||!CD_RZ_COL[k]||th.querySelector(".ls-rz"))return;
@@ -348,7 +348,7 @@ document.addEventListener("mouseover",e=>{const el=e.target.closest&&e.target.cl
  if(tm){const td=tm.td;tm.td=(t,...r)=>perfV2()?`<td>${lsPerson(tplMod(t).by)}</td>`:td(t,...r)}
 })();
 
-/* ---------- Review form (V2, HR admin from My Tasks): the context cards (At a glance · Certifications · Self-evaluation ·
+/* ---------- Review form (V2, HR admin from My Tasks): the context cards (At a glance · Certifications · Self Review ·
    Additional notes, see app.js › V.write and 18-cycle-description.js) become one right panel, sections split by dividers.
    Always open, not collapsible. Styles: src/styles/30-listing-v2.css (.review-panel) ---------- */
 const _vWriteV2=V.write;

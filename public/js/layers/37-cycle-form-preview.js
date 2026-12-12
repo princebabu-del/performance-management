@@ -20,7 +20,7 @@ function wzPvClose(){if(!(S.bld&&S.bld.wzPv))return;const el=document.querySelec
    drops the preview and picks this form for that row, same as clicking it in the picker */
 function wzPvUse(){if(!(S.bld&&S.bld.wzPv&&S.bld.useFor))return;const k=S.bld.useFor,id=S.bld.id;S.bld=S.wzPvBld||null;S.wzPvBld=null;rxTplPick(k,id)}
 function wzPvHtml(enter){const t=bT(),n=t.sections.reduce((a,s)=>a+s.qs.length,0),v=S.bld.view;
- const sub=v?`${esc(v.role)} · ${esc(v.by)}`:`${n} question${n===1?"":"s"} · Available in ${QE_LANGS.filter(([c])=>c==="EN"||(t.langs||[]).includes(c)).map(([,l])=>l).join(" & ")}`;
+ const sub=v?`${esc(v.role)}<i class="am-dot am-dot--inline"></i>${esc(v.by)}`:`${n} question${n===1?"":"s"}<i class="am-dot am-dot--inline"></i>Available in ${QE_LANGS.filter(([c])=>c==="EN"||(t.langs||[]).includes(c)).map(([,l])=>l).join(" & ")}`;
  return `<div class="form-preview${v?" form-preview--view":""}${enter?" form-preview--enter":""}">
   <div class="form-preview__backdrop" onclick="wzPvClose()"></div>
   <aside class="form-preview__panel" role="dialog" aria-modal="true" aria-labelledby="formPreviewTitle">
@@ -65,7 +65,7 @@ function wzPvScore(p,kind,by,tplId){const c=cycOf(p),id=tplId||tplOf(p,kind),t=T
   if(!(r>=1&&r<=5))r=0}
  return {id,t,a,r}}
 function wzPvView(pid,kind,by,tplId,roleName){const p=PK(pid);if(!p)return;const e=E(p.eid),sc=wzPvScore(p,kind,by,tplId);if(!sc)return;
- const role=kind==="self"?"Self-evaluation":`${roleName||(kind==="mgr"?"Manager":"Contributor")} review`;
+ const role=kind==="self"?"Self Review":`${roleName||(kind==="mgr"?"Manager":"Contributor")} review`;
  wzPvOpen(sc.id,{view:{ans:sc.a,rating:sc.r,role,by:kind==="self"?e.name:by}})}
 /* Rating (view mode, rated cycles only): its own card above the form, filled with the rating's tone tint. On the left, a small version of the
    Review Submitted hero (rays + the score in a tone-filled box, submitted-rays.svg), then the level name, clear of the rays; the pair is centered in the card.
