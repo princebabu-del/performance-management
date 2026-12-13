@@ -72,7 +72,7 @@ function wResultOld(){const a=WA(),es=a.lang==="ES",x=wReceived().find(i=>i.cid=
  const areas=d.areas.map((ar,i)=>`<div class="wa-area"><div class="wa-area-h"><b>${WR_AREAS[i][es?1:0]}</b><span class="wa-pill">${ar[0]} · ${esc(wrLevel(ar[0]))}</span></div>${ar[1]?`<p>${esc(tr(ar[1],ar[2]))}</p>`:""}</div>`).join("");
  const cn=d.contrib&&x.p.contrib.find(c=>c.by===d.contrib.by&&c.st==="Submitted");
  return `<div class="wa-page"><div class="wa-fh"><div class="row" style="justify-content:space-between"><button class="wa-back" aria-label="Back" onclick="wGo('list')">${back}</button>${langT()}</div>
-  <h1>${esc(wrTitle(x.cid,es))}</h1><div class="wa-sub2">${es?"Evaluación de":"Review from"} ${esc(x.by)} · ${es?"compartida":"shared"} ${d.on}</div>${x.ack?`<span class="wa-chip g"><img src="/assets/check-success-16.svg" width="16" height="16" alt=""> ${L("acked")}</span>`:`<span class="wa-chip b">${L("newR")}</span>`}</div>
+  <h1>${esc(wrTitle(x.cid,es))}</h1><div class="wa-sub2">${es?"Evaluación de":"Review from"} ${esc(x.by)} · ${es?"compartida":"shared"} ${d.on}</div>${FEATURES.workerAck&&x.ack?`<span class="wa-chip g"><img src="/assets/check-success-16.svg" width="16" height="16" alt=""> ${L("acked")}</span>`:`<span class="wa-chip b">${L("newR")}</span>`}</div>
  <div class="wa-scroll wa-body">
   <div class="wa-res"><div class="wa-rh">${L("overall")}</div><div class="wa-big">${wrStars(x.r)}<b>${esc(wrLevel(x.r))}</b></div>
    <div class="wa-sub">${L("fromF")} · ${esc(x.by)}</div><p>“${esc(tr(d.c[0],d.c[1]))}”</p></div>
@@ -81,7 +81,7 @@ function wResultOld(){const a=WA(),es=a.lang==="ES",x=wReceived().find(i=>i.cid=
   ${d.self?`<button class="wa-link" onclick="wGo('form','${d.self}')">${es?"Ver su autoevaluación":"See Your Self Review"} ${chev}</button>`:""}
   <button class="wa-link" onclick="toast('${es?"Mensaje enviado a RR. HH.":"Message sent to HR. They will reach out."}')">${L("ask")} ${chev}</button>
  </div>
- ${x.ack?"":`<div class="wa-foot"><div class="wa-sub" style="text-align:center;margin:0 0 8px">${L("ackNote")}</div><button class="wa-submit" onclick="wrAck('${x.cid}')">${L("ack")}</button></div>`}</div>`}
+ ${x.ack||!FEATURES.workerAck?"":`<div class="wa-foot"><div class="wa-sub" style="text-align:center;margin:0 0 8px">${L("ackNote")}</div><button class="wa-submit" onclick="wrAck('${x.cid}')">${L("ack")}</button></div>`}</div>`}
 
 /* New design (default): the review form screen itself. The review is handed to wForm as a completed item (read-only answers), so the header, slim top bar,
    form block and question styling are exactly the mobile review screen; this only swaps the "Self" meta for who wrote it, adds the rating card above the
@@ -96,11 +96,11 @@ function wResult(){if(FEATURES.oldReceived)return wResultOld();
  const it={id:"rcv",cy:wrTitle(x.cid,false),cyes:wrTitle(x.cid,true),t:wrTitle(x.cid,false),tes:wrTitle(x.cid,true),sub:"",ses:"",tpl:{sections:[{n:"Overall",nes:"General",qs:qs0},{n:"By area",nes:"Por área",qs:qs1}]},done:{on:d.on,ans}};
  const _items=wItems,_lang=langT;let h;a.item="rcv";wItems=()=>[it];langT=()=>"";   /* no EN / ES switch on a received review */
  try{h=wForm(false)}finally{wItems=_items;langT=_lang}
- const dot='<span class="wa-meta__dot">•</span>',st=x.ack?`<span class="wa-chip g"><img src="/assets/check-success-16.svg" width="16" height="16" alt=""> ${L("acked")}</span>`:"";
+ const dot='<span class="wa-meta__dot">•</span>',st=FEATURES.workerAck&&x.ack?`<span class="wa-chip g"><img src="/assets/check-success-16.svg" width="16" height="16" alt=""> ${L("acked")}</span>`:"";
  h=h.replace(/<div class="wa-fh__meta">[\s\S]*?<\/div>/,`<div class="wa-fh__meta"><span>${esc(x.by)}</span><span class="wa-fh__item">${dot}<span>${es?"Enviada":"Submitted"} ${d.on}</span></span>${st?`<span class="wa-fh__item">${dot}${st}</span>`:""}</div>`)
   .replace(/<div class="wa-detailsbar">[\s\S]*?<\/button><\/div>/,"")
   .replace(/<div class="wa-formhead">[\s\S]*?<\/div>/,`${wzPvRating(x.r)}<div class="wa-formhead"><h2>${es?"Evaluación del gerente":"Manager Review"}</h2></div>`);
- const foot=x.ack?"":`<div class="wa-foot wa-foot--note"><button type="button" class="lb-btn lb-btn--secondary wa-draft" onclick="wrAck('${x.cid}')">${L("ack")}</button><p class="wa-foot__note">${L("ackNote")}</p></div>`;
+ const foot=x.ack||!FEATURES.workerAck?"":`<div class="wa-foot wa-foot--note"><button type="button" class="lb-btn lb-btn--secondary wa-draft" onclick="wrAck('${x.cid}')">${L("ack")}</button><p class="wa-foot__note">${L("ackNote")}</p></div>`;
  return h.replace(/<\/div>\s*$/,foot+"</div>")}
 
 /* Self Review screen: replace the inline results card with a link to the full review in "About me" */

@@ -37,6 +37,9 @@ if(FEATURES.ratedSuccess===undefined)FEATURES.ratedSuccess=true;
 FEATURES.oldReceived=false;   /* locked off, even if a saved state had it on */
 FLAGS.push(["oldReceived","Old received review screen","Worker app › About me › open a review: on shows the earlier stars + area list, off shows the rating card with the review form"]);
 LOCKED.add("flag:oldReceived");   /* off and locked: nobody can switch the old screen on */
+FEATURES.workerAck=false;   /* locked off, even if a saved state had it on */
+FLAGS.push(["workerAck","Worker acknowledge","Worker app › received review: on shows the Acknowledge footer and the Acknowledged badge, off hides both"]);
+LOCKED.add("flag:workerAck");   /* off and locked until the lock is removed here */
 FLAGS.push(["ratedSuccess","Rated review success","Worker app › Review Submitted: on shows the rating hero, off shows the check mark (unrated review)"]);
 const LOCK_ICON=`<svg class="scn-lock" viewBox="0 0 256 256" width="16" height="16" aria-hidden="true"><path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Zm-68-56a12,12,0,1,1-12-12A12,12,0,0,1,140,152Z"/></svg>`;
 const isMac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent);
