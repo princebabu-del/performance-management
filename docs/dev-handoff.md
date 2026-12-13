@@ -1,12 +1,12 @@
 # Lumber Performance Management: Developer Handoff
 
-Requirements for the clickable prototype (HR Admin, Payroll Admin and Worker views), read from the prototype code. Nothing was verified in a browser.
+Requirements for the clickable prototype (HR Admin, Payroll Admin, Worker, and Manager / Foreman views), read from the prototype code. Nothing was verified in a browser.
 
 **How to read this document**
 - **Part 1** Prototype overview, roles, Scenarios and Feature flags
 - **Part 2** HR Admin flows and scenarios
 - **Part 3** Payroll Admin flows and scenarios
-- **Part 4** Worker flows and scenarios (phone app and foreman web view)
+- **Part 4** Worker flows and scenarios (phone app and foreman web view), plus section E: Manager and Foreman Performance page (V2)
 - **Part 5** Shared reference: data model, statuses, Settings, notifications and audit log, cross-role flows, UI conventions
 - **Part 6** Combined open questions for product and engineering
 
@@ -47,16 +47,16 @@ Defined in `scenarios.js` (`USERS`), nav in `app.js:1838` (`ROLE_NAV`/`ROLE_OK`)
 | Admin (HR admin) | Rachel Kim | Yes (default) | Performance header tabs: **My Tasks** (default) or full Overview, **Review Cycles**, **Review Forms** (V1 calls them Questionnaires); cycle detail; settings; employees |
 | Payroll admin | Priya Shah | Yes | V2: **My Tasks** (reviews she gives) + **Review Cycles** (view only: no Add, no kebab, no bulk selection, no Drafts tab, Results column). Cycle detail: Overview + Participants only, read-only; sees status and final results, never written comments (dev note). `ROLE_OK.payroll=["cycles","cycle"]` |
 | Worker | Miguel Torres | Yes | Phone-style Worker app: tabs **To-do** and **For me** |
-| Manager (superintendent) | Dana Whitfield | **Locked** in Scenarios (`LOCKED` has `role:super`) | Older field dashboards: Crews, Outlier Check (`layers/07`, `25`) |
-| Foreman | Luis Delgado | **Locked** | Older: Crew Review, All My Reviews, write review |
+| Manager (superintendent) | Dana Whitfield | Yes | V2: Performance header with tabs **My Tasks** (enabled, default) · Overview · Crews · Outlier Check (the last three **locked**). Details: Part 4, section E |
+| Foreman | Luis Delgado | Yes | V2: Performance header with tabs **My Tasks** (enabled, default) · Overview · Crew Review · All My Reviews (the last three **locked**). Details: Part 4, section E |
 
-Locked roles are legacy views. Treat them as **[Unconfirmed] whether they are in scope**; the shipped scope appears to be Admin, Payroll admin, Worker. The Scenarios header comment says only Admin, Payroll admin, Worker, V2, Empty, Filled, White, Cards, My Tasks can be picked.
+Manager and Foreman are now selectable, but only their **My Tasks** tab is enabled; every other Performance tab is locked (disabled) for them. The pages behind the locked tabs are older field views (`layers/07`, `25`, `app.js`) and are **[Unconfirmed] whether they are in scope**. The Scenarios header comment (written before this change) still lists only Admin, Payroll admin, Worker, V2, Empty, Filled, White, Cards, My Tasks as pickable.
 
 #### 1.2 Scenarios panel (`scenarios.js`)
 
 | Group | Options | Notes |
 |---|---|---|
-| User | Admin, Manager, Foreman, Worker, Payroll admin | Manager/Foreman locked |
+| User | Admin, Manager, Foreman, Worker, Payroll admin | All selectable. Manager and Foreman show only My Tasks enabled (other tabs locked) |
 | State | **Empty** (brand-new company: no cycles/packets, only starter forms) / **Filled** (default seed) | Empty only for Admin (`init(newCo)` in `app.js:226`) |
 | Performance page | V1 / **V2** | V1 locked. **V2 is default**; only a saved V1 choice keeps V1. V2 renames Questionnaire -> Review Form (DECISIONS.md section 5). Version switch is `PAGE_VER` / `setPageVer` in `layers/34-listing-v2.js` |
 | New Review Cycle page (V2 only) | **White** (default, sections split by dividers, Additional Options menu) / Cards (grey page, card per section) | Cards locked in list but the header says "Cards" is pickable for the Review Form editor; treat White as the build target |
@@ -910,6 +910,57 @@ Foreman/supers use this regular page. The newer full-page V2 editor (36-review-w
 11. Foreman web: should foremen get the V2 full-page editor and submit confirm dialog; certack required only when an expired cert exists?
 12. Worker identity/entry in real app (`?app` is a prototype switch), real-device keyboard handling.
 
+### E. Manager (superintendent) and Foreman: Performance page (V2)
+
+Sources: `layers/34-listing-v2.js` (tabs, My Tasks, lock), `layers/06-admin-dashboard.js` (shared My Tasks card and rows), `topnav.js` (HR menu), `layers/07`, `25` and `app.js` (the pages behind the locked tabs).
+Personas: **Dana Whitfield** (manager / superintendent, role `super`) and **Luis Delgado** (foreman, role `foreman`). Both follow the HR admin's Performance layout on V2 (`PAGE_VER.cycles==="v2"`).
+
+#### E1. Navigation
+- V2: Performance leaves the top bar and sits under **HR** as a plain link (`topnav.js`, `v2Nav` includes `perfMgrV2()`). Role home = **My Tasks** (`ROLE_HOME.super="stasks"`, `ROLE_HOME.foreman="ftasks"`).
+- Page header "Performance" with the same tab bar as the HR admin (`perfTabs`, class `perf-tabs`, body class `perf-head`):
+
+| Role | Tabs (in order) | Views |
+|---|---|---|
+| Manager | **My Tasks** · Overview · Crews · Outlier Check | `stasks`, `shome`, `crews`, `outliers` |
+| Foreman | **My Tasks** · Overview · Crew Review · All My Reviews | `ftasks`, `fhome`, `crew`, `myreviews` |
+
+- Tab badges: My Tasks = open task count (`mgrTasks().length`); Outlier Check (manager) = ratings still to check; Crew Review (foreman) = open crew rows (`crewTodo()`). Other tabs have no badge.
+- A page's own title and subtitle are dropped under the Performance header (the tab names the page). Page actions stay on the right of the header (Crew Review: Table / One at a Time; All My Reviews: Start Next Review). A page's own tab row (All My Reviews: To do / Submitted) stays in the page body, not the header. The manager's "Outlier check" shortcut button on Crews is removed (it is a tab).
+- V1 (locked in Scenarios): the old Performance dropdown, with **My Tasks** added as the first item.
+
+#### E2. Tab lock (what is enabled now)
+- **Only My Tasks is enabled.** Every other tab is rendered disabled (`perfTabLocked(id)` in layer 34: true for any tab except the first, when the role is manager or foreman on V2). Count badges still show.
+- Route guard: if a locked view is reached any other way (the foreman's **Rate Crew** button, a refresh on a saved view, an old hash link), the render redirects to My Tasks.
+- To unlock a tab, change `perfTabLocked`. Admin and payroll are not affected.
+- The pages behind the locked tabs are the older field views (Overview `V.shome` / `V.fhome`; Crews, Outlier Check; Crew Review; All My Reviews). Their behavior is in Part 4 section B for the foreman and is otherwise **[Unconfirmed]**.
+
+#### E3. My Tasks (both roles)
+Same card as the HR admin's (`adminTasksCard(null, tasks)`, `.tasks-card`, max width 900 px, centred): heading "My Tasks", filter chips (All + one per task kind that has tasks), grouped rows with a subheader and count per kind, first 5 per kind with **Show N More / Show Less**, empty state "You're all caught up" ("Reviews you're asked to give show up here.").
+Task source `mgrTasks()` (layer 34). Task kinds, in display order:
+
+| Kind | Chip / subheader | Who | Row | Action |
+|---|---|---|---|---|
+| `crew` | Crew reviews | Foreman only | One bulk row: `N crew review(s) to give`; meta: cycle name . `Due {manager phase end}`. Present only while crew rows (`crewRows()`) are not Submitted | **Rate Crew** -> `nav('crew')` (see E2: Crew Review is locked, so this lands on My Tasks) |
+| `nominee` | Peer nominations | Both | `Approve {peer} as a peer reviewer`; meta: `Nominated by {reviewee}` . cycle. Peer nominations pending approval (`cdPeerPending`) on packets in open cycles (Active, Paused, Scheduled) where the role is the packet's manager reviewer (`p.mgr.by`) | **Reject** / **Approve** (shared `cdPeerReject` / `cdPeerApprove`) |
+| `review` | My reviews | Both | Reviewee link . reviewee role . cycle . `Due {date}`; avatar lead; progress ring when In progress. Manager: manager reviews they own that are not Submitted in Active/Paused cycles. Foreman: `myTodos()` outside the crew batch cycle `c1` (manager reviews and borrowed-worker notes) | **Start Review** / **Continue** -> `openWrite` (the older writer page; the V2 full-page editor is admin/payroll only) |
+
+- Sort: nominations first (in packet order), then reviews by due date, then reviewee name. Due date = manager phase end (`phaseEnd`).
+- Reviewee names link to the employee profile (Performance tab) as on the admin's card.
+- Chips follow the admin's rules: a filter with no tasks is hidden; a filter left empty falls back to All.
+- No "Overdue reminders" or "Missing reviewer" kinds for these roles (HR admin only).
+
+#### E4. Scenarios
+- Switching role: Scenarios > User > Manager / Foreman, or the top-nav role list. Navigates to My Tasks.
+- Empty (new company): HR admin only (`init(newCo)`); not defined for these roles.
+- No tasks: empty state above; tab badge shows 0.
+- Brand-new tasks after a review is submitted: badge and list update on the next render.
+
+#### E5. Open questions
+1. Which of the locked tabs ship first, and with which data (Overview stats, Crews, Outlier Check, Crew Review, All My Reviews)?
+2. Peer nomination approver for these roles: the packet's manager reviewer only (code), or any manager in the reviewee's chain / the crew's foreman? (Also Part 6 question 9.)
+3. The foreman's **Rate Crew** row opens a locked page. Hide the row until Crew Review is enabled, or keep it?
+4. Should managers and foremen get the V2 full-page review editor, or keep the older writer (Part 4 question 11)?
+
 ---
 
 # Part 5. Shared reference
@@ -1226,7 +1277,7 @@ Other shared UI in layers (not in `components/`): top nav (`public/js/topnav.js`
 
 Cross-cutting questions are below. Role-specific questions are at the end of Parts 2, 3 and 4 (HR Admin section 14, Payroll Admin section 12, Worker section D).
 
-1. Are the locked roles (Manager/superintendent, Foreman, crew review, outlier check, goals, notes, write-ups, rehire, check-in) in scope, or only Admin, Payroll admin, Worker?
+1. Manager/superintendent and Foreman now have an enabled My Tasks tab (Part 4, section E). Are their other tabs (Overview, Crews, Outlier Check, Crew Review, All My Reviews) and the other older field views (goals, notes, write-ups, rehire, check-in) in scope?
 2. Which settings from the seed `D.settings` (anonymity minimum, nomination escalation days, certifications window, dispute days, delegation, edit-after, notification on/off table) become real company Settings? Only Rating Scale, Who can reopen and message templates are wired today.
 3. Close dialog says reviews can be reopened "within the 1-year window" while the cycle has its own reopen window (Up to N months / Anytime). Which wins?
 4. Scheduled -> Active on start date and "overdue = day after due date" are described but not implemented; confirm exact rules and time zone.
