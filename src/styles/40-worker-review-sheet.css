@@ -7,6 +7,8 @@
 .wa-sheet{position:absolute;left:0;right:0;bottom:0;max-height:calc(100% - 44px);z-index:21;display:flex;flex-direction:column;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -8px 24px rgba(16,24,40,.16);animation:waSheetUp .25s ease}
 .wa-sheet__head{flex:none;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:24px 16px 16px;border-bottom:1px solid transparent}
 .wa-sheet__head h2{margin:0;padding-top:6px;flex:1;min-width:0;font-size:20px;font-weight:600;line-height:1.2;letter-spacing:-.4px;color:#101828}
+.wa-sheet__who{display:none}.wa-sheet--above .wa-sheet__who{display:inline}
+.wa-sheet--above .wa-sheet__head h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wa-sheet__x{flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border:0;border-radius:8px;background:none;color:#667085;cursor:pointer}
 .wa-sheet__x svg{width:20px;height:20px}
 .wa-sheet__x:active{background:#F2F4F7}
@@ -136,3 +138,4 @@
 .wa-fh__meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:14px;font-weight:400;line-height:20px;color:#344054}
 .wa-fh__meta .wa-chip{margin-top:0}
 .wa-fh__item{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}   /* a dot always stays with the item after it when the line wraps */
+.wa-ack--done .checkbox:disabled:checked{opacity:1;border-color:#84ADFF;background:#84ADFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M11.7 3.5 5.5 9.8 2.3 6.6' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}   /* submitted credentials confirmation: light blue, not the gray disabled look */

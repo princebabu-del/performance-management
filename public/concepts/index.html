@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Performance Concepts</title>
+<link rel="icon" type="image/svg+xml" href="/assets/lumber-logo-icon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Concept view: standalone, shares nothing with the app (no app scripts, no app stylesheet). Tokens copied by value. */
+:root{--text-primary:#101828;--text-secondary:#344054;--text-tertiary:#667085;--text-inverse:#fff;--bg:#F9FAFB;--surface:#fff;--line:#E4E7EC;--line2:#D0D5DD;--blue:#2970FF;--blue-t:#EFF4FF;--green:#12B76A;--green-t:#ECFDF3;--amber:#B54708;--amber-t:#FFFAEB;--red:#D92D20;--red-t:#FEF3F2;--track:#F2F4F7;--f:'Inter',-apple-system,'Segoe UI',Roboto,sans-serif}
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--f);font-size:14px;line-height:20px;color:var(--text-primary);background:var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+.topbar{height:56px;background:#4B4B4B;color:#fff;display:flex;align-items:center;gap:12px;padding:0 24px}
+.topbar img{width:28px;height:28px}
+.topbar__title{font-weight:600}
+.topbar__flag{margin-left:auto;background:#fff;color:var(--text-primary);border-radius:16px;padding:2px 10px;font-size:12px;line-height:18px;font-weight:500}
+.shell{display:grid;grid-template-columns:248px 1fr;min-height:calc(100vh - 56px)}
+.side{background:var(--surface);border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:2px}
+.side__note{font-size:12px;line-height:18px;color:var(--text-tertiary);padding:0 12px 12px}
+.side__item{display:flex;align-items:center;justify-content:space-between;height:40px;padding:0 12px;border:0;border-radius:8px;background:none;text-align:left;cursor:pointer;color:var(--text-secondary);font-weight:500}
+.side__item:hover{background:var(--track)}
+.side__item.is-on{background:var(--track);color:var(--text-primary)}
+.side__count{background:var(--red-t);color:var(--red);border-radius:10px;padding:0 8px;font-size:12px;line-height:18px}
+.main{padding:24px 32px 64px;max-width:1240px}
+.page__head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:20px}
+.page__title{font-size:24px;line-height:32px;font-weight:600}
+.page__desc{color:var(--text-tertiary);margin-top:4px;max-width:720px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:16px}
+.card__head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.card__title{font-size:16px;line-height:24px;font-weight:600}
+.card__sub{color:var(--text-tertiary)}
+.card__body{padding:20px}
+.grid{display:grid;gap:16px}.grid--4{grid-template-columns:repeat(4,1fr)}.grid--2{grid-template-columns:1fr 1fr}
+.stat{padding:16px 20px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.stat__label{color:var(--text-tertiary)}.stat__value{font-size:30px;line-height:38px;font-weight:600;margin-top:4px}.stat__hint{font-size:12px;line-height:18px;color:var(--text-tertiary)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border:1px solid var(--line2);border-radius:8px;background:#fff;color:var(--text-secondary);font-weight:600;cursor:pointer}
+.btn:hover{background:var(--bg)}.btn--primary{background:var(--blue);border-color:var(--blue);color:#fff}.btn--primary:hover{background:#1F5FE8}
+.btn--danger{background:var(--red);border-color:var(--red);color:#fff}.btn--danger:hover{background:#B42318}
+.btn--sm{height:36px;padding:0 12px}.btn--text{border:0;background:none;color:var(--blue);padding:0 8px}.btn[disabled]{opacity:.5;cursor:not-allowed}
+.input,.select,.textarea{width:100%;height:40px;border:1px solid var(--line2);border-radius:8px;padding:9px 12px;background:#fff}
+.textarea{height:88px;resize:vertical}.input--sm,.select--sm{height:36px;padding:7px 10px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}.field__label{font-weight:500;color:var(--text-secondary)}.field__hint{font-size:12px;line-height:18px;color:var(--text-tertiary)}
+.seg{display:inline-flex;background:var(--track);border-radius:8px;padding:2px;gap:2px}
+.seg__btn{height:36px;padding:0 14px;border:1px solid transparent;border-radius:6px;background:none;cursor:pointer;font-weight:500;color:var(--text-tertiary)}
+.seg__btn.is-on{background:#fff;border-color:var(--blue);color:var(--text-primary)}
+.table{width:100%;border-collapse:collapse}
+.table th{text-align:left;font-size:12px;line-height:18px;font-weight:500;color:var(--text-tertiary);background:var(--bg);padding:10px 16px;border-bottom:1px solid var(--line)}
+.table td{padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
+.table tr:last-child td{border-bottom:0}.table .num{text-align:right}
+.who{display:flex;align-items:center;gap:10px}.who__av{width:32px;height:32px;border-radius:50%;background:var(--track);color:var(--text-secondary);display:grid;place-items:center;font-size:12px;font-weight:600}
+.who__sub{font-size:12px;line-height:18px;color:var(--text-tertiary)}
+.badge{display:inline-block;border-radius:16px;padding:2px 10px;font-size:12px;line-height:18px;font-weight:500;background:var(--track);color:var(--text-secondary)}
+.badge--green{background:var(--green-t);color:#027A48}.badge--amber{background:var(--amber-t);color:var(--amber)}.badge--red{background:var(--red-t);color:#B42318}.badge--blue{background:var(--blue-t);color:#175CD3}
+.score{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;font-weight:600;font-size:13px}
+.s1,.s2{background:var(--red-t);color:#B42318}.s3{background:var(--amber-t);color:var(--amber)}.s4,.s5{background:var(--green-t);color:#027A48}
+.bars{display:flex;flex-direction:column;gap:10px}.bar{display:grid;grid-template-columns:150px 1fr 48px;align-items:center;gap:12px}
+.bar__track{height:12px;background:var(--track);border-radius:6px;overflow:hidden}.bar__fill{height:100%;background:var(--blue);border-radius:6px}
+.bar__fill--green{background:var(--green)}.bar__fill--amber{background:#F79009}.bar__fill--gray{background:#98A2B3}
+.bar__val{text-align:right;color:var(--text-secondary);font-weight:500}
+.dist{display:flex;align-items:flex-end;gap:16px;height:160px;padding-top:8px}
+.dist__col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%}
+.dist__bar{width:100%;background:var(--blue);border-radius:6px 6px 0 0;min-height:2px}.dist__bar--ghost{background:#D1E0FF}
+.dist__pair{display:flex;align-items:flex-end;gap:4px;width:100%;flex:1}.dist__pair .dist__bar{flex:1}
+.legend{display:flex;gap:16px;color:var(--text-tertiary);font-size:12px;line-height:18px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--blue)}.legend i.g{background:#D1E0FF}
+.toolbar{display:flex;gap:12px;align-items:center;margin-bottom:16px;flex-wrap:wrap}.toolbar .input{width:260px}.toolbar .select{width:auto;min-width:180px}.spacer{flex:1}
+.row{display:grid;grid-template-columns:280px 1fr;gap:36px;padding:20px;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}
+.row__label{font-weight:500}.row__desc{color:var(--text-tertiary);margin-top:2px}
+.switch{position:relative;width:36px;height:20px;border-radius:10px;background:#D0D5DD;border:0;cursor:pointer;flex:none}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
+.switch.is-on{background:var(--blue)}.switch.is-on::after{left:18px}
+.check{display:flex;gap:10px;align-items:center;margin-bottom:10px}.check input{width:20px;height:20px;accent-color:var(--blue)}
+.inline{display:flex;align-items:center;gap:12px}
+.note{border-radius:8px;padding:12px 16px;background:var(--blue-t);color:#175CD3;margin-bottom:16px}.note--amber{background:var(--amber-t);color:var(--amber)}
+.timeline{display:flex;flex-direction:column}.timeline__item{display:grid;grid-template-columns:20px 1fr;gap:12px;padding-bottom:16px;position:relative}
+.timeline__dot{width:10px;height:10px;border-radius:50%;background:var(--blue);margin:5px}.timeline__item:not(:last-child)::before{content:"";position:absolute;left:9px;top:20px;bottom:0;width:2px;background:var(--line)}
+.timeline__when{font-size:12px;line-height:18px;color:var(--text-tertiary)}
+.goal{padding:16px 20px;border-bottom:1px solid var(--line)}.goal:last-child{border-bottom:0}.goal__top{display:flex;justify-content:space-between;gap:12px;margin-bottom:8px}
+.goal__name{font-weight:600}.goal__meta{color:var(--text-tertiary);font-size:12px;line-height:18px}
+.steps{display:flex;gap:8px;flex-wrap:wrap}.step{padding:4px 12px;border-radius:16px;border:1px solid var(--line2);font-size:12px;line-height:18px;color:var(--text-tertiary)}.step.is-done{background:var(--green-t);border-color:#A6F4C5;color:#027A48}.step.is-now{background:var(--blue-t);border-color:#B2CCFF;color:#175CD3;font-weight:600}
+.veil{position:fixed;inset:0;background:rgba(16,24,40,.5);display:grid;place-items:center;z-index:50;padding:16px}
+.dialog{background:#fff;border-radius:12px;width:min(520px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 24px -4px rgba(16,24,40,.1)}
+.dialog__head{display:flex;justify-content:space-between;align-items:flex-start;padding:20px 24px 0}.dialog__title{font-size:18px;line-height:28px;font-weight:600}.dialog__desc{color:var(--text-tertiary);padding:4px 24px 0}
+.dialog__body{padding:20px 24px}.dialog__foot{display:flex;justify-content:flex-end;gap:12px;padding:0 24px 24px}
+.x{border:0;background:none;width:40px;height:40px;margin:-8px -12px 0 0;cursor:pointer;border-radius:8px}.x:hover{background:var(--track)}.x svg{width:20px;height:20px;fill:var(--text-tertiary)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#101828;color:#fff;padding:12px 20px;border-radius:8px;z-index:60}
+.empty{padding:32px;text-align:center;color:var(--text-tertiary)}
+@media(max-width:900px){.shell{grid-template-columns:1fr}.side{flex-direction:row;overflow-x:auto}.grid--4,.grid--2{grid-template-columns:1fr 1fr}.row{grid-template-columns:1fr;gap:12px}.main{padding:16px}}
+</style>
+</head>
+<body>
+<header class="topbar"><img src="/assets/lumber-logo-icon.svg" alt=""><span class="topbar__title">Performance · Concept view</span><span class="topbar__flag">Not part of the web or mobile app</span></header>
+<div class="shell"><nav class="side" id="side"></nav><main class="main" id="main"></main></div>
+<div id="layer"></div>
+
+<script>
+/* ===== data (all made up) ===== */
+var CYCLE="Q4 2026 Crew Reviews";
+var EMP=[
+ {id:1,name:"Miguel Torres",trade:"Roofing",crew:"Crew A",mgr:"Luis Delgado",self:4,mgrR:4,cal:4,st:"Shared",ini:"MT"},
+ {id:2,name:"Aaron Blake",trade:"Framing",crew:"Crew B",mgr:"Sam Ortiz",self:5,mgrR:2,cal:2,st:"Disputed",ini:"AB"},
+ {id:3,name:"Priya Nair",trade:"Roofing",crew:"Crew A",mgr:"Luis Delgado",self:4,mgrR:5,cal:4,st:"In calibration",ini:"PN"},
+ {id:4,name:"Tom Reyes",trade:"Concrete",crew:"Crew C",mgr:"Dana Cole",self:3,mgrR:3,cal:3,st:"Manager submitted",ini:"TR"},
+ {id:5,name:"Jess Whitfield",trade:"Framing",crew:"Crew B",mgr:"Sam Ortiz",self:4,mgrR:5,cal:5,st:"In calibration",ini:"JW"},
+ {id:6,name:"Carlos Mena",trade:"Concrete",crew:"Crew C",mgr:"Dana Cole",self:2,mgrR:1,cal:1,st:"Disputed",ini:"CM"},
+ {id:7,name:"Hannah Ross",trade:"Roofing",crew:"Crew A",mgr:"Luis Delgado",self:3,mgrR:3,cal:3,st:"Closed",ini:"HR"},
+ {id:8,name:"Devon Price",trade:"Framing",crew:"Crew B",mgr:"Sam Ortiz",self:4,mgrR:4,cal:4,st:"Overdue",ini:"DP"}
+];
+var MANAGERS=["Luis Delgado","Sam Ortiz","Dana Cole","Rachel Kim"];
+var DISP={2:{date:"12/04/2026",reason:"I led the Maple Ridge framing job with no callbacks, and my rating doesn't reflect that.",status:"Open"},6:{date:"12/06/2026",reason:"I was out injured for 3 weeks of the quarter. Attendance should not count.",status:"Open"}};
+var HIST={1:[["Q4 2026","Meets",4,"Strong on safety, ready to lead a small crew."],["Q2 2026","Meets",4,"Consistent quality. Work on reading plans."],["Q4 2025","Developing",3,"New to the crew, good attitude."]]};
+var GOALS=[{n:"Complete OSHA 30",o:"Miguel Torres",due:"01/31/2027",p:60,st:"On track"},{n:"Lead a 3-person install crew",o:"Miguel Torres",due:"03/31/2027",p:25,st:"At risk"},{n:"Zero rework callbacks for a quarter",o:"Priya Nair",due:"02/28/2027",p:80,st:"On track"},{n:"Forklift certification",o:"Tom Reyes",due:"12/15/2026",p:100,st:"Done"}];
+var CORR=[{emp:"Carlos Mena",type:"Written warning",date:"11/20/2026",by:"Dana Cole",linked:"Q4 2026 review · attendance",st:"Open"},{emp:"Aaron Blake",type:"Safety coaching",date:"10/14/2026",by:"Sam Ortiz",linked:"Q3 2026 review · PPE",st:"Closed"}];
+var REH=[{emp:"Jordan Tate",left:"06/30/2026",rating:4,elig:"Eligible",note:"Left for family reasons. Strong framer."},{emp:"Kyle Dunn",left:"08/15/2026",rating:1,elig:"Not eligible",note:"Terminated after two written warnings."},{emp:"Maria Soto",left:"09/30/2026",rating:3,elig:"Review needed",note:"Contract ended."}];
+var SET={anonMin:3,dispute:true,disputeDays:5,nomEsc:"Auto-approve after 3 days",delegate:true,payroll:"Status and final results",selfVis:"After reviewer submits",results:"After cycle closes",remind:true,remindDays:"3 days before, on the due date, then every 2 days",push:true,sms:true,email:true,payBlock:false,roleCreate:"HR Admin",roleRatings:"HR Admin, Payroll Admin"};
+var S={view:"reports",rtab:"completion",grp:"Crew",hist:1,gtab:"Goals",ctab:"Corrective actions"};
+
+/* ===== helpers ===== */
+function $(s){return document.querySelector(s)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function toast(t){var e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(function(){e.remove()},2600)}
+function score(n){return '<span class="score s'+n+'">'+n+'</span>'}
+function badge(t){var c={Shared:"green",Closed:"",Disputed:"red",Overdue:"red","In calibration":"amber","Manager submitted":"blue",Open:"red",Resolved:"green","On track":"green","At risk":"amber",Done:"green",Eligible:"green","Not eligible":"red","Review needed":"amber"}[t]||"";return '<span class="badge'+(c?" badge--"+c:"")+'">'+esc(t)+'</span>'}
+function who(e){return '<div class="who"><span class="who__av">'+e.ini+'</span><div><div>'+esc(e.name)+'</div><div class="who__sub">'+esc(e.trade)+' · '+esc(e.crew)+'</div></div></div>'}
+function seg(items,cur,fn){return '<div class="seg">'+items.map(function(i){return '<button class="seg__btn'+(i===cur?" is-on":"")+'" onclick="'+fn+"('"+i+"')\">"+i+'</button>'}).join("")+'</div>'}
+function head(t,d,act){return '<div class="page__head"><div><h1 class="page__title">'+t+'</h1><p class="page__desc">'+d+'</p></div>'+(act||"")+'</div>'}
+function sw(k){return '<button class="switch'+(SET[k]?" is-on":"")+'" role="switch" aria-checked="'+!!SET[k]+'" onclick="SET.'+k+'=!SET.'+k+';go()"></button>'}
+function sel(k,opts){return '<select class="select" onchange="SET.'+k+'=this.value;toast(\'Saved. Applies to new cycles.\')">'+opts.map(function(o){return '<option'+(String(SET[k])===o?" selected":"")+'>'+o+'</option>'}).join("")+'</select>'}
+function dlg(t,d,body,foot){$("#layer").innerHTML='<div class="veil" onclick="if(event.target===this)closeDlg()"><div class="dialog" role="dialog" aria-modal="true"><div class="dialog__head"><h2 class="dialog__title">'+t+'</h2><button class="x" aria-label="Close" onclick="closeDlg()"><svg viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></button></div>'+(d?'<p class="dialog__desc">'+d+'</p>':'')+'<div class="dialog__body">'+body+'</div><div class="dialog__foot">'+foot+'</div></div></div>'}
+function closeDlg(){$("#layer").innerHTML=""}
+function nav(v){S.view=v;go()}
+
+/* ===== 1. Reports ===== */
+function rptCompletion(){
+ var rows=[["Crew A",92,"green"],["Crew B",64,""],["Crew C",71,""],["Roofing",90,"green"],["Framing",58,"amber"],["Concrete",74,""]];
+ return '<div class="grid grid--4" style="margin-bottom:16px">'+[["Completion","71%","42 of 59 reviews submitted"],["Overdue","9","Across 3 managers"],["Avg. days to submit","6.4","Down from 8.1 last cycle"],["Self-reviews done","83%","49 of 59"]].map(function(s){return '<div class="stat"><div class="stat__label">'+s[0]+'</div><div class="stat__value">'+s[1]+'</div><div class="stat__hint">'+s[2]+'</div></div>'}).join("")+'</div>'
+ +'<div class="card"><div class="card__head"><div><div class="card__title">Completion by group</div><div class="card__sub">Share of reviews submitted</div></div>'+seg(["Crew","Trade"],S.grp,"setGrp")+'</div><div class="card__body bars">'
+ +rows.filter(function(r){return S.grp==="Crew"?/^Crew/.test(r[0]):!/^Crew/.test(r[0])}).map(function(r){return '<div class="bar"><span>'+r[0]+'</span><div class="bar__track"><div class="bar__fill'+(r[1]<65?" bar__fill--amber":r[1]>85?" bar__fill--green":"")+'" style="width:'+r[1]+'%"></div></div><span class="bar__val">'+r[1]+'%</span></div>'}).join("")+'</div></div>'
+ +'<div class="card"><div class="card__head"><div class="card__title">Overdue reviews</div><button class="btn btn--sm" onclick="toast(\'Reminder sent to 3 managers.\')">Remind all</button></div><table class="table"><thead><tr><th>Employee</th><th>Reviewer</th><th>Due</th><th>Days late</th><th></th></tr></thead><tbody>'
+ +EMP.filter(function(e){return e.st==="Overdue"||e.st==="Manager submitted"}).map(function(e,i){return '<tr><td>'+who(e)+'</td><td>'+esc(e.mgr)+'</td><td>11/30/2026</td><td>'+(i?"3":"8")+'</td><td class="num"><button class="btn btn--sm" onclick="toast(\'Reminder sent to '+esc(e.mgr)+'.\')">Remind</button></td></tr>'}).join("")+'</tbody></table></div>'}
+function rptDist(){
+ var cur=[4,9,26,15,5],prev=[6,12,24,12,3],mx=26;
+ return '<div class="card"><div class="card__head"><div><div class="card__title">Rating distribution</div><div class="card__sub">Final ratings, '+CYCLE+' vs Q2 2026</div></div><div class="legend"><span><i></i>This cycle</span><span><i class="g"></i>Q2 2026</span></div></div><div class="card__body"><div class="dist">'
+ +cur.map(function(v,i){return '<div class="dist__col"><div class="dist__pair"><div class="dist__bar dist__bar--ghost" style="height:'+(prev[i]/mx*100)+'%"></div><div class="dist__bar" style="height:'+(v/mx*100)+'%"></div></div><div>'+score(i+1)+'</div><div class="who__sub">'+v+' people</div></div>'}).join("")+'</div></div></div>'
+ +'<div class="card"><div class="card__head"><div class="card__title">Average rating by manager</div><div class="card__sub">Helps spot lenient or harsh reviewers</div></div><div class="card__body bars">'
+ +[["Luis Delgado",4.3,"Lenient"],["Sam Ortiz",3.1,""],["Dana Cole",2.6,"Harsh"],["Company",3.4,""]].map(function(r){return '<div class="bar"><span>'+r[0]+(r[2]?' <span class="badge badge--amber">'+r[2]+'</span>':"")+'</span><div class="bar__track"><div class="bar__fill'+(r[0]==="Company"?" bar__fill--gray":"")+'" style="width:'+r[1]/5*100+'%"></div></div><span class="bar__val">'+r[1].toFixed(1)+'</span></div>'}).join("")+'</div></div>'}
+function rptTrend(){return '<div class="card"><div class="card__head"><div class="card__title">Average rating over time</div></div><div class="card__body bars">'+[["Q4 2025",3.1],["Q2 2026",3.3],["Q4 2026",3.4]].map(function(r){return '<div class="bar"><span>'+r[0]+'</span><div class="bar__track"><div class="bar__fill" style="width:'+r[1]/5*100+'%"></div></div><span class="bar__val">'+r[1]+'</span></div>'}).join("")+'</div></div><div class="note">Company average is up 0.3 across three cycles. Concrete is the only trade that dropped (3.2 to 2.9).</div>'}
+function V_reports(){
+ return head("Reports","Completion, rating distribution and trends across cycles.",'<div class="inline"><select class="select" style="width:auto"><option>'+CYCLE+'</option><option>Q2 2026 Crew Reviews</option></select><button class="btn" onclick="toast(\'Report exported as CSV.\')">Export CSV</button></div>')
+ +'<div class="toolbar">'+seg(["Completion","Distribution","Trends"],{completion:"Completion",dist:"Distribution",trend:"Trends"}[S.rtab],"setR")+'</div>'
+ +(S.rtab==="completion"?rptCompletion():S.rtab==="dist"?rptDist():rptTrend())}
+function setR(t){S.rtab={Completion:"completion",Distribution:"dist",Trends:"trend"}[t];go()}
+function setGrp(g){S.grp=g;go()}
+
+/* ===== 2a. Calibration ===== */
+function V_calibration(){
+ var pool=EMP.filter(function(e){return e.st==="In calibration"||e.st==="Manager submitted"});
+ return head("Calibration","Compare ratings across managers before results are shared. Original and adjusted ratings are both kept.",'<button class="btn btn--primary" onclick="approveAll()">Approve all</button>')
+ +'<div class="note">Luis Delgado averages 4.3 and Dana Cole 2.6, against a company average of 3.4. Review those two groups first.</div>'
+ +'<div class="card"><table class="table"><thead><tr><th>Employee</th><th>Reviewer</th><th>Self</th><th>Manager</th><th>Calibrated</th><th>Status</th><th></th></tr></thead><tbody>'
+ +(pool.length?pool.map(function(e){return '<tr><td>'+who(e)+'</td><td>'+esc(e.mgr)+'</td><td>'+score(e.self)+'</td><td>'+score(e.mgrR)+'</td><td>'+score(e.cal)+(e.cal!==e.mgrR?' <span class="who__sub">was '+e.mgrR+'</span>':"")+'</td><td>'+badge(e.st)+'</td><td class="num"><button class="btn btn--sm" onclick="adjust('+e.id+')">Adjust</button></td></tr>'}).join(""):'<tr><td colspan="7" class="empty">Nothing waiting on calibration.</td></tr>')+'</tbody></table></div>'}
+function adjust(id){var e=EMP.filter(function(x){return x.id===id})[0];
+ dlg("Adjust rating","Calibrated rating for "+esc(e.name)+". The reviewer is told.",'<div class="field"><label class="field__label">Calibrated rating</label><select class="select" id="cr">'+[1,2,3,4,5].map(function(n){return '<option'+(n===e.cal?" selected":"")+'>'+n+'</option>'}).join("")+'</select></div><div class="field"><label class="field__label">Reason (required if changed)</label><textarea class="textarea" id="crr" placeholder="Why is the rating changing?"></textarea></div>','<button class="btn" onclick="closeDlg()">Cancel</button><button class="btn btn--primary" onclick="saveAdj('+id+')">Save</button>')}
+function saveAdj(id){var e=EMP.filter(function(x){return x.id===id})[0],v=+$("#cr").value;if(v!==e.cal&&!$("#crr").value.trim()){toast("Add a reason for the change.");return}e.cal=v;closeDlg();toast("Calibrated rating saved.");go()}
+function approveAll(){EMP.forEach(function(e){if(e.st==="In calibration")e.st="Shared"});toast("Ratings approved and locked.");go()}
+
+/* ===== 2b. Disputes ===== */
+function V_disputes(){
+ var ids=Object.keys(DISP);
+ return head("Disputes","Employees can dispute a shared review within the dispute window ("+SET.disputeDays+" days). HR reviews each one and records the outcome.")
+ +'<div class="card"><table class="table"><thead><tr><th>Employee</th><th>Rating</th><th>Filed</th><th>Reason</th><th>Status</th><th></th></tr></thead><tbody>'
+ +ids.map(function(id){var e=EMP.filter(function(x){return x.id==id})[0],d=DISP[id];return '<tr><td>'+who(e)+'</td><td>'+score(e.cal)+'</td><td>'+d.date+'</td><td style="max-width:360px">'+esc(d.reason)+'</td><td>'+badge(d.status)+(d.out?'<div class="who__sub">'+esc(d.out)+'</div>':"")+'</td><td class="num">'+(d.status==="Open"?'<button class="btn btn--sm" onclick="resolve('+id+')">Review</button>':"")+'</td></tr>'}).join("")+'</tbody></table></div>'}
+function resolve(id){var e=EMP.filter(function(x){return x.id==id})[0];
+ dlg("Resolve dispute",esc(e.name)+" · current rating "+e.cal,'<p style="margin-bottom:16px;color:var(--text-secondary)">“'+esc(DISP[id].reason)+'”</p><div class="field"><label class="field__label">Outcome</label><select class="select" id="do"><option>Rating upheld</option><option>Rating changed</option><option>Sent back to reviewer</option></select></div><div class="field"><label class="field__label">Note to the employee</label><textarea class="textarea" id="dn"></textarea></div>','<button class="btn" onclick="closeDlg()">Cancel</button><button class="btn btn--primary" onclick="saveRes('+id+')">Resolve</button>')}
+function saveRes(id){if(!$("#dn").value.trim()){toast("Add a note for the employee.");return}DISP[id].status="Resolved";DISP[id].out=$("#do").value;closeDlg();toast("Dispute resolved. Employee notified.");go()}
+
+/* ===== 2c. Review actions: reopen + reassign ===== */
+function V_actions(){
+ return head("Review actions","Reopen a single submitted review, or reassign a reviewer mid-cycle, without reopening the whole cycle.")
+ +'<div class="card"><table class="table"><thead><tr><th>Employee</th><th>Reviewer</th><th>Status</th><th></th></tr></thead><tbody>'
+ +EMP.map(function(e){return '<tr><td>'+who(e)+'</td><td>'+esc(e.mgr)+'</td><td>'+badge(e.st)+'</td><td class="num"><button class="btn btn--sm" onclick="reassign('+e.id+')">Reassign</button> <button class="btn btn--sm" '+(["Shared","Closed","Manager submitted","In calibration"].indexOf(e.st)<0?"disabled":"")+' onclick="reopen('+e.id+')">Reopen</button></td></tr>'}).join("")+'</tbody></table></div>'}
+function reopen(id){var e=EMP.filter(function(x){return x.id===id})[0],shared=e.st==="Shared"||e.st==="Closed";
+ dlg("Reopen review",esc(e.name)+" · "+esc(e.st),(shared?'<div class="note note--amber">'+esc(e.name)+' already sees this result. It will be hidden until you share it again.</div>':"")+'<div class="field"><label class="field__label">Send back to</label><select class="select"><option>Reviewer (edit and resubmit)</option><option>Calibration</option></select></div><div class="field"><label class="field__label">New due date</label><input class="input" id="rd" value="12/20/2026" placeholder="MM/DD/YYYY"></div><div class="field"><label class="field__label">Reason</label><textarea class="textarea" id="rr" placeholder="Required. Saved in the audit log."></textarea></div><div class="check"><input type="checkbox" checked><span>Notify the reviewer</span></div>','<button class="btn" onclick="closeDlg()">Cancel</button><button class="btn btn--primary" onclick="doReopen('+id+')">Reopen review</button>')}
+function doReopen(id){if(!$("#rr").value.trim()){toast("Add a reason.");return}var e=EMP.filter(function(x){return x.id===id})[0];e.st="Overdue";closeDlg();toast("Review reopened. Logged in the audit trail.");go()}
+function reassign(id){var e=EMP.filter(function(x){return x.id===id})[0];
+ dlg("Reassign reviewer",esc(e.name)+" · currently "+esc(e.mgr),'<div class="field"><label class="field__label">New reviewer</label><select class="select" id="nr">'+MANAGERS.filter(function(m){return m!==e.mgr}).map(function(m){return '<option>'+m+'</option>'}).join("")+'</select></div><div class="field"><label class="field__label">Reason</label><select class="select"><option>Reviewer left the company</option><option>Reviewer on leave</option><option>Crew change</option><option>Other</option></select></div><div class="check"><input type="checkbox" checked><span>Keep the draft the previous reviewer started</span></div>','<button class="btn" onclick="closeDlg()">Cancel</button><button class="btn btn--primary" onclick="doRe('+id+')">Reassign</button>')}
+function doRe(id){var e=EMP.filter(function(x){return x.id===id})[0];e.mgr=$("#nr").value;closeDlg();toast("Reviewer reassigned. Both people notified.");go()}
+
+/* ===== 3. Settings ===== */
+function setRow(l,d,c){return '<div class="row"><div><div class="row__label">'+l+'</div><div class="row__desc">'+d+'</div></div><div>'+c+'</div></div>'}
+function V_settings(){
+ return head("Performance Settings","Company defaults. These are the options the data model already supports but Settings doesn't show yet.")
+ +'<div class="card"><div class="card__head"><div class="card__title">Feedback and anonymity</div></div>'
+ +setRow("Anonymity threshold","Peer and subordinate feedback is only shown when at least this many people answered.",'<div class="inline"><input class="input" style="width:100px" type="number" value="'+SET.anonMin+'" onchange="SET.anonMin=this.value;toast(\'Saved.\')"><span>responses</span></div>')
+ +setRow("Self-review visibility","When the reviewer can see the employee\'s self-evaluation.",sel("selfVis",["After reviewer submits","Hidden until cycle end","During review"]))
+ +setRow("Result visibility","When employees see their results.",sel("results",["After cycle closes","As soon as their reviews are in","Never"]))+'</div>'
+ +'<div class="card"><div class="card__head"><div class="card__title">Disputes and delegation</div></div>'
+ +setRow("Allow disputes","Employees can dispute a shared review.",'<div class="inline">'+sw("dispute")+'</div>')
+ +setRow("Dispute window","Days after sharing that a dispute can be filed.",'<div class="inline"><input class="input" style="width:100px" type="number" value="'+SET.disputeDays+'" onchange="SET.disputeDays=this.value;toast(\'Saved.\')"><span>days</span></div>')
+ +setRow("Nomination escalation","What happens when a manager doesn\'t approve peer nominations.",sel("nomEsc",["Auto-approve after 3 days","Escalate to HR after 3 days","Never auto-approve"]))
+ +setRow("Delegation","Reviewers can hand a review to another manager. HR is told.",'<div class="inline">'+sw("delegate")+'</div>')+'</div>'
+ +'<div class="card"><div class="card__head"><div class="card__title">Reminders and channels</div></div>'
+ +setRow("Reminder cadence","Sent to anyone with an open review.",'<div class="inline">'+sw("remind")+'</div><div class="field__hint" style="margin-top:8px">'+SET.remindDays+'</div>')
+ +setRow("Channels","Where reminders and results notices go.",'<div class="check"><input type="checkbox"'+(SET.email?" checked":"")+' onchange="SET.email=this.checked"><span>Email</span></div><div class="check"><input type="checkbox"'+(SET.sms?" checked":"")+' onchange="SET.sms=this.checked"><span>SMS</span></div><div class="check"><input type="checkbox"'+(SET.push?" checked":"")+' onchange="SET.push=this.checked"><span>Push notification</span></div><button class="btn btn--sm" onclick="toast(\'Test message sent to you.\')">Send test</button>')+'</div>'
+ +'<div class="card"><div class="card__head"><div class="card__title">Roles and permissions</div></div>'
+ +setRow("Who can create cycles","",sel("roleCreate",["HR Admin","HR Admin, Payroll Admin","Any admin"]))
+ +setRow("Who can see all ratings","Managers always see their own reports.",sel("roleRatings",["HR Admin","HR Admin, Payroll Admin","Any admin"]))
+ +setRow("What payroll admins see","",sel("payroll",["Status only","Status and final results"]))
+ +setRow("Link ratings to pay","Show a pay-change recommendation next to each final rating.",'<div class="inline">'+sw("payBlock")+'</div>')+'</div>'}
+
+/* ===== 4. History and goals ===== */
+function V_people(){
+ var e=EMP.filter(function(x){return x.id===S.hist})[0],h=HIST[1];
+ return head("History and goals","One employee's reviews over time, and the goals they set.",'<select class="select" style="width:auto" onchange="S.hist=+this.value;go()">'+EMP.slice(0,3).map(function(x){return '<option value="'+x.id+'"'+(x.id===S.hist?" selected":"")+'>'+x.name+'</option>'}).join("")+'</select>')
+ +'<div class="toolbar">'+seg(["Goals","Review history"],S.gtab,"setG")+'</div>'
+ +(S.gtab==="Goals"?'<div class="card"><div class="card__head"><div class="card__title">Goals</div><button class="btn btn--sm btn--primary" onclick="addGoal()">Add goal</button></div>'+GOALS.map(function(g){return '<div class="goal"><div class="goal__top"><div><div class="goal__name">'+esc(g.n)+'</div><div class="goal__meta">'+esc(g.o)+' · Due '+g.due+'</div></div>'+badge(g.st)+'</div><div class="bar" style="grid-template-columns:1fr 48px"><div class="bar__track"><div class="bar__fill'+(g.p===100?" bar__fill--green":"")+'" style="width:'+g.p+'%"></div></div><span class="bar__val">'+g.p+'%</span></div></div>'}).join("")+'</div>'
+ :'<div class="grid grid--2"><div class="card"><div class="card__head"><div class="card__title">Ratings over time</div></div><div class="card__body bars">'+h.slice().reverse().map(function(r){return '<div class="bar"><span>'+r[0]+'</span><div class="bar__track"><div class="bar__fill" style="width:'+r[2]/5*100+'%"></div></div><span class="bar__val">'+r[2]+'</span></div>'}).join("")+'</div></div><div class="card"><div class="card__head"><div class="card__title">Past reviews</div></div><div class="card__body timeline">'+h.map(function(r){return '<div class="timeline__item"><span class="timeline__dot"></span><div><div class="timeline__when">'+r[0]+' · '+score(r[2])+' '+r[1]+'</div><div>'+esc(r[3])+'</div></div></div>'}).join("")+'</div></div></div>')}
+function setG(t){S.gtab=t;go()}
+function addGoal(){dlg("Add goal","",'<div class="field"><label class="field__label">Goal</label><input class="input" id="gn"></div><div class="field"><label class="field__label">Due date</label><input class="input" id="gd" placeholder="MM/DD/YYYY"></div><div class="field"><label class="field__label">Linked to</label><select class="select"><option>Q4 2026 review · Development</option><option>Not linked to a review</option></select></div>','<button class="btn" onclick="closeDlg()">Cancel</button><button class="btn btn--primary" onclick="saveGoal()">Add goal</button>')}
+function saveGoal(){var n=$("#gn").value.trim();if(!n){toast("Enter a goal.");return}GOALS.unshift({n:n,o:"Miguel Torres",due:$("#gd").value||"03/31/2027",p:0,st:"On track"});closeDlg();toast("Goal added.");go()}
+
+/* ===== 5. Corrective + rehire ===== */
+function V_corrective(){
+ return head("Corrective Actions and Rehire","Link warnings and coaching to a review, and keep rehire eligibility with the last rating.",'<button class="btn btn--primary" onclick="addCA()">Log action</button>')
+ +'<div class="toolbar">'+seg(["Corrective actions","Rehire eligibility"],S.ctab,"setC")+'</div>'
+ +(S.ctab==="Corrective actions"?'<div class="card"><table class="table"><thead><tr><th>Employee</th><th>Action</th><th>Date</th><th>By</th><th>Linked to</th><th>Status</th></tr></thead><tbody>'+CORR.map(function(c){return '<tr><td>'+esc(c.emp)+'</td><td>'+esc(c.type)+'</td><td>'+c.date+'</td><td>'+esc(c.by)+'</td><td>'+esc(c.linked)+'</td><td>'+badge(c.st)+'</td></tr>'}).join("")+'</tbody></table></div>'
+ :'<div class="card"><table class="table"><thead><tr><th>Former employee</th><th>Left</th><th>Last rating</th><th>Rehire</th><th>Note</th></tr></thead><tbody>'+REH.map(function(r){return '<tr><td>'+esc(r.emp)+'</td><td>'+r.left+'</td><td>'+score(r.rating)+'</td><td>'+badge(r.elig)+'</td><td>'+esc(r.note)+'</td></tr>'}).join("")+'</tbody></table></div>')}
+function setC(t){S.ctab=t;go()}
+function addCA(){dlg("Log corrective action","",'<div class="field"><label class="field__label">Employee</label><select class="select" id="ce">'+EMP.map(function(e){return '<option>'+e.name+'</option>'}).join("")+'</select></div><div class="field"><label class="field__label">Action</label><select class="select" id="ct"><option>Verbal warning</option><option>Written warning</option><option>Safety coaching</option><option>Improvement plan</option></select></div><div class="field"><label class="field__label">Linked review</label><select class="select"><option>'+CYCLE+'</option><option>Not linked</option></select></div><div class="field"><label class="field__label">Details</label><textarea class="textarea"></textarea></div>','<button class="btn" onclick="closeDlg()">Cancel</button><button class="btn btn--primary" onclick="saveCA()">Save</button>')}
+function saveCA(){CORR.unshift({emp:$("#ce").value,type:$("#ct").value,date:"12/13/2026",by:"Rachel Kim",linked:CYCLE,st:"Open"});closeDlg();toast("Action logged.");go()}
+
+/* ===== shell ===== */
+var NAVS=[["reports","Reports"],["calibration","Calibration"],["disputes","Disputes"],["actions","Review actions"],["people","History and goals"],["corrective","Corrective and rehire"],["settings","Settings"]];
+function go(){
+ var open=Object.keys(DISP).filter(function(k){return DISP[k].status==="Open"}).length;
+ $("#side").innerHTML='<div class="side__note">Admin view. Concepts only, with made-up data.</div>'+NAVS.map(function(n){return '<button class="side__item'+(S.view===n[0]?" is-on":"")+'" onclick="nav(\''+n[0]+'\')">'+n[1]+(n[0]==="disputes"&&open?'<span class="side__count">'+open+'</span>':"")+'</button>'}).join("");
+ $("#main").innerHTML={reports:V_reports,calibration:V_calibration,disputes:V_disputes,actions:V_actions,people:V_people,corrective:V_corrective,settings:V_settings}[S.view]();
+}
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeDlg()});
+go();
+</script>
+</body>
+</html>

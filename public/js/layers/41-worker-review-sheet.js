@@ -39,10 +39,10 @@ function wrsClose(){const a=WA();if(!a.sheet)return;   /* slides back down (scri
  if(sh.classList.contains("wa--out"))return;
  ph.querySelectorAll(".wa-sheet,.wa-sheet__scrim").forEach(n=>n.classList.add("wa--out"));ph.classList.add("wa--out");
  setTimeout(()=>{if(WA().sheet){WA().sheet=false;waRender()}},220)}
-function wrsSheet(it){const x=`<svg class="ph" viewBox="0 0 256 256" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg>`;
+function wrsSheet(it){const pk=wrsPacket(it),who=pk&&E(pk.eid)?E(pk.eid).name:"",x=`<svg class="ph" viewBox="0 0 256 256" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg>`;
  return `<div class="wa-sheet__scrim" onclick="wrsClose()"></div>
  <div class="wa-sheet" role="dialog" aria-modal="true" aria-label="${L("rdTitle")}">
-  <div class="wa-sheet__head"><h2>${L("rdTitle")}</h2><button type="button" class="wa-sheet__x" aria-label="${L("rdClose")}" onclick="wrsClose()">${x}</button></div>
+  <div class="wa-sheet__head"><h2>${L("rdTitle")}${who?`<span class="wa-sheet__who">: ${esc(who)}</span>`:""}</h2><button type="button" class="wa-sheet__x" aria-label="${L("rdClose")}" onclick="wrsClose()">${x}</button></div>
   <div class="wa-sheet__body review-details__body" onscroll="wrsSheetEdges(this.closest('.wa-sheet'))">${wrsBody(it)}</div>
  </div>`}
 
@@ -57,9 +57,9 @@ wForm=function(loading){const h=_wrsForm(loading),a=WA(),it=wItems().find(x=>x.i
  head=head.replace(/<h1>[\s\S]*?<\/h1>/,`<h1>${esc(title)}</h1>`);
  /* secondary line: Name (or Self) • Anonymous (when it is) • due badge, or "Completed <date>" once it's done */
  const dot='<span class="wa-meta__dot">•</span>',anon=/^anon/i.test(it.sub||""),chipH=(head.match(/<\/div>([\s\S]*)<\/div>\s*$/)||["",""])[1].trim();
- const last=it.done?`<span>${es?"Completada":"Completed"} ${wMDY(it.done.on)}</span>`:chipH;
+ const last=it.done?`<span>${es?"Enviada":"Submitted"} ${wMDY(it.done.on)}</span>`:chipH;
  head=`<h1>${esc(title)}</h1><div class="wa-fh__meta"><span>${it.who?esc(it.who):(es?"Propia":"Self")}</span>${anon?`<span class="wa-fh__item">${dot}<span>${es?"Anónima":"Anonymous"}</span></span>`:""}${last?`<span class="wa-fh__item">${dot}${last}</span>`:""}</div></div>`;
- const fbar=`<div class="wa-fbar"><button class="wa-back" aria-label="Back" onclick="wGo('list')">${back}</button><span class="wa-fbar__title" aria-hidden="true">${esc(title)}</span>${langT()}</div>`;
+ const fbar=`<div class="wa-fbar"><button class="wa-back" aria-label="Back" onclick="wGo('list')">${back}</button><span class="wa-fbar__title" aria-hidden="true">${esc(title)}</span>${it.done?"":langT()}</div>`;
  const bar=loading||!wrsPacket(it)?"":`<div class="wa-detailsbar"><button type="button" class="lb-btn lb-btn--secondary lb-btn--sm wa-detailsbar__btn" onclick="wrsOpen()"><span class="lb-btn__label">${L("rdBtn")}</span></button></div>`;
  const n=a.err?a.err.size:0,note=loading||!n?"":(es?`<div class="wa-errnote">${banner("error",`<b>${n} ${n>1?"preguntas":"pregunta"}</b> ${n>1?"necesitan":"necesita"} atención antes de enviar. Están marcadas en rojo abajo.`,{live:true,icon:"alert-error-fill.svg"})}</div>`:`<div class="wa-errnote">${banner("error",`<b>${n} question${n>1?"s":""}</b> need${n>1?"":"s"} attention before you can submit. They're marked in red below.`,{live:true,icon:"alert-error-fill.svg"})}</div>`);
  let out=h.slice(0,iFh)+'<div class="wa-scroll wa-body wa-body--form" onscroll="wrsScroll(this)">'+fbar+'<div class="wa-fh wa-fh--static"><div class="wa-fh__text">'+head.replace(/<\/div>\s*$/,()=>"</div>"+bar+note+"</div>")+h.slice(iSc+SC.length);

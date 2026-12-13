@@ -102,7 +102,7 @@ const MT_TILE={review:"edit",assign:"useradd",nominee:"users",remind:"bell"};
 function mtRole(c){const r=typeof clReviewee==="function"?clReviewee(c):"";return r&&r!=="—"?esc(r):""}
 /* in-progress review: how much of the form is answered. Real answers when the draft has any, else a stable made-up 20–80% per review (the seed data has no answers) */
 function mtPct(t){const p=t.p;
- try{if(typeof answered==="function"&&(p.ans||{})[t.k]){const a=answered(p,t.k);if(a.tot&&a.done)return Math.round(a.done/a.tot*100)}}catch(err){}
+ try{if(typeof answered==="function"&&(p.ans||{})[t.k]){const a=answered(p,t.k);if(a.tot&&a.done)return Math.min(90,Math.round(a.done/a.tot*100))}   /* still In progress, so never a full ring */}catch(err){}
  let h=(typeof p.id==="number"?p.id:String(p.id).length)*31;for(const ch of String(t.k||"")+String(p.eid||""))h=(h*7+ch.charCodeAt(0))%997;return 20+(h%7)*10}
 /* 20×20 donut (gray track, green arc from 12 o'clock) + "N%" label, left of Continue */
 function mtProgress(pct){const r=8,C=2*Math.PI*r;

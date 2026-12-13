@@ -1,6 +1,6 @@
 /* ===== Worker app: "My tasks" / "About me" tabs and the received-review screen ===== */
 .wa-tabs{padding:8px 16px 12px}.wa-intro--tabs{display:flex;flex-direction:column;gap:16px;padding:8px 16px 20px}.lb-bgrp.wa-seg{display:flex;width:100%}.wa-seg .lb-bgrp__btn{flex:1;justify-content:center}
-.wa-rbadge{flex:none;box-sizing:border-box;width:40px;height:40px;border-radius:8px;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;cursor:default}
+.wa-rbadge{flex:none;box-sizing:border-box;width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;font-size:14px;line-height:20px;font-weight:600;font-variant-numeric:tabular-nums;cursor:default}
 .wa-task.locked{cursor:default}
 .wa-ck.lock{border-style:dashed;font-size:12px}
 .wa-empty{padding:40px 24px;text-align:center;font-size:14px;color:#6B7280}
@@ -20,7 +20,6 @@
 .wa-rband .ep-rate__rays{transform:translate(calc(-50% + 20px),-50%)}
 .wa-rband .ep-rate__badge{min-width:64px;min-height:64px;padding:8px;font-size:32px}
 .wa-rband .ep-rate__title{font-size:11px;letter-spacing:.06em}
-.wa-ck--slot{width:40px}   /* About me: same 40px leading slot as the rating badge, so titles line up across rows */
 div.wa-rband{cursor:default}
 .wa-rband+.wa-form{margin-top:4px}
 .wa-body>.review-rating{margin-bottom:16px;border-radius:12px}   /* received review: the same rating card as the review screens */
@@ -28,6 +27,5 @@ div.wa-rband{cursor:default}
 .wa-foot.wa-foot--note{flex-direction:column;gap:8px;padding:12px 16px 34px}
 .wa-foot.wa-foot--note .wa-draft,.wa-foot.wa-foot--note .wa-draft:not(:only-child){flex:none;box-sizing:border-box;width:100%;max-width:none;height:48px;padding-inline:16px;border-radius:8px;font-size:16px;line-height:24px;font-weight:600;color:var(--text-secondary,#344054)}
 .wa-foot__note{margin:0;text-align:center;font-size:12px;line-height:16px;font-weight:500;color:var(--text-tertiary,#667085)}
-.wa-body--form>.wa-rcard{padding:0 16px}.wa-rcard+.wa-formhead{padding-top:24px}   /* received review: rating card above the form block */
 .wa-body--form>.wa-rextra{padding:0 16px 24px}
-.wa-body--form>.review-rating{flex:none;height:48px;margin:0;border-radius:0;border-width:1px 0}.wa-body--form>.review-rating .review-rating__hero{min-width:24px;height:24px}.wa-body--form>.review-rating .review-rating__rays{width:120px;height:120px;-webkit-mask-size:120px 120px;mask-size:120px 120px}.wa-body--form>.review-rating .review-rating__badge{min-width:24px;height:24px;padding:0 6px;border-radius:4px;font-size:14px;line-height:20px}.wa-body--form>.review-rating .review-rating__level{font-size:14px;font-weight:500;line-height:20px}   /* Self Review: own full-width section, square corners; 48px card, 24px rating tile */
+.wa-body--form>.review-rating{flex:none;height:48px;gap:16px;margin:0;border-radius:0;border-width:1px 0}.wa-body--form>.review-rating .review-rating__hero{min-width:24px;height:24px}.wa-body--form>.review-rating .review-rating__rays{width:120px;height:120px;-webkit-mask-size:120px 120px;mask-size:120px 120px}.wa-body--form>.review-rating .review-rating__badge{min-width:24px;height:24px;padding:0 6px;border-radius:4px;font-size:14px;line-height:20px}.wa-body--form>.review-rating .review-rating__level{font-size:14px;font-weight:500;line-height:20px}   /* Self Review: own full-width section, square corners; 48px card, 24px rating tile */

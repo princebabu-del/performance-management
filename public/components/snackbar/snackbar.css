@@ -18,3 +18,9 @@
 .lb-snackbar__close{position:absolute;top:7px;right:7px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:none;cursor:pointer}
 .lb-snackbar__close:hover{background:rgba(7,148,85,.08)}
 @media (prefers-reduced-motion:reduce){.lb-snackbar,.lb-snackbar.is-leaving{animation-duration:.01s}}
+
+/* inside a host (mobile phone screen): full width at the bottom, slides up */
+.lb-snackbar--bottom{position:absolute;top:auto;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:16px;width:auto;max-width:none;animation-name:lb-snackbar-up-in}
+.lb-snackbar--bottom.is-leaving{animation-name:lb-snackbar-up-out}
+@keyframes lb-snackbar-up-in{from{transform:translateY(calc(100% + 32px));opacity:0}to{transform:none;opacity:1}}
+@keyframes lb-snackbar-up-out{from{transform:none;opacity:1}to{transform:translateY(calc(100% + 32px));opacity:0}}

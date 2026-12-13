@@ -35,7 +35,7 @@
 .wa-task:active:not(.locked){background-color:#F2F4F7}
 .wa-task:focus-visible{outline:2px solid #D1D5DB;outline-offset:-2px}
 .wa-task__icon{flex:none;height:40px;display:flex;align-items:center}.wa-task b{display:block;font-size:14px;line-height:20px;font-weight:600;color:#101828}.wa-task svg{color:#6B7280;flex:none}
-.wa-ck{width:32px;height:40px;border:0;flex:none;font-size:0;color:transparent;background:url(/assets/icons/circle-empty-32.svg) center/32px 32px no-repeat}.wa-ck.on{background-image:url(/assets/icons/check-circle-32.svg)}
+.wa-ck{box-sizing:border-box;width:32px;height:32px;border:1px solid #D0D5DD;border-radius:50%;flex:none;font-size:0;color:transparent;background:#fff}.wa-ck.on{border:0;background:url(/assets/icons/check-circle-32.svg) center/35px 35px no-repeat}   /* every status circle is a full 32×32 (the svg's artwork is inset, so it is scaled up to fill) */
 .wa-sub{display:block;font-size:12px;line-height:16px;color:var(--text-tertiary);padding-top:4px}
 .wa-meta{display:flex;align-items:center;flex-wrap:wrap;gap:4px;padding-top:4px;font-size:12px;line-height:16px;color:var(--text-tertiary)}.wa-meta .wa-chip{margin-top:0}.wa-meta__dot{color:var(--line2)}.wa-task .wa-meta,.wa-task .wa-sub{font-weight:500}.wa-meta__soon{display:inline-flex;align-items:center;gap:4px;color:#B54708;font-weight:500}.wa-meta__soon img{display:block;flex:none}.wa-meta__over{display:inline-flex;align-items:center;gap:4px;color:#B42318;font-weight:500}.wa-task .wa-meta__over svg{color:currentColor}
 .wa-chip,.wa-due{display:inline-flex;align-items:center;gap:4px;box-sizing:border-box;padding:2px 8px;border:1px solid #EAECF0;border-radius:16px;background:#F9FAFB;color:#344054;font-size:12px;font-weight:500;line-height:16px;letter-spacing:.12px;font-style:normal;white-space:nowrap}
@@ -113,3 +113,13 @@ body.phonemode .main{padding:24px 16px;background:#E9ECF1;min-height:calc(100vh 
 .wa-form .wq .qn{display:inline-block;min-width:28px}
 
 .wa-form .wq .err{margin-top:0;font-size:12px;font-weight:500;line-height:18px}
+
+.wa-foot .wa-draft.is-saved,.wa-foot .wa-draft.is-saved:disabled{cursor:default;background:#fff;border-color:#D0D5DD;color:#667085}   /* "Saving…" / "Saved", same as the web Save as Draft button */
+.wa-ring{flex:none;width:32px;height:40px;display:flex;align-items:center;justify-content:center}.wa-ring svg{display:block}.wa-ring__track,.wa-ring__arc{fill:none;stroke-width:4}.wa-ring__track{stroke:#EAECF0}.wa-ring__arc{stroke:#16B364;stroke-linecap:butt}   /* progress donut, same colors as the web .task-row__donut */
+/* To-do review item (Figma Review): 32px status icon · 14px title · 12px meta line, no chevron */
+.wa-task--review{align-items:flex-start}.wa-task--review b{font-size:14px;line-height:1.4;letter-spacing:-.28px}
+.wa-task--review .wa-meta{padding-top:4px;font-weight:500;letter-spacing:.12px;line-height:1.3}.wa-task--review .wa-meta__dot{color:#D0D5DD}
+.wa-task--review .wa-meta__soon{color:#B54708;font-weight:500}.wa-task--review .wa-meta__over{color:#B42318;font-weight:500}
+.wa-stat{flex:none;box-sizing:border-box;width:32px;height:32px;border:1px solid #D0D5DD;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}
+.wa-stat--soon{background:#FFFAEB;border-color:#FEDF89}.wa-stat--over{background:#FEF3F2;border-color:#FECDCA}.wa-stat img{display:block}
+.wa-lead{flex:none;display:flex;align-items:center;justify-content:center;width:32px;height:40px}   /* 40px-tall slot holding the 32px circle / rating badge, centered */

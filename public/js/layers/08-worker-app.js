@@ -8,7 +8,7 @@ const PEERQ=[Q("Does Jose work safely?","¿Jose trabaja con seguridad?","Single 
 const WX={EN:{menu:"Menu",docs:"Documents",tasks:"My Tasks",courses:"My Courses",perf:"Performance Reviews",perfMenu:"Performance",settings:"Settings",sub:"Complete your reviews to stay on track.",done:"Completed",submit:"Submit",draft:"Save",drafted:"Draft saved",req:"Required",todo:"To do",past:"Completed reviews",res:"Your results",ack:"Acknowledge",acked:"Acknowledged",note:"Type or hold the mic to talk",work:"Work Time",brk:"Break Time",tc:"Time Card",cin:"Clock In",cout:"Clock Out"},
  ES:{menu:"Menú",docs:"Documentos",tasks:"Mis tareas",courses:"Mis cursos",perf:"Evaluaciones",perfMenu:"Desempeño",settings:"Ajustes",sub:"Complete sus evaluaciones a tiempo.",done:"Completadas",submit:"Enviar",draft:"Guardar",drafted:"Borrador guardado",req:"Obligatorio",todo:"Pendientes",past:"Evaluaciones completadas",res:"Sus resultados",ack:"Confirmar recibido",acked:"Recibido",note:"Escriba o mantenga el micrófono",work:"Tiempo de trabajo",brk:"Descanso",tc:"Tarjeta de tiempo",cin:"Entrada",cout:"Salida"}};
 function WA(){return S.wa=S.wa||{scr:"home",item:null,ans:{},lang:"EN",clock:false}}
-D.wdone=D.wdone||{};
+D.wdone=D.wdone||{};D.wdraft=D.wdraft||{};   /* answers typed so far per review, kept as you go so leaving and coming back resumes */
 /* Same questionnaire object the admin edits in the builder, so changes there show up here */
 const wT1=()=>({sections:(T("t1")||{}).sections||TPLQ.t1});
 const wPeer=(first="Jose")=>JSON.parse(JSON.stringify({sections:[{n:"Working with Jose",nes:"Trabajando con Jose",qs:PEERQ}]}).replace(/Jose/g,first));
@@ -21,9 +21,9 @@ function wItems(){const m=EN("Miguel Torres"),pk=c=>D.packets.find(p=>p.cid===c&
   {id:"q3",cy:"Q3 2026 Check-in",cyes:"Registro Q3 2026",t:"Q3 2026 Check-in",tes:"Registro Q3 2026",sub:"Self Review",ses:"Autoevaluación",tpl:wT1(),done:{on:"Oct 2, 2026",ans:{"0_0":"0","0_1":"1","0_2":["1"],"0_3":"Need more harnesses on Riverside."}},res:q3&&q3.st==="Shared"?{r:q3.rating,by:q3.mgr.by,c:"Steady quarter. Good tie-off habits. Ready to start boom lift training.",ack:D.wack}:null},
   {id:"q2",cy:"Q2 2026 Check-in",cyes:"Registro Q2 2026",t:"Q2 2026 Check-in",tes:"Registro Q2 2026",sub:"Self Review",ses:"Autoevaluación",tpl:wT1(),done:{on:"Jul 3, 2026",ans:{"0_0":"1","0_1":"0","0_2":["0"]}},res:q2?{r:q2.rating,by:q2.mgr.by,c:"Reliable and on time. Keep coaching the new apprentices.",ack:true}:null}]}
 const wTodo=()=>wItems().filter(i=>!i.done);
-function wGo(scr,item){const a=WA();if(scr==="form"){a.item=item;a.ans={};a.err=new Set();a.scr="loading";render();setTimeout(()=>{if(WA().scr==="loading"){WA().scr="form";render()}},700);return}a.scr=scr;render()}
+function wGo(scr,item){const a=WA();if(scr==="form"){a._snap=null;a.item=item;a.ans=JSON.parse(JSON.stringify(D.wdraft[item]||{}));a.err=new Set();a.scr="loading";render();setTimeout(()=>{if(WA().scr==="loading"){WA().scr="form";render()}},700);return}a.scr=scr;render()}
 /* Answers use the admin form keys ("section_question"), read straight from the rendered form */
-function waCollect(){const f=document.getElementById("waForm"),a=WA();if(!f||!a.item)return;const it=wItems().find(x=>x.id===a.item);if(it&&!it.done){readForm(f,it.tpl,a.ans);const c=document.getElementById("certack");if(c)a.ans.certack=c.checked}}
+function waCollect(){const f=document.getElementById("waForm"),a=WA();if(!f||!a.item)return;const it=wItems().find(x=>x.id===a.item);if(it&&!it.done){readForm(f,it.tpl,a.ans);const c=document.getElementById("certack");if(c)a.ans.certack=c.checked;D.wdraft[it.id]=JSON.parse(JSON.stringify(a.ans))}}
 function waRender(skip){if(!skip)waCollect();const sc=document.querySelector(".wa-body"),y=sc?sc.scrollTop:0;render();const n=document.querySelector(".wa-body");if(n)n.scrollTop=y}
 function waChange(){const a=WA();if(a.err&&a.err.size){waCollect();const it=wItems().find(x=>x.id===a.item);a.err=waErrors(it,a.ans)}waRender()}
 function waErrors(it,ans){const err=new Set();it.tpl.sections.forEach((s,si)=>s.qs.forEach((q,qi)=>{const k=si+"_"+qi,v=ans[k];
@@ -31,12 +31,24 @@ function waErrors(it,ans){const err=new Set();it.tpl.sections.forEach((s,si)=>s.
   if(q.low&&v&&+v<=2&&!(ans["c"+k]||"").trim())err.add(k)}));if(wAckNeeded(it)&&!ans.certack)err.add("cert");return err}
 /* Reviewing someone else (peer review): confirm their credentials were looked at, last thing in the form, like the web review (36-review-write-editor.js) */
 function wAckNeeded(it){return !!(it&&it.who&&!it.done)}
-function wAck(it,ans,ro,a){if(!wAckNeeded(it)||ro)return "";const es=a.lang==="ES",first=esc(it.who.split(" ")[0]),bad=a.err&&a.err.has("cert");
+function wAck(it,ans,ro,a){
+ if(ro){if(!(it&&it.who&&ans&&ans.certack))return "";   /* submitted: the confirmation stays visible, ticked, read-only, light blue */
+  const es=a.lang==="ES",first=esc(it.who.split(" ")[0]);
+  return `<div class="wa-ack wa-ack--done"><label class="check-option"><input class="checkbox" type="checkbox" checked disabled><span class="check-option__text"><span class="check-option__title">${es?`Revisé las credenciales de ${first}.`:`I've reviewed ${first}'s credentials.`}</span></span></label></div>`}
+ if(!wAckNeeded(it))return "";const es=a.lang==="ES",first=esc(it.who.split(" ")[0]),bad=a.err&&a.err.has("cert");
  return `<div class="wa-ack${bad?" qerr":""}"><label class="check-option"><input class="checkbox" type="checkbox" id="certack" ${ans.certack?"checked":""} onchange="waChange()"><span class="check-option__text"><span class="check-option__title">${es?`Revisé las credenciales de ${first}.`:`I've reviewed ${first}'s credentials.`}</span>${bad?`<span class="error-text">${es?"Confirme que revisó sus credenciales para enviar.":"Confirm you've reviewed their credentials to submit."}</span>`:""}</span></label></div>`}
-function wDraft(){waCollect();toast(L("drafted"))}
+/* Save → "Saving…" (disabled) → "Saved" (disabled) until an answer changes, like Save as Draft on the web editor */
+var WA_SAVING=false;const WA_SAVE_MS=1200;
+function wDraftSync(){const b=document.querySelector(".wa-foot:not(.wa-foot--note) .wa-draft"),a=WA();if(!b||!a.item)return;const es=a.lang==="ES";
+ if(WA_SAVING){b.textContent=es?"Guardando…":"Saving…";b.classList.add("is-saved");b.disabled=true;b.setAttribute("aria-busy","true");return}
+ const clean=a._snap!=null&&a._snap===JSON.stringify(a.ans);b.removeAttribute("aria-busy");
+ b.textContent=clean?(es?"Guardado":"Saved"):L("draft");b.classList.toggle("is-saved",clean);b.disabled=clean}
+function wDraft(){if(WA_SAVING)return;waCollect();WA_SAVING=true;wDraftSync();
+ setTimeout(()=>{WA_SAVING=false;const a=WA();waCollect();a._snap=JSON.stringify(a.ans);wDraftSync()},WA_SAVE_MS)}
+var _renderWd=render;render=function(...x){const r=_renderWd(...x);wDraftSync();return r};
 function wSubmit(){waCollect();const a=WA(),it=wItems().find(x=>x.id===a.item);a.err=waErrors(it,a.ans);
  if(a.err.size){waRender();const f=document.querySelector(".wa-body .qerr");if(f)f.scrollIntoView({block:"center",behavior:"smooth"});toast(a.lang==="ES"?"Responda las preguntas obligatorias.":`${a.err.size} question${a.err.size>1?"s":""} to finish before submitting.`);return}
- a.scr="saving";render();setTimeout(()=>{D.wdone[it.id]={on:"Nov 3, 2026",ans:JSON.parse(JSON.stringify(a.ans))};
+ a.scr="saving";render();setTimeout(()=>{delete D.wdraft[it.id];D.wdone[it.id]={on:"Nov 3, 2026",ans:JSON.parse(JSON.stringify(a.ans))};
   if(it.id==="q4"){const m=EN("Miguel Torres"),p=D.packets.find(p=>p.cid==="c1"&&p.eid===m.id);if(p){p.self.st="Submitted";p.ans=p.ans||{};p.ans.self=JSON.parse(JSON.stringify(a.ans));if(p.exc==="Overdue")p.exc=null;log(p,"Self check-in submitted from the Lumber app","g","Miguel Torres")}}
   a.scr="done";a.doneItem=it.id;render()},700)}
 const L=k=>WX[WA().lang][k];
@@ -55,7 +67,7 @@ function wMenu(){const n=wTodo().length;const row=(k,lab,badge,fn)=>`<button cla
  <span class="grow"></span>${row("settings",L("settings"),0,"toast('Settings')")}</div>`}
 /* "Nov 10, 2026" → "11/10/2026"; anything else (already MM/DD/YYYY) passes through */
 function wMDY(d){const m=/^([A-Z][a-z]{2}) (\d{1,2}), (\d{4})$/.exec(d||"");if(!m)return d;const mo="JanFebMarAprMayJunJulAugSepOctNovDec".indexOf(m[1])/3+1;return mo?`${String(mo).padStart(2,"0")}/${m[2].padStart(2,"0")}/${m[3]}`:d}
-function chip(it){const es=WA().lang==="ES";if(it.done)return `<span class="wa-sub">${es?"Completada":"Completed"} ${wMDY(it.done.on)}</span>`;return wDue(it,es)}
+function chip(it){const es=WA().lang==="ES";if(it.done)return `<span class="wa-sub">${es?"Enviada":"Submitted"} ${wMDY(it.done.on)}</span>`;return wDue(it,es)}
 /* Review rows: cycle name on top, then "Self" or "For <name>" · due / completed */
 /* "Due soon" window: due within 3 days (today, tomorrow, day after) of the prototype's fixed today (Tue Nov 3, 2026) → yellow alert-triangle + "(N days)" */
 function wSoon(it){if(it.done||it.over||!it.due)return 0;const t=Date.parse(it.due+" 12:00");if(isNaN(t))return 0;const n=Math.round((t-Date.parse("Nov 3, 2026 12:00"))/864e5);return n>=0&&n<=2?n+1:0}
@@ -65,19 +77,34 @@ function wDue(it,es){if(!it.due)return "";const soon=wSoon(it);
  if(soon)return `<span class="wa-due wa-due--soon">${es?"Vence":"Due"} ${wMDY(it.due)}</span>`;
  if(it.over)return `<span class="wa-due wa-due--over">${es?"Vencida":"Overdue"} ${wMDY(it.due)}</span>`;
  return `<span class="wa-due">${es?"Vence":"Due"} ${wMDY(it.due)}</span>`}
-function wMeta(it){const es=WA().lang==="ES",soon=wSoon(it),who=it.who?`${es?"Para":"For"} ${esc(it.who)}`:(es?"Propia":"Self");
- const end=it.done?`<span>${es?"Completada":"Completed"} ${wMDY(it.done.on)}</span>`:wDue(it,es);
- return `<span class="wa-meta">${end}${it.who?`<span class="wa-meta__dot">•</span><span>${who}</span>`:""}</span>`}
+function wMeta(it){const es=WA().lang==="ES",soon=wSoon(it),who=it.who?esc(it.who):"";
+ const dd=wMDY(it.due||""),cls=soon?"wa-meta__soon":it.over?"wa-meta__over":"";
+ const end=it.done?`<span>${es?"Enviada":"Submitted"} ${wMDY(it.done.on)}</span>`:it.due||it.over?`<span class="${cls}">${it.over?(es?"Vencida":"Overdue"):(es?"Vence":"Due")} ${dd}</span>`:"";
+ const sub=!it.cy&&(es?it.ses:it.sub)?`<span>${wDots(es?it.ses:it.sub)}</span>`:"",rest=who?`<span>${who}</span>`:sub;   /* tasks without a cycle line (e.g. Nominate peers) keep their secondary text */
+ return `<span class="wa-meta">${end}${rest&&end?`<span class="wa-meta__dot">•</span>`:""}${rest}</span>`}
+/* 32px status icon in the row's 40px slot (Figma review item): green check = submitted, empty circle = due, amber triangle = due soon, red alert = overdue */
+/* the 40px-tall container the 32px status circle / rating badge sits in, centered (Figma Progress Indicator) */
+function wLead(h){return `<span class="wa-lead">${h}</span>`}
+function wStat(it){if(it.done)return wLead('<span class="wa-ck on"></span>');const pc=wPct(it);if(pc)return wRing(pc);
+ const k=wSoon(it)?"soon":it.over?"over":"";
+ return wLead(`<span class="wa-stat${k?" wa-stat--"+k:""}">${k==="soon"?'<img src="/assets/icons/alert-triangle-16.svg" width="16" height="16" alt="">':k==="over"?'<img src="/assets/icons/alert-circle-16.svg" width="16" height="16" alt="">':""}</span>`)}
+/* Progress ring in the row's 40px icon slot: same donut as the web My Tasks (gray track, green arc from 12 o'clock) */
+function wRing(pct){const r=14,c=2*Math.PI*r;
+ return `<span class="wa-ring" role="img" aria-label="${pct}% complete"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><circle class="wa-ring__track" cx="16" cy="16" r="${r}"/><circle class="wa-ring__arc" cx="16" cy="16" r="${r}" stroke-dasharray="${(c*pct/100).toFixed(2)} ${c.toFixed(2)}" transform="rotate(-90 16 16)"/></svg></span>`}
+/* how much of a review's form is answered so far (from the saved draft) */
+function wPct(it){const ans=D.wdraft[it.id]||{};let tot=0,done=0;
+ it.tpl.sections.forEach((s,si)=>s.qs.forEach((q,qi)=>{tot++;const v=ans[si+"_"+qi];if(v!==undefined&&v!==""&&!(Array.isArray(v)&&!v.length))done++}));
+ return tot&&done?Math.round(done/tot*100):0}
 function wList(){const a=WA(),all=wItems(),todo=all.filter(i=>!i.done),done=all.filter(i=>i.done),es=a.lang==="ES";
- const row=it=>`<button class="wa-task" onclick="wGo('form','${it.id}')">${it.done?'<span class="wa-ck on">✓</span>':'<span class="wa-ck"></span>'}<span class="grow">${it.cy?`<b>${esc(es?it.cyes:it.cy)}</b>${wMeta(it)}`:`<b>${esc(es?it.tes:it.t)}</b>${it.done?`<span class="wa-sub">${wDots(es?it.ses:it.sub)}</span>${chip(it)}`:`<span class="wa-meta">${wDue(it,es)}${it.due?'<span class="wa-meta__dot">•</span>':""}<span>${wDots(es?it.ses:it.sub)}</span></span>`}`}</span><span class="wa-task__icon">${chev}</span></button>`;
+ const row=it=>`<button class="wa-task wa-task--review" onclick="wGo('form','${it.id}')">${wStat(it)}<span class="grow"><b>${esc(es?(it.cyes||it.tes):(it.cy||it.t))}</b>${wMeta(it)}</span><span class="wa-task__icon">${chev}</span></button>`;
  return `<div class="wa-page"><div class="wa-hdr"><button class="wa-back" onclick="wGo('home')">${back}</button><h2>${L("perf")}</h2></div>
  <div class="wa-intro"><div class="wa-prog"><span><img src="/assets/icons/check-circle-broken.svg" width="16" height="16" alt="">${done.length}/${all.length} ${L("done")}</span><div class="wa-bar"><i style="width:${pct(done.length,all.length)}%"></i></div></div></div>
  <div class="wa-scroll">${todo.map(row).join("")}${done.map(row).join("")}</div></div>`}
 function langT(){const a=WA();return btnGroup([{id:"EN",label:"EN"},{id:"ES",label:"ES"}],{active:a.lang==="ES"?"ES":"EN",label:"Language",variant:"segmented",size:"sm",cls:"wa-lang",onSelect:id=>`waCollect();WA().lang='${id}';waRender()`})}
 function wForm(loading){const a=WA(),it=wItems().find(x=>x.id===a.item),es=a.lang==="ES",ro=!!it.done,ans=ro?it.done.ans:a.ans;
- const form=`<form id="waForm" class="wa-form" onsubmit="return false" oninput="waCollect()" onchange="waCollect()">${formBody(it.tpl,ans,{L:a.lang,e:EN("Miguel Torres"),ro,err:ro?new Set():(a.err||new Set()),self:true})}${wAck(it,ans,ro,a)}</form>`;
- const res=it.res?`<div class="wa-res"><div class="wa-rh">${L("res")}</div><div class="wa-stars">${"★".repeat(it.res.r)}${"☆".repeat(5-it.res.r)} <b>${D.settings.levels[it.res.r-1]}</b></div><div class="wa-sub">${es?"De":"From"} ${esc(it.res.by)}</div><p>“${esc(it.res.c)}”</p>${it.res.ack?`<span class="wa-chip g">✓ ${L("acked")}</span>`:`<button class="wa-ackb" onclick="D.wack=true;toast('${es?"Confirmado":"Acknowledged. This means you saw it, not that you agree."}');render()">${L("ack")}</button>`}</div>`:"";
- return `<div class="wa-page"><div class="wa-fh"><div class="row" style="justify-content:space-between"><button class="wa-back" onclick="wGo('list')">${back}</button>${langT()}</div><h1>${esc(es?it.tes:it.t)}</h1><div class="wa-sub2">${es?it.ses:it.sub}</div>${it.done?`<span class="wa-chip g">${es?"Completada":"Completed"} ${it.done.on}</span>`:chip(it)}</div>
+ const form=`<form id="waForm" class="wa-form" onsubmit="return false" oninput="waCollect();wDraftSync()" onchange="waCollect();wDraftSync()">${formBody(it.tpl,ans,{L:a.lang,e:EN("Miguel Torres"),ro,err:ro?new Set():(a.err||new Set()),self:true})}${wAck(it,ans,ro,a)}</form>`;
+ const res=it.res?`<div class="wa-res"><div class="wa-rh">${L("res")}</div><div class="wa-stars">${"★".repeat(it.res.r)}${"☆".repeat(5-it.res.r)} <b>${D.settings.levels[it.res.r-1]}</b></div><div class="wa-sub">${esc(it.res.by)}</div><p>“${esc(it.res.c)}”</p>${it.res.ack?`<span class="wa-chip g">✓ ${L("acked")}</span>`:`<button class="wa-ackb" onclick="D.wack=true;toast('${es?"Confirmado":"Acknowledged. This means you saw it, not that you agree."}');render()">${L("ack")}</button>`}</div>`:"";
+ return `<div class="wa-page"><div class="wa-fh"><div class="row" style="justify-content:space-between"><button class="wa-back" onclick="wGo('list')">${back}</button>${langT()}</div><h1>${esc(es?it.tes:it.t)}</h1><div class="wa-sub2">${es?it.ses:it.sub}</div>${it.done?`<span class="wa-chip g">${es?"Enviada":"Submitted"} ${it.done.on}</span>`:chip(it)}</div>
  <div class="wa-scroll wa-body">${loading?'<div class="wa-spin"></div>':res+form}</div>
  ${ro?"":`<div class="wa-foot"><button class="lb-btn lb-btn--secondary wa-draft" onclick="wDraft()">${L("draft")}</button><button class="wa-submit" ${loading||a.scr==="saving"?"disabled":""} onclick="wSubmit()">${a.scr==="saving"?"…":L("submit")}</button></div>`}</div>`}
 /* iPhone-style device mockup: side buttons, Dynamic Island, real status bar icons, home indicator */
