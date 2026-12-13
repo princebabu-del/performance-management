@@ -1,0 +1,18 @@
+/* ---------- Prototype bar: black strip fixed to the bottom of the screen. Holds the Scenarios and Dev notes buttons;
+   each opens a dropdown above the bar (max 90vh, then scrolls). Markup: public/js/scenarios.js (bar + Scenarios), public/js/dev-notes.js ---------- */
+:root{--proto-bar-h:48px}
+body{padding-bottom:calc(var(--proto-bar-h) + env(safe-area-inset-bottom,0px))}
+.proto-bar{position:fixed;left:0;right:0;bottom:0;z-index:1400;display:flex;align-items:center;gap:8px;height:calc(var(--proto-bar-h) + env(safe-area-inset-bottom,0px));padding:0 max(12px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(12px,env(safe-area-inset-left,0px));background:#000;box-sizing:border-box}
+.proto-bar__item{position:relative;display:flex}
+.proto-bar__btn{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px 0 10px;border:0;border-radius:8px;background:transparent;color:#fff;font:inherit;font-weight:600;font-size:13px;cursor:pointer;transition:background .15s}
+.proto-bar__btn:hover{background:#262626}
+.proto-bar__btn[aria-expanded=true]{background:#333}
+.proto-bar__btn:focus-visible{outline:2px solid #2970FF;outline-offset:1px}
+.proto-bar__btn svg{width:20px;height:20px;fill:currentColor}
+/* the dropdown: opens upward from its button, 90% of the viewport at most, then the body scrolls */
+.proto-dd.settings-panel{position:absolute;left:0;bottom:calc(100% + 12px);top:auto;right:auto;display:flex;flex-direction:column;flex:none;width:400px;max-width:calc(100vw - 24px);height:auto;max-height:90vh;max-height:90dvh;align-self:auto;overflow:hidden;border:1px solid #EAECF0;border-radius:12px;box-shadow:0 16px 40px rgba(16,24,40,.24);z-index:1500;animation:protoDdIn .15s ease-out}
+.proto-dd[hidden]{display:none}
+.proto-dd .side-drawer__body{flex:1 1 auto;min-height:0}   /* size to content (the drawer's flex-basis 0 collapses an auto-height panel), scroll once the panel hits 90vh */
+.proto-dd .scn-ft{flex:none}
+@keyframes protoDdIn{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+@media (max-width:600px){.proto-bar__label{display:none}.proto-bar__btn{padding:0 10px}.proto-dd.settings-panel{position:fixed;left:12px;right:12px;width:auto;bottom:calc(var(--proto-bar-h) + 12px + env(safe-area-inset-bottom,0px))}}

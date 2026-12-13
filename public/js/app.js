@@ -340,8 +340,8 @@ function cycleActionDialog({title,desc="",body="",confirm="Confirm",danger=false
   <button type="button" class="lb-icon-btn lb-icon-btn--tertiary confirm-dialog__close" aria-label="Close" onclick="closeModal()"><span class="lb-icon-btn__icon lb-icon-btn__icon--close" aria-hidden="true"></span></button>
   <div class="confirm-dialog__header">${icon?`<span class="dialog__icon${danger?" del":warn?" warn":""}" aria-hidden="true"><img src="/assets/icons/${icon}.svg" width="24" height="24" alt=""></span>`:""}<h2 class="confirm-dialog__title" id="cdlgT">${title}</h2>${desc?`<p class="confirm-dialog__description" id="cdlgD">${desc}</p>`:""}</div>
   ${body||rs||after?`<div class="confirm-dialog__body">${body}${rs}${after}</div>`:""}
-  <div class="confirm-dialog__actions"><button type="button" class="lb-btn ${dismiss?"lb-btn--secondary":"lb-btn--tertiary"}" onclick="closeModal()">${dismiss||"Cancel"}</button><button type="button" class="lb-btn ${danger?"lb-btn--danger":"lb-btn--primary"}" id="cdlgOk" onclick="cycleActionDialogOk()">${confirm}</button></div></div></div>`);
- setTimeout(()=>{const f=$("#cdlgReason")||$("#cdlgOk");if(f)f.focus()},30);
+  <div class="confirm-dialog__actions"><button type="button" class="lb-btn ${dismiss?"lb-btn--secondary":"lb-btn--tertiary"}" onclick="closeModal()">${dismiss||"Cancel"}</button>${confirm?`<button type="button" class="lb-btn ${danger?"lb-btn--danger":"lb-btn--primary"}" id="cdlgOk" onclick="cycleActionDialogOk()">${confirm}</button>`:""}</div></div></div>`);
+ setTimeout(()=>{const f=$("#cdlgReason")||$("#cdlgOk")||$(".confirm-dialog__actions .lb-btn");if(f)f.focus()},30);
 }
 function cycleActionDialogOk(){const r=$("#cdlgReason");if(r&&!r.value.trim()){r.classList.add("input--error");$("#cdlgErr").hidden=false;r.focus();return}window._ok(r?r.value.trim():"")}
 const after=()=>{closeModal();if($("#layer .dbg")&&S.pkOpen)openPacket(S.pkOpen);render(true)};
@@ -362,8 +362,8 @@ function actReassign(ids){const ps=ids2p(ids);
  reasonModal({title:`Reassign manager reviewer · ${nm(ps)}`,desc:"The new reviewer sees the same form and context panel, for these workers only.",confirm:"Reassign",
   extra:`<div><label class="fl" for="mRev">New reviewer</label><select class="inp" id="mRev">${reviewerOpts()}</select><div class="fd"><span class="asm">Suggested</span> Tom Hayes worked 212 hrs with ${ps.length===1?E(ps[0].eid).name.split(" ")[0]:"them"} this quarter.</div></div>
   <div><div class="fl">Draft</div><label class="opt"><input type="radio" name="mDr" checked> Hand over the current draft</label><label class="opt"><input type="radio" name="mDr"> New reviewer starts fresh (draft kept in history)</label></div>`,
-  onOk:r=>{const v=$("#mRev").value;ps.forEach(p=>{const old=p.mgr.by;p.mgr.by=v;p.noReviewer=false;log(p,`Reviewer changed from ${old||"none"} to ${v} · Reason: ${r}`,"a")});after();toast(`${v} is now the reviewer for ${nm(ps)}. They've been notified.`)}})}
-function actFixReviewer(id,who){const p=PK(id),e=E(p.eid);const v=who||(D.crews.find(x=>x.id===e.crew)||{}).fm;p.mgr.by=v;p.noReviewer=false;log(p,"Reviewer assigned: "+v,"g");render(true);if(S.pkOpen)openPacket(S.pkOpen);toast(`${v} assigned as reviewer for ${e.name}.`)}
+  onOk:r=>{const v=$("#mRev").value;ps.forEach(p=>{const old=p.mgr.by;p.mgr.by=v;p.noReviewer=false;log(p,`Reviewer changed from ${old||"none"} to ${v} · Reason: ${r}`,"a");cycAuditLog(C(p.cid),"revchanged",`${E(p.eid).name}: ${old||"none"} → ${v} · ${r}`)});after();toast(`${v} is now the reviewer for ${nm(ps)}. They've been notified.`)}})}
+function actFixReviewer(id,who){const p=PK(id),e=E(p.eid);const v=who||(D.crews.find(x=>x.id===e.crew)||{}).fm;p.mgr.by=v;p.noReviewer=false;log(p,"Reviewer assigned: "+v,"g");cycAuditLog(C(p.cid),"revassigned",`${v} as reviewer for ${e.name}`);render(true);if(S.pkOpen)openPacket(S.pkOpen);toast(`${v} assigned as reviewer for ${e.name}.`)}
 function actRemove(ids){const ps=ids2p(ids).filter(p=>p.exc!=="Removed");
  reasonModal({title:`Remove from cycle · ${nm(ps)}`,desc:"Feedback already submitted is kept. You can restore them while the cycle is open.",confirm:"Remove",danger:true,
   affected:`${ps.length} review${ps.length>1?"s":""} removed · ${ps.filter(p=>p.mgr.by).length} reviewer${ps.length>1?"s":""} stop getting reminders`,
@@ -593,8 +593,8 @@ V.cycles=()=>{
 };
 /* Closed, cancelled and reopened cycles can't be edited (no Edit in the menu, no section Edit buttons on Settings) */
 function cycLocked(c){return !!c&&(c.status==="Closed"||c.status==="Archived"||!!c.reopened)}
-function cycleMenu(c,big,noReopen){
- const id="cm"+c.id+(big?"b":"");
+/* the cycle's menu entries: items = [icon, label, js, disabled reason, tooltip], danger = same shape, listed after the divider */
+function cycMenuItems(c,noReopen){
  const items=[];
  if(["Scheduled","Active","Paused"].includes(c.status)&&!cycLocked(c))items.push(["edit","Edit",`cycEdit('${c.id}')`]);
  if(!["Draft","Active","Paused","Closed","Scheduled"].includes(c.status))items.push(["eye","Open",`nav('cycle',{cid:'${c.id}',tab:'overview'})`]);
@@ -602,9 +602,14 @@ function cycleMenu(c,big,noReopen){
  if(c.status==="Active"){items.push(["bell","Send Reminders",`cycRemind('${c.id}')`]);if(window.FEATURES&&FEATURES.extendPhase&&(typeof clType!=="function"||clType(c)==="General Review"))items.push(["clock","Extend a Phase",`cycExtend('${c.id}')`]);if(window.FEATURES&&FEATURES.pause)items.push(["pause","Pause Cycle",`cycPause('${c.id}')`])}   // Pause cycle: Scenarios › Features (off by default). probation period and project end cycles have no cycle period to extend
  if(c.status==="Paused")items.push(["play","Resume Cycle",`cycResume('${c.id}')`]);
  if(c.status==="Archived")items.push(["undo","Restore",`cycRestore('${c.id}')`]);
+ if(c.status!=="Draft")items.push(["hist","View Activity",`cycAuditOpen('${c.id}')`]);
  const danger=[];
  if(c.status==="Active"||c.status==="Paused"){danger.push(["prohibit","Close Cycle",`cycClose('${c.id}')`]);if(!cycIsNewHire(c)&&!c.reopened)danger.push(["x","Cancel Cycle",`cycCancel('${c.id}')`])}
  if(c.status==="Draft"||c.status==="Scheduled")danger.push([c.status==="Draft"?"trash":"x",c.status==="Draft"?"Delete":"Cancel Cycle",`cycCancel('${c.id}')`]);
+ return {items,danger}}
+function cycleMenu(c,big,noReopen){
+ const id="cm"+c.id+(big?"b":"");
+ const {items,danger}=cycMenuItems(c,noReopen);
  if(!items.length&&!danger.length)return "";   // nothing to offer (e.g. a closed cycle whose Reopen is a button): no More options button
  return `<div class="kebab"><button class="btn ${big?"":"ghost s"}" aria-label="${big?"More actions":"More options"}" ${big?"":'data-tip="More Options"'} onclick="toggleMenu('${id}',event)">${big?"More ":""}${ic("more")}</button>${S.menu===id?`<div class="action-menu" role="menu">${items.map(i=>i[3]?`<span class="action-menu__tip" data-tip="${esc(i[3])}"><button type="button" role="menuitem" class="action-menu__item" disabled aria-disabled="true">${ic(i[0],"action-menu__icon")}${i[1]}</button></span>`:(btn=>i[4]?`<span class="action-menu__tip" data-tip="${esc(i[4])}">${btn}</span>`:btn)(`<button type="button" role="menuitem" class="action-menu__item" onclick="S.menu=null;${i[2]}">${ic(i[0],"action-menu__icon")}${i[1]}</button>`)).join("")}${danger.map(i=>`<button type="button" role="menuitem" class="action-menu__item action-menu__item--danger" onclick="S.menu=null;${i[2]}">${ic(i[0],"action-menu__icon")}${i[1]}</button>`).join("")}</div>`:""}</div>`;
 }
@@ -625,15 +630,15 @@ function cycPeriodTag(c){return cycIsNewHire(c)?"":` for <b>${esc(c.period)}</b>
 function cycOccNote(c){return !cycIsNewHire(c)&&c.recurring&&c.recurring!=="Rolling (hire date)"?` Other occurrences of this recurring cycle will keep running as scheduled.`:""}
 function cycClose(cid){const c=C(cid),ps=D.packets.filter(p=>p.cid===cid&&p.exc!=="Removed");const open=ps.filter(p=>["Not started","In progress","Submitted","Manager in progress"].includes(p.st)||p.exc==="Overdue");
  cycleActionDialog({icon:"prohibit-danger",title:"Close Cycle?",desc:`Closing <b>${esc(c.name)}</b>${cycPeriodTag(c)} locks submitted reviews. Reviews can still be reopened within the 1-year window.${cycOccNote(c)}`,danger:true,confirm:"Close Cycle",dismiss:"Keep Cycle",reason:true,
-  body:open.length?banner("warning",`${open.length} ${open.length===1?"review is":"reviews are"} still open. They'll be marked abandoned and everyone in the cycle is notified.`,{icon:"alert-warning-fill.svg"}):banner("gray","All reviews are in.",{icon:"info-gray-fill.svg"}),
-  onOk:r=>{open.forEach(p=>{p.st="Abandoned";p.exc=null;log(p,"Marked abandoned at cycle close","r")});c.status="Closed";c.closed="Oct 14, 2026";c.phases.forEach(x=>x.st="done");closeModal();render();toast(`${c.name} closed. ${open.length} reviews marked abandoned.`)}})}
+  body:open.length?banner("warning",`${open.length} ${open.length===1?"review is":"reviews are"} still open. They'll be marked abandoned and everyone in the cycle is notified.`,{icon:"alert-warning-fill.svg"}):banner("success","All reviews are in."),
+  onOk:r=>{cycAuditLog(c,c.reopened?"reopenclosed":"closed",r);open.forEach(p=>{p.st="Abandoned";p.exc=null;log(p,"Marked abandoned at cycle close","r")});c.status="Closed";c.closed="Oct 14, 2026";c.phases.forEach(x=>x.st="done");closeModal();render();toast(`${c.name} closed. ${open.length} reviews marked abandoned.`)}})}
 function cycIsRecurring(c){return !!c.recurring&&c.recurring!=="Rolling (hire date)"&&!cycIsNewHire(c)}
 function cycCancel(cid){const c=C(cid);
  if(c.status==="Draft"){reasonModal({title:"Delete draft?",desc:"Drafts are moved to Archived for 30 days, then deleted.",confirm:"Delete Draft",danger:true,needReason:false,onOk:()=>{c.status="Archived";closeModal();render();toast("Draft deleted.",()=>{c.status="Draft";render()})}});return}
   cycleActionDialog({icon:"x-circle-danger",title:"Cancel Cycle?",desc:`Cancelling <b>${esc(c.name)}</b> for <b>${esc(c.period)}</b> will cancel all its reviews and the cycle can't be reopened. Future cycles will continue as scheduled unless you also cancel them.`,danger:true,confirm:"Cancel Cycle",dismiss:"Keep Cycle",reason:true,
   after:cycIsRecurring(c)?`<label class="check-option"><input class="checkbox" type="checkbox" id="cdlgFuture"><span class="check-option__title">Also cancel all future occurrences</span></label>`:"",
   body:(n=>n?banner("warning",`${n} ${n===1?"review is":"reviews are"} still open. They'll be cancelled and everyone in the cycle is notified.`,{icon:"alert-warning-fill.svg"}):banner("gray","No reviews are open.",{icon:"info-gray-fill.svg"}))(D.packets.filter(p=>p.cid===cid&&p.exc!=="Removed"&&!["Shared","Acknowledged","Closed"].includes(p.st)).length),
-  onOk:r=>{const fut=$("#cdlgFuture")&&$("#cdlgFuture").checked;if(fut)D.cycles.filter(x=>x.id!==c.id&&x.pattern===c.pattern&&x.status==="Scheduled").forEach(x=>{x.status="Closed";x.closed="Cancelled Oct 14"});c.status="Closed";c.closed="Cancelled Oct 14";D.packets.filter(p=>p.cid===cid&&!["Shared","Acknowledged","Closed"].includes(p.st)).forEach(p=>{if(p.exc!=="Removed")p.exc=null;p.st="Cancelled"});closeModal();render();toast("Cycle cancelled.")}})}
+  onOk:r=>{cycAuditLog(c,"cancelled",r);const fut=$("#cdlgFuture")&&$("#cdlgFuture").checked;if(fut)D.cycles.filter(x=>x.id!==c.id&&x.pattern===c.pattern&&x.status==="Scheduled").forEach(x=>{x.status="Closed";x.closed="Cancelled Oct 14"});c.status="Closed";c.closed="Cancelled Oct 14";D.packets.filter(p=>p.cid===cid&&!["Shared","Acknowledged","Closed"].includes(p.st)).forEach(p=>{if(p.exc!=="Removed")p.exc=null;p.st="Cancelled"});closeModal();render();toast("Cycle cancelled.")}})}
 /* ================= CYCLE DETAIL ================= */
 V.cycle=()=>{
  const c=C(S.cid);if(!c)return V.cycles();
@@ -1175,10 +1180,11 @@ function bPublish(){const t=bT();const live=t.used.filter(c=>C(c)&&["Active","Sc
  const done=()=>{t.status="Active";t.ver++;t.upd="Today";if(S.newCo)D.checklist[2]=true;closeModal();if(S.returnTo==="wizard"){S.returnTo=null;const w=W();if(w){const r=w.tpl.find(x=>x.t===t.type)||w.tpl[0];if(r)r.id=t.id}nav("wizard");toast(`Published and added to your cycle.`);return}render();toast(`Published v${t.ver}.`)};
  if(!live.length){window._pub=done;openModal(`<h3>Publish ${esc(t.name)}?</h3><p class="dim" style="margin:0 0 12px">It becomes available in cycle setup.${t.sections.some(s=>s.qs.some(q=>!q.es))?" Some questions have no Spanish text yet; Spanish speakers will see English for those.":""}</p><div class="mf"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn p" onclick="window._pub()">Publish</button></div>`);return}
  window._pub=done;
- openModal(`<h3>Publish changes to a questionnaire in use</h3><p class="dim" style="margin:0 0 12px">Reviews already started keep the version they began with. Choose what happens to reviews not started yet.</p>
- <div class="warn" style="margin-bottom:12px">Used by ${live.map(c=>`<b>${esc(C(c).name)}</b>`).join(", ")} · 14 reviews not started · 9 in progress</div>
- <div class="choice">${[["Apply to reviews not started","14 reviews switch to v"+(t.ver+1)+"."],["New cycles only","Live cycles keep v"+t.ver+"."]].map((o,i)=>`<label class="ch ${i?"":"on"}"><input type="radio" name="pa" ${i?"":"checked"} onchange="$$('.ch').forEach(x=>x.classList.toggle('on',x.querySelector('input').checked))"><div><div class="t">${o[0]}</div><div class="d">${o[1]}</div></div></label>`).join("")}</div>
- <div class="mf"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn p" onclick="window._pub()">Publish v${t.ver+1}</button></div>`)}
+ const rad=(v,t,on)=>`<label class="choice-item"><input class="radio" type="radio" name="pubApply" value="${v}" ${on?"checked":""}><span>${t}</span></label>`;
+ cycleActionDialog({icon:"warning",warn:true,title:"Publish changes?",
+  desc:"Publishing these changes will create a new version of this form. Reviews already in progress will keep the version they started with.",
+  body:`<div class="field"><label class="field__label confirm-dialog__group-label">Apply these changes to:</label><div class="choice-list" role="radiogroup">${rad("apply","Reviews not started",true)}${rad("new","New or upcoming cycles only",false)}</div></div>`,
+  dismiss:"Cancel",confirm:"Publish Changes",onOk:()=>done()})}
 function previewTpl(id){
  const t=T(id);if(!t.sections)t.sections=sampleSections(id);
  S.pv=S.pv||{as:"Employee",dev:"Phone",lang:"EN"};const pv=S.pv;
@@ -1729,7 +1735,7 @@ function wrSubmit(){wrCollect();const w=S.wr,p=PK(w.pid),e=E(p.eid),t=T(tplOf(p,
  t.sections.forEach((s,si)=>s.qs.forEach((q,qi)=>{const k=si+"_"+qi,v=a[k];if(q.cond!=="Everyone"&&!e.title.match(/Lead|Foreman/))return;
   if(q.req&&(v===undefined||v===""||v===false||(Array.isArray(v)&&!v.length)))err.add(k);
   if(q.low&&v&&+v<=2&&!(a["c"+k]||"").trim())err.add(k)}));
- if(e.certs.some(x=>x.s==="expired")&&!a.certack)err.add("cert");
+ if(!a.certack)err.add("cert");
  S.wrErr=err;
  if(err.size){render();const f=document.querySelector(".qerr");if(f)f.scrollIntoView({block:"center",behavior:"smooth"});toast(`${err.size} item${err.size>1?"s":""} to finish before submitting.`);return}
  const scales=Object.entries(a).filter(([k,v])=>/^\d+_\d+$/.test(k)&&/scale/i.test((t.sections[+k.split("_")[0]].qs[+k.split("_")[1]]||{}).type)).map(([k,v])=>+v);

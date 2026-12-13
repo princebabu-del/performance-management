@@ -33,7 +33,12 @@ function wrsBody(it){const p=wrsPacket(it);if(!p)return "";
  return doc.body.firstElementChild.innerHTML}
 
 function wrsOpen(){const a=WA();a.sheet=true;waRender()}
-function wrsClose(){const a=WA();a.sheet=false;waRender()}
+function wrsClose(){const a=WA();if(!a.sheet)return;   /* slides back down (scrim and status-bar dim fade) before it is removed */
+ const ph=document.querySelector(".phone2"),sh=ph&&ph.querySelector(".wa-sheet");
+ if(!sh){a.sheet=false;waRender();return}
+ if(sh.classList.contains("wa--out"))return;
+ ph.querySelectorAll(".wa-sheet,.wa-sheet__scrim").forEach(n=>n.classList.add("wa--out"));ph.classList.add("wa--out");
+ setTimeout(()=>{if(WA().sheet){WA().sheet=false;waRender()}},220)}
 function wrsSheet(it){const x=`<svg class="ph" viewBox="0 0 256 256" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg>`;
  return `<div class="wa-sheet__scrim" onclick="wrsClose()"></div>
  <div class="wa-sheet" role="dialog" aria-modal="true" aria-label="${L("rdTitle")}">
@@ -70,8 +75,14 @@ function wrsScroll(el){wrsEdges(el);const h=el.querySelector(".wa-fh--static h1"
 function wrsBoth(item){const it=wItems().find(x=>x.id===item),tp=it&&!it.done&&item!=="nom"&&T(/^peer/.test(item)?"t4":"t1");
  return !!tp&&(tp.langs||[]).includes("EN")&&(tp.langs||[]).includes("ES")}
 function wrsLangSel(v){const a=WA();if(a.langPick){a.langPick.sel=v;a.langPick.shown=true;render()}}
-function wrsLangClose(){WA().langPick=null;render()}
-function wrsLangGo(){const a=WA(),p=a.langPick;if(!p)return;a.lang=p.sel;a.langPick=null;_wrsGo("form",p.id)}
+/* closing the sheet leaves the review page open; the sheet slides back down (and the scrim fades) before it is removed */
+function wrsLangClose(){const a=WA();if(!a.langPick)return;
+ const ph=document.querySelector(".phone2"),sh=ph&&ph.querySelector(".wa-sheet");
+ if(!sh){a.langPick=null;render();return}
+ if(sh.classList.contains("wa--out"))return;
+ ph.querySelectorAll(".wa-sheet,.wa-sheet__scrim").forEach(n=>n.classList.add("wa--out"));ph.classList.add("wa--out");
+ setTimeout(()=>{if(WA().langPick){WA().langPick=null;render()}},220)}
+function wrsLangGo(){const a=WA(),p=a.langPick;if(!p)return;a.lang=p.sel;a.langPick=null;render()}   /* the review page is already open behind the sheet */
 function wrsLangSheet(){const a=WA(),p=a.langPick,es=a.lang==="ES";
  const x=`<svg class="ph" viewBox="0 0 256 256" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg>`;
  const T_=k=>WX[es?"ES":"EN"][k];
@@ -85,7 +96,8 @@ function wrsLangSheet(){const a=WA(),p=a.langPick,es=a.lang==="ES";
 /* leaving the form closes the sheets */
 const _wrsGo=wGo;
 wGo=function(scr,item){const a=WA();a.sheet=false;a.langPick=null;
- if(scr==="form"&&wrsBoth(item)){a.langPick={id:item,sel:a.lang};render();return}
+ if(scr==="form"&&wrsBoth(item)){_wrsGo(scr,item);   /* open the review page first, then the language sheet over it */
+  setTimeout(()=>{const b=WA();if(b.scr==="form"&&b.item===item&&!b.langPick){b.langPick={id:item,sel:b.lang};render()}},760);return}
  return _wrsGo(scr,item)};
 /* sheet open → the phone gets .wa--sheet so the status bar dims with the rest of the screen */
 const _wrsPhone=workerPhone;
@@ -106,13 +118,19 @@ const _renderWrsStroke=render;render=function(...a){const r=_renderWrsStroke(...
 
 /* Review submitted: success screen (Figma "Success - No Credential"). X top left → back to the list; Close → list; Next Review → the next review still to do
    (hidden when nothing is left, Close then fills the row). Copy follows what was submitted: Self Review or an anonymous peer review. */
+/* rated review: the average of its Numeric scale / Star rating answers, null when the form has none */
+function wDoneRating(it){const d=D.wdone&&D.wdone[it.id],v=[];if(!d||!it.tpl||(window.FEATURES&&FEATURES.ratedSuccess===false))return null;
+ it.tpl.sections.forEach((s,si)=>s.qs.forEach((q,qi)=>{if(q.type==="Numeric scale"||q.type==="Star rating"){const n=+d.ans[si+"_"+qi];if(n>=1&&n<=5)v.push(n)}}));
+ return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
 function wDone(){const a=WA(),it=wItems().find(x=>x.id===a.doneItem),es=a.lang==="ES";if(!it)return wList();
  const nx=wItems().find(x=>!x.done&&x.id!=="nom"&&x.id!==it.id),peer=!!it.who,cyc=esc(es?it.cyes:it.cy);
- const title=es?"Evaluación enviada":"Review Submitted";
+ const rt=wDoneRating(it),rr=rt?Math.round(rt):0,title=es?"Evaluación enviada":"Review Submitted";
  const body=peer?(es?`Su evaluación anónima de <b>${esc(it.who)}</b> en <b>${cyc}</b> se envió. Gracias por sus comentarios.`:`Your anonymous review of <b>${esc(it.who)}</b> for <b>${cyc}</b> has been submitted. Thanks for your feedback.`)
-  :(es?`Su autoevaluación de <b>${cyc}</b> se envió. Su gerente la revisará pronto.`:`Your Self Review for <b>${cyc}</b> has been submitted. Your manager will review it soon.`);
+  :(es?`Su evaluación de <b>${cyc}</b> se envió. Su gerente la revisará pronto.`:`Your review for <b>${cyc}</b> has been submitted. Your manager will review it soon.`);
  const x=`<svg class="ph" viewBox="0 0 256 256" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg>`;
  const ok=`<svg class="ph" viewBox="0 0 256 256" width="36" height="36" fill="currentColor" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>`;
+ const foot=`<div class="wa-foot"><button type="button" class="lb-btn lb-btn--secondary wa-draft" onclick="wGo('list')">${es?"Cerrar":"Close"}</button>${nx?`<button type="button" class="wa-submit" onclick="wGo('form','${nx.id}')">${es?"Siguiente evaluación":"Next Review"}</button>`:""}</div>`;
+ const card=rt?`<div class="wa-done__card submitted-dialog__hero${rr<5?` submitted-dialog__hero--r${rr}`:""}"><div class="wa-done__hero" aria-hidden="true"><span class="submitted-dialog__rays"></span><span class="submitted-dialog__badge">${rr}</span></div><p class="wa-done__level"><b>${rr} · ${esc(wrLevel(rr))}</b>.</p></div>`:"";
  return `<div class="wa-page wa-done"><div class="wa-done__head"><button type="button" class="wa-done__x" aria-label="${es?"Cerrar":"Close"}" onclick="wGo('list')">${x}</button></div>
-  <div class="wa-done__body"><span class="wa-done__icon">${ok}</span><div class="wa-done__text"><h1>${title}</h1><p>${body}</p></div></div>
-  <div class="wa-foot"><button type="button" class="lb-btn lb-btn--secondary wa-draft" onclick="wGo('list')">${es?"Cerrar":"Close"}</button>${nx?`<button type="button" class="wa-submit" onclick="wGo('form','${nx.id}')">${es?"Siguiente evaluación":"Next Review"}</button>`:""}</div></div>`}
+  <div class="wa-done__body"><span class="wa-done__icon">${ok}</span><div class="wa-done__text"><h1>${title}</h1><p>${body}</p></div>${card}</div>
+  ${foot}</div>`}

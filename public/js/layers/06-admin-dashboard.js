@@ -202,7 +202,7 @@ function mtAssign(id,role){const names=[...(window._asg?window._asg.sel:[])];if(
  if(r.mgr){p.mgr={...(p.mgr||{}),by:names[0],st:"Not started"};p.noReviewer=false}
  else if(r.con)p.contrib=[...(p.contrib||[]),...names.map(n=>({by:n,st:"Not started"}))];
  else{p.extra=p.extra||{};p.extra[role]=[...(p.extra[role]||[]),...names.map(n=>({by:n,st:"Not started"}))]}
- log(p,`${role} assigned: ${names.join(", ")}`,"g");closeModal();if(S.empOpen)S.empOpen.add(id);render(true);if(typeof cdRemRefreshProfile==="function")cdRemRefreshProfile();toast(`${names.join(", ")} assigned as ${role} reviewer for ${E(p.eid).name}.`)}
+ log(p,`${role} assigned: ${names.join(", ")}`,"g");cycAuditLog(c,"revassigned",`${names.join(", ")} as ${role} reviewer for ${E(p.eid).name}`);closeModal();if(S.empOpen)S.empOpen.add(id);render(true);if(typeof cdRemRefreshProfile==="function")cdRemRefreshProfile();toast(`${names.join(", ")} assigned as ${role} reviewer for ${E(p.eid).name}.`)}
 
 /* Remind (bulk, per cycle): one editable message for everyone with an overdue Self Review in the cycle.
    {First name} and {Due date} are filled in for each person when it's sent; SMS and/or email depending on what's on file */

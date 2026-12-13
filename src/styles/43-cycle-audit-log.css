@@ -1,0 +1,13 @@
+/* Review Cycle › View Audit Log: side drawer reusing the Version History timeline (39-version-history.css). Markup: public/js/layers/44-cycle-audit-log.js */
+.side-drawer.settings-panel.cycle-audit{width:480px}   /* full selector needed: .side-drawer.settings-panel sets 400px */
+.cycle-audit .settings-panel__body{padding:24px;overflow-y:auto}
+.version-item--static{cursor:default}
+.version-item__note{font-size:14px;line-height:20px;color:var(--text-secondary)}
+.version-item__stamp{display:flex;align-items:center;gap:0;font-size:14px;line-height:20px;color:var(--text-tertiary);font-variant-numeric:tabular-nums}
+.version-item--static .version-item__body{gap:2px}
+.version-item--static .version-item__stamp .version-item__by{gap:8px;color:var(--text-tertiary)}
+.version-item__stamp .cd-dot{margin:0 6px}
+/* opens below the top nav: --ca-top is the nav's bottom edge, measured when the drawer opens */
+.side-drawer.settings-panel.cycle-audit{top:var(--ca-top,68px);height:calc(100vh - var(--ca-top,68px));height:calc(100dvh - var(--ca-top,68px));max-height:calc(100dvh - var(--ca-top,68px))}
+/* the shared tooltip must paint above the drawer (both were 1500 and the drawer is added to the page later) */
+#lbTip.lb-tip{z-index:1600}   /* id selector: tooltip.css loads after main.css and would otherwise win with its own 1500 */

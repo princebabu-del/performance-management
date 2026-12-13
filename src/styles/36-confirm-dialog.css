@@ -40,6 +40,8 @@
 .confirm-dialog__body .lb-banner .link{cursor:pointer}
 /* Send reminders: who gets it, one radio row each with the head count after the label */
 .confirm-dialog__body .choice-list{margin-top:0}
+.confirm-dialog__body .confirm-dialog__group-label{font-size:14px;font-weight:600;line-height:20px;letter-spacing:0}   /* radio group question: 14px semibold */
+.confirm-dialog__body .field:has(>.choice-list){gap:12px}   /* label → radio / checkbox list: 12px (Save changes: Apply these changes to) */
 .confirm-dialog__body .choice-item{font-size:14px;line-height:20px;color:var(--text-primary,#101828)}
 .confirm-dialog__count{color:var(--text-tertiary,#667085);font-weight:400}
 .confirm-dialog__actions{display:flex;align-items:center;justify-content:flex-end;gap:12px}

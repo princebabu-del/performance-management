@@ -41,10 +41,10 @@ const _renderLimit=render;render=function(...a){const r=_renderLimit(...a);fcLim
 function cycUpcoming(c){if(!c||!cycIsRecurring(c))return[];return D.cycles.filter(o=>o.id!==c.id&&["Scheduled","Draft"].includes(o.status)&&o.pattern===c.pattern&&o.recurring===c.recurring&&(!c.startISO||!o.startISO||o.startISO>c.startISO))}
 /* unsaved-change check for Cancel (leaves out the snapshot itself) */
 const liveSnap=w=>{const{_live,...r}=w;return fcSnap(r)};
-/* header: Exit + Cancel / Save instead of Save as Draft / Create */
+/* header: Exit + Save instead of Save as Draft / Create */
 const _vwzLive=V.wizard;V.wizard=()=>{const h=_vwzLive(),w=W();if(!w||!w.live)return h;
  return h.replace('onclick="fcExit()"','onclick="fcLiveCancel()"')
-  .replace(/<div class="editor__actions">[\s\S]*?<\/div>/,`<div class="editor__actions"><button type="button" class="lb-btn lb-btn--secondary" onclick="fcLiveCancel()">Cancel</button><button type="button" class="lb-btn lb-btn--primary" onclick="fcCreate()">Save</button></div>`)};
+  .replace(/<div class="editor__actions">[\s\S]*?<\/div>/,`<div class="editor__actions"><button type="button" class="lb-btn lb-btn--primary" onclick="fcCreate()">Save Changes</button></div>`)};
 function fcLiveBack(){const id=W().id;S.wz=null;nav("cycle",{cid:id,tab:"overview"})}
 function fcLiveCancel(){wzCollect();const w=W();if(w._live===liveSnap(w))return fcLiveBack();
  const ex=$("#layer .mbg");if(ex)ex.remove();
@@ -60,10 +60,10 @@ const _createLive=createCycle;createCycle=function(...a){const w=W();if(!w||!w.l
  const c=C(w.id),n=D.packets.filter(p=>p.cid===c.id&&p.exc!=="Removed").length,up=cycUpcoming(c),rad=(v,t,on)=>`<label class="choice-item"><input class="radio" type="radio" name="liveApply" value="${v}" ${on?"checked":""}><span>${t}</span></label>`;
  /* rated cycle: forms without a rated question are listed here too; saving removes the reviewers using them (same check as publishing, 31-listing-filters.js) */
  const bad=typeof cdUnratedRows==="function"?cdUnratedRows(w):[],list=bad.length?`${cdUnratedList(bad)}`:"",
-  apply=up.length?`<div class="field"><label class="field__label">This is a recurring cycle. Apply these changes to:</label><div class="choice-list" role="radiogroup">${rad("this","Only this cycle",true)}${rad("all",`This cycle and all ${up.length} upcoming recurring ${up.length===1?"cycle":"cycles"}`,false)}</div></div>`:"";
- cycleActionDialog({icon:"warning",warn:true,title:bad.length?"Some forms have no rated questions":"Save changes?",
-  desc:bad.length?"This cycle uses a rating, so every form needs at least one rated question. Change these forms, or they will be removed from the cycle.":`This cycle is ${c.status.toLowerCase()} with <b>${n} ${n===1?"employee":"employees"}</b> in it. Reviews that haven't started use the new setup; reviews already started keep the version they began with.`,
-  body:list+apply,confirm:bad.length?"Remove and Save":"Save Changes",dismiss:bad.length?"Change Forms":"Keep Editing",onOk:()=>{const r=document.querySelector("input[name=liveApply]:checked");if(bad.length)cdUnratedGo();closeModal();fcLiveSave(r&&r.value==="all")}})};
+  apply=up.length?`<div class="field"><label class="field__label confirm-dialog__group-label">This is a recurring cycle. Apply these changes to:</label><div class="choice-list" role="radiogroup">${rad("this","Only this cycle",true)}${rad("all","This cycle and all upcoming recurring cycles",false)}</div></div>`:"";
+ cycleActionDialog({icon:"warning",warn:true,title:bad.length?"Review forms need a rating question":`Save changes to ${c.status.toLowerCase()} cycle?`,
+  desc:bad.length?"This is a rated cycle, so each review form must include at least one question that contributes to the overall rating. Update the following form to continue.":`This cycle is ${c.status.toLowerCase()} with <b>${n} ${n===1?"employee":"employees"}</b>. Saving these changes will update the current cycle${up.length?" and all upcoming scheduled cycles":""}. Changes to review forms will also reopen submitted reviews for resubmission.`,
+  body:list+apply,confirm:bad.length?"":"Save Changes",dismiss:"Keep Editing",onOk:()=>{const r=document.querySelector("input[name=liveApply]:checked");if(bad.length)return closeModal();closeModal();fcLiveSave(r&&r.value==="all")}})};
 function fcLiveSave(all){const w=W(),c=C(w.id),s=toISO(w.start),e=toISO(w.end);
  Object.assign(c,{name:w.name.trim(),recurring:w.recur||"",rating:w.rating,rx:JSON.parse(JSON.stringify(w.rx))});
  if(w.ctype==="General Review"&&s&&e)Object.assign(c,{startISO:s,endISO:e,period:`${w.start} – ${w.end}`});
@@ -74,6 +74,7 @@ function fcLiveSave(all){const w=W(),c=C(w.id),s=toISO(w.start),e=toISO(w.end);
  const up=all?cycUpcoming(c):[];
  up.forEach(o=>{const base=JSON.parse(JSON.stringify(csRx(o))),src=JSON.parse(JSON.stringify(w.rx));["revs","self","rows","selfVis","results","wSet"].forEach(k=>{if(src[k]!==undefined)base[k]=src[k]});o.rx=base;
   if(o.wz)o.wz.rx=JSON.parse(JSON.stringify(base))});
+ cycAuditLog(c,"edited");
  D.activity.unshift({t:"Just now",txt:`${c.name} settings updated`+(up.length?` · applied to ${up.length} upcoming ${up.length===1?"cycle":"cycles"}`:""),c:"b"});
  fcLiveBack();toast(up.length?`Changes saved and applied to ${up.length} upcoming ${up.length===1?"cycle":"cycles"}.`:"Changes saved. Logged in the activity log.")}
 render();

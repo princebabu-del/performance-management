@@ -31,19 +31,29 @@ const SELF_STATES=[["empty","Empty","Not submitted yet"],["hidden","Submitted, h
 /* Locked options (user request): only Admin, Payroll admin, Worker, V2, Empty, Filled, White, Cards (Review Form editor) and My Tasks can be picked.
    Every other option shows disabled with a lock until the lock is removed here. Matched against each option's data-act. */
 const LOCKED=new Set(["role:super","role:foreman","ver:cycles:v1","edver:cards","formver:sheet","ovver:full",...FLAGS.map(f=>"flag:"+f[0])]);
+/* worker app › Review Submitted: on = a rated review (score hero), off = an unrated review (check mark). Not locked, unlike the flags above. */
+if(FEATURES.ratedSuccess===undefined)FEATURES.ratedSuccess=true;
+/* worker app › About me › a received review: off (default) = the new screen (rating card + read-only review form), on = the earlier stars + area list, kept for history */
+FEATURES.oldReceived=false;   /* locked off, even if a saved state had it on */
+FLAGS.push(["oldReceived","Old received review screen","Worker app › About me › open a review: on shows the earlier stars + area list, off shows the rating card with the review form"]);
+LOCKED.add("flag:oldReceived");   /* off and locked: nobody can switch the old screen on */
+FLAGS.push(["ratedSuccess","Rated review success","Worker app › Review Submitted: on shows the rating hero, off shows the check mark (unrated review)"]);
 const LOCK_ICON=`<svg class="scn-lock" viewBox="0 0 256 256" width="16" height="16" aria-hidden="true"><path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Zm-68-56a12,12,0,1,1-12-12A12,12,0,0,1,140,152Z"/></svg>`;
 const isMac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent);
 const KEY=(isMac?"⌘":"Ctrl")+" /";
 let open=false;
 
+/* the black bar fixed to the bottom of the screen; dev-notes.js adds its button to it too */
+let bar=document.getElementById("protoBar");
+if(!bar){bar=document.createElement("div");bar.className="proto-bar";bar.id="protoBar";bar.setAttribute("role","toolbar");bar.setAttribute("aria-label","Prototype tools");document.body.appendChild(bar)}
 const root=document.createElement("div");
-root.className="scn";
-root.innerHTML=`<aside class="scn-panel settings-panel side-drawer side-drawer--left" id="scnPanel" role="dialog" aria-modal="false" aria-labelledby="scnTitle" hidden></aside>
-<button type="button" class="scn-fab" id="scnFab" aria-haspopup="dialog" aria-expanded="false" aria-controls="scnPanel" title="Prototype scenarios (${KEY})">
+root.className="proto-bar__item scn";
+root.innerHTML=`<aside class="scn-panel proto-dd settings-panel" id="scnPanel" role="dialog" aria-modal="false" aria-labelledby="scnTitle" hidden></aside>
+<button type="button" class="proto-bar__btn scn-fab" id="scnFab" aria-haspopup="dialog" aria-expanded="false" aria-controls="scnPanel" title="Prototype scenarios (${KEY})">
  <svg viewBox="0 0 256 256" aria-hidden="true"><path d="M40,88H73a32,32,0,0,0,62,0h81a8,8,0,0,0,0-16H135a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16Zm64-24A16,16,0,1,1,88,80,16,16,0,0,1,104,64ZM216,168H199a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16h97a32,32,0,0,0,62,0h17a8,8,0,0,0,0-16Zm-48,24a16,16,0,1,1,16-16A16,16,0,0,1,168,192Z"/></svg>
- <span class="scn-fab-l">Scenarios</span>
+ <span class="proto-bar__label">Scenarios</span>
 </button>`;
-document.body.appendChild(root);
+bar.insertBefore(root,bar.firstChild);
 const fab=root.querySelector("#scnFab"),panel=root.querySelector("#scnPanel");
 
 /* single-choice groups use the single-select option (public/components/single-select): #F2F4F7 fill + 16px blue check on the chosen row */
@@ -75,7 +85,7 @@ function draw(){
  <div class="scn-ft"><button type="button" class="btn scn-reset" data-act="reset">Reset Demo</button></div>`;
 }
 function setOpen(v,focusFab){
- open=v;panel.hidden=!v;fab.setAttribute("aria-expanded",String(v));fab.classList.toggle("on",v);
+ open=v;panel.hidden=!v;fab.setAttribute("aria-expanded",String(v));
  if(v){draw();const f=panel.querySelector(".select__option.on,.scn-opt.on")||panel.querySelector("button");f&&f.focus()}
  else if(focusFab)fab.focus();
 }

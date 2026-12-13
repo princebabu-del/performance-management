@@ -1,4 +1,4 @@
-/* ================= Dev notes: floating button (next to Scenarios) + panel =================
+/* ================= Dev notes: button in the bottom bar (next to Scenarios) + dropdown =================
    Behaviour notes for developers, written per screen. The panel shows only the notes for the screen that's open now.
    Shortcut: ⌘/Ctrl + . toggles it; Esc closes it.
    To add a note: push [title, text] into the screen's list in NOTES below. Plain text only (it's escaped).
@@ -57,6 +57,9 @@ const NOTES={
   ["Rating","Rating format comes from the company Rating Scale in Settings unless the cycle overrides it. Stars is hidden behind a flag."],
   ["Create vs Draft","Create validates everything and moves the cycle to Scheduled (start in the future) or Active (start today or earlier). Save as Draft needs only a name."],
   ["Review form picker","Only Active forms. One form per reviewer type per audience."],
+  ["Editing a live cycle","Save opens 'Save changes to active cycle?'. One-time cycle: 'Saving these changes will update the current cycle.' Recurring cycle with upcoming cycles: '...the current cycle and all upcoming scheduled cycles.' Both add: 'Changes to review forms will also reopen submitted reviews for resubmission.'"],
+  ["Apply to recurring cycles","The radio group 'Apply these changes to: Only this cycle / This cycle and all upcoming recurring cycles' shows only for a recurring cycle that still has upcoming cycles. One-time cycles save straight to the current cycle, no radio group."],
+  ["Rated cycle, form without a rated question","Blocks saving and creating. Dialog 'Review forms need a rating question' lists the forms; the only button is Keep Editing (secondary). Every form needs at least one question that counts toward the overall rating."],
   ["Additional Notes","Optional, 500 characters max, plain text."]
  ]},
  cycle:{label:"Review Details",items:[
@@ -133,7 +136,8 @@ const NOTES={
 
 /* which screen is open now → key of NOTES */
 function devPage(){
- const v=(window.S&&S.view)||"home",role=(window.S&&S.role)||"admin";
+ /* S is a top-level let in app.js (not a window property), so read it directly */
+ const st=typeof S!=="undefined"?S:null,v=(st&&st.view)||"home",role=(st&&st.role)||"admin";
  if(role==="worker")return "worker";
  if(v==="home")return "tasks";
  if(v==="cycles")return "cycles";
@@ -153,21 +157,24 @@ const KEY=(isMac?"⌘":"Ctrl")+" .";
 let open=false;
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
+let bar=document.getElementById("protoBar");
+if(!bar){bar=document.createElement("div");bar.className="proto-bar";bar.id="protoBar";bar.setAttribute("role","toolbar");bar.setAttribute("aria-label","Prototype tools");document.body.appendChild(bar)}
 const root=document.createElement("div");
-root.className="devnotes";
-root.innerHTML=`<aside class="devnotes__panel settings-panel side-drawer side-drawer--right" id="devnotesPanel" role="dialog" aria-modal="false" aria-labelledby="devnotesTitle" hidden></aside>
-<button type="button" class="devnotes__fab" id="devnotesFab" aria-haspopup="dialog" aria-expanded="false" aria-controls="devnotesPanel" title="Notes for developers (${KEY})">
+root.className="proto-bar__item devnotes";
+root.innerHTML=`<aside class="devnotes__panel proto-dd settings-panel" id="devnotesPanel" role="dialog" aria-modal="false" aria-labelledby="devnotesTitle" hidden></aside>
+<button type="button" class="proto-bar__btn devnotes__fab" id="devnotesFab" aria-haspopup="dialog" aria-expanded="false" aria-controls="devnotesPanel" title="Notes for developers (${KEY})">
  <svg viewBox="0 0 256 256" aria-hidden="true"><path d="M69.12,94.15,28.5,128l40.62,33.85a8,8,0,1,1-10.24,12.29l-48-40a8,8,0,0,1,0-12.29l48-40a8,8,0,0,1,10.24,12.3Zm176,27.7-48-40a8,8,0,1,0-10.24,12.3L227.5,128l-40.62,33.85a8,8,0,1,0,10.24,12.29l48-40a8,8,0,0,0,0-12.29ZM162.73,32.48a8,8,0,0,0-10.25,4.79l-64,176a8,8,0,0,0,4.79,10.26A8.14,8.14,0,0,0,96,224a8,8,0,0,0,7.52-5.27l64-176A8,8,0,0,0,162.73,32.48Z"/></svg>
- <span class="devnotes__fab-label">Dev notes</span>
+ <span class="proto-bar__label">Dev notes</span>
 </button>`;
-document.body.appendChild(root);
+bar.appendChild(root);
 const fab=root.querySelector("#devnotesFab"),panel=root.querySelector("#devnotesPanel");
 
+let _shown="";
 function list(items,from){
  return `<ol class="devnotes__list" start="${from}">${items.map(([t,d])=>`<li class="devnotes__note"><div class="devnotes__note-title">${esc(t)}</div><p class="devnotes__note-text">${esc(d)}</p></li>`).join("")}</ol>`;
 }
 function draw(){
- const k=devPage(),pg=k&&NOTES[k];
+ const k=devPage(),pg=k&&NOTES[k];_shown=String(k);
  panel.innerHTML=`<header class="settings-panel__header"><div class="side-drawer__heading"><h2 class="settings-panel__title" id="devnotesTitle">Dev notes</h2><div class="side-drawer__hint">Toggle with <kbd>${KEY}</kbd></div></div>
   <button type="button" class="lb-icon-btn lb-icon-btn--tertiary lb-icon-btn--sm" aria-label="Close dev notes" data-tip="Close" data-act="close"><span class="lb-icon-btn__icon icon-mask" style="--lb-icon:url(/assets/x-close-header-20.svg)" aria-hidden="true"></span></button></header>
  <div class="devnotes__body side-drawer__body">
@@ -175,7 +182,7 @@ function draw(){
  </div>`;
 }
 function setOpen(v,focusFab){
- open=v;panel.hidden=!v;fab.setAttribute("aria-expanded",String(v));fab.classList.toggle("is-open",v);
+ open=v;panel.hidden=!v;fab.setAttribute("aria-expanded",String(v));
  if(v){const sp=document.querySelector("#scnPanel");if(sp&&!sp.hidden)document.querySelector("#scnFab").click();draw();const b=panel.querySelector(".devnotes__body");if(b)b.scrollTop=0}
  else if(focusFab)fab.focus();
 }
@@ -191,4 +198,7 @@ document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#sc
 
 /* keep the notes in step with the screen while the panel is open */
 if(typeof window.render==="function"){const _r=window.render;window.render=function(){const r=_r.apply(this,arguments);if(open)draw();return r}}
+/* navigation can bypass render() (e.g. opening Edit on a cycle), so also re-check the screen while the panel is open */
+const _dp=()=>String(devPage());
+setInterval(()=>{if(open&&_dp()!==_shown)draw()},300);
 })();

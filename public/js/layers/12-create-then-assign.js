@@ -196,6 +196,7 @@ function assignCycle(cid){const c=C(cid),cur=D.packets.filter(p=>p.cid===cid&&p.
   add.forEach(id=>{const e=E(id),rv=w?revsFor(e,w):[],by=(rv.find(x=>x.name)||{}).name||e.mgr;
    D.packets.push({id:++pid,cid,eid:id,st:"Not started",exc:null,due:(c.phases[0]||{}).e||"",self:{st:(!w||w.roles.Self.on)?"Not started":"Off"},mgr:{st:"Not started",by},contrib:[],peers:[],rating:null,ver:1,ans:{},hist:[{t:"Today",who:"Rachel Kim",txt:"Assigned to cycle",c:"b"}]})});
   rem.forEach(id=>{const p=D.packets.find(p=>p.cid===cid&&p.eid===id&&p.exc!=="Removed");if(p){p.prev=p.st;p.exc="Removed"}});
+  if(add.length)cycAuditLog(c,"assigned",`${add.length} ${add.length===1?"person":"people"}`);if(rem.length)cycAuditLog(c,"unassigned",`${rem.length} ${rem.length===1?"person":"people"}`);
   closeLayer();S.hl=cid;render();
   const msg=`${ids.length} ${ids.length===1?"person":"people"} assigned${c.status==="Scheduled"?`. Review links go out on ${(c.phases[0]||{}).s||"the start date"}`:". Review links sent"}.`;
   const g=w?gaps(w,ids.map(E)):[];if(g.length)gapModal(cid);else toast(msg)}})}

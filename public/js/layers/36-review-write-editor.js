@@ -286,12 +286,15 @@ function rwHasDue(p,kind){const c=cycOf(p),x=c&&(c.rx||(c.wz||{}).rx);if(!x||!x.
 function rwEditNote(p,kind){return ` You can still edit it until the ${rwHasDue(p,kind)?"due date":"cycle end date"}.`}
 /* Review Submitted dialog (Figma Exploration 942:5138, styles: 32-review-write-editor.css): rating hero (tone per rating 1–5,
    a check when there's no rating), centered title + description, one Close button. Closing it any way leaves the page (rwLeave). */
-function rwSubmittedDialog({name,label,r,note}){
+function rwSubmittedDialog({name,label,r,note,cycle}){
  const lvl=r?D.settings.levels[r-1]||"":"";
- const text=r?`<b>${esc(name)}</b>'s ${esc(label)} has been submitted with an overall rating of <b>${r}${lvl?` · ${esc(lvl)}`:""}</b>.`
-  :`<b>${esc(name)}</b>'s ${esc(label)} has been submitted successfully.`;
- openModal(`<div class="submitted-dialog__hero${r&&r<5?` submitted-dialog__hero--r${r}`:""}" aria-hidden="true"><span class="submitted-dialog__rays"></span>
-   <span class="submitted-dialog__badge">${r||`<img src="/assets/icons/check-white.svg" width="40" height="40" alt="">`}</span></div>
+ if(!/peer/i.test(label))label="review";   /* only peer reviews are named as such; manager / self reviews are just "review" */
+ const cyc=cycle?` for <b>${esc(cycle)}</b>`:"";
+ const text=r?`<b>${esc(name)}</b>'s ${esc(label)}${cyc} has been submitted.`
+  :`<b>${esc(name)}</b>'s ${esc(label)}${cyc} has been submitted successfully.`;
+ if(!r)return successDialog({title:"Review Submitted",text:text+note});   /* no rating: the shared success dialog (check on the left over the circles), same as other success dialogs */
+ openModal(`<div class="submitted-dialog__hero${r?" submitted-dialog__hero--rated":""}${r&&r<5?` submitted-dialog__hero--r${r}`:""}"><div class="submitted-dialog__stage" aria-hidden="true"><span class="submitted-dialog__rays"></span>
+   <span class="submitted-dialog__badge">${r||`<img src="/assets/icons/check-white.svg" width="40" height="40" alt="">`}</span></div>${r?`<p class="submitted-dialog__level"><b>${r}${lvl?` · ${esc(lvl)}`:""}</b>.</p>`:""}</div>
   <div class="submitted-dialog__body"><div class="submitted-dialog__text"><h2 class="submitted-dialog__title" id="submittedTitle">Review Submitted</h2><p class="submitted-dialog__description">${text}${note}</p></div>
   <div class="submitted-dialog__actions"><button type="button" class="lb-btn lb-btn--secondary" onclick="closeModal()">Close</button></div></div>`,480);
  const m=document.querySelector("#layer .mbg .modal");if(m){m.classList.add("submitted-dialog");m.setAttribute("aria-labelledby","submittedTitle");const b=m.querySelector(".lb-btn");if(b)b.focus()}}
@@ -301,7 +304,7 @@ const _wrSubmitRw=wrSubmit;
 function rwMissing(){wrCollect();const w=S.wr,p=PK(w.pid),e=E(p.eid),t=T(tplOf(p,w.kind)),a=(p.ans||{})[w.kind]||{};let n=0;
  t.sections.forEach((s,si)=>s.qs.forEach((q,qi)=>{const k=si+"_"+qi,v=a[k];if(q.cond!=="Everyone"&&!e.title.match(/Lead|Foreman/))return;
   if(q.req&&(v===undefined||v===""||v===false||(Array.isArray(v)&&!v.length)))n++;else if(q.low&&v&&+v<=2&&!(a["c"+k]||"").trim())n++}));
- if(e.certs.some(x=>x.s==="expired")&&!a.certack)n++;return n}
+ if(!a.certack)n++;return n}
 wrSubmit=function(...args){if(!rwOn())return _wrSubmitRw(...args);
  const w=S.wr,p=PK(w.pid),it=rwItem(p,w.kind);
  if((it&&it.st==="Submitted")||rwMissing())return rwSubmitNow(...args);
@@ -322,7 +325,7 @@ function rwSubmitNow(...args){
  /* stay on this review (now Submitted) under the success dialog; closing it any way (Done, ×, Escape, backdrop) leaves the page (rwLeave) */
  const y=window.scrollY;S.wr=w;S.wrFrom=from;S.wrErr=new Set();render();rwSnap();window.scrollTo(0,y);
  const label=(it&&it.label)||"Review";S.rwDoneLeave=true;
- rwSubmittedDialog({name:e.name,label:label.toLowerCase(),r:rwRating(p,w.kind),note:rwCanEdit(p)?rwEditNote(p,w.kind):""})}
+ rwSubmittedDialog({name:e.name,cycle:(C(p.cid)||{}).name,label:label.toLowerCase(),r:(window.FEATURES&&FEATURES.ratedSuccess===false)?null:rwRating(p,w.kind),note:rwCanEdit(p)?rwEditNote(p,w.kind):""})}
 var _rwCloseModal=closeModal;closeModal=function(){const r=_rwCloseModal.apply(this,arguments);if(S.rwDoneLeave&&!$("#layer .mbg")){S.rwDoneLeave=false;rwLeave()}return r};
 const _vWriteRw=V.write;
 V.write=(...a)=>{const h=_vWriteRw(...a);if(!rwOn())return h;
@@ -340,7 +343,7 @@ V.write=(...a)=>{const h=_vWriteRw(...a);if(!rwOn())return h;
  return `<div class="editor editor--questionnaire editor--review">
  <header class="editor__header">
   <div class="editor__heading"><button type="button" class="lb-btn lb-btn--link-gray editor__exit" onclick="rwExit()"><span class="lb-btn__icon lb-btn__icon--close" aria-hidden="true"></span><span class="lb-btn__label">Exit</span></button><span class="editor__divider" aria-hidden="true"></span>
-   <div class="review-heading"><div class="editor__title-group"><h1 class="editor__title">${esc(c.name)} <span class="review-heading__dot" aria-hidden="true">•</span><span class="sr-only">,</span> ${esc(e.name)}</h1>${status}</div></div></div>
+   <div class="review-heading"><div class="editor__title-group"><h1 class="editor__title">${esc(c.name)}: ${esc(e.name)}</h1>${status}</div></div></div>
   <div class="editor__actions">${ro?"":`<button type="button" class="lb-btn lb-btn--secondary editor__save" id="rwSaveBtn" onclick="rwSave()">Save</button><button type="button" class="lb-btn lb-btn--primary" onclick="wrSubmit()">${submitted?"Save Changes":"Submit Review"}</button>`}</div>
  </header>
  <div class="editor__body">
@@ -354,8 +357,8 @@ V.write=(...a)=>{const h=_vWriteRw(...a);if(!rwOn())return h;
     </header>
     <hr class="questionnaire-sheet__divider">
     <form id="rvForm" class="review-sheet__form" onsubmit="event.preventDefault()" oninput="rwLive()" onchange="rwLive()">${rwForm(t,ans,{e,ro,err:S.wrErr})}
-     ${expired.length?`<div class="review-ack${S.wrErr.has("cert")?" qerr":""}"><label class="check-option"><input class="checkbox" type="checkbox" id="certack" ${ans.certack?"checked":""} ${ro?"disabled":""}><span class="check-option__text"><span class="check-option__title">I've reviewed ${first}'s credentials.</span></span></label>
-      ${S.wrErr.has("cert")?`<p class="error-text review-question__error" role="alert">Confirm you've reviewed their credentials to submit.</p>`:""}</div>`:""}
+     ${`<div class="review-ack${S.wrErr.has("cert")?" qerr":""}"><label class="check-option"><input class="checkbox" type="checkbox" id="certack" ${ans.certack||submitted?"checked":""} ${ro?"disabled":""}><span class="check-option__text"><span class="check-option__title">I've reviewed ${first}'s credentials.</span></span></label>
+      ${S.wrErr.has("cert")?`<p class="error-text review-question__error" role="alert">Confirm you've reviewed their credentials to submit.</p>`:""}</div>`}
     </form>
    </article>
   </div>

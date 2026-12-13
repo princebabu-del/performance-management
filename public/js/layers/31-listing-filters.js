@@ -197,13 +197,13 @@ function cdUnratedList(bad){return `<div class="unrated-forms">${bad.map(o=>{con
 function cdUnratedGo(){const w=W(),bad=cdUnratedRows(w).map(o=>o.k);bad.forEach(k=>{if(k==="Self")rxToggle(RX_SELF_OPT,false);else if(k==="Peers")rxPeersSet(false);else rxToggle(k,false)});closeModal();render()}
 var _createConfirm=createCycle;createCycle=function(...a){const w=W();if(!w||w.live)return _createConfirm(...a);
  const bad=cdUnratedRows(w);
- if(bad.length)return cycleActionDialog({icon:"warning",warn:true,title:"Some forms have no rated questions",
-  desc:"This cycle uses a rating, so every form needs at least one rated question. Change these forms, or they will be removed from the cycle.",
+ if(bad.length)return cycleActionDialog({icon:"warning",warn:true,title:"Review forms need a rating question",
+  desc:"This is a rated cycle, so each review form must include at least one question that contributes to the overall rating. Update the following form to continue.",
   body:cdUnratedList(bad),
-  dismiss:"Change Forms",confirm:"Remove and Continue",onOk:()=>{cdUnratedGo();if(!cdUnratedRows(W()).length&&rxKeys(rxInit(W())).length)createCycle()}});
+  dismiss:"Keep Editing",confirm:"",onOk:closeModal});
  confirmDialog({icon:"check",tone:"primary",title:"Are you sure you want to create?",
   desc:"Once created, this review cycle shows up in Review Cycles and you can start assigning employees to it.",
-  cancel:"Keep Editing",confirm:"Create",onOk:()=>{closeModal();_createConfirm(...a)}})};
+  cancel:"Keep Editing",confirm:"Create Cycle",onOk:()=>{closeModal();_createConfirm(...a)}})};
 
 /* Review Cycles: delete a draft (row menu). There's no archive for review cycles — a deleted draft is gone for good
    (the toast's Undo puts it back while it's showing). */

@@ -29,7 +29,7 @@
 .wa-body--form .wa-form>.wsec{background:#fff;border-top:0}   /* no side padding here: the header block pads itself, the form pads itself */
 .wa-body--form>.wa-form{display:contents}   /* the <form> adds no box: its sections sit straight in the scroll body */
 .wa-body--form .wa-form>.wsec{padding-left:16px;padding-right:16px;box-sizing:border-box}
-.wa-body--form .wa-form>.wsec,.wa-body--form .wa-form>.wsec:first-child{padding-top:20px;padding-bottom:20px}   /* every module block: 20px top and bottom, like the form name block */
+.wa-body--form .wa-form>.wsec,.wa-body--form .wa-form>.wsec:first-child{padding-top:32px;padding-bottom:32px}   /* every module block: 32px top and bottom */
 .wa-body--form>.wa-fh{padding:8px 16px 20px;background:#fff}
 /* heading block of the review form: spacing from padding + gap only (8px between title, cycle line and badge; 16px to the button) */
 .wa-fh--static{display:flex;flex-direction:column;gap:16px}
@@ -63,6 +63,11 @@
 
 /* once the language sheet is open, picking an option re-renders it without replaying the slide-up / fade */
 .wa-sheet.wa--still,.wa-sheet__scrim.wa--still,.phone2.wa--still .sbar::after{animation:none}
+/* closing: the sheet slides down, the scrim and status-bar dim fade out */
+.wa-sheet.wa--out{animation:waSheetDown .22s ease forwards}
+.wa-sheet__scrim.wa--out,.phone2.wa--out .sbar::after{animation:waSheetFadeOut .22s ease forwards}
+@keyframes waSheetDown{from{transform:none}to{transform:translateY(100%)}}
+@keyframes waSheetFadeOut{from{opacity:1}to{opacity:0}}
 
 /* single / multi-select options in the form look like the language sheet options: 48px box, 12px gutters, 20px marker, blue when picked */
 .wa-page .wa-form .mrad,.wa-page .wa-form .mrad.row3{gap:12px}
@@ -112,13 +117,18 @@
 .wa-done__text{display:flex;flex-direction:column;gap:8px;width:100%;text-align:center}
 .wa-done__text h1{margin:0;font-size:24px;line-height:1.2;font-weight:600;letter-spacing:-.48px;color:#101828}
 .wa-done__text p{margin:0;font-size:14px;line-height:1.5;letter-spacing:.14px;color:#344054}
+/* rated review: the rating card (web Review Submitted hero: rays + score badge, 200px tall) sits below the text */
+/* rating card (Figma 1059:20384): 1px tinted border, 8px radius · 200px hero (rays + score badge) · solid tone strip with the level name */
+.wa-done__card.submitted-dialog__hero{display:block;height:auto;width:100%;box-sizing:border-box;flex:none;border:1px solid color-mix(in srgb,var(--tone) 50%,#fff);border-radius:8px;overflow:hidden;background:var(--tone)}
+.wa-done__hero{position:relative;display:flex;align-items:center;justify-content:center;height:200px;overflow:hidden;background:var(--tone-bg)}
+.wa-done__level{margin:0;padding:4px;background:var(--tone);text-align:center;font-size:14px;line-height:1.5;letter-spacing:.14px;font-weight:400;color:#fff}.wa-done__level b{font-weight:600;color:#fff}
 .wa-done__text b{font-weight:600}
 .wa-done .wa-foot{border-top-color:transparent}
 .wa-done .wa-foot .wa-draft,.wa-done .wa-foot .wa-submit{border-radius:8px}   /* the two buttons share the row equally */
 .wa-foot .wa-draft:not(:only-child),.wa-foot .wa-submit:not(:only-child){flex:0 0 calc((100% - 12px) / 2);width:calc((100% - 12px) / 2);max-width:calc((100% - 12px) / 2);min-width:0;padding-inline:0;box-sizing:border-box}   /* two footer buttons: exactly half the row each (gap 12px), border included */   /* review form + success screen: the footer buttons always split the row equally */
 
 /* the form's own block between the header and the first module: form name + description (if any) */
-.wa-body--form>.wa-formhead{box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:20px 16px;background:#fff}
+.wa-body--form>.wa-formhead{box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:32px 16px;background:#fff}
 .wa-formhead h2{margin:0;font-size:28px;font-weight:600;line-height:1.2;letter-spacing:-.56px;color:#101828}
 .wa-formhead p{margin:0;font-size:14px;line-height:1.5;color:#344054;white-space:pre-line;overflow-wrap:anywhere}
 

@@ -263,7 +263,7 @@ colSync=function(...a){_colSyncV2(...a);if(!listpageV2())return;const p=document
    Filters with the funnel icon + count badge, 12px card, 16px cell padding, 36px row actions. The toolbar is built inside the
    card (#cdEmp) by cycPeople (layer 17), so it's moved out after render. */
 const cdV2=()=>S.view==="cycle"&&perfV2();
-const cdPeopleV2=()=>cdV2()&&(CD_TAB_ALIAS[S.tab]||S.tab)==="participants";
+const cdPeopleV2=()=>cdV2()&&["participants","linked"].includes(CD_TAB_ALIAS[S.tab]||S.tab);   // Linked Cycles (recurring cycles) shares the Participants body: white page, toolbar above the table card
 /* (the old "You have N review tasks" note is gone: the admin's own review tasks count as Needs attention — cdNeedsAttn, layer 17) */
 function cdClearSearch(){S.q="";render();const i=document.getElementById("rq");if(i)i.focus()}
 const _renderCdV2=render;

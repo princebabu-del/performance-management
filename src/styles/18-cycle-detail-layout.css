@@ -275,3 +275,6 @@ td:hover>.cd-tpl .cs-q-tip,.cd-tpl .cs-q-tip:focus-within{opacity:1}
 .rvdue>.fl{margin-bottom:0}   /* the 12px row gap spaces the label from the rows */
 /* submitted date after the Submitted badge (same 12px gap as the progress donut) (review rows): "On MM/DD/YYYY", secondary text, same as .cd-s */
 .cd-sub-on{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:12px;font-weight:500;color:var(--cd-g500)}   /* same as .cd-s, the other secondary text in these tables */
+
+/* Linked Cycles: row hover turns the cycle name blue, like the Review Cycles table */
+.cd-tbl tr.click:hover .cd-linked__name{color:#2970FF}

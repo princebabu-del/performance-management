@@ -173,7 +173,7 @@
 .dialog__header{position:relative;display:flex;flex-direction:column;gap:16px;padding:24px 24px 16px}
 .dialog__icon{width:48px;height:48px;box-sizing:border-box;border-radius:28px;background:#EAECF0;box-shadow:0 0 0 8px #F9FAFB;   /* Figma outside stroke: the 8px ring sits outside the 48px circle */
  display:flex;align-items:center;justify-content:center}
-.dialog__icon img{display:block}
+.dialog__icon img{display:block;flex:none;width:24px;height:24px;max-width:none}   /* always 24×24: the global img{max-width:100%} and flex shrinking were squeezing it to 18px wide */
 .dialog__title{display:flex;flex-direction:column;gap:4px}
 .dialog__title h2{margin:0;font-size:18px;line-height:28px;font-weight:600;color:#101828}
 .dialog__title p{margin:0;font-size:14px;line-height:1.4;color:#475467}

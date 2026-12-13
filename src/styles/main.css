@@ -17,9 +17,10 @@
 @import "./15-focused-editor.css"; /* New Review Cycle focused editor */
 @import "./16-reviewers-setup.css"; /* Reviewee, reviewers, weightage, additional settings */
 @import "./17-cycle-detail.css"; /* Cycle detail: settings key/value rows, icon buttons, sortable headers */
-@import "./18-side-drawer.css"; /* Scenarios + Dev notes side drawers */
-@import "./18-scenarios.css"; /* Prototype scenarios floating button + menu */
-@import "./18-dev-notes.css"; /* Dev notes floating button + panel, bottom-right */
+@import "./18-side-drawer.css"; /* Side drawer shell (cycle audit log) */
+@import "./18-proto-bar.css"; /* Black bottom bar with the Scenarios + Dev notes dropdowns */
+@import "./18-scenarios.css"; /* Scenarios dropdown content */
+@import "./18-dev-notes.css"; /* Dev notes dropdown content */
 @import "./18-cycle-detail-layout.css"; /* Cycle detail page layout (LMS course-detail pattern) */
 @import "./19-profile-panel.css"; /* Employee profile panel (Figma Desktop-UX 39133:21561) */
 @import "./20-payroll-viewer.css"; /* Payroll admin: view-only cycle pages */
@@ -46,3 +47,4 @@
 @import "./40-worker-review-sheet.css"; /* Worker app: Review details bottom sheet */
 @import "./41-worker-keyboard.css"; /* Worker app: on-screen keyboard */
 @import "./42-worker-standalone.css"; /* Worker app: ?app shows only the mobile app */
+@import "./43-cycle-audit-log.css"; /* Review cycle audit log drawer */

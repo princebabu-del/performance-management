@@ -26,9 +26,9 @@ const cdTypeTile=c=>{const t=clType(c),d=CD_TYPE_TILE[t]||CD_TYPE_TILE["General 
  return `<span class="cd-tile cd-tile--${d.k}" role="img" aria-label="${esc(t)}" title="${esc(t)}">${d.line?`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">`:`<svg class="ph" viewBox="0 0 256 256" width="24" height="24" fill="currentColor" aria-hidden="true">`}${d.svg}</svg></span>`};
 const cdAv=n=>`<span class="cd-av" aria-hidden="true">${avInner(n)}</span>`;
 /* header kebab: the existing More menu behind a 44px icon button */
-/* the header shows Reopen as its own button, so the ⋮ menu leaves it out */
+/* Reopen lives in the ⋮ menu (cycMenuItems), not as a header button */
 /* aria-expanded marks the open menu, so the button keeps its focus ring while the menu is showing */
-const cycKebab=c=>cycleMenu(c,true,true).replace('class="btn "',`class="cd-iconbtn " aria-haspopup="menu" aria-expanded="${S.menu==="cm"+c.id+"b"}"`).replace(/>More (<svg[\s\S]*?<\/svg>)<\/button>/,`>${ic("kebab")}</button>`);
+const cycKebab=c=>cycleMenu(c,true).replace('class="btn "',`class="cd-iconbtn " aria-haspopup="menu" aria-expanded="${S.menu==="cm"+c.id+"b"}"`).replace(/>More (<svg[\s\S]*?<\/svg>)<\/button>/,`>${ic("kebab")}</button>`);
 /* old tab keys still used by links elsewhere: settings → overview, employee-list shortcuts → people */
 /* Overview = summary cards + settings cards; Participants = the Employees table. Old keys: settings / about → overview, employee-list shortcuts → participants */
 const CD_TAB_ALIAS={settings:"overview",about:"overview",people:"participants",reviewees:"participants",reviewers:"participants"};
@@ -38,14 +38,15 @@ V.cycle=()=>{
  const ps=D.packets.filter(p=>p.cid===c.id),live=ps.filter(p=>p.exc!=="Removed");
  const calN=ps.filter(p=>p.st==="In calibration"||p.st==="Manager submitted").length;
  const tabs=[["overview","Overview"],["participants","Participants",live.length]];   // Participants badge = employees in the cycle (removed ones not counted)if(c.calib&&typeof FEATURES!=="undefined"&&FEATURES.outlier)tabs.push(["calibration","Outlier check",calN||""]);   // hidden for now: Scenarios › Features › Outlier check (off by default)if(typeof FEATURES!=="undefined"&&FEATURES.audit)tabs.push(["audit","Audit Log"]);   // hidden for now: Scenarios › Features › Audit Log (off by default)
+ const series=cycSeries(c);if(series.length)tabs.push(["linked","Linked Cycles",series.length]);   // recurring cycles only: every occurrence of this cycle, past and upcoming
  if(!tabs.some(t=>t[0]===S.tab))S.tab="overview";
  const attn=live.filter(needsAttn),per=clPeriod(c);
  const rep=clRepeats(c);
  /* header: name + status badge, then one secondary line (reviewee • cycle type • period / schedule • created by and on) */
  const rv=clReviewee(c),sub=[rv==="—"?"":rv,clType(c),clType(c)!=="General Review"?clProbSched(c):per==="—"?c.period:per,`Created by ${c.createdBy} on ${isoMDY(c.createdISO)}`].filter(Boolean);
  const canAssign=!["Closed","Archived","Draft"].includes(c.status)&&!c.reopened;
- const body=S.tab==="participants"?cdParticipants(c,ps,attn):S.tab==="calibration"?cycCalibration(c,ps):S.tab==="audit"?cycAudit(c):cdOverview(c,ps,attn);
- const acts=`${c.status==="Paused"?`<button type="button" class="cd-btn" onclick="cycResume('${c.id}')">Resume</button>`:""}${cycCanReopen(c)?`<button type="button" class="cd-btn"${cycReopenTip(c)?` data-tip="${esc(cycReopenTip(c))}"`:""} onclick="cycReopen('${c.id}')">${ic("undo")} Reopen</button>`:""}${cycKebab(c)}${canAssign?`<button type="button" class="cd-btn p" onclick="assignCycle('${c.id}')">${ic("useradd")} Assign</button>`:""}`;
+ const body=S.tab==="participants"?cdParticipants(c,ps,attn):S.tab==="calibration"?cycCalibration(c,ps):S.tab==="audit"?cycAudit(c):S.tab==="linked"?cdLinked(c,series):cdOverview(c,ps,attn);
+ const acts=`${c.status==="Paused"?`<button type="button" class="cd-btn" onclick="cycResume('${c.id}')">Resume</button>`:""}${cycKebab(c)}${canAssign?`<button type="button" class="cd-btn p" onclick="assignCycle('${c.id}')">${ic("useradd")} Assign</button>`:""}`;
  return `<div class="cd">
 ${cdBackV2()?"":`<div class="cd-sub"><button type="button" class="cd-back" onclick="nav('cycles')"><img src="/assets/arrow-left-24.svg" width="24" height="24" alt="">Back</button></div>`}
  <div class="cd-head">
@@ -483,8 +484,8 @@ function cdPkSection(x,cur,noNext){/* noNext: employee profile: hide the Next st
   return `<div class="tk ${done?"done":""}">${cdDotHTML(done,noNext?tip:"",noNext?pct:null)}<div class="grow"><div class="b" style="font-weight:500">${name}</div><div class="dim sm">${cdDots(who)}</div></div>${score||""}${noNext&&(done||st==="Not started"||/progress/i.test(st)||st==="No reviewer"||st==="Pending approval")?"":cdPill(st)}${noNext&&acts.some(cdIsIconAct)?`<div class="peer-approval">${acts.filter(cdIsIconAct).map(cdIconAct).join("")}</div>`:""}${acts.filter(a=>!(noNext&&cdIsIconAct(a))).map(a=>noNext&&a[0]==="Remind"&&a[2]?cdCooldownBadge(a[3]):`<button type="button" class="${noNext?`lb-btn lb-btn--${a[0]==="Approve"?"primary":"secondary"} lb-btn--sm`:"btn xs"}" ${a[2]?`aria-disabled="true" data-tip="${esc(a[2])}"`:`onclick="${a[1].replace(/"/g,"&quot;")}"`}>${noNext&&a[0]==="View"?"View Review":a[0]}</button>`).join("")}</div>`};
  const res=DONE.includes(x.st)||["Disputed","Recalled"].includes(x.st)?(x.st==="Approved"?"Not shared":x.st):"Not shared",r=x.adj||x.rating;
  const acts=a=>cur?a:[];
- return `<section class="pk-cyc${cur?" is-cur":""}">
-  <div class="pk-cyc-hd"><div class="pk-cyc-hd__main">${noNext?(cdCycScore(c,x)?cdScoreBadge(cdCycScore(c,x),"Overall rating","cd-tile-rating"):cdTypeTile(c)):""}<div style="min-width:0"><h3>${esc(c.name)}</h3><div class="dim sm">${cdDots(cdCycSub(c)+(cur&&!noNext?" · This cycle":""))}</div></div></div><div class="pk-cyc-hd__acts">${noNext?cdProfCycPill(c):pill(empStatus(x))}</div></div>
+ return `<section class="pk-cyc${cur?" is-cur":""}${noNext&&epCycOpen(c)?" is-open":""}">
+  <div class="pk-cyc-hd"><div class="pk-cyc-hd__main">${noNext?epCycChev(c):""}${noNext?(cdCycScore(c,x)?cdScoreBadge(cdCycScore(c,x),"Overall rating","cd-tile-rating"):cdTypeTile(c)):""}<div style="min-width:0"><h3>${esc(c.name)}</h3><div class="dim sm">${cdDots(cdCycSub(c)+(cur&&!noNext?" · This cycle":""))}</div></div></div><div class="pk-cyc-hd__acts">${noNext?cdProfCycPill(c):pill(empStatus(x))}</div></div>
   ${cur&&!noNext&&ns.a.length?`<div class="nextbox"><div class="k">Next step</div><div class="t">${ns.t}</div><div class="row">${ns.a.map(a=>`<button class="btn s ${a.k}" onclick="${a.f.replace(/"/g,"&quot;")}">${a.l}</button>`).join("")}</div></div>`:""}
   <div class="pk-steps">
    ${[...cdRevs(c,x).map(rv=>{const self=rv.role==="Reviewee",t=rv.tpl&&typeof T==="function"?T(rv.tpl):null,done=CD_REV_DONE.has(rv.st),due=done||rv.missing?"":cdRevDue(c,x,rv),q=v=>esc(v).replace(/'/g,"\\'");
@@ -537,3 +538,24 @@ function cdStuckSync(){const h=document.querySelector(".cd-head");if(!h)return;
 addEventListener("scroll",()=>{if(S.view==="cycle")cdStuckSync()},true);
 const _renderStick=render;render=function(...a){const r=_renderStick(...a);if(S.view==="cycle"){cdHeadStick();cdSubsNav(document.querySelector(".sub-cards"))}return r};
 addEventListener("resize",()=>{if(S.view==="cycle"){cdHeadStick();cdSubsNav(document.querySelector(".sub-cards"))}});
+
+/* ===== Linked Cycles tab (recurring cycles): every occurrence of the same recurring cycle — past, current and upcoming — in one table.
+   The prototype has no series id, so occurrences are cycles that repeat on the same schedule and share a name once the quarter / year is removed
+   ("Q3 2026 Field Crew Check-in" and "Q4 2026 Field Crew Check-in"). Returns [] for a cycle that doesn't recur or has no other occurrence. */
+function cdSeriesKey(c){return String(c.name||"").replace(/\b(Q[1-4]|H[12])\b/gi,"").replace(/\b(19|20)\d{2}\b/g,"").replace(/\s+/g," ").trim().toLowerCase()+"|"+(c.recurring||"")}
+function cycSeries(c){if(!cycIsRecurring(c))return[];const k=cdSeriesKey(c),all=D.cycles.filter(x=>cycIsRecurring(x)&&cdSeriesKey(x)===k);
+ return all.length>1?all.sort((a,b)=>(cycDates(b)[0]||"").localeCompare(cycDates(a)[0]||"")):[]}
+/* Upcoming = Scheduled / Draft, Past = Closed / Archived / Cancelled, otherwise it is running now */
+function cdLinkedWhen(x){return["Scheduled","Draft"].includes(x.status)?"Upcoming":["Closed","Archived","Cancelled"].includes(x.status)?"Past":"Current"}
+/* same table as the Participants tab: .cd-card.cd-emp > .tw > table.tbl.cd-tbl.cd-tbl-fixed with a colgroup, cdSortTh headers (empSort), .cd-n / .tab-num cells, clickable rows.
+   Sort keys are shared with the Participants sort state (S.empSort); they return null for anything that isn't a cycle. Newest first until a header is clicked. */
+const cdLinkedPpl=x=>D.packets.filter(p=>p.cid===x.id&&p.exc!=="Removed").length;
+Object.assign(EMP_SORT,{Cycle:x=>x.tpls?x.name:null,Period:x=>x.tpls?cycDates(x)[0]||"":null,Ppl:x=>x.tpls?cdLinkedPpl(x):null,CycStatus:x=>x.tpls?x.status:null});
+/* row kebab = the Review Cycles ⋮ menu (cycMenuItems, app.js) in the Participants table's floating kebab (cdKebab) */
+function cdLinkedKebab(x){const m=cycMenuItems(x),it=[...m.items.map(i=>i[3]?[i[0],i[1],i[2],false,i[3]]:[i[0],i[1],i[2]]),...m.danger.map(i=>[i[0],i[1],i[2],true])];
+ return it.length?cdKebab("lk-"+x.id,`Actions for ${x.name}`,it):""}
+function cdLinked(c,series){const pk="linked-"+c.id,k=S.empSort&&S.empSort.k,mine=["Cycle","Period","Ppl","CycStatus"].includes(k);
+ const list=mine?empSorted(series):[...series].sort((a,b)=>(cycDates(b)[0]||"").localeCompare(cycDates(a)[0]||""));
+ return `<div class="cd-card cd-emp"><div class="tw"><table class="tbl cd-tbl cd-tbl-fixed"><colgroup><col class="c-tpl"><col class="c-rev"><col class="c-due"><col class="c-st"><col class="c-act"></colgroup><thead><tr>${cdSortTh("Cycle","Cycle Name")}${cdSortTh("Period","Cycle Period")}${cdSortTh("Ppl","Participants")}${cdSortTh("CycStatus","Status")}<th class="cd-act"><span class="cd-vh">Actions</span></th></tr></thead><tbody>
+  ${pgRows(list,pk).map(x=>`<tr class="click ${x.id===c.id?"hl":""}" onclick="nav('cycle',{cid:'${x.id}',tab:'overview'})"><td><span class="cd-n cd-linked__name" title="${esc(x.name)}">${esc(x.name)}</span></td><td class="tab-num">${esc(clPeriod(x))}</td><td class="tab-num">${cdLinkedPpl(x)||"—"}</td><td>${cycPill(x)}</td><td class="cd-act" onclick="event.stopPropagation()">${cdLinkedKebab(x)}</td></tr>`).join("")}
+  </tbody></table></div>${pgFoot(list.length,pk)}</div>`}

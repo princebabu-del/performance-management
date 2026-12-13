@@ -49,8 +49,8 @@ function wrList(){const a=WA(),es=a.lang==="ES",items=wReceived();
   const meta=`<span class="wa-meta"><span>${es?"De":"From"} ${esc(by)}</span><span class="wa-meta__dot">·</span><span class="wa-chip ${lab[2]}">${es?lab[1]:lab[0]}</span></span>`;
   return st==="sub"
    ?`<button class="wa-task" onclick="wrOpen('${x.cid}')">${cdScoreBadge(x.r,"Rating","wa-rbadge")}<span class="grow"><b>${esc(wrTitle(x.cid,es))}</b>${meta}</span>${chev}</button>`
-   :`<div class="wa-task locked" aria-disabled="true"><span class="wa-ck" aria-hidden="true"></span><span class="grow"><b>${esc(wrTitle(x.cid,es))}</b>${meta}</span></div>`};
- return `<div class="wa-intro"><p>${L("meSub")}</p></div><div class="wa-scroll">${items.length?items.map(row).join(""):`<div class="wa-empty">${L("empty")}</div>`}</div>`}
+   :`<div class="wa-task locked" aria-disabled="true"><span class="wa-ck wa-ck--slot" aria-hidden="true"></span><span class="grow"><b>${esc(wrTitle(x.cid,es))}</b>${meta}</span></div>`};
+ return `<div class="wa-scroll">${items.length?items.map(row).join(""):`<div class="wa-empty">${L("empty")}</div>`}</div>`}
 
 /* Performance Reviews screen: tabs for "My tasks" (existing list) and "About me" */
 const _wList=wList;
@@ -66,7 +66,7 @@ function wrAck(cid){const p=wrPk(cid),es=WA().lang==="ES";if(!p)return;
  if(cid==="c2")D.wack=true;
  toast(es?"Confirmado. Gracias, Miguel.":"Acknowledged. This means you saw it, not that you agree.");render()}
 
-function wResult(){const a=WA(),es=a.lang==="ES",x=wReceived().find(i=>i.cid===a.res&&!i.locked);
+function wResultOld(){const a=WA(),es=a.lang==="ES",x=wReceived().find(i=>i.cid===a.res&&!i.locked);
  if(!x){a.scr="list";return wList()}
  const d=x.d,tr=(en,sp)=>es&&sp?sp:en;
  const areas=d.areas.map((ar,i)=>`<div class="wa-area"><div class="wa-area-h"><b>${WR_AREAS[i][es?1:0]}</b><span class="wa-pill">${ar[0]} · ${esc(wrLevel(ar[0]))}</span></div>${ar[1]?`<p>${esc(tr(ar[1],ar[2]))}</p>`:""}</div>`).join("");
@@ -83,13 +83,39 @@ function wResult(){const a=WA(),es=a.lang==="ES",x=wReceived().find(i=>i.cid===a
  </div>
  ${x.ack?"":`<div class="wa-foot"><div class="wa-sub" style="text-align:center;margin:0 0 8px">${L("ackNote")}</div><button class="wa-submit" onclick="wrAck('${x.cid}')">${L("ack")}</button></div>`}</div>`}
 
+/* New design (default): the review form screen itself. The review is handed to wForm as a completed item (read-only answers), so the header, slim top bar,
+   form block and question styling are exactly the mobile review screen; this only swaps the "Self" meta for who wrote it, adds the rating card above the
+   form and keeps the Acknowledge footer. Scenarios › "Old received review screen" brings back the previous stars + area list (wResultOld). */
+function wResult(){if(FEATURES.oldReceived)return wResultOld();
+ const a=WA(),es=a.lang==="ES",x=wReceived().find(i=>i.cid===a.res&&!i.locked);
+ if(!x){a.scr="list";return wList()}
+ const d=x.d,tr=(en,sp)=>es&&sp?sp:en,ans={};
+ const qs0=[{t:"Overall comments",es:"Comentarios generales",type:"Paragraph",cond:"Everyone",req:false}];ans["0_0"]=tr(d.c[0],d.c[1]);
+ const qs1=[];d.areas.forEach((ar,i)=>{qs1.push({t:WR_AREAS[i][0],es:WR_AREAS[i][1],type:"Named-level scale",cond:"Everyone",req:false});ans["1_"+(qs1.length-1)]=String(ar[0]);
+  if(ar[1]){qs1.push({t:"Comments on "+WR_AREAS[i][0].toLowerCase(),es:"Comentarios sobre "+WR_AREAS[i][1].toLowerCase(),type:"Paragraph",cond:"Everyone",req:false});ans["1_"+(qs1.length-1)]=tr(ar[1],ar[2])}});
+ const it={id:"rcv",cy:C(x.cid).name,cyes:wrTitle(x.cid,true),t:wrTitle(x.cid,false),tes:wrTitle(x.cid,true),sub:"",ses:"",tpl:{sections:[{n:"Overall",nes:"General",qs:qs0},{n:"By area",nes:"Por área",qs:qs1}]},done:{on:d.on,ans}};
+ const _items=wItems;let h;a.item="rcv";wItems=()=>[it];
+ try{h=wForm(false)}finally{wItems=_items}
+ const dot='<span class="wa-meta__dot">•</span>',st=x.ack?`<span class="wa-chip g">✓ ${L("acked")}</span>`:`<span class="wa-chip b">${L("newR")}</span>`;
+ h=h.replace(/<div class="wa-fh__meta">[\s\S]*?<\/div>/,`<div class="wa-fh__meta"><span>${es?"De":"From"} ${esc(x.by)}</span><span class="wa-fh__item">${dot}<span>${es?"Compartida":"Shared"} ${d.on}</span></span><span class="wa-fh__item">${dot}${st}</span></div>`)
+  .replace(/<div class="wa-detailsbar">[\s\S]*?<\/button><\/div>/,"")
+  .replace(/<div class="wa-formhead">[\s\S]*?<\/div>/,`<div class="wa-rcard">${wzPvRating(x.r)}</div><div class="wa-formhead"><h2>${es?"Evaluación del gerente":"Manager Review"}</h2></div>`);
+ const cn=d.contrib&&x.p.contrib.find(c=>c.by===d.contrib.by&&c.st==="Submitted");
+ const extra=`<div class="wa-rextra">${cn?`<div class="wa-sec flush">${L("contrib")}</div><div class="wa-res"><div class="wa-sub" style="margin-top:0"><b style="color:#111827">${esc(cn.by)}</b> · ${cn.hrs} ${es?"h juntos":"hrs together"} · ${esc(d.contrib.site)}</div><p>“${esc(tr(d.contrib.c[0],d.contrib.c[1]))}”</p></div>`:""}
+  ${d.self?`<button class="wa-link" onclick="wGo('form','${d.self}')">${es?"Ver su autoevaluación":"See Your Self Review"} ${chev}</button>`:""}
+  <button class="wa-link" onclick="toast('${es?"Mensaje enviado a RR. HH.":"Message sent to HR. They will reach out."}')">${L("ask")} ${chev}</button></div>`;
+ const foot=x.ack?"":`<div class="wa-foot wa-foot--note"><button type="button" class="lb-btn lb-btn--secondary wa-draft" onclick="wrAck('${x.cid}')">${L("ack")}</button><p class="wa-foot__note">${L("ackNote")}</p></div>`;
+ const k=h.lastIndexOf('</form>');
+ if(k>-1)h=h.slice(0,k+7)+extra+h.slice(k+7);
+ return h.replace(/<\/div>\s*$/,foot+"</div>")}
+
 /* Self Review screen: replace the inline results card with a link to the full review in "About me" */
 const _wForm=wForm;
 wForm=function(loading){const a=WA(),it=wItems().find(x=>x.id===a.item);
  let html=_wForm(loading);
  const cid=Object.keys(WR_DATA).find(k=>WR_DATA[k].self===a.item),x=cid&&wReceived().find(i=>i.cid===cid&&!i.locked);
  if(it&&it.res){const s=html.indexOf(`<div class="wa-res">`),e=html.indexOf(`<form id="waForm"`);if(s>-1&&e>s)html=html.slice(0,s)+html.slice(e)}
- if(x&&!loading)html=html.replace(`<div class="wa-scroll wa-body">`,`<div class="wa-scroll wa-body"><button class="wa-link card" onclick="WA().tab='me';wrOpen('${cid}')">${cdScoreBadge(x.r,"Rating","wa-rbadge")}<span class="grow">${L("view")}${x.ack?"":` <i class="wa-chip b" style="margin:0 0 0 6px">${L("newR")}</i>`}</span>${chev}</button>`);
+ if(x&&!loading)html=html.replace(`<div class="wa-scroll wa-body">`,`<div class="wa-scroll wa-body">${wzPvRating(x.r)}`);
  return html};
 
 workerPhone=function(){const a=WA();const scr=a.scr==="home"?wHome():a.scr==="menu"?wMenu():a.scr==="list"?wList():a.scr==="result"?wResult():a.scr==="done"?wDone():wForm(a.scr==="loading");

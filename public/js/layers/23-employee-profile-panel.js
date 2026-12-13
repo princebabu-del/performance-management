@@ -62,13 +62,18 @@ function epQ(q,...v){return !q||v.some(t=>String(t||"").toLowerCase().includes(q
 function epCycPill(c){return pill(c.status==="Active"?"In progress":c.status)}
 function epRevSection(g,q){const c=g.c;
  const rows=g.rows.filter(({x})=>epQ(q,c.name,c.period,c.status,E(x.eid).name));
- return `<section class="pk-cyc"><div class="pk-cyc-hd"><div class="pk-cyc-hd__main">${cdTypeTile(c)}<div style="min-width:0"><h3>${esc(c.name)}</h3><div class="dim sm">${cdDots(cdCycSub(c))}</div></div></div>${epCycPill(c)}</div>
+ return `<section class="pk-cyc${epCycOpen(c)?" is-open":""}"><div class="pk-cyc-hd"><div class="pk-cyc-hd__main">${epCycChev(c)}${cdTypeTile(c)}<div style="min-width:0"><h3>${esc(c.name)}</h3><div class="dim sm">${cdDots(cdCycSub(c))}</div></div></div>${epCycPill(c)}</div>
   <div class="pk-steps">${rows.map(({x,rv})=>{const done=CD_REV_DONE.has(rv.st),t=rv.tpl&&typeof T==="function"?T(rv.tpl):null,due=done?"":cdRevDue(c,x,rv);
    const sub=[rv.role,t&&t.name,due&&`Due ${due}`].filter(Boolean).join(" · ");
    /* a nominated peer waiting for the admin: Approve · Reject icon buttons (participants table style) instead of the Pending approval badge (open cycles only) */
    const by=esc(rv.by||"").replace(/'/g,"\\'"),ap=rv.pending&&!cdProfCycDone(c)?[["Approve",`epPeerApprove(${x.id},'${by}')`],["Reject",`epPeerReject(${x.id},'${by}')`]].map(cdIconAct).join(""):"";
    const apGroup=ap?`<div class="peer-approval">${ap}</div>`:"";
    return `<div class="tk ${done?"done":""}">${cdDotHTML(done,cdRevTip(x,rv),cdRevProg(x,rv))}<div class="grow"><div class="b" style="font-weight:500">${esc(E(x.eid).name)}</div><div class="dim sm">${cdDots(sub)}</div></div>${apGroup||(done||rv.st==="Not started"||/progress/i.test(rv.st||"")?"":cdPill(rv.st))}</div>`}).join(`<hr class="pk-steps__divider">`)}</div></section>`}
+/* cycle cards start collapsed (header only); the chevron expands one. Opened from a cycle (openProfile with cid), that cycle's card starts expanded. S.prOpen = ids of expanded cards */
+function epCycOpen(c){return !!(S.prOpen&&S.prOpen.includes(String(c.id)))}
+function epCycChev(c){const o=epCycOpen(c);return `<button type="button" class="pk-cyc-chev" aria-expanded="${o}" aria-label="${esc(c.name)} details" onclick="epCycToggle('${c.id}',this)"><img src="/assets/chevron-down.svg" width="20" height="20" alt=""></button>`}
+function epCycToggle(cid,b){cid=String(cid);const sec=b.closest(".pk-cyc"),on=!sec.classList.contains("is-open");sec.classList.toggle("is-open",on);b.setAttribute("aria-expanded",on);
+ S.prOpen=(S.prOpen||[]).filter(i=>i!==cid);if(on)S.prOpen.push(cid)}
 function epRoleOf(){return S.prRole==="reviewer"?"reviewer":"reviewee"}
 /* status filter empty copy: [heading word, what lands there] */
 function epCycEmpty(k){return ({active:["active","Cycles in progress show up here."],scheduled:["scheduled","Cycles with a future start date wait here."],closed:["closed","Finished cycles move here with their results."]})[k]||["",""]}
@@ -148,7 +153,7 @@ function epBody(e,tab,inScope,F){
 
 function openProfile(eid,tab,cid){const e=E(eid);tab=EP_ALIAS[tab]||tab;
  /* cycle filter: scoped to the cycle it was opened from; reset when opening a different employee, kept while switching sections */
- if(cid!==undefined){const c=C(cid);S.prCyc="all";S.prQ=c?c.name:"";S.prRole="reviewee"}else if(S.prE!==eid){S.prCyc="all";S.prQ="";S.prRole="reviewee"}
+ if(cid!==undefined){const c=C(cid);S.prCyc="all";S.prQ=c?c.name:"";S.prRole="reviewee";S.prOpen=c?[String(c.id)]:[]}else if(S.prE!==eid){S.prCyc="all";S.prQ="";S.prRole="reviewee";S.prOpen=[]}
  const R=S.role||"admin",F=R==="foreman",inScope=!F||crewRows().some(r=>r.eid===eid)||e.mgr===ME||e.name===ME;
  const tabs=EP_TABS.filter(t=>R==="admin"||!EP_PAY.includes(t));
  S.prTab=tabs.includes(tab)?tab:"Employee Info";S.prE=eid;

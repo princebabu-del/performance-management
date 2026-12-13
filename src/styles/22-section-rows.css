@@ -267,5 +267,14 @@ html.is-keyboard .input.bad:is(:focus,:focus-visible,.open){border-color:#DC2626
 .dropdown__divider{height:1px;margin:4px 0;background:var(--fc-card-line)}
 
 /* Editing a started (active / paused) cycle: only the reviewers' setup is open; the rest is shown but locked */
-.is-locked{opacity:.5;pointer-events:none;user-select:none}
+.is-locked{pointer-events:none;user-select:none}   /* text stays as it is; only the fields turn gray */
+/* locked fields: segmented-control gray fill (#F2F4F7), icons in the field border color (#D0D5DD) */
+.is-locked .input,.is-locked .multiselect{background-color:#F2F4F7}
+.is-locked .input--select,.is-locked .multiselect{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256' fill='%23D0D5DD'%3E%3Cpath d='M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z'/%3E%3C/svg%3E")}
+.is-locked .input--date-range img{content:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256' fill='%23D0D5DD'%3E%3Cpath d='M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Z'/%3E%3C/svg%3E")}
+.is-locked .chip__remove img{content:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256' fill='%23D0D5DD'%3E%3Cpath d='M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z'/%3E%3C/svg%3E")}
+.is-locked .clearable__button,.is-locked .setting__remove{display:none}
+/* locked checkboxes: gray container (#F2F4F7); checked = light blue container (#D1E0FF) with a soft blue check. Text next to them is untouched */
+.is-locked .checkbox:not(:checked){background:#F2F4F7;border-color:#D0D5DD}
+.is-locked .checkbox:checked{border-color:#D1E0FF;background:#D1E0FF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M11.7 3.5 5.5 9.8 2.3 6.6' fill='none' stroke='%2384ADFF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}   /* nothing can be cleared on a locked field, so no remove / clear button */
 .edit-limit-note{margin-bottom:16px}

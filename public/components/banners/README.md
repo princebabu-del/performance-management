@@ -23,6 +23,7 @@ Both files are linked from `index.html` (CSS in `<head>`, JS before the feature 
 | `warning` | Something that needs attention but doesn't block | `#FFFAEB` | `#FEDF89` | `icons/alert-warning.svg` |
 | `error` | Something that blocks saving or launching | `#FEF3F2` | `#FECDCA` | `icons/alert-error.svg` |
 | `gray` | Neutral hints and secondary notes | `#F9FAFB` | `#EAECF0` | `icons/info-gray-fill.svg` |
+| `success` | Positive confirmations (e.g. all reviews are in) | `#ECFDF3` | `#ABEFC6` | `icons/check-success-fill.svg` |
 
 All variants share the same layout:
 

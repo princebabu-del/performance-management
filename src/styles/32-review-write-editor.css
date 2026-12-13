@@ -100,12 +100,10 @@
 .review-details__body .review-details__notes{font-size:14px;font-weight:400;line-height:20px!important;color:var(--text-secondary)}
 /* header secondary line (Figma Exploration – Lumber Web App 910:19909): "Cycle name • due on MMM DD, YYYY", 14/400 Gray 700 #344054, 1.4 line height; bullet Gray 300 #D0D5DD */
 .review-heading__meta{font-size:14px;font-weight:400;line-height:1.4;color:#344054;font-variant-numeric:normal}
-.review-heading__dot{color:#D0D5DD}
 .review-heading__meta{line-height:20px}   /* 20px line height (overrides Figma's 1.4) */
 
 .review-details__body>.card:first-child>.bd{padding-top:0}
 /* page title "Name • Cycle name": the bullet in Gray 300 (#D0D5DD), 20px title keeps its weight */
-.editor--review .editor__title .review-heading__dot{color:#D0D5DD;font-weight:400}
 /* panel body: 24px padding all round on the container itself (sections no longer carry their own 24px side margins) */
 .review-details__body{padding:24px}
 .review-details__body>.card{margin:0}
@@ -183,13 +181,19 @@
    One full-width secondary Close button (the Figma close × is hidden). */
 .modal.submitted-dialog{position:relative;box-sizing:border-box;display:flex;flex-direction:column;padding:8px 8px 0;overflow:hidden;border-radius:12px;background:#fff;
   box-shadow:0 20px 24px -4px rgba(16,24,40,.08),0 8px 8px -4px rgba(16,24,40,.03)}
-.submitted-dialog__hero{--tone:#079455;--tone-bg:#DCFAE6;position:relative;display:flex;align-items:center;justify-content:center;height:200px;flex:none;border-radius:8px;background:var(--tone-bg);overflow:hidden}
+.submitted-dialog__hero{--tone:#079455;--tone-bg:#DCFAE6;box-sizing:border-box;flex:none;border-radius:8px;background:var(--tone-bg);overflow:hidden}
+.submitted-dialog__stage{position:relative;background:var(--tone-bg);display:flex;align-items:center;justify-content:center;height:200px;overflow:hidden}
+.submitted-dialog__hero--rated{border:1px solid color-mix(in srgb,var(--tone) 50%,#fff);background:var(--tone)}   /* rated: tinted border, then the stage, then a solid strip with the level */
+.submitted-dialog__level{margin:0;padding:4px;background:var(--tone);text-align:center;font-family:var(--f);font-size:14px;line-height:1.5;letter-spacing:.14px;color:#fff}.submitted-dialog__level b{font-weight:600}
 .submitted-dialog__hero--r1{--tone:#D92D20;--tone-bg:#FEE4E2}
 .submitted-dialog__hero--r2{--tone:#DC6803;--tone-bg:#FEF0C7}
 .submitted-dialog__hero--r3{--tone:#1570EF;--tone-bg:#D1E9FF}
 .submitted-dialog__hero--r4{--tone:#088AB2;--tone-bg:#CFF9FE}
 .submitted-dialog__rays{position:absolute;left:50%;top:50%;width:320px;height:320px;transform:translate(-50%,-50%);background:var(--tone);pointer-events:none;
   -webkit-mask:url(/assets/submitted-rays.svg) center/320px 320px no-repeat;mask:url(/assets/submitted-rays.svg) center/320px 320px no-repeat}
+.submitted-dialog__rays{animation:submitted-rays-spin 40s linear infinite}   /* the rays turn slowly behind the badge */
+@keyframes submitted-rays-spin{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.submitted-dialog__rays{animation:none}}
 .submitted-dialog__badge{position:relative;box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:80px;min-height:80px;padding:16px 8px;border-radius:12px;background:var(--tone);
   font-family:var(--f);font-size:40px;font-weight:600;line-height:1.2;color:#fff;text-align:center}
 .submitted-dialog__badge img{display:block}

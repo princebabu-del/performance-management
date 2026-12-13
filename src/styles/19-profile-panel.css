@@ -71,8 +71,15 @@
 /* Performance tab: cycle cards get a full-width divider under the header, like the Reviews/Overall rating cards */
 .ep .pk-stack{gap:12px}   /* 12px between cycle cards */
 .ep .pk-cyc,.ep .pk-cyc.is-cur{padding:0;border-color:#EAECF0}   /* gray border on every card, the current cycle too (the drawer marks it blue) */
-.ep .pk-cyc .pk-steps{padding:24px}   /* the card has no side padding, so the header runs edge to edge without negative margins */
-.ep .pk-cyc-hd{align-items:center;margin:0;padding:24px;border-bottom:1px solid var(--line)}
+.ep .pk-cyc .pk-steps{padding:20px}   /* the card has no side padding, so the header runs edge to edge without negative margins */
+.ep .pk-cyc-hd{align-items:center;margin:0;padding:20px;border-bottom:1px solid var(--line)}
+/* collapsed by default: header only (no divider); .is-open shows the steps. 20×20 chevron before the tile, points right when collapsed */
+.ep .pk-cyc:not(.is-open) .pk-cyc-hd{border-bottom:0}
+.ep .pk-cyc:not(.is-open) .pk-steps{display:none}
+.pk-cyc-chev{flex:none;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;padding:0;margin:0 -4px 0 0;border:0;background:none;cursor:pointer;border-radius:4px}
+.pk-cyc-chev img{display:block;width:20px;height:20px;transition:transform .15s}
+.pk-cyc:not(.is-open) .pk-cyc-chev img{transform:rotate(-90deg)}
+.pk-cyc-chev:focus-visible{outline:2px solid #2970FF;outline-offset:2px}
 /* cycle card header: name 16/600 primary, lh 1.2 · 2px · period 14/400 tertiary, 20px line · status badge centered vertically */
 /* review-type icon tile (cdTypeTile, as on the cycle detail header, at 40×40) 16px before the cycle name, centered with it */
 .pk-cyc-hd__main{display:flex;align-items:center;gap:16px;min-width:0}
