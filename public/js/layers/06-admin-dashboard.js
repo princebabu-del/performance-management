@@ -140,8 +140,8 @@ function mtMoreToggle(k){S.mtMore={...(S.mtMore||{}),[k]:!(S.mtMore||{})[k]};ren
 function mtGroup(T,k,l){const rows=T.filter(t=>t.kind===k),open=!!(S.mtMore||{})[k],extra=rows.length>MT_PAGE;
  const more=extra?`<button type="button" class="link-button tasks-card__more${open?" tasks-card__more--less":""}" aria-expanded="${open}" onclick="mtMoreToggle('${k}')">${open?"Show Less":`Show ${rows.length-MT_PAGE} More`}${ic(open?"caretup":"caretdown")}</button>`:"";
  return `<div class="tasks-card__group">${l?`<div class="tasks-card__subheader">${l}<span class="tasks-card__subcount">${rows.length}</span></div>`:""}${(open?rows:rows.slice(0,MT_PAGE)).map(mtRow).join("")}${more}</div>`}
-function adminTasksCard(){
- const T=mtTasks(),n=k=>T.filter(t=>t.kind===k).length;
+function adminTasksCard(_legacy,T){
+ T=T||mtTasks();const n=k=>T.filter(t=>t.kind===k).length;
  if(S.mtFilter&&S.mtFilter!=="all"&&!n(S.mtFilter))S.mtFilter="all";
  const f=S.mtFilter||"all";
  const shown=MT_GROUPS.filter(([k])=>(f==="all"||f===k)&&n(k)).map(([k,l])=>mtGroup(T,k,l));

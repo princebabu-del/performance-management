@@ -29,7 +29,7 @@ const ALL=[
 const NOTIF=15;
 const ALL_BAR=ALL.filter(x=>!x.inMore),MORE_ONLY=ALL.filter(x=>x.inMore);
 /* V2 (layers/34-listing-v2.js): Performance leaves the top bar and lives in the HR menu as a plain link */
-const v2Nav=()=>typeof perfV2==="function"&&perfV2();
+const v2Nav=()=>typeof perfV2==="function"&&(perfV2()||(typeof perfMgrV2==="function"&&perfMgrV2()));
 const bar=()=>v2Nav()?ALL_BAR.filter(x=>!x.perf):ALL_BAR;
 
 /* ---- Performance tab versions (one per role; items come from the prototype's live ROLE_NAV) ---- */
@@ -46,6 +46,7 @@ const safe=f=>{try{return f()}catch(e){return 0}};
 function badgeFor(r,v){
  if(r!==role())return 0;
  if(v==="home")return safe(()=>r==="admin"&&typeof myTaskCount==="function"?myTaskCount():attention().length);
+ if(v==="stasks"||v==="ftasks")return safe(()=>mgrTasks().length);
  if(v==="crew")return safe(()=>crewTodo().length);
  if(v==="outliers")return safe(()=>outliers().filter(o=>!o.done).length);
  return 0;
@@ -72,7 +73,7 @@ function subMenu(item){
   if(item.link==="resources"&&l==="users")return {label:t,sel:S.view==="users",children:kids.map(([kl,kt])=>({label:kt,sel:S.view==="users"&&kl==="active",go:()=>{closeAll();nav("users")}}))};
   /* V2: Performance sits in HR right above Credential management — a plain link, no submenu (the page has its own tabs) */
   if(item.link==="hr"&&l==="credentials"&&v2Nav())
-   return [{label:"Performance",sel:PERF_TABS.some(([v])=>navOn(v)),go:()=>perfGo(role(),ROLE_HOME[role()]),testid:"nav-hr-performance"},{label:t,go:soon(t)}];
+   return [{label:"Performance",sel:perfTabList().some(([v])=>navOn(v)),go:()=>perfGo(role(),ROLE_HOME[role()]),testid:"nav-hr-performance"},{label:t,go:soon(t)}];
   return {label:t,go:soon(t)};
  });
 }

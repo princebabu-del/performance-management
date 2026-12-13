@@ -43,6 +43,7 @@
 .wa-task .wa-sub+.wa-chip{margin-top:8px}   /* completed items: 8px between the secondary line and the status chip, */
 .wa-chip.r,.wa-due--over{background:#FEF3F2;border-color:#FECDCA;color:#B42318}
 .wa-chip.g{background:#ECFDF3;border-color:#ABEFC6;color:#067647}
+.wa-chip img{display:block;flex:none}
 .wa-chip.b{background:#EFF8FF;border-color:#B2DDFF;color:#175CD3}
 .wa-chip.y{background:#FFFAEB;border-color:#FEDF89;color:#B54708}   /* awaiting approval: yellow, same as the admin pending pill */
 .wa-due--soon{background:#FFFAEB;border-color:#FEDF89;color:#B54708}

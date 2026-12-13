@@ -34,17 +34,30 @@ const listpageV2=()=>(perfAdmin()&&["cycles","templates"].includes(S.view)||perf
 const PERF_TABS=[["home","Overview"],["cycles","Review Cycles"],["templates","Questionnaires"]];
 /* payroll admin (V2): My Tasks (reviews they give) · Review Cycles (view only). On V1 they keep Review Cycles only. */
 const PERF_TABS_PR=[["home","My Tasks"],["cycles","Review Cycles"]];
+/* managers (superintendent, foreman; V2): My Tasks · their existing pages as tabs under one "Performance" header, Performance sits in the HR menu.
+   Superintendent: My Tasks · Overview · Crews · Outlier Check. Foreman: My Tasks · Overview · Crew Review · All My Reviews.
+   On V1 the same views are the items of the Performance dropdown. */
+var PERF_TABS_SUPER=[["stasks","My Tasks"],["shome","Overview"],["crews","Crews"],["outliers","Outlier Check"]];
+var PERF_TABS_FM=[["ftasks","My Tasks"],["fhome","Overview"],["crew","Crew Review"],["myreviews","All My Reviews"]];
+ROLE_NAV.super.unshift(["stasks","My Tasks"]);ROLE_HOME.super="stasks";ROLE_OK.super.push("stasks");
+ROLE_NAV.foreman.unshift(["ftasks","My Tasks"]);ROLE_HOME.foreman="ftasks";ROLE_OK.foreman.push("ftasks");
+function perfMgr(){return S.role==="super"||S.role==="foreman"}
+function perfMgrV2(){return perfMgr()&&PAGE_VER.cycles==="v2"}
+function perfTabList(){return perfPayroll()?PERF_TABS_PR:S.role==="super"?PERF_TABS_SUPER:S.role==="foreman"?PERF_TABS_FM:PERF_TABS}
 ROLE_OK.payroll.push("home","write");
 Object.defineProperty(ROLE_HOME,"payroll",{get(){return PAGE_VER.cycles==="v2"?"home":"cycles"},configurable:true,enumerable:true});
 /* tab count badges: My Tasks = open tasks (neutral gray, like the other tabs), Review Cycles = every cycle
    across the Active · Scheduled · Drafts · Archive tabs, Questionnaires = every questionnaire across its status tabs */
 function perfTabCount(id){
+ if(perfMgr()){if(id==="stasks"||id==="ftasks")return {count:mgrTasks().length};if(id==="outliers")return {count:outliers().filter(o=>!o.done).length};if(id==="crew")return {count:crewTodo().length};return {}}
  if(id==="home"){const n=perfPayroll()?prTasks().length:typeof myTaskCount==="function"?myTaskCount():0;return {count:n}}
  if(id==="cycles"&&perfPayroll())return {count:D.cycles.filter(c=>CYC_PR_TABS.some(t=>t.f(c))).length};
  if(id==="cycles")return {count:D.cycles.filter(c=>CYC_V2_TABS.some(t=>t.f(c))).length};
  if(id==="templates")return {count:D.templates.filter(t=>tplV2Tabs().some(x=>x.f(t))).length};
  return {}}
-const perfTabs=()=>tabBar((perfPayroll()?PERF_TABS_PR:PERF_TABS).map(([id,label])=>({id,label:id==="home"&&overviewTasksOnly()?"My Tasks":label,...perfTabCount(id)})),{active:S.view,label:"Performance",cls:"perf-tabs",onSelect:id=>`nav('${id}')`});
+/* manager and foreman (V2): every Performance tab except My Tasks (the first) is locked for now. Remove the lock here when a tab opens up. */
+const perfTabLocked=id=>perfMgrV2()&&id!==perfTabList()[0][0];
+const perfTabs=()=>tabBar(perfTabList().map(([id,label])=>({id,label:id==="home"&&overviewTasksOnly()?"My Tasks":label,disabled:perfTabLocked(id),...perfTabCount(id)})),{active:S.view,label:"Performance",cls:"perf-tabs",onSelect:id=>`nav('${id}')`});
 const perfHead=()=>`<div class="ph"><div><h1>Performance</h1></div></div>${perfTabs()}`;
 
 /* ---------- My Tasks tab (V2, Overview option "tasks"): only the My Tasks card, full width (06-admin-dashboard.js › adminTasksCard) ---------- */
@@ -53,6 +66,49 @@ V.home=()=>{if(perfPayroll()){if(!perfV2()){S.view="cycles";return V.cycles()}re
  if(!(perfAdmin()&&overviewTasksOnly()))return _vHomeV2();
  return `<div class="ph"><div><h1>Performance</h1></div></div>
  <div class="dgrid ov"><div class="dcol g12 my-tasks">${adminTasksCard()}</div></div>`};
+
+/* ---------- My Tasks for managers (superintendent, foreman): peer nominations to approve + the reviews they owe, on the admin's My Tasks card
+   (06-admin-dashboard.js › adminTasksCard, with the chips per task kind). Start Review / Continue opens the review writer.
+   Foreman also gets one "crew reviews to give" row that opens Crew Review. ---------- */
+MT_FILTERS.unshift(["crew","Crew reviews"]);MT_GROUPS.unshift(["crew","Crew reviews"]);
+function mgrTasks(){
+ const fm=S.role==="foreman",who=fm?ME:SUPER_ME,key=d=>d?d.slice(6)+d.slice(0,2)+d.slice(3,5):"9",out=[];
+ const mine=D.packets.filter(p=>p.exc!=="Removed"&&mtCycOpen(C(p.cid)));
+ /* peer nominations waiting for approval on the people they manage */
+ if(typeof cdPeerPending==="function")mine.filter(p=>p.mgr.by===who).forEach(p=>{const x=csRx(C(p.cid));
+  (p.peers||[]).filter(r=>cdPeerPending(x,r)).forEach(r=>out.push({kind:"nominee",p,peer:r.by||r.name}))});
+ /* foreman: the crew batch review (Crew Review page) */
+ if(fm){const open=crewRows().filter(r=>r.st!=="Submitted");if(open.length)out.push({kind:"crew",n:open.length,cid:"c1",due:phaseEnd("c1",/manager/i)})}
+ /* reviews they owe (foreman: the ones outside the crew batch, plus borrowed-worker notes) */
+ const rv=fm?myTodos().filter(i=>i.p.cid!=="c1").map(i=>({p:i.p,kind:"review",k:i.kind,st:i.st,due:phaseEnd(i.p.cid,/manager/i)}))
+  :mine.filter(p=>p.mgr.by===who&&p.mgr.st!=="Submitted"&&["Active","Paused"].includes(C(p.cid).status)).map(p=>({p,kind:"review",k:"mgr",st:p.mgr.st,due:phaseEnd(p.cid,/manager/i)}));
+ rv.sort((a,b)=>key(a.due).localeCompare(key(b.due))||E(a.p.eid).name.localeCompare(E(b.p.eid).name)).forEach(t=>out.push(t));
+ return out}
+const _mtRowMgr=mtRow;
+mtRow=function(t){if(t.kind!=="crew")return _mtRowMgr(t);
+ const c=C(t.cid);
+ return `<div class="task-row"><span class="task-row__tile task-row__tile--review" aria-hidden="true">${ic("users")}</span>
+  <div class="task-row__text"><div class="task-row__label">${t.n} crew review${t.n>1?"s":""} to give</div><div class="task-row__meta">${[esc(c.name),t.due?`Due ${t.due}`:""].filter(Boolean).join(SEP)}</div></div>
+  <div class="task-row__actions"><button type="button" class="lb-btn lb-btn--secondary lb-btn--sm" onclick="nav('crew')"><span class="lb-btn__label">Rate Crew</span></button></div></div>`};
+V.stasks=V.ftasks=()=>`<div class="ph"><div><h1>Performance</h1></div></div>
+ <div class="dgrid ov"><div class="dcol g12 my-tasks">${adminTasksCard(null,mgrTasks())}</div></div>`;
+/* manager tabs on V2: same header as the admin's Overview (page tabs under one "Performance" title). A page's own title and subtitle drop out
+   (the tab names it); its actions (Table / One at a Time, Start Next Review) stay on the right, and a page's own tab row (To do / Submitted)
+   goes back into the page body instead of the header. */
+const _renderMgrV2=render;
+render=function(...a){
+ if(perfMgrV2()&&perfTabList().some(([v])=>v===S.view)&&perfTabLocked(S.view))S.view=perfTabList()[0][0];   /* a locked tab reached any other way (Rate Crew, refresh, old link) lands on My Tasks */
+ _renderMgrV2(...a);
+ const on=perfMgrV2()&&perfTabList().some(([v])=>v===S.view);
+ if(!on)return;
+ document.body.classList.add("perf-head");
+ const h=document.querySelector("#main>.pagehead");
+ if(h){const ph=h.querySelector(".ph");
+  if(ph){const t=ph.firstElementChild;if(t&&!t.matches(".row,.btn,button"))t.innerHTML="<h1>Performance</h1>";
+   [...ph.children].forEach(x=>{if(x.matches("button.btn")&&/outlier check/i.test(x.textContent))x.remove()})}   /* the Outlier Check tab replaces this shortcut */
+  [...h.children].filter(x=>x.matches(".lb-tabs,.ptabs")).forEach(x=>h.after(x));
+  if(!h.querySelector(".perf-tabs"))h.insertAdjacentHTML("beforeend",perfTabs())}
+ document.querySelectorAll("#main .lb-bgrp:not(.lb-bgrp--segmented)").forEach(g=>g.classList.add("lb-bgrp--segmented"))};
 
 /* ---------- My Tasks for the payroll admin (V2): the reviews they've been asked to give (peer or manager) in active cycles,
    as review rows (no subheader — it's their only task kind) on the shared My Tasks card (06-admin-dashboard.js › mtRow / mtGroup). Start Review / Continue opens
@@ -232,7 +288,7 @@ render=function(...a){
  document.body.classList.toggle("perf-v2",perfV2());
  document.body.classList.toggle("listpage-v2",listpageV2());
  document.body.classList.toggle("editor-white",S.view==="wizard"&&editorWhite());   // New Review Cycle V2: White (default) vs Cards
- const home=S.view==="home"&&(perfAdmin()||perfPayroll())&&perfV2();document.body.classList.toggle("perf-head",home);
+ const home=S.view==="home"&&(perfAdmin()||perfPayroll())&&perfV2();document.body.classList.toggle("perf-head",home||(perfMgrV2()&&perfTabList().some(([v])=>v===S.view)));   /* the manager's tab pages use the same header / tab / My Tasks styles */
  /* Overview on V2: same header as the other tabs — title + tabs only (no New Review Cycle split button) */
  if(home){const h=document.querySelector("#main>.pagehead");if(h){const k=h.querySelector(".ph>.kebab");if(k)k.remove();
   if(!h.querySelector(".perf-tabs"))h.insertAdjacentHTML("beforeend",perfTabs())}

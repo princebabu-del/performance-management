@@ -30,7 +30,7 @@ const OV_VERS=[["tasks","My Tasks","Tab named My Tasks, only the Tasks section"]
 const SELF_STATES=[["empty","Empty","Not submitted yet"],["hidden","Submitted, hidden","Submitted, opens after the review is submitted"],["submitted","Submitted","Submitted and ready to view"]];
 /* Locked options (user request): only Admin, Payroll admin, Worker, V2, Empty, Filled, White, Cards (Review Form editor) and My Tasks can be picked.
    Every other option shows disabled with a lock until the lock is removed here. Matched against each option's data-act. */
-const LOCKED=new Set(["role:super","role:foreman","ver:cycles:v1","edver:cards","formver:sheet","ovver:full",...FLAGS.map(f=>"flag:"+f[0])]);
+const LOCKED=new Set(["ver:cycles:v1","edver:cards","formver:sheet","ovver:full",...FLAGS.map(f=>"flag:"+f[0])]);
 /* worker app › Review Submitted: on = a rated review (score hero), off = an unrated review (check mark). Not locked, unlike the flags above. */
 if(FEATURES.ratedSuccess===undefined)FEATURES.ratedSuccess=true;
 /* worker app › About me › a received review: off (default) = the new screen (rating card + read-only review form), on = the earlier stars + area list, kept for history */
