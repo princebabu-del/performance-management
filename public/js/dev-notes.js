@@ -107,14 +107,12 @@ const NOTES={
   ["Certifications","Expired, Expiring (within the configured window, default 90 days), All valid."],
   ["Pagination","Footer only above 25 employees."]
  ]},
- settings:{label:"Performance Settings",items:[
-  ["Scope","Company-wide defaults. A cycle can override rating format and reopen window; everything else is inherited."],
-  ["Who can reopen","Choose roles here. A cycle can only be reopened by these roles, inside the cycle's reopen window."],
-  ["Rating Scale","1–5 with definitions. Changing it does not rewrite past ratings; closed cycles keep the scale they ran with."],
-  ["Self Review visibility","Hidden until the reviewer submits (default), or visible immediately."],
-  ["Results visibility","After cycle closes, or when the Share results phase starts."],
-  ["Anonymity minimum","Anonymous feedback is shown only when at least N responses exist (default 3), otherwise hidden."],
-  ["Peer nomination escalation","If a manager doesn't approve nominations in N days, auto-approve."],
+ settings:{label:"Settings > HR (Performance)",items:[
+  ["Where it lives","Performance settings are part of Settings > HR, after Document Management. There is no separate Performance tab. The side nav stays pinned below the top bar while the page scrolls."],
+  ["Performance Rating Scale","Level names for 1–5 (and Stars when that format is on). Changing a name does not rewrite past ratings; closed cycles keep the scale they ran with."],
+  ["Performance Cycle Reopening","Roles that can reopen a closed cycle. Admin and HR Admin are always included and can't be removed. A cycle can only be reopened by these roles, inside the cycle's reopen window."],
+  ["Employee Communication","Performance messages (Review to Complete, Self Review Ready, Reminder, Results Ready) sit in the Messaging list under a PERFORMANCE subheader, after Learning. Text and email, English and Spanish."],
+  ["Set per cycle, not here","Self Review visibility, Results visibility, anonymous feedback and Peer nomination are set in each cycle (New Review Cycle > Reviewers and Review Details > Settings)."],
   ["Changes apply","New cycles only. Running cycles keep the values they started with."]
  ]},
  worker:{label:"Worker app",items:[
