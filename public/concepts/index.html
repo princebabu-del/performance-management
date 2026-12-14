@@ -86,6 +86,27 @@ button,input,select,textarea{font:inherit;color:inherit}
 .x{border:0;background:none;width:40px;height:40px;margin:-8px -12px 0 0;cursor:pointer;border-radius:8px}.x:hover{background:var(--track)}.x svg{width:20px;height:20px;fill:var(--text-tertiary)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#101828;color:#fff;padding:12px 20px;border-radius:8px;z-index:60}
 .empty{padding:32px;text-align:center;color:var(--text-tertiary)}
+
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip{display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 14px;border:1px solid var(--line2);border-radius:8px;background:#fff;cursor:pointer;font-weight:500;color:var(--text-secondary)}
+.chip input{width:20px;height:20px;accent-color:var(--blue);margin:0}.chip.is-on{border-color:var(--blue);background:var(--blue-t)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px}
+.k0{background:#2970FF}.k1{background:#F79009}.k2{background:#12B76A}.k3{background:#7A5AF8}.kx{background:#98A2B3}
+.cmp-dist{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;height:200px}
+.cmp-dist__col{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px}
+.cmp-dist__bars{display:flex;align-items:flex-end;gap:3px;width:100%;flex:1}.cmp-dist__bars span{flex:1;border-radius:4px 4px 0 0;min-height:2px}
+.delta{font-weight:600}.delta--up{color:#027A48}.delta--down{color:#B42318}.delta--flat{color:var(--text-tertiary)}
+.best{background:var(--green-t)}.worst{background:var(--red-t)}
+.legend span{display:inline-flex;align-items:center}.legend .dot{margin-right:6px}
+.cycbar{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;align-items:end;height:160px}.cycbar__col{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%}
+.cycbar__fill{width:100%;border-radius:6px 6px 0 0;background:#D0D5DD}.cycbar__fill.is-a{background:#2970FF}.cycbar__fill.is-b{background:#F79009}
+
+.dl{display:grid;gap:0}.dl__row{display:grid;grid-template-columns:200px repeat(var(--n,1),1fr);gap:16px;padding:10px 20px;border-bottom:1px solid var(--line)}.dl__row:last-child{border-bottom:0}
+.dl__k{color:var(--text-tertiary)}.dl__row.is-diff{background:var(--amber-t)}.dl__row--head{background:var(--bg);font-weight:600}
+.role-cols{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;height:220px}
+.role-cols__col{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px}
+.role-cols__bars{display:flex;align-items:flex-end;gap:4px;width:100%;flex:1}.role-cols__bars div{flex:1;border-radius:4px 4px 0 0;position:relative;min-height:2px}
+.role-cols__bars b{position:absolute;top:-18px;left:0;right:0;text-align:center;font-size:12px;line-height:16px;font-weight:600;color:var(--text-secondary)}
 @media(max-width:900px){.shell{grid-template-columns:1fr}.side{flex-direction:row;overflow-x:auto}.grid--4,.grid--2{grid-template-columns:1fr 1fr}.row{grid-template-columns:1fr;gap:12px}.main{padding:16px}}
 </style>
 </head>
@@ -230,12 +251,90 @@ function setC(t){S.ctab=t;go()}
 function addCA(){dlg("Log corrective action","",'<div class="field"><label class="field__label">Employee</label><select class="select" id="ce">'+EMP.map(function(e){return '<option>'+e.name+'</option>'}).join("")+'</select></div><div class="field"><label class="field__label">Action</label><select class="select" id="ct"><option>Verbal warning</option><option>Written warning</option><option>Safety coaching</option><option>Improvement plan</option></select></div><div class="field"><label class="field__label">Linked review</label><select class="select"><option>'+CYCLE+'</option><option>Not linked</option></select></div><div class="field"><label class="field__label">Details</label><textarea class="textarea"></textarea></div>','<button class="btn" onclick="closeDlg()">Cancel</button><button class="btn btn--primary" onclick="saveCA()">Save</button>')}
 function saveCA(){CORR.unshift({emp:$("#ce").value,type:$("#ct").value,date:"12/13/2026",by:"Rachel Kim",linked:CYCLE,st:"Open"});closeDlg();toast("Action logged.");go()}
 
+/* ===== Compare: groups and cycles ===== */
+var CYCN=["Q4 2025","Q1 2026","Q2 2026","Q3 2026","Q4 2026"],SERIES="Quarterly Crew Reviews";
+var DIMS={
+ Crew:{"Crew A":{n:14,avg:[3.5,3.7,3.8,4.0,4.2],comp:92,gap:0.1},"Crew B":{n:16,avg:[3.2,3.1,3.3,3.2,3.1],comp:64,gap:0.9},"Crew C":{n:13,avg:[3.0,3.1,3.0,2.9,2.6],comp:71,gap:0.5},"Crew D":{n:12,avg:[3.4,3.5,3.5,3.6,3.7],comp:88,gap:0.3}},
+ Branch:{"Austin":{n:22,avg:[3.2,3.3,3.4,3.5,3.6],comp:78,gap:0.4},"Dallas":{n:18,avg:[3.4,3.3,3.5,3.4,3.3],comp:69,gap:0.6},"Houston":{n:12,avg:[3.0,3.2,3.1,3.3,3.6],comp:83,gap:0.3},"San Antonio":{n:7,avg:[3.5,3.6,3.4,3.2,3.0],comp:57,gap:0.8}},
+ Trade:{"Roofing":{n:20,avg:[3.3,3.4,3.6,3.7,3.9],comp:90,gap:0.2},"Framing":{n:18,avg:[3.4,3.4,3.3,3.4,3.4],comp:58,gap:0.7},"Concrete":{n:12,avg:[3.2,3.1,3.0,2.9,2.9],comp:74,gap:0.5},"Electrical":{n:9,avg:[3.5,3.5,3.6,3.7,3.8],comp:81,gap:0.3}},
+ Manager:{"Luis Delgado":{n:14,avg:[3.9,4.0,4.1,4.2,4.3],comp:92,gap:0.1},"Sam Ortiz":{n:12,avg:[3.0,3.1,3.1,3.2,3.1],comp:64,gap:0.8},"Dana Cole":{n:10,avg:[3.1,2.9,2.8,2.7,2.6],comp:71,gap:0.6},"Rachel Kim":{n:8,avg:[3.4,3.4,3.5,3.5,3.5],comp:88,gap:0.3}}
+};
+var CM={mode:"Groups",dim:"Crew",sel:{Crew:["Crew A","Crew B"],Branch:["Austin","Dallas"],Trade:["Roofing","Framing"],Manager:["Luis Delgado","Dana Cole"]},cyc:4,a:4,b:3,by:"Company"};
+function dist(avg){var w=[1,2,3,4,5].map(function(r){return Math.exp(-Math.pow(r-avg,2)/(2*0.7*0.7))}),t=w.reduce(function(a,b){return a+b},0);return w.map(function(x){return Math.round(x/t*100)})}
+function gAvg(dim,g,i){return DIMS[dim][g].avg[i]}
+function coAvg(dim,i){var d=DIMS[dim],n=0,t=0;for(var g in d){n+=d[g].n;t+=d[g].n*d[g].avg[i]}return t/n}
+function coDist(dim,i){var d=DIMS[dim],out=[0,0,0,0,0],n=0;for(var g in d){var x=dist(d[g].avg[i]);n+=d[g].n;x.forEach(function(v,k){out[k]+=v*d[g].n})}return out.map(function(v){return Math.round(v/n)})}
+function fmtD(v){var a=Math.round(v*10)/10;return '<span class="delta delta--'+(Math.abs(v)<0.05?"flat":v>0?"up":"down")+'">'+(Math.abs(v)<0.05?"–  0.0":(v>0?"▲ +":"▼ ")+a.toFixed(1))+'</span>'}
+function sel2(id,opts,cur,fn,w){return '<select class="select" style="width:'+(w||"auto")+'" onchange="'+fn+'(this.value)">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(String(o[0])===String(cur)?" selected":"")+'>'+o[1]+'</option>'}).join("")+'</select>'}
+function setCm(k,v){CM[k]=(k==="a"||k==="b")?+v:v;if(k==="mode")CM.mode=v;go()}
+function toggleG(g){var l=CM.sel[CM.dim],i=l.indexOf(g);if(i>=0){if(l.length<=2){toast("Pick at least 2 to compare.");go();return}l.splice(i,1)}else{if(l.length>=4){toast("Compare up to 4 at a time.");go();return}l.push(g)}go()}
+
+function cmpGroups(){
+ var dim=CM.dim,all=Object.keys(DIMS[dim]),sel=CM.sel[dim],i=CM.cyc,co=coAvg(dim,i);
+ var chips='<div class="chips">'+all.map(function(g){var k=sel.indexOf(g);return '<label class="chip'+(k>=0?" is-on":"")+'"><input type="checkbox"'+(k>=0?" checked":"")+' onchange="toggleG(\''+g+'\')">'+(k>=0?'<i class="dot k'+k+'"></i>':"")+g+'</label>'}).join("")+'</div>';
+ var cards='<div class="grid grid--4" style="margin-bottom:16px">'+sel.map(function(g,k){var d=DIMS[dim][g];return '<div class="stat"><div class="stat__label"><i class="dot k'+k+'"></i> '+g+'</div><div class="stat__value">'+d.avg[i].toFixed(1)+'</div><div class="stat__hint">'+d.n+' people · '+fmtD(d.avg[i]-co)+' vs company</div></div>'}).join("")+'</div>';
+ var bars='<div class="card"><div class="card__head"><div><div class="card__title">Average rating</div><div class="card__sub">'+CYCN[i]+'</div></div></div><div class="card__body bars">'+sel.map(function(g,k){var v=gAvg(dim,g,i);return '<div class="bar"><span>'+g+'</span><div class="bar__track"><div class="bar__fill k'+k+'" style="width:'+v/5*100+'%"></div></div><span class="bar__val">'+v.toFixed(1)+'</span></div>'}).join("")+'<div class="bar"><span>Company</span><div class="bar__track"><div class="bar__fill kx" style="width:'+co/5*100+'%"></div></div><span class="bar__val">'+co.toFixed(1)+'</span></div></div></div>';
+ var ds=sel.map(function(g){return dist(gAvg(dim,g,i))});
+ var dchart='<div class="card"><div class="card__head"><div><div class="card__title">Rating distribution</div><div class="card__sub">Share of each group at each rating</div></div><div class="legend">'+sel.map(function(g,k){return '<span><i class="dot k'+k+'"></i>'+g+'</span>'}).join("")+'</div></div><div class="card__body"><div class="cmp-dist">'+[0,1,2,3,4].map(function(r){return '<div class="cmp-dist__col"><div class="cmp-dist__bars">'+ds.map(function(d,k){return '<span class="k'+k+'" style="height:'+d[r]/45*100+'%" title="'+d[r]+'%"></span>'}).join("")+'</div>'+score(r+1)+'<div class="who__sub">'+ds.map(function(d){return d[r]+'%'}).join(" · ")+'</div></div>'}).join("")+'</div></div></div>';
+ function pick(fn){var v=sel.map(function(g){return fn(DIMS[dim][g],g)});return v}
+ var rows=[["Average rating",pick(function(d){return d.avg[i]}),1,function(v){return v.toFixed(1)}],["Headcount",pick(function(d){return d.n}),0,function(v){return v}],["Reviews completed",pick(function(d){return d.comp}),1,function(v){return v+'%'}],["Self vs manager gap",pick(function(d){return d.gap}),-1,function(v){return '+'+v.toFixed(1)}],["Rated 4–5",pick(function(d){var x=dist(d.avg[i]);return x[3]+x[4]}),0,function(v){return v+'%'}],["Rated 1–2",pick(function(d){var x=dist(d.avg[i]);return x[0]+x[1]}),-1,function(v){return v+'%'}]];
+ var tbl='<div class="card"><div class="card__head"><div class="card__title">Side by side</div><button class="btn btn--sm" onclick="toast(\'Comparison exported as CSV.\')">Export CSV</button></div><table class="table"><thead><tr><th>Metric</th>'+sel.map(function(g,k){return '<th><i class="dot k'+k+'"></i> '+g+'</th>'}).join("")+'</tr></thead><tbody>'+rows.map(function(r){var mx=Math.max.apply(null,r[1]),mn=Math.min.apply(null,r[1]);return '<tr><td>'+r[0]+'</td>'+r[1].map(function(v){var c=r[2]===0||mx===mn?"":(r[2]>0?(v===mx?"best":v===mn?"worst":""):(v===mn?"best":v===mx?"worst":""));return '<td class="'+c+'">'+r[3](v)+'</td>'}).join("")+'</tr>'}).join("")+'</tbody></table></div>';
+ var hi=sel.slice().sort(function(a,b){return gAvg(dim,b,i)-gAvg(dim,a,i)}),gp=sel.slice().sort(function(a,b){return DIMS[dim][b].gap-DIMS[dim][a].gap})[0];
+ var note='<div class="note">'+hi[0]+' rates highest ('+gAvg(dim,hi[0],i).toFixed(1)+') and '+hi[hi.length-1]+' lowest ('+gAvg(dim,hi[hi.length-1],i).toFixed(1)+'), a spread of '+(gAvg(dim,hi[0],i)-gAvg(dim,hi[hi.length-1],i)).toFixed(1)+'. '+gp+' has the widest gap between self and manager ratings.</div>';
+ var roles=roleChart(sel.map(function(g,k){var d=DIMS[dim][g];return {label:g,cls:'k'+k,vals:[0,1,2,3].map(function(r){return roleAvg(d.avg[i],d.gap,r)})}}),CYCN[i]+' · what each kind of reviewer gave');
+ return cycDetail([i])+chips+cards+note+'<div class="grid grid--2">'+bars+dchart+'</div>'+roles+tbl}
+
+function cmpCycles(){
+ var a=CM.a,b=CM.b,by=CM.by,dim=by==="Company"?"Crew":by,groups=Object.keys(DIMS[dim]);
+ if(a===b)return '<div class="note note--amber">Pick two different cycles to compare.</div>';
+ var avgA=coAvg(dim,a),avgB=coAvg(dim,b),dA=by==="Company"?coDist(dim,a):coDist(dim,a),dB=coDist(dim,b);
+ var cards='<div class="grid grid--4" style="margin-bottom:16px">'+[[CYCN[a]+" average",avgA.toFixed(1),"Current"],[CYCN[b]+" average",avgB.toFixed(1),"Compared with"],["Change",fmtD(avgA-avgB),"Average rating"],["Completion",a===4?"71%":"100%",b===4?"vs 71%":"vs 100% last time"]].map(function(s){return '<div class="stat"><div class="stat__label">'+s[0]+'</div><div class="stat__value">'+s[1]+'</div><div class="stat__hint">'+s[2]+'</div></div>'}).join("")+'</div>';
+ var trend='<div class="card"><div class="card__head"><div><div class="card__title">Company average across the series</div><div class="card__sub">'+SERIES+'</div></div><div class="legend"><span><i class="dot k0"></i>'+CYCN[a]+'</span><span><i class="dot k1"></i>'+CYCN[b]+'</span></div></div><div class="card__body"><div class="cycbar">'+CYCN.map(function(n,i){var v=coAvg(dim,i);return '<div class="cycbar__col"><div class="who__sub">'+v.toFixed(1)+'</div><div class="cycbar__fill'+(i===a?" is-a":i===b?" is-b":"")+'" style="height:'+v/5*100+'%"></div><div class="who__sub">'+n+'</div></div>'}).join("")+'</div></div></div>';
+ var dchart='<div class="card"><div class="card__head"><div class="card__title">Rating distribution</div><div class="legend"><span><i class="dot k0"></i>'+CYCN[a]+'</span><span><i class="dot k1"></i>'+CYCN[b]+'</span></div></div><div class="card__body"><div class="cmp-dist" style="height:160px">'+[0,1,2,3,4].map(function(r){return '<div class="cmp-dist__col"><div class="cmp-dist__bars"><span class="k1" style="height:'+dB[r]/45*100+'%"></span><span class="k0" style="height:'+dA[r]/45*100+'%"></span></div>'+score(r+1)+'<div class="who__sub">'+dB[r]+'% → '+dA[r]+'%</div></div>'}).join("")+'</div></div></div>';
+ var tbl='<div class="card"><div class="card__head"><div class="card__title">By '+dim.toLowerCase()+'</div><button class="btn btn--sm" onclick="toast(\'Comparison exported as CSV.\')">Export CSV</button></div><table class="table"><thead><tr><th>'+dim+'</th><th class="num">'+CYCN[b]+'</th><th class="num">'+CYCN[a]+'</th><th class="num">Change</th><th>Completion</th></tr></thead><tbody>'+groups.map(function(g){var x=DIMS[dim][g],d=x.avg[a]-x.avg[b];return '<tr><td>'+g+'</td><td class="num">'+x.avg[b].toFixed(1)+'</td><td class="num">'+x.avg[a].toFixed(1)+'</td><td class="num">'+fmtD(d)+'</td><td>'+(a===4?x.comp+'%':'100%')+'</td></tr>'}).join("")+'<tr><td><b>Company</b></td><td class="num"><b>'+avgB.toFixed(1)+'</b></td><td class="num"><b>'+avgA.toFixed(1)+'</b></td><td class="num">'+fmtD(avgA-avgB)+'</td><td></td></tr></tbody></table></div>';
+ var mv='<div class="card"><div class="card__head"><div><div class="card__title">People who moved</div><div class="card__sub">Employees reviewed in both cycles (51)</div></div><div class="legend"><span><i class="dot k2"></i>14 up</span><span><i class="dot kx"></i>30 same</span><span><i class="dot k1"></i>7 down</span></div></div><table class="table"><tbody>'+[["Priya Nair","Roofing · Crew A",3,5],["Jess Whitfield","Framing · Crew B",3,5],["Carlos Mena","Concrete · Crew C",3,1],["Aaron Blake","Framing · Crew B",4,2]].map(function(r){return '<tr><td>'+r[0]+'<div class="who__sub">'+r[1]+'</div></td><td class="num">'+score(r[2])+' → '+score(r[3])+'</td><td class="num">'+fmtD(r[3]-r[2])+'</td></tr>'}).join("")+'</tbody></table></div>';
+ var g=coGap(dim),roles=roleChart([{label:CYCN[a],cls:'k0',vals:[0,1,2,3].map(function(r){return roleAvg(avgA,g,r)})},{label:CYCN[b],cls:'k1',vals:[0,1,2,3].map(function(r){return roleAvg(avgB,g,r)})}],'Company, change shown under each role',true);
+ return cycDetail([a,b])+cards+'<div class="grid grid--2">'+trend+dchart+'</div>'+roles+tbl+mv}
+
+function V_compare(){
+ var cyOpts=CYCN.map(function(n,i){return [i,n]}),isG=CM.mode==="Groups";
+ return head("Compare","Compare ratings across crews, branches, trades or managers, or compare a recurring cycle with its earlier runs.",'<button class="btn" onclick="toast(\'Comparison saved to Reports.\')">Save comparison</button>')
+ +'<div class="toolbar">'+seg(["Groups","Cycles"],CM.mode,"setCmMode")
+ +(isG?'<span class="who__sub">Compare by</span>'+sel2("d",[["Crew","Crew"],["Branch","Branch"],["Trade","Trade"],["Manager","Manager"]],CM.dim,"setCmDim")+'<span class="who__sub">Cycle</span>'+sel2("c",cyOpts,CM.cyc,"setCmCyc")
+  :'<span class="who__sub">Series</span><select class="select" style="width:auto"><option>'+SERIES+'</option></select><span class="who__sub">Current</span>'+sel2("a",cyOpts,CM.a,"setCmA")+'<span class="who__sub">Compare with</span>'+sel2("b",cyOpts,CM.b,"setCmB")+'<span class="who__sub">Break down by</span>'+sel2("y",[["Company","Crew"],["Branch","Branch"],["Trade","Trade"],["Manager","Manager"]],CM.by,"setCmBy"))+'</div>'
+ +(isG?'':'<div class="note">Only cycles from the same recurring series can be compared, so the questions and rating scale match.</div>')
+ +(isG?cmpGroups():cmpCycles())}
+function setCmMode(v){CM.mode=v;go()}function setCmDim(v){CM.dim=v;go()}function setCmCyc(v){CM.cyc=+v;go()}
+function setCmA(v){CM.a=+v;go()}function setCmB(v){CM.b=+v;go()}function setCmBy(v){CM.by=v;go()}
+
+/* ===== Compare: cycle details + average rating by reviewer role ===== */
+var CYD=[
+ {name:"Q4 2025 Crew Reviews",period:"10/01/2025 – 12/31/2025",due:"01/15/2026",status:"Closed",ppl:48,roles:["Self","Manager"]},
+ {name:"Q1 2026 Crew Reviews",period:"01/01/2026 – 03/31/2026",due:"04/15/2026",status:"Closed",ppl:50,roles:["Self","Manager","Peer"]},
+ {name:"Q2 2026 Crew Reviews",period:"04/01/2026 – 06/30/2026",due:"07/15/2026",status:"Closed",ppl:52,roles:["Self","Manager","Peer"]},
+ {name:"Q3 2026 Crew Reviews",period:"07/01/2026 – 09/30/2026",due:"10/15/2026",status:"Closed",ppl:54,roles:["Self","Manager","Peer","Direct report"]},
+ {name:"Q4 2026 Crew Reviews",period:"10/01/2026 – 12/31/2026",due:"01/15/2027",status:"Active",ppl:59,roles:["Self","Manager","Peer","Direct report"]}];
+var ROLES=["Self","Manager","Peer","Direct report"];
+function cycDetail(ix){
+ var rows=[["Cycle",function(c){return c.name}],["Review type",function(){return "Crew review"}],["Recurring",function(c,i){return "Quarterly · run "+(i+1)+" of Unlimited"}],["Review period",function(c){return c.period}],["Due date",function(c){return c.due}],["Status",function(c){return c.status}],["Participants",function(c){return c.ppl+" people"}],["Reviewer roles",function(c){return c.roles.join(", ")}],["Rating format",function(){return "Numbers (1–5)"}],["Anonymous feedback",function(c){return c.roles.indexOf("Peer")<0?"Not collected":"Shown when 3+ respond"}]];
+ var out='<div class="card"><div class="card__head"><div><div class="card__title">Review cycle details</div><div class="card__sub">'+(ix.length>1?"Rows in amber differ between the two cycles":"The cycle the numbers below come from")+'</div></div></div><div class="dl">';
+ if(ix.length>1)out+='<div class="dl__row dl__row--head" style="--n:'+ix.length+'"><span></span>'+ix.map(function(i,k){return '<span><i class="dot k'+k+'"></i> '+(k?"Compared with":"Current")+'</span>'}).join("")+'</div>';
+ rows.forEach(function(r){var v=ix.map(function(i){return r[1](CYD[i],i)}),diff=ix.length>1&&v[0]!==v[1]&&r[0]!=="Cycle";
+  out+='<div class="dl__row'+(diff?" is-diff":"")+'" style="--n:'+ix.length+'"><span class="dl__k">'+r[0]+'</span>'+v.map(function(x){return '<span>'+(r[0]==="Status"?badge(x==="Active"?"On track":"Done").replace(/>[^<]*</,">"+x+"<"):x)+'</span>'}).join("")+'</div>'});
+ return out+'</div></div>'}
+function roleAvg(avg,gap,r){var v=[avg+gap,avg,avg+0.15-gap*0.1,avg+0.25-gap*0.15][r];return Math.max(1,Math.min(5,v))}
+function coGap(dim){var d=DIMS[dim],n=0,t=0;for(var g in d){n+=d[g].n;t+=d[g].n*d[g].gap}return t/n}
+function roleChart(series,sub,showDelta){
+ var cols=ROLES.map(function(role,r){
+  return '<div class="role-cols__col"><div class="role-cols__bars">'+series.map(function(s,k){return '<div class="'+s.cls+'" style="height:'+s.vals[r]/5*100+'%"><b>'+s.vals[r].toFixed(1)+'</b></div>'}).join("")+'</div><div style="font-weight:500">'+role+'</div>'+(showDelta?'<div class="who__sub">'+fmtD(series[0].vals[r]-series[1].vals[r])+'</div>':"")+'</div>'}).join("");
+ return '<div class="card"><div class="card__head"><div><div class="card__title">Average rating by reviewer role</div><div class="card__sub">'+sub+'</div></div><div class="legend">'+series.map(function(s){return '<span><i class="dot '+s.cls+'"></i>'+s.label+'</span>'}).join("")+'</div></div><div class="card__body" style="padding-top:32px"><div class="role-cols">'+cols+'</div></div></div>'}
+
 /* ===== shell ===== */
-var NAVS=[["reports","Reports"],["calibration","Calibration"],["disputes","Disputes"],["actions","Review actions"],["people","History and goals"],["corrective","Corrective and rehire"],["settings","Settings"]];
+var NAVS=[["reports","Reports"],["compare","Compare"],["calibration","Calibration"],["disputes","Disputes"],["actions","Review actions"],["people","History and goals"],["corrective","Corrective and rehire"],["settings","Settings"]];
 function go(){
  var open=Object.keys(DISP).filter(function(k){return DISP[k].status==="Open"}).length;
  $("#side").innerHTML='<div class="side__note">Admin view. Concepts only, with made-up data.</div>'+NAVS.map(function(n){return '<button class="side__item'+(S.view===n[0]?" is-on":"")+'" onclick="nav(\''+n[0]+'\')">'+n[1]+(n[0]==="disputes"&&open?'<span class="side__count">'+open+'</span>':"")+'</button>'}).join("");
- $("#main").innerHTML={reports:V_reports,calibration:V_calibration,disputes:V_disputes,actions:V_actions,people:V_people,corrective:V_corrective,settings:V_settings}[S.view]();
+ $("#main").innerHTML={reports:V_reports,compare:V_compare,calibration:V_calibration,disputes:V_disputes,actions:V_actions,people:V_people,corrective:V_corrective,settings:V_settings}[S.view]();
 }
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeDlg()});
 go();

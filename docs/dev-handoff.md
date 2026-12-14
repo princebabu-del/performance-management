@@ -78,7 +78,7 @@ Built-but-hidden features. Defaults set in `scenarios.js`; flag list in `FLAGS`.
 | `pause` | off | yes | **Pause Cycle** in the cycle kebab and bulk bar (Active cycles) and the Paused state / **Resume Cycle** | `app.js:602`, `layers/20-cycles-bulk.js:18` |
 | `project` | off | yes | **Project Completion Review** cycle type: Review Type option in New Review Cycle and the Review Type filter | `layers/38-project-review-flag.js` |
 | `sigUpload` | off | yes | E-signature answer gets an **Upload** tab (PNG/JPG, max 2 MB) beside Type / Draw | `app.js:1576` |
-| `stars` | off | yes | Rating format **Stars (1-5)** in the Rating System filter, the cycle's Rating format, and the Rating Scale in Settings (the Settings format switch only shows when on) | `app.js:1462`, 8 refs |
+| `stars` | off | yes | Rating format **Stars (1-5)** in the Rating System filter, the cycle's Rating format, and the Rating Scale in Settings (the Settings format switch only shows when on) | `app.js:1486`, 8 refs |
 | `extendPhase` | off | yes | Cycle kebab > **Extend a Phase** (Active General Review cycles only) | `app.js:602`, `layers/19-extend-period.js` |
 | `rejectReason` | off | yes | Rejecting a peer nomination first asks for a required reason. Off: rejected nominations are dropped and no reason is kept | `layers/17-cycle-detail-layout.js:124` |
 | `oldReceived` | off | yes, forced off on load | Worker app > For me > open a received review: ON = earlier stars + area list (kept for history), OFF = rating card + read-only review form | `layers/26-worker-received-reviews.js:89` |
@@ -113,7 +113,7 @@ Source: `topnav.js`, `app.js:1837-1860`, `layers/34-listing-v2.js:33-48`.
 | Entry | Destination |
 |---|---|
 | Top nav > HR > **Performance** (V2: plain link, no submenu) | Performance page, tab bar: **My Tasks** (view `home`) / **Review Cycles** (`cycles`) / **Review Forms** (`templates`) |
-| Gear menu > **Company settings** (`topnav.js:177`) | Settings page (`settings`), Performance section |
+| Gear menu > **Company settings** (`topnav.js:177`) | Settings page (`settings`), **HR** tab (Performance settings are the last sections) |
 | Review Cycles row click (non-draft) | Review Details page (`cycle`), tabs Overview / Participants / Linked Cycles (+ flagged tabs) |
 | Review Cycles row click (draft) / "Continue Setup" | New Review Cycle editor (`wizard`) |
 | Review Forms row click / Add Form | Review Form editor (`builder`) |
@@ -542,12 +542,13 @@ Entry: My Tasks `Start Review` / `Continue`. Full-page writer: header `Exit`, na
 ---
 
 ### 12. Settings (company)
-Source: `app.js:1455-1470`, `layers/14:506-525`, `layers/15:19-31`.
-Entry: gear menu > Company settings. Left nav lists Time Tracking, Expenses, Payroll, Onboarding, HR, **Performance** (NEW, only live item), Company Info, API Integration, Form I-9, Org Chart; others toast `{name} settings are unchanged.`
-Performance page ("Company defaults for review cycles. Saved changes apply to new cycles; live cycles are changed from each cycle's Settings tab."):
-1. **Rating Scale**: 5 level-name inputs next to the level badge (Numbers 1-5; Stars tab only with `stars` flag). Saves on change, toast `Rating scale saved.` Used by every cycle and form.
-2. **Cycle Reopening**: `Who can reopen it?` multi-select: Admin and HR Admin are locked (always included, cannot be removed; tooltip `{role}s can always reopen a cycle`); optional HR Manager, Reporting Manager, Crew Manager, Project Manager, Department Manager, Branch Manager. Each change toasts `Saved. Applies to all cycles.` Only the roles `Admin` (HR admin session) and `HR Manager` map to a signed-in role in code (`CS_ROLE_NAME`); manager roles have no matching prototype user (**Unconfirmed**).
-3. **Employee Communication**: accordion of four message templates (`Review to Complete`, `Self Review Ready`, `Reminder`, `Results Ready`), each with variable chips (`{cycleName}`, `{employeeName}`, `{link}`, `{dueDate}`), editable textarea, checkboxes `Include greetings` / `Set to default message`. No save handler; EN/ES described in copy. **Unconfirmed** persistence.
+Source: `app.js:1455-1500` (`V.settings`), `layers/14:506-525`, `layers/15:19-31`, CSS `02-lumber-production.css` (end of file).
+Entry: gear menu > Company settings. Left nav lists Time Tracking, Expenses, Payroll, Onboarding, General ledger, **HR** (the only live tab, opens by default), Company Info, API Integration, Form I-9, Org Chart; Payroll, Onboarding, General ledger and API Integration show a chevron; the others toast `{name} settings are unchanged.` There is **no separate Performance tab**: Performance settings live inside HR. The nav is sticky (`top:72px`, below the top bar) while the page scrolls; at 1100px and narrower it becomes a horizontal strip and is not sticky.
+HR page ("Manage your team members and their account permissions here."). Sections in order, each a two-column row (title + description left, controls right):
+1. **Employee Communication** > `Messaging`: one accordion grouped by uppercase subheaders **RESOURCES** (Active Users Message, open by default), **EMPLOYEE ONBOARDING**, **EMPLOYEE TERMINATION**, **LEARNING**, then **PERFORMANCE** (new): `Review to Complete`, `Self Review Ready`, `Reminder`, `Results Ready`, each with variable chips (`{cycleName}`, `{employeeName}`, `{link}`, `{dueDate}`), editable textarea, checkboxes `Include greetings in the message` / `Set to default message`. Below: `Edit SMS Template` and `Edit Email Template` role pickers. No save handler; EN/ES described in copy. **Unconfirmed** persistence.
+2. **HR Settings**, **Job Titles** (table, kebab per row, `Add Job Title`), **Users**, **Employee Profile Information** (8 checkboxes), **HR Onboarding** (5 role pickers + Company Logo Usage), **Form I-9 Automation**, **Document Management**: **static copies of the existing HR page** for context. Controls toast `This HR setting is unchanged.`; nothing persists. Not part of the performance scope.
+3. **Performance Rating Scale**: 5 level-name inputs next to the level badge (Numbers 1-5; Stars tab only with `stars` flag). Saves on change, toast `Rating scale saved.` Used by every cycle and form.
+4. **Performance Cycle Reopening**: `Who can reopen it?` multi-select (shared multi-select, same bordered field as the HR role pickers): Admin and HR Admin are locked (always included, cannot be removed; tooltip `{role}s can always reopen a cycle`); optional HR Manager, Reporting Manager, Crew Manager, Project Manager, Department Manager, Branch Manager. Each change toasts `Saved. Applies to all cycles.` Only the roles `Admin` (HR admin session) and `HR Manager` map to a signed-in role in code (`CS_ROLE_NAME`); manager roles have no matching prototype user (**Unconfirmed**).
 Old per-cycle defaults (`selfVis`, `results`) moved into each cycle (editor Evaluation & Scoring); `D.settings` keeps them only as the starting value.
 
 ---
@@ -1105,15 +1106,15 @@ Ordered most urgent first, one flat list: **remind** (overdue reviews, one bulk 
 
 ### 4. Company Settings
 
-Page: **Settings > Performance** (`V.settings`, `app.js:1455`; only the Performance section is live, other nav items toast "unchanged"). Subtitle: "Company defaults for review cycles. Saved changes apply to new cycles; live cycles are changed from each cycle's Settings tab."
+Page: **Settings > HR** (`V.settings`, `app.js:1455`; HR is the only live tab, other nav items toast "unchanged"). Performance settings are sections inside HR, after Document Management, named **Performance Rating Scale** and **Performance Cycle Reopening**; performance messages sit in HR's Employee Communication under a **PERFORMANCE** subheader. Saved changes apply to new cycles; live cycles are changed from each cycle's Settings tab.
 
 #### 4.1 What the Settings page actually exposes today
 
 | Setting | Options | Default | Affects | Source |
 |---|---|---|---|---|
-| **Rating Scale** | Names for the 5 levels; one list per format: Numbers (1-5) `levels`, Stars (1-5) `starLevels` (format switch only when flag `stars` on) | Needs improvement / Developing / Meets expectations / Exceeds expectations / Outstanding (ES in `LV_ES`: Necesita mejorar, En desarrollo, Cumple expectativas, Supera expectativas, Sobresaliente) | Every cycle and form that rates (Rating card "What employees see", worker rating badge). [Dev note] changing it never rewrites past ratings; closed cycles keep the scale they ran with | `app.js:1462`, `D.settings.levels/starLevels` |
-| **Cycle Reopening: Who can reopen it?** | Multi-select from Admin, HR Admin, HR Manager, Reporting/Crew/Project/Department/Branch Manager (no Foreman/Worker). **Admin and HR Admin are locked on** | Admin, HR Admin | Which viewers can use **Reopen Cycle** (role mapping: admin -> "Admin", hr -> "HR Manager" via `CS_ROLE_NAME`). Saved toast: "Saved. Applies to all cycles." | `layers/14:511-535`, `layers/15:19` |
-| **Employee Communication** (SMS/email templates, EN and ES) | 4 editable messages with `{cycleName} {employeeName} {link} {dueDate}` variables; "Include greetings", "Set to default message" checkboxes | see below | Messages sent to reviewers/employees | `app.js:1457` (`MSG`) |
+| **Performance Rating Scale** | Names for the 5 levels; one list per format: Numbers (1-5) `levels`, Stars (1-5) `starLevels` (format switch only when flag `stars` on) | Needs improvement / Developing / Meets expectations / Exceeds expectations / Outstanding (ES in `LV_ES`: Necesita mejorar, En desarrollo, Cumple expectativas, Supera expectativas, Sobresaliente) | Every cycle and form that rates (Rating card "What employees see", worker rating badge). [Dev note] changing it never rewrites past ratings; closed cycles keep the scale they ran with | `app.js:1486`, `D.settings.levels/starLevels` |
+| **Performance Cycle Reopening: Who can reopen it?** | Multi-select from Admin, HR Admin, HR Manager, Reporting/Crew/Project/Department/Branch Manager (no Foreman/Worker). **Admin and HR Admin are locked on** | Admin, HR Admin | Which viewers can use **Reopen Cycle** (role mapping: admin -> "Admin", hr -> "HR Manager" via `CS_ROLE_NAME`). Saved toast: "Saved. Applies to all cycles." | `layers/14:511-535`, `layers/15:19` |
+| **Employee Communication > Performance** (SMS/email templates, EN and ES) | 4 editable messages (under the PERFORMANCE subheader of HR's Messaging list) with `{cycleName} {employeeName} {link} {dueDate}` variables; "Include greetings", "Set to default message" checkboxes | see below | Messages sent to reviewers/employees | `app.js:1460` (`MSG`) |
 
 Message templates (defaults): **Review to Complete** ("Your {cycleName} review for {employeeName} is ready. Open: {link} . Due {dueDate}"), **Self Review Ready**, **Reminder** ("Reminder: your {cycleName} review is due {dueDate}. Open: {link}"), **Results Ready** ("...Please confirm you received them: {link}"). Edits are UI-only in the prototype (no save wiring) **[Unconfirmed]**.
 
