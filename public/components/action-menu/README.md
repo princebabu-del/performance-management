@@ -16,7 +16,7 @@ The list of actions behind a kebab (⋮), "More" or split button: Move Up, Move 
 | Part | Value |
 | --- | --- |
 | Container | #FFF · 1px #EAECF0 · 8px radius · **4px padding** · lg shadow · min 200px, as wide as the longest label |
-| Item | 36px · **8px 12px padding** · 8px radius · no gap between items |
+| Item | 32px · **6px 12px padding** · 8px radius · 4px gap between items |
 | Label | Inter 14/20 medium #101828 |
 | Icon | 20px #344054, 1.5px stroke, 8px before the label |
 | Hover / focus | #F9FAFB (focus adds a 2px inset blue ring) |

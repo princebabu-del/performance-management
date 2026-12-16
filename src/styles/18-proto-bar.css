@@ -1,8 +1,8 @@
-/* ---------- Prototype bar: black strip fixed to the bottom of the screen. Holds the Scenarios and Dev notes buttons;
+/* ---------- Prototype bar: black strip at the very bottom of the page (in the page, not floating, so it never covers content). Holds the Scenarios and Dev notes buttons;
    each opens a dropdown above the bar (max 90vh, then scrolls). Markup: public/js/scenarios.js (bar + Scenarios), public/js/dev-notes.js ---------- */
 :root{--proto-bar-h:48px}
-body{padding-bottom:calc(var(--proto-bar-h) + env(safe-area-inset-bottom,0px))}
-.proto-bar{position:fixed;left:0;right:0;bottom:0;z-index:1400;display:flex;align-items:center;gap:8px;height:calc(var(--proto-bar-h) + env(safe-area-inset-bottom,0px));padding:0 max(12px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(12px,env(safe-area-inset-left,0px));background:#000;box-sizing:border-box}
+body{position:relative;min-height:100vh;min-height:100dvh;box-sizing:border-box;padding-bottom:calc(var(--proto-bar-h) + env(safe-area-inset-bottom,0px))}
+.proto-bar{position:absolute;left:0;right:0;bottom:0;z-index:1400;display:flex;align-items:center;gap:8px;height:calc(var(--proto-bar-h) + env(safe-area-inset-bottom,0px));padding:0 max(12px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(12px,env(safe-area-inset-left,0px));background:#000;box-sizing:border-box}
 .proto-bar__item{position:relative;display:flex}
 .proto-bar__btn{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px 0 10px;border:0;border-radius:8px;background:transparent;color:#fff;font:inherit;font-weight:600;font-size:13px;cursor:pointer;transition:background .15s}
 .proto-bar__btn:hover{background:#262626}

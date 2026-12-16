@@ -46,7 +46,7 @@ function rkRestoreState(){let t=null,hard=false;
    const pm=document.querySelector("#layer .ep-main");if(pm)requestAnimationFrame(()=>{pm.scrollTop=o.prof.y||0})}
   requestAnimationFrame(()=>{scrollTo(0,o.y||0);const sc=document.querySelector(".editor__main .reviewer-table__scroll");if(sc&&o.tableX){sc.scrollLeft=o.tableX;sc.classList.toggle("is-scrolled",sc.scrollLeft>0)}});
   return true}catch(e){console.warn("Couldn't restore state after refresh; opening the page fresh",e);return false}}
-const RK_KEYS={cycle:["cid","tab"],cycles:["cycTab"],templates:["tplTab"],myreviews:["mrTab"]};
+const RK_KEYS={cycle:["cid","tab"],cycles:["cycTab"],templates:["tplTab"],myreviews:["mrTab"],settings:["setTab"]};
 /* read once now, before later scripts render the home screen and rewrite the hash */
 const rkBoot=(()=>{const h=location.hash.replace(/^#\/?/,"");if(!h)return null;
  if(h==="new-review-cycle")return {view:"wizard",p:new URLSearchParams()}; // old link format

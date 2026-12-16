@@ -31,7 +31,7 @@ body.listpage-v2 .card .tbl th .ls-sort{padding:0 16px}
 body.listpage-v2 .card .tbl th.num .ls-sort-i{order:-1}
 
 /* Header row 44px, body rows 56px (same as V1) */
-body.listpage-v2 .card .tbl th{height:44px}
+body.listpage-v2 .card .tbl th{height:40px}
 body.listpage-v2 .card .tbl td{height:56px}
 /* Action buttons: 36x36 with a 20px icon (V1 is 40x40); Continue setup / Reopen match the 36px height */
 body.listpage-v2 .card .tbl td.act .btn.ghost{width:36px;height:36px;padding:8px}
@@ -85,8 +85,8 @@ body.listpage-v2 .listing-toolbar .srch__input::-webkit-search-decoration{-webki
 body.listpage-v2 .listing-toolbar .lb-btn.col-open,body.listpage-v2 .listing-toolbar .lb-btn.col-open:hover{background:#fff;color:#344054;box-shadow:0 1px 2px rgba(16,24,40,.05),0 0 0 4px rgba(152,162,179,.14)}
 
 /* Action buttons: assign / reopen + more options; the sizing row reserves two 36px buttons + 8px gap (V1 is 88px) */
-body.listpage-v2 .cl-sizer-act{width:80px}
-body.listpage-v2 .cl-sizer-act--kebab{width:36px}   /* Archive and Reopened rows have only the kebab: column = 36px button + 8px padding each side */
+body.listpage-v2 .cl-sizer-act{width:72px}   /* 2 buttons x 32px + 8px gap */
+body.listpage-v2 .cl-sizer-act--kebab{width:32px}   /* Archive and Reopened rows have only the kebab */
 
 /* ---------- Overview (V2): same "Performance" header as the listing tabs — 24/32/0 padding, 16px to the tabs ---------- */
 body.perf-head .pagehead{display:flex;flex-direction:column;gap:16px;padding-top:24px}
@@ -219,7 +219,7 @@ body.editor-white .editor__main>.section+.section{border-top:2px solid #F2F4F7;p
 body.editor-white .editor__nav-item:hover{background:#F9FAFB}
 body.editor-white .editor__nav-item.on{background:#F2F4F7}
 /* items: 8px top/bottom, 12px sides; 20px text line → 36px tall */
-body.editor-white .editor__nav-item{padding:8px 12px}
+body.editor-white .editor__nav-item{height:40px;box-sizing:border-box;padding:10px 12px}
 body.editor-white .editor__nav-label{line-height:20px}
 /* setting titles (the question column) in secondary text */
 body.editor-white .setting-title,body.editor-white .setting .field__label{color:var(--text-secondary)}   /* small labels inside a setting (Who can reopen it?, Exclude) match the setting title */

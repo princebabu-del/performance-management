@@ -12,10 +12,10 @@
  *   ┌──────────────────────────────────────────────┐
  *   │ 🔍 Search                                    │   ← search row (optional): 40px, borderless
  *   ├──────────────────────────────────────────────┤   ← 1px #EAECF0 divider
- *   │ ┌──────────────────────────────────────────┐ │   ← list: 4px padding, 2px gap
+ *   │ ┌──────────────────────────────────────────┐ │   ← list: 4px padding, 4px gap
  *   │ │ ☐ Select all                             │ │   ← optional, divider under it
  *   │ │──────────────────────────────────────────│ │
- *   │ │ ☑ Ana Lopez                              │ │   ← option: 8px 12px padding, checkbox + 8px gap
+ *   │ │ ☑ Ana Lopez                              │ │   ← option: 32px, 6px 12px padding, checkbox + 8px gap
  *   │ │   Foreman                                │ │   ← secondary line, 12px #667085, 2px gap
  *   │ │ ☐ Worker                       Same role │ │   ← trailing meta, 12px medium #667085
  *   │ └──────────────────────────────────────────┘ │
@@ -34,10 +34,10 @@
  *                         No secondary text             With secondary text (`description`)
  *   ────────────────────  ────────────────────────────  ─────────────────────────────────────
  *   No search             options in the 4px menu,      options in the 4px menu,
- *                         36px rows, max 7 → 260px      56px rows, max 7 → 400px
+ *                         32px rows, max 7 → 256px      52px rows, max 7 → 396px
  *   Search                48px search row + divider     48px search row + divider
- *   (`searchPlaceholder`) + 4px list, 36px rows         + 4px list, 56px rows
- *   A list uses 56px rows as soon as any option has a description; an option without one keeps a single line.
+ *   (`searchPlaceholder`) + 4px list, 32px rows         + 4px list, 52px rows
+ *   A list uses 52px rows as soon as any option has a description; an option without one keeps a single line.
  *   Search matches the primary and the secondary text.
  *
  * ─────────────────────────────────────────────────────────────────────────────
@@ -50,14 +50,14 @@
  *                   20px #667085 magnifier at 12px left · 8px gap · 14/20 regular #101828 text · #98A2B3 placeholder.
  *                   1px #EAECF0 divider under it. No box around the input, no focus border or ring.
  *   Search clear    16px x-close in text-tertiary #667085, 8px after the text, shown once there is text; empties the search
- *   Option          hugs content (36px) · 8px 12px padding · 8px radius
+ *   Option          32px one-line (6px 12px padding) · 52px two-line (6px 12px) · 8px radius
  *   Primary text    Inter 14/20 medium · #101828 (text-primary)
  *   Secondary text  Inter 12/18 medium · #667085 (text-tertiary) · 2px under the primary line
  *   Link in it      Inter 12/18 semibold · #2970FF, e.g. "Preview" (opens the item without picking it)
- *   Option gap      2px
+ *   Option gap      4px
  *   Height          7 options, then vertical scroll.
- *                   max-height = 7 × row + 8px → 260px for one-line rows (36px),
- *                   400px for two-line rows (56px = 8 + 20 + 2 + 18 + 8)
+ *                   max-height = 7 × row + 6 × 4px gap + 8px → 256px for one-line rows (32px),
+ *                   396px for two-line rows (52px = 6 + 20 + 2 + 18 + 6)
  *   Scrollbar       native bar hidden. Thumb: 6px wide, 3px radius, 2px from the right border, 4px from top/bottom,
  *                   min 24px tall, #D0D5DD (#98A2B3 on hover / drag), z-index above the options, so it overlaps
  *                   their right edge. Shown only while the pointer is over the menu (or while dragging).
@@ -112,7 +112,7 @@
  * ─────────────────────────────────────────────────────────────────────────────
  *   State        Background  Checkbox                     Notes
  *   ───────────  ──────────  ───────────────────────────  ───────────────────────────────
- *   Default      none        20px, 6px radius, 1.5px #D0D5DD  36px (56px two-line), 8px 12px padding, 8px radius
+ *   Default      none        20px, 6px radius, 1.5px #D0D5DD  32px, 6px 12px padding (52px two-line, 6px 12px), 8px radius
  *   Hover        #F9FAFB     border #98A2B3
  *   Checked      none        #2970FF fill, white 14px check   No row fill: the checkbox carries the state
  *   Focus (kbd)  —           2px #2970FF outline, 2px offset
@@ -153,9 +153,9 @@ const MENU_TOKENS = {
     focus: { border: "#2970FF", ring: "0 0 0 4px rgba(41,112,255,.16)" },
     clear: { size: 16, hit: 20, right: 10, gap: 8, color: "#667085" },   // × once there is text, text-tertiary
   },
-  list: { padding: 4, gap: 0, maxVisible: 7 },
+  list: { padding: 4, gap: 4, maxVisible: 7 },
   option: {
-    minHeight: 36, twoLineHeight: 56, paddingY: 8, paddingX: 12, radius: 8, lineGap: 2,
+    minHeight: 32, twoLineHeight: 52, paddingY: 6, twoLinePaddingY: 6, paddingX: 12, radius: 8, lineGap: 2,
     primary: { fontSize: 14, lineHeight: 20, fontWeight: 500, color: "#101828" },
     secondary: { fontSize: 12, lineHeight: 18, fontWeight: 500, color: "#667085" },
     link: { fontSize: 12, lineHeight: 18, fontWeight: 600, color: "#2970FF" },   // e.g. "Preview" in the secondary line
@@ -285,7 +285,7 @@ function useHideNativeBar() {
 }
 
 export interface MenuListProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "style"> {
-  /** one option's height: 40 (one line) or 56 (with a secondary line) */
+  /** one option's height: 32 (one line) or 52 (with a secondary line) */
   rowHeight?: number;
   maxVisible?: number;
   listRef?: React.Ref<HTMLDivElement>;
@@ -293,7 +293,7 @@ export interface MenuListProps extends Omit<React.HTMLAttributes<HTMLDivElement>
 }
 
 /**
- * The list: 4px padding, 2px gap, `maxVisible` rows tall, then scrolls.
+ * The list: 4px padding, 4px gap, `maxVisible` rows tall, then scrolls.
  * The native scrollbar is hidden; a thumb is drawn over the rows' right edge while the pointer is over the list.
  */
 function MenuList({ rowHeight = M.option.minHeight, maxVisible = M.list.maxVisible, listRef, children, ...rest }: MenuListProps) {
@@ -411,7 +411,7 @@ function MenuEmpty({ children = "No matches" }: { children?: React.ReactNode }) 
 const matchesQuery = (q: string, label: string, description?: string) =>
   !q.trim() || `${label} ${description ?? ""}`.toLowerCase().includes(q.trim().toLowerCase());
 
-/** row height for a list: 56 when any option has a secondary line */
+/** row height for a list: 52 when any option has a secondary line */
 const rowHeightFor = (opts: { description?: string }[]) =>
   opts.some((o) => o.description) ? M.option.twoLineHeight : M.option.minHeight;
 
@@ -522,7 +522,7 @@ function OptionRow({
       onMouseLeave={() => setHover(false)}
       style={{
         display: "flex", alignItems: "center", gap: O.checkboxGap, flexShrink: 0, boxSizing: "border-box",
-        minHeight: O.minHeight, padding: `${O.paddingY}px ${O.paddingX}px`,
+        minHeight: O.minHeight, padding: `${description ? O.twoLinePaddingY : O.paddingY}px ${O.paddingX}px`,
         borderRadius: divider ? `${O.radius}px ${O.radius}px 0 0` : O.radius,
         borderBottom: divider ? `1px solid ${T.color.divider}` : undefined, marginBottom: divider ? 2 : undefined,
         background: hover && !disabled ? O.hover : "transparent", cursor: disabled ? "default" : "pointer",

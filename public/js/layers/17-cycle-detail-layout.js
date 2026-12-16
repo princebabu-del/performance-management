@@ -299,7 +299,8 @@ function cdBulkFit(){const wrap=document.querySelector(".cd-bulk-wrap");if(!wrap
 /* row kebab menus float (position:fixed) so the card / table scroller can't clip them; flip above the button near the bottom */
 function cdKbPlace(){const m=document.querySelector(".cd-kb-menu");if(!m)return;const b=m.parentElement.querySelector(".cd-kb");if(!b)return;
  const r=b.getBoundingClientRect(),h=m.offsetHeight,w=m.offsetWidth,below=r.bottom+4+h<=innerHeight-8;
- m.style.top=(below?r.bottom+4:Math.max(8,r.top-4-h))+"px";m.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+"px"}
+ m.style.top=(below?r.bottom+4:Math.max(8,r.top-4-h))+"px";m.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+"px";
+ typeof menuAlignRight==="function"&&menuAlignRight(m,r)}
 /* header "select all" boxes marked data-indet show the indeterminate (–) state when only some rows are selected; it's a DOM property, so set it after each render */
 const bulkIndet=()=>document.querySelectorAll("input[data-indet]").forEach(i=>{i.indeterminate=true});
 const _renderBulk=render;render=function(...a){_renderBulk(...a);bulkIndet();if(S.view==="cycle"){cdBulkFit();cdKbPlace()}if(S.view==="cycles")cdBulkFit()};

@@ -1,0 +1,28 @@
+/* Toggle (spec: public/components/toggle/Toggle.tsx, sm 36×20) + Settings > Time Tracking > Notification Configuration rows */
+.toggle{position:relative;flex:none;width:36px;height:20px;padding:2px;border:0;border-radius:12px;background:#F2F4F7;cursor:pointer;box-sizing:border-box;transition:background-color .15s ease-out}
+.toggle:hover{background:#EAECF0}
+.toggle.is-on{background:#2970FF}
+.toggle.is-on:hover{background:#155EEF}
+.toggle:focus-visible{outline:2px solid #2970FF;outline-offset:2px}
+.toggle__thumb{display:block;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(16,24,40,.1),0 1px 2px rgba(16,24,40,.06);transition:transform .15s ease-out}
+.toggle.is-on .toggle__thumb{transform:translateX(16px)}
+@media (prefers-reduced-motion:reduce){.toggle,.toggle__thumb{transition:none}}
+.nc-list{display:grid;gap:24px;padding:8px 0 8px 23px}
+.nc-item{display:flex;gap:12px;align-items:flex-start}
+.nc-item>.toggle{margin-top:2px}
+.nc-item__body{min-width:0}
+.nc-item__title{font-size:16px;font-weight:500;line-height:24px;color:#101828}
+.nc-item__desc{font-size:14px;line-height:20px;color:#667085}
+.nc-item__channels{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:12px}
+.nc-channel{display:inline-flex;align-items:center;gap:8px;font-size:14px;line-height:20px;color:#344054;cursor:pointer}
+.nc-empty{padding:0 0 4px 23px;font-size:14px;line-height:20px;color:#667085}
+.nc-foot{display:flex;justify-content:flex-end;gap:12px}
+
+/* Table action column: every button is 32px tall; icons 20px; text 14px / 20px semibold */
+:is(.tbl td.act,.cd-tbl td.cd-act) :is(.btn.ghost,.cd-tert,.cd-kb){height:32px!important;min-height:32px;box-sizing:border-box;font-size:14px;line-height:20px;font-weight:600}
+:is(.tbl td.act,.cd-tbl td.cd-act) :is(.btn.ghost,.cd-kb):not(.cd-tert){width:32px!important;padding:6px!important}
+:is(.tbl td.act,.cd-tbl td.cd-act) .cd-tert{padding:0 12px!important}   /* 32px text buttons: 12px left and right */
+:is(.tbl td.act,.cd-tbl td.cd-act) :is(.btn.ghost,.cd-kb) svg.i{width:20px;height:20px}
+body :is(.cyc-act,.tpl-act){gap:8px!important}   /* 8px between action buttons */
+body.listpage .cl-sizer-act{width:72px}   /* 2 buttons x 32px + 8px gap */
+body.listpage .cl-sizer-act--kebab{width:32px}

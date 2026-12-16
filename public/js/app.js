@@ -220,6 +220,8 @@ function seed(){
   settings:{reopenBy:["Admin","HR Admin"],selfOn:true,selfVis:"After reviewer submits",results:"After cycle closes",extra:"HR pre-maps",past:"Last cycle, score only",reopen:"1 year",certOn:true,certWin:90,scale:"1–5 with definitions",anonMin:3,editAfter:true,delegate:"Allowed, HR is told",nomEsc:"Auto-approve after 3 days",payrollView:"Status and final results",disputeDays:5,
    levels:["Needs improvement","Developing","Meets expectations","Exceeds expectations","Outstanding"],
    starLevels:["Needs improvement","Developing","Meets expectations","Exceeds expectations","Outstanding"],
+   levelsEs:["Necesita mejorar","En desarrollo","Cumple expectativas","Supera expectativas","Sobresaliente"],
+   starLevelsEs:["Necesita mejorar","En desarrollo","Cumple expectativas","Supera expectativas","Sobresaliente"],
    notifs:[{n:"Review to complete",to:"Reviewer",when:"When assigned or phase opens",on:true,ch:"SMS · App · Email"},{n:"Deadline reminder",to:"Reviewers with open reviews",when:"3 days before and on due date",on:true,ch:"SMS · App · Email"},{n:"Overdue escalation",to:"Reviewer's manager, then HR",when:"1 day after due date",on:true,ch:"App · Email"},{n:"Nomination action needed",to:"Employee / approving manager",when:"When nominations open or are submitted",on:true,ch:"SMS · App · Email"},{n:"Results ready",to:"Employee",when:"When review is shared",on:true,ch:"SMS · App · Email"},{n:"Reopen request or dispute",to:"HR owner",when:"Immediately",on:true,ch:"App · Email"},{n:"Review updated",to:"People ticked at reopen or recall",when:"When review is closed again or re-shared",on:true,ch:"SMS · App · Email"}]},
   checklist:[true,true,true,true,true,true,false]};
 }
@@ -1453,7 +1455,7 @@ function wzReview(w,pool,iss){
 const POLS=[];
 const POLS_OLD=[["Review defaults","Every cycle uses these. Change them here to change them for all cycles.",[["selfVis","Reviewer sees Self Review",["After reviewer submits","Hidden until cycle end","During review"]],["results","Reviewee sees results",["After cycle closes","As soon as their reviews are in","Never"]]]]];
 V.settings=()=>{
- const st=D.settings,SN=["Time Tracking","Expenses","Payroll","Onboarding","General ledger","HR","Company Info","API Integration","Form I-9","Org Chart"],SNC=["Payroll","Onboarding","General ledger","API Integration"];
+ const tab=S.setTab==="Time Tracking"?"Time Tracking":"HR",st=D.settings,SN=["Time Tracking","Expenses","Payroll","Onboarding","General ledger","HR","Company Info","API Integration","Form I-9","Org Chart"],SNC=["Payroll","Onboarding","General ledger","API Integration"];
  const chipify=t=>esc(t).replace(/\{(\w+)\}/g,'<span class="vchip">$1</span>');
  const NOTE="toast('This HR setting is unchanged.')";
  /* Messaging: grouped accordion. The Performance group is ours; the rest are the existing HR messages. */
@@ -1473,8 +1475,9 @@ V.settings=()=>{
  const EP=["First Name","Last Name","Email","Phone Number","Date of Birth","Secondary Phone Number","Mailing Address","Residential Address"];
  const HR=["HR Admin","Admin"];
  return `<div class="setwrap"><h1>Settings</h1><div class="setgrid">
- <nav class="setnav">${SN.map(x=>`<button class="${x==="HR"?"on":""}" onclick="${x==="HR"?"":`toast('${x} settings are unchanged.')`}">${x}${SNC.includes(x)?'<span class="cv"></span>':""}</button>`).join("")}</nav>
- <div class="setbody"><h2>HR</h2><div class="sd0">Manage your team members and their account permissions here.</div>
+ <nav class="setnav">${SN.map(x=>`<button class="${x===tab?"on":""}" onclick="${x==="HR"||x==="Time Tracking"?`nav('settings',{setTab:'${x}'})`:`toast('${x} settings are unchanged.')`}">${x}${SNC.includes(x)?'<span class="cv"></span>':""}</button>`).join("")}</nav>
+ ${tab==="Time Tracking"?`<div class="setbody"><h2>Time Tracking</h2><div class="sd0">Manage time tracking notifications.</div>${ncSection()}</div>`:""}
+ <div class="setbody"${tab==="Time Tracking"?" hidden":""}><h2>HR</h2><div class="sd0">Manage your team members and their account permissions here.</div>
  ${sec("Employee Communication","Configure the email and SMS messages workers receive for onboarding tasks and courses.",`<h4 class="set-sub">Messaging</h4>${acc}<div class="set-after">${fld("Edit SMS Template","Who can edit SMS templates.",HR)}${fld("Edit Email Template","Who can edit email templates.",HR)}</div>`)}
  ${sec("HR Settings","Manage HR roles and permissions.",fld("Manage roles and permission.","",HR))}
  ${sec("Job Titles","Define job titles which you can assign to the employees.",`<div class="card"><div class="tw set-jt"><table class="tbl"><thead><tr><th>Job Title</th><th>Description</th><th class="num">Users</th><th class="act"></th></tr></thead><tbody>${JT.map(r=>`<tr><td>${r[0]}</td><td>-</td><td class="num">${r[1]}</td><td class="act"><button class="cd-kb" aria-label="Actions for ${r[0]}" onclick="${NOTE}">${ic("kebab")}</button></td></tr>`).join("")}</tbody></table></div></div><button class="link set-add" onclick="${NOTE}">${ic("plus","s")} Add Job Title</button>`)}
@@ -1485,7 +1488,8 @@ V.settings=()=>{
  ${sec("Document Management","Control role-based access to employee documents, including restricted files.",`${fld("View company documents","Preview company documents from Document Center.",["HR Admin"])}${fld("Download company documents","Download company documents from Document Center.",["HR Admin"])}`)}
  <div class="setsec"><div><h3>Performance Rating Scale</h3><div class="sd">Level names for each rating format. Used by every cycle and questionnaire that rates.</div></div><div class="set-scales">${(()=>{const F=[["levels","Numbers (1–5)",i=>`<span class="rating-badge n${i+1}">${i+1}</span>`],["starLevels","Stars (1–5)",i=>`<span class="cs-stars" aria-hidden="true">${[0,1,2,3,4].map(j=>`<span class="${j<=i?"on":""}">${j<=i?"★":"☆"}</span>`).join("")}</span>`]],[key,lbl,badge]=F.find(f=>f[0]===((window.FEATURES&&FEATURES.stars?S.setScale:"levels")||"levels"));
   return `${window.FEATURES&&FEATURES.stars?btnGroup(F.map(f=>({id:f[0],label:f[1]})),{active:key,label:"Rating format",onSelect:id=>`S.setScale='${id}';render()`}):""}
-  <div class="card">${(st[key]||st.levels).map((l,i)=>`<div class="pol set-lvl">${badge(i)}<input class="inp" value="${esc(l)}" onchange="D.settings.${key}[${i}]=this.value;toast('Rating scale saved.')" aria-label="${lbl}, level ${i+1} name"></div>`).join("")}</div>`})()}</div></div>
+  <div class="card"><div class="pol set-lvl set-lvl--head" aria-hidden="true"><span>Level</span><span>English</span><span>Spanish</span></div>${(st[key]||st.levels).map((l,i)=>{const es=st[key+"Es"]||(st[key+"Es"]=["Necesita mejorar","En desarrollo","Cumple expectativas","Supera expectativas","Sobresaliente"]);   // Spanish names, seeded from the defaults for older saved state
+   return `<div class="pol set-lvl">${badge(i)}<input class="inp" value="${esc(l)}" onchange="D.settings.${key}[${i}]=this.value;toast('Rating scale saved.')" aria-label="${lbl}, level ${i+1} name in English"><input class="inp" lang="es" value="${esc(es[i]||"")}" onchange="D.settings.${key}Es[${i}]=this.value;toast('Rating scale saved.')" aria-label="${lbl}, level ${i+1} name in Spanish"></div>`}).join("")}</div>`})()}</div></div>
  <div class="setsec" style="border-bottom:0"><div><h3>Performance Cycle Reopening</h3><div class="sd">Roles that can reopen a closed cycle. Applies to every cycle that allows reopening.</div></div><div class="set-fields"><div class="field"><label class="field__label" for="rxReopenBy">Who can reopen it?</label>${setReopenByField()}</div></div></div>
  </div></div></div>`;
 };
@@ -1553,7 +1557,7 @@ function renderNav(){
 }
 
 /* ---------- form field rendering ---------- */
-const lvl=(i,L)=>(L==="ES"?LV_ES:D.settings.levels)[i];
+const lvl=(i,L)=>(L==="ES"?(D.settings.levelsEs||LV_ES):D.settings.levels)[i];   // Spanish names come from Settings › Performance Rating Scale
 /* "From Lumber: …" data notes aren't shown anywhere (no such feature yet) — kept as a no-op so callers stay valid */
 function dataNote(){return ""}
 const qText=(q,L,e)=>(L==="ES"&&q.es?q.es:q.t).replace("{name}",e?e.name.split(" ")[0]:"them");

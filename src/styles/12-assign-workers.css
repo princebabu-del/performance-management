@@ -31,7 +31,7 @@
 .am-fpill__x{color:#2970FF}.am-fpill__x svg{display:block}
 .am-fdd .dropdown__menu{width:280px}
 .am-filters--all{flex-wrap:wrap}
-.am-fdd .dropdown__menu .dropdown__option:has(>.checkbox),.am-fdd .dropdown__menu>.dropdown__apply-all{padding:8px 12px}   /* each filter option: 8px 12px */
+.am-fdd .dropdown__menu .dropdown__option:has(>.checkbox),.am-fdd .dropdown__menu>.dropdown__apply-all{padding:6px 12px}   /* each filter option: 32px */
 .am-filters>*{flex:none}
 .am-card.am-w{padding:0}   /* Select Workers section sits flush in the 24px body padding */
 

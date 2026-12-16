@@ -58,7 +58,7 @@ body.listpage .tools .btn svg{width:20px;height:20px}
 body.listpage .tools .cd-bulk{height:40px}
 
 /* ---------- Table: 44px header row, 56px body rows, 24px cell padding left/right ---------- */
-body.listpage .card .tbl th{height:44px;padding:0 24px;box-sizing:border-box;background:#F9FAFB;border-right:0;border-top:1px solid #EAECF0;border-bottom:1px solid #EAECF0;
+body.listpage .card .tbl th{height:40px;padding:0 24px;box-sizing:border-box;background:#F9FAFB;border-right:0;border-top:1px solid #EAECF0;border-bottom:1px solid #EAECF0;
  font-size:14px;font-weight:500;line-height:20px;letter-spacing:-0.28px;color:#667085}
 body.listpage .card .tbl td{height:56px;padding:0 24px;box-sizing:border-box;border-top:0;border-bottom:1px solid #EAECF0;
  font-size:14px;font-weight:500;line-height:20px;letter-spacing:-0.28px;color:#344054}
@@ -148,7 +148,7 @@ body.listpage .card .tbl th.act,body.listpage .card .tbl td.act,.cd-tbl th.cd-ac
 /* The whole header cell is the click target: the cell drops its padding and the button fills it (44px tall, 24px sides). */
 body.listpage .card .tbl th.ls-th{padding:0;cursor:pointer;transition:background-color .12s}
 body.listpage .card .tbl th.ls-th:hover,body.listpage .card .cyctbl th.ls-th:nth-child(2):hover{background:#F2F4F7}
-body.listpage .card .tbl th .ls-sort{display:flex;align-items:center;gap:4px;width:100%;height:42px;padding:0 24px;box-sizing:border-box;
+body.listpage .card .tbl th .ls-sort{display:flex;align-items:center;gap:4px;width:100%;height:38px;padding:0 24px;box-sizing:border-box;
  font:inherit;letter-spacing:inherit;color:inherit;line-height:inherit}
 body.listpage .card .tbl th.num .ls-sort{justify-content:flex-end}
 body.listpage .card .tbl th .ls-sort:focus-visible{outline:2px solid #2970FF;outline-offset:-2px;border-radius:0}
