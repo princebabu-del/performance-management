@@ -18,7 +18,8 @@
 *{box-sizing:border-box}
 html,body{background:var(--bg);color:var(--ink)}
 body{font-family:var(--f);font-size:14px;line-height:1.45;overflow-x:hidden}
-button,input,select,textarea{font-family:inherit;color:var(--ink)}
+button{font-family:inherit;color:var(--ink)}
+input,select,textarea{font-family:inherit;color:var(--text-primary)}   /* filled field text: primary #101828 everywhere */
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 /* icons: Phosphor (regular, 256 grid) — filled shapes, so fill = text color and no stroke. ic() in app.js draws them.
    The kebab (more / kebab) is the Figma dots-vertical (885:1472): a 1.25px outline on a 20 grid. */

@@ -44,7 +44,7 @@
 .question-section__name--static{display:flex;align-items:center;gap:8px;margin:0;padding:0;border:0}
 /* Both: the Spanish section name on its own line under the English one */
 .question-section__translation{display:flex;align-items:center;gap:8px;margin:-8px 0 0;font-size:16px;font-weight:500;line-height:1.4;color:var(--text-secondary)}
-.question-section__name--translation{height:36px;font-size:16px;font-weight:500;color:var(--text-secondary);margin-left:-10px}
+.question-section__name--translation{height:36px;font-size:16px;font-weight:500;color:var(--text-primary);margin-left:-10px}
 .question-section__name--translation::placeholder,.question-section__name::placeholder{color:#98A2B3;font-weight:500}
 .question-section__count{flex:none;font-size:14px;font-weight:500;color:var(--text-tertiary);white-space:nowrap}
 .question-section__list{display:flex;flex-direction:column;gap:12px}
@@ -271,14 +271,15 @@
 /* header: name 32/600 #000 and description 14/400 #344054, each 4px in, 4px apart; then a 1px #EAECF0 divider */
 .perf-v2 .questionnaire-sheet__header{gap:4px}
 .perf-v2 .questionnaire-sheet__header .inline-field{width:100%;margin:0}
-.perf-v2 .questionnaire-sheet__title.inline-field{color:#000}
-.perf-v2 .questionnaire-sheet__description.inline-field{font-size:14px;font-weight:400;line-height:1.4;letter-spacing:0;color:#344054}
+.perf-v2 .questionnaire-sheet__title.inline-field{color:#101828}
+.perf-v2 .questionnaire-sheet__description.inline-field{font-size:14px;font-weight:400;line-height:1.4;letter-spacing:0;color:#101828}
 .questionnaire-sheet__divider{height:1px;margin:0;border:0;background:#EAECF0}
 /* module header: [name 20/600 #000 + description 14/400 #344054, 2px apart] · count (14/400 #344054, 36px row) · kebab; 8px gaps */
 .question-section__header--v2{align-items:flex-start;gap:8px}
 .question-section__titles{flex:1;min-width:0;display:flex;flex-direction:column;gap:0}   /* module name → description: 0px */
 .perf-v2 .question-section__header--v2 .inline-field{width:100%;margin:0}
 .perf-v2 .question-section__header--v2 .question-section__name{flex:none;font-size:20px;font-weight:600;line-height:normal;color:#000}
+.perf-v2 .question-section__header--v2 :is(input,textarea).question-section__name{color:#101828}   /* module name field: filled text is primary, like every field */
 .question-section__description{font-size:14px;font-weight:400;line-height:1.4;color:#344054}
 .question-section__header--v2 .question-section__count{display:flex;align-items:center;height:36px;font-size:14px;font-weight:400;line-height:1.4;color:#344054}
 .question-section__header .question-menu,.question-card__menu .question-menu{top:40px;right:0;z-index:40}
@@ -579,7 +580,7 @@
 /* Edit: the form description and module descriptions are the same field — 14/400 #344054 on a 20px line, no letter-spacing, 4px padding,
    as tall as their text — and both sit right under their name field (no gap) */
 .perf-v2 textarea.questionnaire-sheet__description.inline-field,
-.perf-v2 textarea.question-section__description.inline-field{box-sizing:border-box;min-height:0;padding:4px;font-size:14px;font-weight:400;line-height:20px;letter-spacing:0;color:#344054}
+.perf-v2 textarea.question-section__description.inline-field{box-sizing:border-box;min-height:0;padding:4px;font-size:14px;font-weight:400;line-height:20px;letter-spacing:0;color:#101828}
 .perf-v2 .editor--questionnaire:not(.editor--review) .questionnaire-sheet:not(.review-sheet)>.questionnaire-sheet__header{gap:0}
 /* Edit: hovering any field on the sheet shows the option boxes' resting border (#D0D5DD) — form name / description, module name / description, question.
    (Option / level boxes already have that border.) Focused (blue) and error (red) borders keep their colour */

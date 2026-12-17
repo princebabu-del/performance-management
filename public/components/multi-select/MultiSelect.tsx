@@ -13,8 +13,8 @@
  *   │ 🔍 Search                                    │   ← search row (optional): 40px, borderless
  *   ├──────────────────────────────────────────────┤   ← 1px #EAECF0 divider
  *   │ ┌──────────────────────────────────────────┐ │   ← list: 4px padding, 4px gap
- *   │ │ ☐ Select all                             │ │   ← optional, divider under it
- *   │ │──────────────────────────────────────────│ │
+ *   │ │ ☐ Select all                             │ │   ← optional, no border / margin of its own
+ *   │ │──────────────────────────────────────────│ │   ← divider item (div.dropdown__divider > hr), 4px gap above and below
  *   │ │ ☑ Ana Lopez                              │ │   ← option: 32px, 6px 12px padding, checkbox + 8px gap
  *   │ │   Foreman                                │ │   ← secondary line, 12px #667085, 2px gap
  *   │ │ ☐ Worker                       Same role │ │   ← trailing meta, 12px medium #667085
@@ -88,6 +88,7 @@
  *     ├ div.dropdown__search                             optional search row (40px, divider under it)
  *     └ div.dropdown__list
  *       ├ label.dropdown__option.dropdown__option--all   optional "Select all"
+ *       ├ div.dropdown__divider[role=separator]          divider item after Select all: 1px #EAECF0 hr.dropdown__divider-line, no margin/padding
  *       └ label.dropdown__option                         checkbox + text (+ span.dropdown__meta meta)
  *
  * ─────────────────────────────────────────────────────────────────────────────
@@ -117,7 +118,7 @@
  *   Checked      none        #2970FF fill, white 14px check   No row fill: the checkbox carries the state
  *   Focus (kbd)  —           2px #2970FF outline, 2px offset
  *   Disabled     none        #F2F4F7 fill, #D0D5DD border     default cursor; a checked + disabled one shows a gray check
- *   Select all   —           checked when every enabled option is   divider 1px #EAECF0 under it, 2px gap
+ *   Select all   —           checked when every enabled option is   no border / margin; a separate divider item follows it
  *
  * ─────────────────────────────────────────────────────────────────────────────
  * BEHAVIOUR & ACCESSIBILITY
@@ -459,7 +460,7 @@ export interface MultiSelectProps<V extends string = string> {
   searchPlaceholder?: string;
   /** shown when the search matches nothing (or there are no options) */
   emptyText?: string;
-  /** adds a "Select all" row (divider under it) */
+  /** adds a "Select all" row then a divider item */
   selectAll?: boolean | string;
   invalid?: boolean;
   disabled?: boolean;
@@ -504,13 +505,24 @@ const srOnly: React.CSSProperties = {
   overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap",
 };
 
+/* ───────────── Divider item ───────────── */
+
+/** Its own row in the list (no margin / padding): the list's 4px gap spaces it; the 1px line sits inside. */
+function MenuDivider() {
+  return (
+    <div role="separator" style={{ flex: "none", margin: 0, padding: 0 }}>
+      <hr style={{ display: "block", height: 1, margin: 0, border: 0, background: T.color.divider }} />
+    </div>
+  );
+}
+
 /* ───────────── Option row ───────────── */
 
 function OptionRow({
-  label, description, meta, checked, disabled, title, onToggle, inputRef, divider,
+  label, description, meta, checked, disabled, title, onToggle, inputRef,
 }: {
   label: string; description?: string; meta?: string; checked: boolean; disabled?: boolean; title?: string;
-  onToggle: (on: boolean) => void; inputRef?: (el: HTMLInputElement | null) => void; divider?: boolean;
+  onToggle: (on: boolean) => void; inputRef?: (el: HTMLInputElement | null) => void;
 }) {
   const [hover, setHover] = React.useState(false);
   const [focus, setFocus] = React.useState(false);
@@ -523,8 +535,7 @@ function OptionRow({
       style={{
         display: "flex", alignItems: "center", gap: O.checkboxGap, flexShrink: 0, boxSizing: "border-box",
         minHeight: O.minHeight, padding: `${description ? O.twoLinePaddingY : O.paddingY}px ${O.paddingX}px`,
-        borderRadius: divider ? `${O.radius}px ${O.radius}px 0 0` : O.radius,
-        borderBottom: divider ? `1px solid ${T.color.divider}` : undefined, marginBottom: divider ? 2 : undefined,
+        borderRadius: O.radius,
         background: hover && !disabled ? O.hover : "transparent", cursor: disabled ? "default" : "pointer",
       }}
     >
@@ -703,7 +714,10 @@ export function MultiSelect<V extends string = string>({
           )}
           <MenuList role="group" aria-label={label} rowHeight={rowHeightFor(options)}>
             {selectAll && togglable.length > 0 && (
-              <OptionRow label={typeof selectAll === "string" ? selectAll : "Select all"} checked={allOn} onToggle={toggleAll} divider />
+              <>
+                <OptionRow label={typeof selectAll === "string" ? selectAll : "Select all"} checked={allOn} onToggle={toggleAll} />
+                <MenuDivider />
+              </>
             )}
             {options.map((o, i) =>
               visible.includes(o) ? (

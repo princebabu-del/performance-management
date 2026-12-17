@@ -112,7 +112,7 @@ body.listpage .card .tbl td.act .btn.ghost.fav{color:#F59E0B}
 /* ---------- Pagination: 16px top/bottom, 24px left/right, 32px controls ---------- */
 body.listpage .card .pgfoot{padding:16px 24px;border-top:1px solid #EAECF0}
 body.listpage .card .pgfoot .pp{gap:8px;font-size:14px;font-weight:500;letter-spacing:-0.28px;color:#344054}
-body.listpage .card .pgfoot .pp select{height:32px;min-width:74px;padding:0 8px 0 12px;border:1px solid #D0D5DD;border-radius:4px;font-size:14px;line-height:20px;font-weight:500;color:rgba(0,0,0,.87)}
+body.listpage .card .pgfoot .pp select{height:32px;min-width:74px;padding:0 8px 0 12px;border:1px solid #D0D5DD;border-radius:4px;font-size:14px;line-height:20px;font-weight:500;color:#101828}
 body.listpage .card .pgfoot .pg{gap:4px}
 body.listpage .card .pgfoot .pg button,body.listpage .card .pgfoot .pg span{min-width:32px;height:32px;border-radius:4px;font-size:14px;font-weight:400;color:rgba(0,0,0,.87)}
 body.listpage .card .pgfoot .pg button.on{background:#F2F4F7;font-weight:400}

@@ -39,7 +39,7 @@
  *   .lb-icon-btn                    <button type="button" aria-label="…" data-tip="…">
  *   │  .lb-icon-btn--primary | --secondary | --secondary-blue | --tertiary | --tertiary-blue
  *   │    | --link-gray | --link-blue
- *   │  .lb-icon-btn--sm                 (36px; 40px is the default and isn't written out)
+ *   │  .lb-icon-btn--xs | --sm          (32px | 36px; 40px is the default and isn't written out)
  *   └ svg (20px, currentColor, aria-hidden)
  *
  * ─────────────────────────────────────────────────────────────────────────────
@@ -47,6 +47,7 @@
  * ─────────────────────────────────────────────────────────────────────────────
  *   Size   Box (primary / secondary / tertiary)   Padding   Icon   Radius   Matches text button
  *   ─────  ─────────────────────────────────────  ────────  ─────  ───────  ───────────────────
+ *   xs     32 × 32                                 6px      20px   8px      xs (32px)
  *   sm     36 × 36                                 8px      20px   8px      sm (36px)
  *   lg     40 × 40                                10px      20px   8px      lg (40px, default)
  *
@@ -105,6 +106,7 @@ export const ICON_BUTTON_TOKENS = {
   linkFocusRadius: 4,
   iconSize: 20,
   size: {
+    xs: { box: 32, padding: 6, linkIcon: 16 },
     sm: { box: 36, padding: 8, linkIcon: 16 },
     lg: { box: 40, padding: 10, linkIcon: 20 },
   },
@@ -201,7 +203,7 @@ const DotsVerticalIcon = () => (
 );
 
 const VARIANTS: ButtonVariant[] = ["primary", "secondary", "secondary-blue", "tertiary", "tertiary-blue", "link-gray", "link-blue"];
-const SIZES: ButtonSize[] = ["sm", "lg"];
+const SIZES: ButtonSize[] = ["xs", "sm", "lg"];
 
 /** Every variant, size and state side by side, for review and visual QA. Hover and focus are live. */
 export function IconButtonStates() {

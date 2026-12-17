@@ -210,8 +210,6 @@ html.is-keyboard .input.bad:is(:focus,:focus-visible,.open){border-color:#DC2626
 .editor__main .review-schedule .sub-settings{font-size:14px;font-weight:500;line-height:1.4;color:#101828}
 .editor__main .review-schedule .sub-settings .input,.editor__main .review-schedule .sub-settings .input--number{font-size:14px;font-weight:400;color:#101828}
 
-/* Projects multi-select: "Select all" first, with a divider under it */
-.dropdown__option--all{border-bottom:1px solid var(--fc-card-line);border-radius:8px 8px 0 0;margin-bottom:2px}
 .editor__main .dropdown:has(#rxProjs){width:min(100%,560px)}
 /* Repeats: the select, then "[N] occurrences" beside it once an option is picked */
 .inline-fields{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -230,7 +228,7 @@ html.is-keyboard .input.bad:is(:focus,:focus-visible,.open){border-color:#DC2626
 
 /* Apply to all reviewers: checkbox row at the top of the Questionnaire menu (under the search) and of the Due Date
    "counted from" menu, above the options, since it's ticked before picking. 1px divider below it. */
-:is(.questionnaire-picker__apply-all,.dropdown__apply-all){display:flex;align-items:center;gap:8px;margin:0;padding:12px;border-bottom:1px solid var(--fc-card-line);border-radius:0;
+:is(.questionnaire-picker__apply-all,.dropdown__apply-all){display:flex;align-items:center;gap:8px;margin:0;padding:12px;border-bottom:1px solid #EAECF0;border-radius:0;
  font-size:14px;font-weight:500;line-height:20px;color:#101828;cursor:pointer}
 :is(.questionnaire-picker__apply-all,.dropdown__apply-all):hover{background:#F9FAFB}
 .dropdown__menu>.dropdown__apply-all{padding:12px;margin:0;border-radius:8px 8px 0 0}   /* no margin: the row sits directly above the options */
@@ -264,7 +262,8 @@ html.is-keyboard .input.bad:is(:focus,:focus-visible,.open){border-color:#DC2626
 .setting__remove-icon{width:20px;height:20px;background:currentColor;-webkit-mask:url(/assets/icons/trash-04.svg) center/20px 20px no-repeat;mask:url(/assets/icons/trash-04.svg) center/20px 20px no-repeat}
 
 /* reviewer menu: 1px divider under Reporting Manager, inside the menu padding like the options */
-.dropdown__divider{height:1px;margin:4px 0;background:var(--fc-card-line)}
+.dropdown__divider{flex:none;margin:0;padding:0}   /* divider item: its own row, spaced only by the menu/list 4px gap */
+.dropdown__divider-line{display:block;height:1px;margin:0;border:0;background:#EAECF0}   /* plain color, not --fc-card-line: that var only exists inside the editor, so the line was invisible in the Assign drawer */
 
 /* Editing a started (active / paused) cycle: only the reviewers' setup is open; the rest is shown but locked */
 .is-locked{pointer-events:none;user-select:none}   /* text stays as it is; only the fields turn gray */

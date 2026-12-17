@@ -122,7 +122,7 @@
 /* pagination: 16px × 24px, 32px controls */
 .cd-card .pgfoot{padding:16px 24px;border-top:1px solid #EAECF0}
 .cd-card .pgfoot .pp{gap:8px;font-size:14px;font-weight:500;letter-spacing:-.28px;color:#344054}
-.cd-card .pgfoot .pp select{height:32px;min-width:74px;padding:0 8px 0 12px;border:1px solid #D0D5DD;border-radius:4px;font-size:14px;line-height:20px;font-weight:500;color:rgba(0,0,0,.87)}
+.cd-card .pgfoot .pp select{height:32px;min-width:74px;padding:0 8px 0 12px;border:1px solid #D0D5DD;border-radius:4px;font-size:14px;line-height:20px;font-weight:500;color:#101828}
 .cd-card .pgfoot .pg{gap:4px}
 .cd-card .pgfoot .pg button,.cd-card .pgfoot .pg span{min-width:32px;height:32px;border-radius:4px;font-size:14px;font-weight:400;color:rgba(0,0,0,.87)}
 .cd-card .pgfoot .pg button.on{background:#F2F4F7;font-weight:400}

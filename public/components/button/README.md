@@ -37,6 +37,7 @@ The New Review Cycle editor uses these classes (header, date picker, reviewer ta
 
 | Size | Height / icon box | Side padding | Text |
 | --- | --- | --- | --- |
+| `xs` | 32px | 12px; 10px with an icon + label (icon-only: 6px) | 14 / 600 |
 | `sm` | 36px | 14px; 12px with an icon + label (icon-only: 8px) | 14 / 600 |
 | `lg` (default) | 40px | 16px (icon: 12px) | 14/20 600 |
 

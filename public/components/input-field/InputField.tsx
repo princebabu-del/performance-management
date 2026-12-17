@@ -58,6 +58,13 @@
  *   Disabled     #F9FAFB     #D0D5DD   #98A2B3   cursor not-allowed, no hover
  *   Read-only    #F9FAFB     #EAECF0   #344054   Selectable text, no focus ring
  *
+ *   FILLED TEXT IS ALWAYS PRIMARY (#101828, --text-primary) on every field: boxed inputs, textareas,
+ *   selects (incl. table pagination), date fields, date-range filters, search bars, number steppers
+ *   and inline fields typed straight on a page (questionnaire title, description, module name,
+ *   Spanish translations). Never #000, rgba(0,0,0,.87), #344054 or the old --ink. Only placeholder
+ *   (#98A2B3), disabled (#98A2B3) and read-only (#344054) differ. Base rule: src/styles/01-base.css
+ *   (input, select, textarea → var(--text-primary)).
+ *
  * ─────────────────────────────────────────────────────────────────────────────
  * FOCUS (every field: input, textarea, select, multi-select, date range, stepper)
  * ─────────────────────────────────────────────────────────────────────────────

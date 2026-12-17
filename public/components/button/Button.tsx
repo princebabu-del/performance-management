@@ -45,7 +45,7 @@
  *   .lb-btn                         <button type="button">  inline-flex, centred, 8px gap, no wrap
  *   │  .lb-btn--primary | --danger | --secondary | --secondary-blue | --tertiary | --tertiary-blue
  *   │    | --link-gray | --link-blue
- *   │  .lb-btn--sm                   (36px; 40px is the default and isn't written out)
+ *   │  .lb-btn--xs | .lb-btn--sm     (32px | 36px; 40px is the default and isn't written out)
  *   ├ .lb-btn__icon  (optional)     20px icon before the label (iconLeading)
  *   ├ .lb-btn__label                the text; Inter, weight 600, line height normal
  *   └ .lb-btn__icon  (optional)     20px icon after the label (iconTrailing), e.g. a chevron
@@ -55,15 +55,17 @@
  * ─────────────────────────────────────────────────────────────────────────────
  *   Size   Height  Padding (sides)  Text      Icon   Gap   Radius  Use for
  *   ─────  ──────  ───────────────  ────────  ─────  ────  ──────  ───────────────────────────────
+ *   xs     32px    12px (10px with  14/20 600 20px   8px   8px     Filter buttons and pills, compact
+ *                  an icon + label)                                inline controls
  *   sm     36px    14px (12px with  14/20 600 20px   8px   8px     Table rows, cards, panels, dialogs,
  *                  an icon + label)                                dense toolbars
  *   lg     40px    16px             14/20 600 20px   8px   8px     Page headers, editor header,
  *                                                                  toolbars next to 40px fields (default)
  *
- *   There are only two sizes: 36px and 40px. Buttons and fields are 40px tall by default.
+ *   There are three sizes: 32px, 36px and 40px. Buttons and fields are 40px tall by default.
  *   Heights include the 1px border (box-sizing: border-box). Tertiary keeps the same box (with a
  *   transparent border) so it lines up with primary / secondary in a row.
- *   Link buttons have no box: no height, no padding, no border. Text 14/20 semibold in both sizes.
+ *   Link buttons have no box: no height, no padding, no border. Text 14/20 semibold in every size.
  *
  * ─────────────────────────────────────────────────────────────────────────────
  * STATES
@@ -157,11 +159,12 @@ export const BUTTON_TOKENS = {
   iconSize: 20,
   size: {
     /** paddingXWithIcon: icon + label (leading or trailing icon, or the loading spinner). */
+    xs: { height: 32, paddingX: 12, paddingXWithIcon: 10, fontSize: 14 },
     sm: { height: 36, paddingX: 14, paddingXWithIcon: 12, fontSize: 14 },
     lg: { height: 40, paddingX: 16, fontSize: 14 },
   },
   /** Link buttons: no box, only the text size changes. */
-  linkFontSize: { sm: 14, lg: 14 },
+  linkFontSize: { xs: 14, sm: 14, lg: 14 },
   variant: {
     primary: {
       default:  { bg: "#2970FF", border: "#2970FF", color: "#FFFFFF", shadow: SHADOW_XS },
@@ -325,7 +328,7 @@ const ChevronDownIcon = () => (
 );
 
 const VARIANTS: ButtonVariant[] = ["primary", "danger", "secondary", "secondary-blue", "tertiary", "tertiary-blue", "link-gray", "link-blue"];
-const SIZES: ButtonSize[] = ["sm", "lg"];
+const SIZES: ButtonSize[] = ["xs", "sm", "lg"];
 
 /** Every variant, size and state side by side, for review and visual QA. Hover and focus are live. */
 export function ButtonStates() {

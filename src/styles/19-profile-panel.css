@@ -50,7 +50,7 @@
 .ep-ctl{min-width:0}
 .ep-inp{display:block}
 .ep .ldp-btn.ep-date{display:flex}
-.ep-inp,.ep .ldp-btn.ep-date{width:100%;height:40px;padding:0 8px 0 9.6px;background:#fff;border:1px solid var(--ep-g300);border-radius:8px;font:inherit;font-size:14px;font-weight:600;color:var(--ep-ink)}
+.ep-inp,.ep .ldp-btn.ep-date{width:100%;height:40px;padding:0 8px 0 9.6px;background:#fff;border:1px solid var(--ep-g300);border-radius:8px;font:inherit;font-size:14px;font-weight:600;color:#101828}
 .ep-inp::placeholder{color:var(--ep-ink);opacity:.42}
 .ep-inp:hover,.ep .ldp-btn.ep-date:hover{border-color:#98A2B3}
 .ep-inp:focus,.ep .ldp-btn.ep-date:focus-visible{outline:none;border-color:var(--ep-blue);box-shadow:0 0 0 1px var(--ep-blue)}

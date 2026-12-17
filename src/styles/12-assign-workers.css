@@ -25,13 +25,12 @@
 /* filters: a row of text buttons (Crew ⌄) that open the shared multi-select menu; picked ones become "Crew (2) ×" pills */
 .am-filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px 8px;margin-bottom:0}
 .am-fdd{position:relative}
-.am-fpill{display:inline-flex;align-items:center;height:36px;border-radius:8px;background:#D1E0FF}
+.am-fpill{display:inline-flex;align-items:center;height:32px;border-radius:8px;background:#D1E0FF}
 .am-fpill__b:hover:not(:disabled){background:rgba(255,255,255,.35)}
-.am-fpill__x{display:inline-grid;place-items:center;height:36px;padding:0 12px 0 0;border:0;background:none;cursor:pointer}
+.am-fpill__x{display:inline-grid;place-items:center;height:32px;padding:0 12px 0 0;border:0;background:none;cursor:pointer}
 .am-fpill__x{color:#2970FF}.am-fpill__x svg{display:block}
 .am-fdd .dropdown__menu{width:280px}
 .am-filters--all{flex-wrap:wrap}
-.am-fdd .dropdown__menu .dropdown__option:has(>.checkbox),.am-fdd .dropdown__menu>.dropdown__apply-all{padding:6px 12px}   /* each filter option: 32px */
 .am-filters>*{flex:none}
 .am-card.am-w{padding:0}   /* Select Workers section sits flush in the 24px body padding */
 
@@ -42,7 +41,8 @@
 .am-db .cd-s{display:flex;align-items:center;gap:8px}
 .am-dot{flex:none;width:4px;height:4px;border-radius:50%;background:#D0D5DD}   /* stroke color (same as the checkbox border) */
 .am-db .cd-asg-t{gap:2px}
-.am-db .am-row.all{padding:8px}
+.am-db .am-row.all,.am-db .cd-asg-o{padding:6px 12px}   /* Select all + worker rows: 6px top/bottom, 12px left/right */
+.am-list{display:flex;flex-direction:column;gap:4px}   /* 4px gap between rows */
 
 /* search = the shared SearchBar (public/components/search-bar): 12px sides, 20px #667085 icon, 14/20 regular text, #7D89B0 placeholder, hover/focus borders, × when filled */
 .am-db .srch{padding:0 12px;color:#667085;transition:border-color .12s,box-shadow .12s}
@@ -52,7 +52,7 @@
 .am-db .srch__input{-webkit-appearance:none;appearance:none;font-family:inherit;font-weight:400;color:#101828;height:20px}
 .am-db .srch__input::placeholder{color:#7D89B0;opacity:1}
 .am-db .srch__input::-webkit-search-cancel-button,.am-db .srch__input::-webkit-search-decoration{-webkit-appearance:none;display:none}
-.am-divider{padding:4px 0}   /* divider under Select all: 4px vertical padding on the container, the line is its own element */
+.am-divider{padding:0}   /* divider under Select all: the list's 4px gap spaces it, the line is its own element */
 .am-divider__line{display:block;height:1px;margin:0;border:0;background:#EAECF0}
 /* Select all row: same hover / checked look as the worker rows (.cd-asg-o) */
 .am-db .am-row.all{border-radius:8px}
