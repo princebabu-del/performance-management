@@ -69,6 +69,7 @@
   font-size:14px;font-weight:500;line-height:1.4;letter-spacing:-.28px;color:#667085}
 .cd-card .cd-tbl td{height:56px;padding:0 24px;box-sizing:border-box;border-top:0;border-bottom:1px solid #EAECF0;
   font-size:14px;font-weight:500;line-height:1.4;letter-spacing:-.28px;color:#344054}
+.cd-card .cd-tbl td:has(> :is(.inp,.input,select,textarea)){padding-left:4px;padding-right:4px}   /* cells holding a field: 4px left/right */
 .cd-card .cd-tbl td.tab-num,.cd-card .cd-tbl .cd-n,.cd-card .cd-tbl .cd-n-link{color:#344054}
 .cd-card .cd-tbl .cd-n-link{font-size:14px;font-weight:500;letter-spacing:-.28px}
 .cd-card .cd-tbl tr.click:hover td{background:#F9FAFB}

@@ -145,17 +145,18 @@ body.cd-people-v2 .cd-tools .cd-srch:focus-within{border-color:#2970FF;box-shado
 body.cd-people-v2 .cd-tools .cd-srch input{flex:1 1 auto;min-width:0}
 body.cd-people-v2 .cd-tools .cd-btn{white-space:nowrap}
 
-/* card holds only the table: 12px radius; the card's border is the top edge, so the header row drops its top stroke;
+/* card holds only the table (cycle Participants / Linked V2, Settings › Rating Scale): 12px radius; the card's border is the top edge, so the header row drops its top stroke;
    header and last-row corners round to the card's inner radius (12px - 1px border) */
-body.cd-people-v2 .cd-card{border-radius:12px}
-body.cd-people-v2 .cd-card>.tw:first-child .cd-tbl thead th{border-top:0}
-body.cd-people-v2 .cd-card>.tw:first-child thead tr:first-child th:first-child{border-top-left-radius:11px}
-body.cd-people-v2 .cd-card>.tw:first-child thead tr:first-child th:last-child{border-top-right-radius:11px}
-body.cd-people-v2 .cd-card>.tw:last-child tbody tr:last-child td:first-child{border-bottom-left-radius:11px}
-body.cd-people-v2 .cd-card>.tw:last-child tbody tr:last-child td:last-child{border-bottom-right-radius:11px}
+:is(body.cd-people-v2,.set-scales) .cd-card{border-radius:12px}
+:is(body.cd-people-v2,.set-scales) .cd-card>.tw:first-child .cd-tbl thead th{border-top:0}
+:is(body.cd-people-v2,.set-scales) .cd-card>.tw:first-child thead tr:first-child th:first-child{border-top-left-radius:11px}
+:is(body.cd-people-v2,.set-scales) .cd-card>.tw:first-child thead tr:first-child th:last-child{border-top-right-radius:11px}
+:is(body.cd-people-v2,.set-scales) .cd-card>.tw:last-child tbody tr:last-child td:first-child{border-bottom-left-radius:11px}
+:is(body.cd-people-v2,.set-scales) .cd-card>.tw:last-child tbody tr:last-child td:last-child{border-bottom-right-radius:11px}
 
 /* cells: 16px left/right padding (V1 is 24px); the 20px expand-chevron column keeps no padding; actions 8px */
-body.cd-people-v2 .cd-card .cd-tbl :is(th,td):not(.cd-chev-c,.cd-dot-c){padding-left:16px;padding-right:16px}
+:is(body.cd-people-v2,.set-scales) .cd-card .cd-tbl :is(th,td):not(.cd-chev-c,.cd-dot-c){padding-left:16px;padding-right:16px}
+:is(body.cd-people-v2,.set-scales) .cd-card .cd-tbl td:has(> :is(.inp,.input,select,textarea)){padding-left:4px;padding-right:4px}   /* cells holding a field stay 4px */
 body.cd-people-v2 .cd-card .cd-tbl :is(th,td).cd-act{padding-left:8px;padding-right:8px}
 body.cd-people-v2 .cd-card .cd-tbl :is(th,td).cbx{width:52px}
 body.cd-people-v2 .cd-tbl-fixed .c-cbx{width:52px}
