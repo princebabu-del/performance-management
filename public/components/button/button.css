@@ -8,7 +8,7 @@
  border:1px solid transparent;border-radius:8px;background:transparent;cursor:pointer;white-space:nowrap;text-decoration:none;
  font-family:'Inter',-apple-system,'Segoe UI',Roboto,sans-serif;font-size:14px;font-weight:600;line-height:20px;
  transition:background .12s,border-color .12s,color .12s,box-shadow .12s}
-.lb-btn--xs{height:32px;padding:0 12px;font-size:14px}
+.lb-btn--xs{height:32px;padding:0 12px;font-size:14px}   /* 12px sides with or without an icon */
 .lb-btn--sm{height:36px;padding:0 14px;font-size:14px}
 .lb-btn:disabled,.lb-btn[aria-disabled="true"]{cursor:not-allowed}
 /* 20px icons (svg / img / mask span), always currentColor */
@@ -30,7 +30,7 @@
 
 /* Secondary (gray) */
 .lb-btn--secondary,.lb-icon-btn--secondary{background:#fff;border-color:#D0D5DD;color:#344054;box-shadow:0 1px 2px rgba(16,24,40,.05)}
-.lb-btn--secondary:hover:not(:disabled),.lb-icon-btn--secondary:hover:not(:disabled),.lb-icon-btn--secondary[aria-expanded="true"]{background:#F9FAFB;color:#101828}
+.lb-btn--secondary:hover:not(:disabled),.lb-icon-btn--secondary:hover:not(:disabled),.lb-icon-btn--secondary[aria-expanded="true"]{background:#F9FAFB;color:var(--text-secondary,#344054)}
 .lb-btn--secondary:focus-visible,.lb-icon-btn--secondary:focus-visible{outline:none;box-shadow:0 1px 2px rgba(16,24,40,.05),0 0 0 4px rgba(152,162,179,.14)}
 .lb-btn--secondary:disabled,.lb-icon-btn--secondary:disabled{background:#fff;border-color:#EAECF0;color:#D0D5DD}
 
@@ -47,15 +47,16 @@
 .lb-btn--danger:disabled{background:#F2F4F7;border-color:#EAECF0;color:#98A2B3}
 
 /* Tertiary (gray) */
-.lb-btn--tertiary,.lb-icon-btn--tertiary{color:#475467}
+.lb-btn--tertiary,.lb-icon-btn--tertiary{color:var(--text-secondary,#344054)}   /* secondary + tertiary (gray): secondary text color for label and icon in every state */
 .lb-btn--tertiary:hover:not(:disabled),.lb-icon-btn--tertiary:hover:not(:disabled){background:#F2F4F7;color:#344054}
-.lb-icon-btn--tertiary[aria-expanded="true"]{background:#EAECF0;color:#344054}
+.lb-btn--tertiary[aria-haspopup][aria-expanded="true"],.lb-icon-btn--tertiary[aria-haspopup][aria-expanded="true"]{background:#EAECF0;color:#344054}   /* open: the menu it opened is showing (aria-haspopup). A show / hide toggle (More / Less) has no popup, so no fill */
 .lb-btn--tertiary:disabled,.lb-icon-btn--tertiary:disabled{color:#D0D5DD}
 
 /* Tertiary blue */
 .lb-btn--tertiary-blue,.lb-icon-btn--tertiary-blue{color:#2970FF}
 .lb-btn--tertiary-blue:hover:not(:disabled),.lb-icon-btn--tertiary-blue:hover:not(:disabled){background:#EFF4FF;color:#155EEF}
-.lb-icon-btn--tertiary-blue[aria-expanded="true"]{background:#D1E0FF;color:#155EEF}
+.lb-btn--tertiary-blue[aria-haspopup][aria-expanded="true"],.lb-icon-btn--tertiary-blue[aria-haspopup][aria-expanded="true"]{background:#D1E0FF;color:#155EEF}   /* open: fill, no ring */
+.lb-btn--tertiary-blue.lb-btn--selected,.lb-btn--tertiary-blue.lb-btn--selected:hover:not(:disabled){background:#D1E0FF;color:#155EEF}   /* selected: something is applied (e.g. a filter with picks); same fill as open */
 .lb-btn--tertiary-blue:disabled,.lb-icon-btn--tertiary-blue:disabled{color:#D0D5DD}
 
 /* Link gray / link blue: no box */
@@ -68,8 +69,6 @@
 .lb-btn--link-gray:hover:not(:disabled),.lb-btn--link-blue:hover:not(:disabled){text-decoration:underline;text-underline-offset:2px}   /* text only: icons are boxes, so they don't get a line */
 /* sm (36px) with an icon + label: 12px sides (text only keeps 14px). Links have no padding. */
 .lb-btn--sm:not([class*="--link-"]):has(>.lb-btn__icon,>svg,>img){padding:0 12px}
-/* xs (32px) with an icon + label: 10px sides (text only keeps 12px) */
-.lb-btn--xs:not([class*="--link-"]):has(>.lb-btn__icon,>svg,>img){padding:0 10px}
 .lb-btn--link-gray:disabled,.lb-btn--link-blue:disabled,.lb-icon-btn--link-gray:disabled,.lb-icon-btn--link-blue:disabled{color:#98A2B3}
 
 /* Tertiary and link focus: 2px blue outline, 2px offset (keyboard only) */

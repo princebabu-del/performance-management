@@ -59,6 +59,9 @@
  *   Scrollbar       native bar hidden. Thumb: 6px wide, 3px radius, 2px from the right border, 4px from top/bottom,
  *                   min 24px tall, #D0D5DD (#98A2B3 on hover / drag), z-index above the options, so it overlaps
  *                   their right edge. Shown only while the pointer is over the menu (or while dragging).
+ *   Side            opens under the field, left edges aligned. With no room on the right of the space it lives in
+ *                   (nearest clipping ancestor, e.g. a drawer, or the window) and more room on the left, it opens
+ *                   leftwards instead: right edges aligned (.dropdown__menu--end).
  *   Empty search    "No matches": 14px #667085, centered, 16px 12px padding
  *
  * ─────────────────────────────────────────────────────────────────────────────

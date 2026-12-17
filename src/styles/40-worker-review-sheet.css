@@ -106,7 +106,7 @@
 .phone2.wa .lb-btn--tertiary:hover:not(:disabled),.phone2.wa .lb-icon-btn--tertiary:hover:not(:disabled){background:transparent}
 .phone2.wa .lb-btn--secondary:hover:not(:disabled){background:#fff;color:#344054}
 .phone2.wa .lb-btn--tertiary:active:not(:disabled),.phone2.wa .lb-icon-btn--tertiary:active:not(:disabled){background:#F2F4F7;color:#344054}
-.phone2.wa .lb-btn--secondary:active:not(:disabled){background:#F9FAFB;color:#101828}
+.phone2.wa .lb-btn--secondary:active:not(:disabled){background:#F9FAFB;color:#344054}
 
 /* active text fields in the form: blue border + ring, the same blue as picked options */
 .wa-page .wa-form :is(.inp,textarea,select,input:not([type=checkbox],[type=radio])):focus{outline:0;border-color:#2970FF;box-shadow:0 0 0 4px rgba(41,112,255,.16)}

@@ -25,10 +25,6 @@
 /* filters: a row of text buttons (Crew ⌄) that open the shared multi-select menu; picked ones become "Crew (2) ×" pills */
 .am-filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px 8px;margin-bottom:0}
 .am-fdd{position:relative}
-.am-fpill{display:inline-flex;align-items:center;height:32px;border-radius:8px;background:#D1E0FF}
-.am-fpill__b:hover:not(:disabled){background:rgba(255,255,255,.35)}
-.am-fpill__x{display:inline-grid;place-items:center;height:32px;padding:0 12px 0 0;border:0;background:none;cursor:pointer}
-.am-fpill__x{color:#2970FF}.am-fpill__x svg{display:block}
 .am-fdd .dropdown__menu{width:280px}
 .am-filters--all{flex-wrap:wrap}
 .am-filters>*{flex:none}
@@ -39,7 +35,7 @@
 .am-db .cd-asg-o .cd-n,.am-row.all{font-size:14px;font-weight:500;line-height:20px;color:var(--text-primary)}
 .am-db .cd-asg-o .cd-s{font-size:14px;font-weight:400;line-height:20px;color:var(--text-tertiary)}
 .am-db .cd-s{display:flex;align-items:center;gap:8px}
-.am-dot{flex:none;width:4px;height:4px;border-radius:50%;background:#D0D5DD}   /* stroke color (same as the checkbox border) */
+.am-dot{flex:none;width:3px;height:3px;border-radius:50%;background:currentColor}   /* separator dot: same color as the text around it */
 .am-db .cd-asg-t{gap:2px}
 .am-db .am-row.all,.am-db .cd-asg-o{padding:6px 12px}   /* Select all + worker rows: 6px top/bottom, 12px left/right */
 .am-list{display:flex;flex-direction:column;gap:4px}   /* 4px gap between rows */

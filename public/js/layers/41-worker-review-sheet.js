@@ -56,7 +56,7 @@ wForm=function(loading){const h=_wrsForm(loading),a=WA(),it=wItems().find(x=>x.i
  let head=h.slice(iFh,iSc);head=head.slice(head.indexOf("<h1>"));   // h1 · cycle/secondary line · due chip · closing div
  head=head.replace(/<h1>[\s\S]*?<\/h1>/,`<h1>${esc(title)}</h1>`);
  /* secondary line: Name (or Self) • Anonymous (when it is) • due badge, or "Completed <date>" once it's done */
- const dot='<span class="wa-meta__dot">•</span>',anon=/^anon/i.test(it.sub||""),chipH=(head.match(/<\/div>([\s\S]*)<\/div>\s*$/)||["",""])[1].trim();
+ const dot='<span class="wa-meta__dot">·</span>',anon=/^anon/i.test(it.sub||""),chipH=(head.match(/<\/div>([\s\S]*)<\/div>\s*$/)||["",""])[1].trim();
  const last=it.done?`<span>${es?"Enviada":"Submitted"} ${wMDY(it.done.on)}</span>`:chipH;
  head=`<h1>${esc(title)}</h1><div class="wa-fh__meta"><span>${it.who?esc(it.who):(es?"Propia":"Self")}</span>${anon?`<span class="wa-fh__item">${dot}<span>${es?"Anónima":"Anonymous"}</span></span>`:""}${last?`<span class="wa-fh__item">${dot}${last}</span>`:""}</div></div>`;
  const fbar=`<div class="wa-fbar"><button class="wa-back" aria-label="Back" onclick="wGo('list')">${back}</button><span class="wa-fbar__title" aria-hidden="true">${esc(title)}</span>${it.done?"":langT()}</div>`;

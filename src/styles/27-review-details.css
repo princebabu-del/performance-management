@@ -111,13 +111,10 @@
 .cd-card .cd-tbl :is(th,td).cd-dot-c,body.listpage .card .cyctbl :is(th,td).cd-dot-c{width:20px;min-width:20px;max-width:20px;padding:0;text-align:center;line-height:0}
 .cd-card .cd-tbl td.cd-dot-c>.rdot,.cyctbl td.cd-dot-c>.rdot{margin:0;vertical-align:middle;background:#F79009}
 
-/* row actions: 40px ghost icon button (10px in, 8px corners), #475467 dots-vertical icon, #EAECF0 while hovered / open */
-.cd-card .cd-tbl .cd-kb{width:40px;height:40px;padding:10px;border:0;border-radius:8px;background:transparent;color:#475467}
-.cd-card .cd-tbl .cd-kb:hover,.cd-card .cd-tbl .cd-kb[aria-expanded="true"]{background:#EAECF0;color:#475467}
-.cd-card .cd-tbl .cd-kb:focus-visible{outline:2px solid #2970FF;outline-offset:0}
-.cd-card .cd-tbl .cd-kb svg.i{width:20px;height:20px;background:currentColor;
+/* row actions: shared 32px tertiary icon button (.lb-icon-btn--xs) with the Figma dots-vertical icon */
+.cd-card .cd-tbl td.cd-act .lb-icon-btn svg.i{width:20px;height:20px;background:currentColor;
   -webkit-mask:url(/assets/icons/dots-vertical.svg) center/20px 20px no-repeat;mask:url(/assets/icons/dots-vertical.svg) center/20px 20px no-repeat}
-.cd-card .cd-tbl .cd-kb svg.i>*{display:none}
+.cd-card .cd-tbl td.cd-act .lb-icon-btn svg.i>*{display:none}
 
 /* pagination: 16px × 24px, 32px controls */
 .cd-card .pgfoot{padding:16px 24px;border-top:1px solid #EAECF0}
@@ -192,7 +189,7 @@ svg.sub-card__arrow{flex:none;width:16px;height:16px;fill:currentColor;color:var
 .sub-card__seg--miss{background:#DC6803}
 .sub-card__foot{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .sub-card__due{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:400;line-height:20px;color:var(--text-tertiary);font-variant-numeric:tabular-nums}
-.sub-card__dot{color:#D0D5DD}
+.sub-card__dot{color:inherit}
 
 /* Employees card: segmented control and Search · Filters on one 24px-padded row above the table */
 .cd-emp .cd-tools{padding:24px}

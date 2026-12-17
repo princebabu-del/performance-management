@@ -18,11 +18,7 @@
 .nc-empty{padding:0 0 4px 23px;font-size:14px;line-height:20px;color:#667085}
 .nc-foot{display:flex;justify-content:flex-end;gap:12px}
 
-/* Table action column: every button is 32px tall; icons 20px; text 14px / 20px semibold */
-:is(.tbl td.act,.cd-tbl td.cd-act) :is(.btn.ghost,.cd-tert,.cd-kb){height:32px!important;min-height:32px;box-sizing:border-box;font-size:14px;line-height:20px;font-weight:600}
-:is(.tbl td.act,.cd-tbl td.cd-act) :is(.btn.ghost,.cd-kb):not(.cd-tert){width:32px!important;padding:6px!important}
-:is(.tbl td.act,.cd-tbl td.cd-act) .cd-tert{padding:0 12px!important}   /* 32px text buttons: 12px left and right */
-:is(.tbl td.act,.cd-tbl td.cd-act) :is(.btn.ghost,.cd-kb) svg.i{width:20px;height:20px}
+/* Table action column: buttons are the shared 32px size (button.css .lb-btn--xs / .lb-icon-btn--xs) */
 body :is(.cyc-act,.tpl-act){gap:8px!important}   /* 8px between action buttons */
 body.listpage .cl-sizer-act{width:72px}   /* 2 buttons x 32px + 8px gap */
 body.listpage .cl-sizer-act--kebab{width:32px}

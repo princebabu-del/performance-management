@@ -11,10 +11,13 @@
      secondary .dropdown__secondary         12/18 medium #667085 (tertiary), 2px under the primary line; links in it (Preview) semibold #2970FF
    Height                     7 options, then the list scrolls (--dd-row = one option's height; two-line lists use 52px, 6px 12px padding)
    Scrollbar                  native bar hidden; .dropdown__scrollbar (32-dropdown-scroll.js) is drawn over the options' right edge,
-                              6px wide, 2px from the border, and only shows while the pointer is over the menu */
+                              6px wide, 2px from the border, and only shows while the pointer is over the menu
+   Side                       opens under the field / button, left edges aligned; with no room on the right (and more on the left)
+                              it flips to .dropdown__menu--end: right edges aligned, opening leftwards (ddSide, 32-dropdown-scroll.js) */
 
 .dropdown__menu{padding:4px;gap:4px;--dd-rows:7;--dd-row:32px}
 .dropdown__menu:has(>.dropdown__list){padding:0}
+.dropdown__menu.dropdown__menu--end{left:auto;right:0}   /* no room on the right: open leftwards */
 
 /* search: a 40px field in a 4px-padded row across the top of the menu, divider under it (SingleSelect.tsx › MENU SPECS › Search row) */
 .dropdown__search{flex:none;padding:4px;border-bottom:1px solid #EAECF0}

@@ -90,20 +90,16 @@ body.listpage .card .tbl input[type=checkbox]:focus-visible{outline:2px solid #2
    Buttons sit 8px apart in every actions column.
    Icons are the Figma assets (public/assets/icons) used as masks so they take the button's color. */
 body.listpage .card .tbl .cyc-act,body.listpage .card .tbl .tpl-act{gap:8px}
-/* Continue setup (drafts): tertiary blue button, same 40px height as the icon buttons beside it */
-body.listpage .card .tbl td.act .cd-tert{height:40px;padding:0 14px;border-radius:8px;letter-spacing:0;line-height:normal}
-body.listpage .card .tbl td.act .btn.ghost{width:40px;height:40px;padding:10px;border:0;border-radius:8px;color:#475467;justify-content:center;background:transparent}
-body.listpage .card .tbl td.act .btn.ghost:hover,body.listpage .card .tbl td.act .btn.ghost[aria-expanded=true],
-body.listpage .card .tbl td.act .kebab:has(.action-menu)>.btn.ghost{background:#EAECF0}
-body.listpage .card .tbl td.act .btn.ghost:focus-visible{outline:2px solid #2970FF;outline-offset:0}
-body.listpage .card .tbl td.act .btn.ghost svg.i{width:20px;height:20px;background:currentColor;
+/* row actions: shared 32px buttons (Continue setup = .lb-btn--xs tertiary-blue, icons = .lb-icon-btn--xs tertiary); only the Figma icons are set here */
+.tbl td.act .kebab:has(.action-menu)>.lb-icon-btn{background:#EAECF0;color:#344054}   /* kebab while its menu is open = tertiary [aria-expanded] look: fill, no ring */
+body.listpage .card .tbl td.act .lb-icon-btn svg.i{width:20px;height:20px;background:currentColor;
  -webkit-mask:var(--lp-ico) center/20px 20px no-repeat;mask:var(--lp-ico) center/20px 20px no-repeat}
-body.listpage .card .tbl td.act .btn.ghost svg.i>*{display:none}
+body.listpage .card .tbl td.act .lb-icon-btn svg.i>*{display:none}
 body.listpage .card .tbl td.act svg.i[data-i=userplus]{--lp-ico:url(/assets/icons/users-plus.svg)}
 body.listpage .card .tbl td.act svg.i[data-i=star]{--lp-ico:url(/assets/icons/star-01.svg)}
-body.listpage .card .tbl td.act .btn.fav svg.i[data-i=star]{--lp-ico:url(/assets/icons/star-01-filled.svg)}
+body.listpage .card .tbl td.act .lb-icon-btn.fav svg.i[data-i=star]{--lp-ico:url(/assets/icons/star-01-filled.svg)}
 body.listpage .card .tbl td.act svg.i[data-i=more]{--lp-ico:url(/assets/icons/dots-vertical.svg)}
-body.listpage .card .tbl td.act .btn.ghost.fav{color:#F59E0B}
+.tbl td.act .lb-icon-btn.fav{color:#F59E0B}
 
 /* Tooltip: moved to public/components/tooltip/tooltip.css */
 

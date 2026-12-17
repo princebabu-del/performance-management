@@ -46,6 +46,7 @@
  *   │  .lb-btn--primary | --danger | --secondary | --secondary-blue | --tertiary | --tertiary-blue
  *   │    | --link-gray | --link-blue
  *   │  .lb-btn--xs | .lb-btn--sm     (32px | 36px; 40px is the default and isn't written out)
+ *   │  .lb-btn--selected             (tertiary blue only: #D1E0FF fill while something is applied)
  *   ├ .lb-btn__icon  (optional)     20px icon before the label (iconLeading)
  *   ├ .lb-btn__label                the text; Inter, weight 600, line height normal
  *   └ .lb-btn__icon  (optional)     20px icon after the label (iconTrailing), e.g. a chevron
@@ -55,8 +56,8 @@
  * ─────────────────────────────────────────────────────────────────────────────
  *   Size   Height  Padding (sides)  Text      Icon   Gap   Radius  Use for
  *   ─────  ──────  ───────────────  ────────  ─────  ────  ──────  ───────────────────────────────
- *   xs     32px    12px (10px with  14/20 600 20px   8px   8px     Filter buttons and pills, compact
- *                  an icon + label)                                inline controls
+ *   xs     32px    12px (with or    14/20 600 20px   8px   8px     Filter buttons and pills, compact
+ *                  without an icon)                                inline controls
  *   sm     36px    14px (12px with  14/20 600 20px   8px   8px     Table rows, cards, panels, dialogs,
  *                  an icon + label)                                dense toolbars
  *   lg     40px    16px             14/20 600 20px   8px   8px     Page headers, editor header,
@@ -80,7 +81,7 @@
  *
  *   Secondary
  *   Default    #FFFFFF     #D0D5DD   #344054      0 1px 2px rgba(16,24,40,.05)
- *   Hover      #F9FAFB     #D0D5DD   #101828      same
+ *   Hover      #F9FAFB     #D0D5DD   #344054      same
  *   Focus      #FFFFFF     #D0D5DD   #344054      xs shadow + 0 0 0 4px rgba(152,162,179,.14) (keyboard only)
  *   Disabled   #FFFFFF     #EAECF0   #D0D5DD      xs shadow, cursor not-allowed
  *
@@ -91,14 +92,19 @@
  *   Disabled   #FFFFFF     #EAECF0   #D0D5DD      xs shadow, cursor not-allowed (same as gray)
  *
  *   Tertiary (gray)
- *   Default    transparent transparent #475467     none
+ *   Default    transparent transparent #344054     none
  *   Hover      #F2F4F7     transparent #344054     none
- *   Focus      transparent transparent #475467     2px #2970FF outline, 2px offset (keyboard only)
+ *   Open       #EAECF0     transparent #344054     none (aria-haspopup + aria-expanded="true": its menu is showing;
+ *                                                    not for show / hide toggles like More / Less)
+ *   Focus      transparent transparent #344054     2px #2970FF outline, 2px offset (keyboard only)
  *   Disabled   transparent transparent #D0D5DD     cursor not-allowed
  *
- *   Tertiary blue (prototype today: .cd-tert in 18-cycle-detail-layout.css)
+ *   Tertiary blue
  *   Default    transparent transparent #2970FF     none
  *   Hover      #EFF4FF     transparent #155EEF     none
+ *   Open       #D1E0FF     transparent #155EEF     none (aria-haspopup + aria-expanded="true")
+ *   Selected   #D1E0FF     transparent #155EEF     none (.lb-btn--selected: something is applied, e.g. a filter with picks;
+ *                                                    hover keeps the fill)
  *   Focus      transparent transparent #2970FF     2px #2970FF outline, 2px offset (keyboard only)
  *   Disabled   transparent transparent #D0D5DD     cursor not-allowed
  *
@@ -159,7 +165,7 @@ export const BUTTON_TOKENS = {
   iconSize: 20,
   size: {
     /** paddingXWithIcon: icon + label (leading or trailing icon, or the loading spinner). */
-    xs: { height: 32, paddingX: 12, paddingXWithIcon: 10, fontSize: 14 },
+    xs: { height: 32, paddingX: 12, paddingXWithIcon: 12, fontSize: 14 },
     sm: { height: 36, paddingX: 14, paddingXWithIcon: 12, fontSize: 14 },
     lg: { height: 40, paddingX: 16, fontSize: 14 },
   },
@@ -174,7 +180,7 @@ export const BUTTON_TOKENS = {
     },
     secondary: {
       default:  { bg: "#FFFFFF", border: "#D0D5DD", color: "#344054", shadow: SHADOW_XS },
-      hover:    { bg: "#F9FAFB", border: "#D0D5DD", color: "#101828", shadow: SHADOW_XS },
+      hover:    { bg: "#F9FAFB", border: "#D0D5DD", color: "#344054", shadow: SHADOW_XS },
       focus:    { shadow: `${SHADOW_XS}, 0 0 0 4px rgba(152,162,179,.14)` },
       disabled: { bg: "#FFFFFF", border: "#EAECF0", color: "#D0D5DD", shadow: SHADOW_XS },
     },
@@ -192,14 +198,17 @@ export const BUTTON_TOKENS = {
       disabled: { bg: "#F2F4F7", border: "#EAECF0", color: "#98A2B3", shadow: SHADOW_XS },
     },
     tertiary: {
-      default:  { bg: "transparent", border: "transparent", color: "#475467" },
+      default:  { bg: "transparent", border: "transparent", color: "#344054" },
       hover:    { bg: "#F2F4F7", border: "transparent", color: "#344054" },
+      open:     { bg: "#EAECF0", border: "transparent", color: "#344054" },   // aria-expanded="true"
       focus:    { outline: "2px solid #2970FF", outlineOffset: 2 },
       disabled: { bg: "transparent", border: "transparent", color: "#D0D5DD" },
     },
     "tertiary-blue": {
       default:  { bg: "transparent", border: "transparent", color: "#2970FF" },
       hover:    { bg: "#EFF4FF", border: "transparent", color: "#155EEF" },
+      open:     { bg: "#D1E0FF", border: "transparent", color: "#155EEF" },   // aria-expanded="true"
+      selected: { bg: "#D1E0FF", border: "transparent", color: "#155EEF" },   // .lb-btn--selected
       focus:    { outline: "2px solid #2970FF", outlineOffset: 2 },
       disabled: { bg: "transparent", border: "transparent", color: "#D0D5DD" },
     },

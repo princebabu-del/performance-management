@@ -53,7 +53,7 @@ ${cdBackV2()?"":`<div class="cd-sub"><button type="button" class="cd-back" oncli
   ${cdBackV2()?`<button type="button" class="lb-btn lb-btn--link-gray lb-btn--sm cd-head__back" aria-label="Back to Review Cycles" onclick="nav('cycles')"><span class="lb-btn__icon lb-btn__icon--arrow-left" aria-hidden="true"></span><span class="lb-btn__label">Back</span></button>`:""}
   <div class="cd-top">
    <div class="cd-info cd-info--tile">${cdTypeTile(c)}<div class="cd-title"><div class="cd-name"><h1>${esc(c.name)}</h1>${c.status==="Paused"?pill("Paused"):cycPill(c)}</div>
-    <p class="cd-desc">${sub.map(esc).join('<span class="cd-dot" aria-hidden="true"> • </span>')}</p></div></div>
+    <p class="cd-desc">${sub.map(esc).join('<span class="cd-dot" aria-hidden="true"> · </span>')}</p></div></div>
    <div class="cd-acts">${acts}</div>
   </div>
   <div class="cd-tabwrap">
@@ -124,7 +124,7 @@ function cdPeerReject(id,name,after){const p=PK(id);if(!p||!cdPeerEntry(p,name))
  if(!(window.FEATURES&&FEATURES.rejectReason))return run("");
  cycleActionDialog({title:"Reject Nomination?",desc:`<b>${esc(name)}</b> was nominated to review <b>${esc(E(p.eid).name)}</b>. Rejecting drops the nomination.`,
   danger:true,confirm:"Reject",reason:true,onOk:r=>{closeModal();run(r)}})}
-function cdKebab(id,label,items){return `<div class="kebab"><button type="button" class="cd-kb" aria-label="${esc(label)}" aria-haspopup="menu" aria-expanded="${S.menu===id}" onclick="toggleMenu('${id}',event)">${ic("kebab")}</button>${S.menu===id?`<div class="action-menu cd-kb-menu" role="menu">${items.map(i=>i[4]?`<button type="button" role="menuitem" class="action-menu__item action-menu__item--disabled" aria-disabled="true" data-tip="${esc(i[4])}" data-tip-pos="top" onclick="event.stopPropagation()">${ic(i[0],"action-menu__icon")}${esc(i[1])}</button>`:`<button type="button" role="menuitem" class="action-menu__item${i[3]?" action-menu__item--danger":""}" onclick="S.menu=null;${i[2].replace(/"/g,"&quot;")}">${ic(i[0],"action-menu__icon")}${esc(i[1])}</button>`).join("")}</div>`:""}</div>`}
+function cdKebab(id,label,items){return `<div class="kebab"><button type="button" class="lb-icon-btn lb-icon-btn--tertiary lb-icon-btn--xs" aria-label="${esc(label)}" aria-haspopup="menu" aria-expanded="${S.menu===id}" onclick="toggleMenu('${id}',event)">${ic("kebab")}</button>${S.menu===id?`<div class="action-menu cd-kb-menu" role="menu">${items.map(i=>i[4]?`<button type="button" role="menuitem" class="action-menu__item action-menu__item--disabled" aria-disabled="true" data-tip="${esc(i[4])}" data-tip-pos="top" onclick="event.stopPropagation()">${ic(i[0],"action-menu__icon")}${esc(i[1])}</button>`:`<button type="button" role="menuitem" class="action-menu__item${i[3]?" action-menu__item--danger":""}" onclick="S.menu=null;${i[2].replace(/"/g,"&quot;")}">${ic(i[0],"action-menu__icon")}${esc(i[1])}</button>`).join("")}</div>`:""}</div>`}
 /* reviewers still owing a review (have a person, not done) */
 const cdOpenRevs=(c,p)=>cdRevs(c,p).filter(r=>r.by&&!CD_REV_DONE.has(r.st));
 /* cooldown key of a reviewer (see p.rem above) · who can be reminded now: open reviews, not in cooldown, never in a closed / cancelled cycle */
@@ -242,7 +242,7 @@ function cdRevRow(c,p,r,i,R,gid,flat){const inRem=flat&&S.quick==="Removed",nest
   <td class="tab-num">${inRem||CD_REV_DONE.has(r.st)||r.pending?'<span class="dim">—</span>':(cdRevDue(c,p,r)?(cdDuePast(cdRevDue(c,p,r))&&!cdLate(c,p,r)?'<span class="dim">—</span>':cdRevDue(c,p,r)+cdDueSoon(cdRevDue(c,p,r))):'<span class="dim">No due date</span>')}</td>
   ${cdRateTd(c,p,r)}
   <td><div class="cd-st">${cdPill(inRem?"Removed":cycCancelled(c)&&!CD_REV_DONE.has(r.st)&&!r.missing?"Cancelled":c.status==="Scheduled"?"Not started":cdLate(c,p,r)?"Overdue":r.st)}${sub?`<span class="cd-sub-on">On ${cdSubDate(c,p,r)}</span>`:""}${inRem||c.status==="Scheduled"||cycCancelled(c)?"":cdRowProg(p,r)}</div></td>
-  <td class="cd-act" onclick="event.stopPropagation()"><div class="cd-acts-c">${nest?"":inRem?cdKebab(`er-${p.id}-${r.removedIdx!=null?r.removedIdx:"x"+r.role+r.by}`,`Actions for ${r.by||r.role}`,[["undo","Add Back",r.removedIdx!=null?`cdRevRestore(${p.id},${r.removedIdx})`:`cdRestoreMany([${p.id}])`]]):r.pending?`<button type="button" class="lb-icon-btn lb-icon-btn--primary lb-icon-btn--sm" aria-label="Approve ${esc(r.by)}" data-tip="Approve" onclick="cdPeerApprove(${p.id},'${q(r.by)}')">${ic("check")}</button><button type="button" class="lb-icon-btn lb-icon-btn--tertiary lb-icon-btn--sm peer-approval__reject" aria-label="Reject ${esc(r.by)}" data-tip="Reject" onclick="cdPeerReject(${p.id},'${q(r.by)}')">${ic("x")}</button>`:r.missing?`<button type="button" class="cd-tert" onclick="cdAssignDlg('${c.id}',${p.id},'${q(r.role)}')">Assign</button>`:""}${nest||inRem||r.pending||!items.length?"":cdKebab(`er-${p.id}-${i}`,`Actions for ${r.by||r.role}`,items)}</div></td></tr>`}
+  <td class="cd-act" onclick="event.stopPropagation()"><div class="cd-acts-c">${nest?"":inRem?cdKebab(`er-${p.id}-${r.removedIdx!=null?r.removedIdx:"x"+r.role+r.by}`,`Actions for ${r.by||r.role}`,[["undo","Add Back",r.removedIdx!=null?`cdRevRestore(${p.id},${r.removedIdx})`:`cdRestoreMany([${p.id}])`]]):r.pending?`<button type="button" class="lb-icon-btn lb-icon-btn--primary lb-icon-btn--sm" aria-label="Approve ${esc(r.by)}" data-tip="Approve" onclick="cdPeerApprove(${p.id},'${q(r.by)}')">${ic("check")}</button><button type="button" class="lb-icon-btn lb-icon-btn--tertiary lb-icon-btn--sm peer-approval__reject" aria-label="Reject ${esc(r.by)}" data-tip="Reject" onclick="cdPeerReject(${p.id},'${q(r.by)}')">${ic("x")}</button>`:r.missing?`<button type="button" class="lb-btn lb-btn--tertiary-blue lb-btn--xs" onclick="cdAssignDlg('${c.id}',${p.id},'${q(r.role)}')">Assign</button>`:""}${nest||inRem||r.pending||!items.length?"":cdKebab(`er-${p.id}-${i}`,`Actions for ${r.by||r.role}`,items)}</div></td></tr>`}
 /* flat row lead cells: checkbox (selects the reviewee) · empty chevron slot · attention dot · reviewee name + code */
 function cdFlatLead(c,p,e){const at=cdNeedsAttn(c,p);
  return `<td class="cbx"><input type="checkbox" aria-label="Select ${esc(e.name)}" ${S.sel.has(p.id)?"checked":""} onchange="this.checked?S.sel.add(${p.id}):S.sel.delete(${p.id});render()"></td>${cdChevTd()}
@@ -297,7 +297,7 @@ function cdBulkFit(){const wrap=document.querySelector(".cd-bulk-wrap");if(!wrap
  if(!hid.size&&S.menu==="bulkMore")S.menu=null;
  if(menu){menu.querySelectorAll("[data-i]").forEach(b=>b.hidden=!hid.has(b.dataset.i));menu.style.left=(bar.offsetLeft+more.offsetLeft)+"px"}}
 /* row kebab menus float (position:fixed) so the card / table scroller can't clip them; flip above the button near the bottom */
-function cdKbPlace(){const m=document.querySelector(".cd-kb-menu");if(!m)return;const b=m.parentElement.querySelector(".cd-kb");if(!b)return;
+function cdKbPlace(){const m=document.querySelector(".cd-kb-menu");if(!m)return;const b=m.parentElement.querySelector(".lb-icon-btn");if(!b)return;
  const r=b.getBoundingClientRect(),h=m.offsetHeight,w=m.offsetWidth,below=r.bottom+4+h<=innerHeight-8;
  m.style.top=(below?r.bottom+4:Math.max(8,r.top-4-h))+"px";m.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+"px";
  typeof menuAlignRight==="function"&&menuAlignRight(m,r)}
@@ -410,7 +410,7 @@ function cdSubCard(c,k){const o=cdRoleStats(c,k),pct=o.tot?Math.round(o.done/o.t
   <button type="button" class="sub-card__link" aria-label="${esc(`${lbl}: ${o.done} of ${o.tot} submitted. Show employees still waiting on these reviews`)}" onclick="cdRoleFilter('${q}')"><span class="sub-card__label">${esc(k)}</span>${ic("arrow","sub-card__arrow")}</button>
   <div class="sub-card__stat"><span class="sub-card__pct">${pct}%</span><span class="sub-card__pct-lbl">Submitted</span></div>
   <div class="sub-card__bar" role="img" onclick="cdRoleFilter('${q}')" aria-label="${esc(`${o.done} submitted, ${o.prog} in progress, ${o.over} overdue, ${o.todo} not started, ${o.pend} pending approval, ${o.miss} missing reviewer`)}" ${tip}>${o.tot?ST.map(([,n,cls])=>seg(n,cls)).join(""):""}</div>
-  <div class="sub-card__foot"><span class="sub-card__due">${o.by.size} reviewer${o.by.size===1?"":"s"}<span class="sub-card__dot" aria-hidden="true">•</span>${esc(cdRoleDue(o))}</span></div></div>`}
+  <div class="sub-card__foot"><span class="sub-card__due">${o.by.size} reviewer${o.by.size===1?"":"s"}<span class="sub-card__dot" aria-hidden="true">·</span>${esc(cdRoleDue(o))}</span></div></div>`}
 /* Reviewer Summary: role cards are a fixed 320px wide at every breakpoint, in one row. When they overflow the card,
    secondary icon buttons (previous / next, vertically centred on the row's left / right edge) appear and scroll the row by one card; each hides at its
    end of the row. cdSubsNav runs after every render, on resize and on every scroll. */
@@ -448,8 +448,8 @@ function cdRevTip(x,rv){if(CD_REV_DONE.has(rv.st))return "Submitted";return /pro
 function cdDotHTML(done,tip,pct){const ring=pct!=null,C=2*Math.PI*14.25;
  return `<span class="tdot${ring?" tdot--progress":""}"${tip?` tabindex="0" role="img" aria-label="${esc(tip)}${ring?`, ${pct}% complete`:""}" data-tip="${esc(tip)}"`:""}>${done?"✓":""}${ring?`<svg class="tdot__ring" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><circle class="tdot__track" cx="16" cy="16" r="15.5"/><circle class="tdot__arc" cx="16" cy="16" r="14.25" stroke-dasharray="${(C*pct/100).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 16 16)"/></svg>`:""}</span>`}
 /* escape a "a · b • c" line and wrap each separator dot so it can take the divider color (.pk-dot) */
-function cdDots(t){return esc(t).replace(/ ([·•]) /g,' <span class="pk-dot">$1</span> ')}
-function cdCycSub(c){const w=cdCycWhen(c);return [clType(c),w].filter(Boolean).join(" • ")}   /* header secondary line: "type • period / schedule" */
+function cdDots(t){return esc(t).replace(/ [·•] /g,' <span class="pk-dot">·</span> ')}
+function cdCycSub(c){const w=cdCycWhen(c);return [clType(c),w].filter(Boolean).join(" · ")}   /* header secondary line: "type • period / schedule" */
 function cdCycWhen(c){if(clType(c)!=="General Review")return clProbSched(c);const[cs,ce]=cycDates(c);return cs&&ce?`${isoMDY(cs)} – ${isoMDY(ce)}`:(c.period||"")}
 /* employee profile: while a reminder is cooling down, Remind is replaced by the shared gray badge (pill n, same box as the header's In progress) with a leading clock icon; hover / focus explains the 10-day limit and when Remind opens again */
 function cdCooldownBadge(end){const tip=`Reminders can be sent once every ${CD_REM_DAYS()} days so reviewers aren't flooded. You can remind again on ${isoMDY(end)}.`;return `<span class="pill n pill--icon" tabindex="0" role="status" aria-label="${esc(tip)}" data-tip="${esc(tip)}">${ic("clock","pill__icon")}Reminded</span>`}
@@ -491,7 +491,7 @@ function cdPkSection(x,cur,noNext){/* noNext: employee profile: hide the Next st
   <div class="pk-steps">
    ${[...cdRevs(c,x).map(rv=>{const self=rv.role==="Reviewee",t=rv.tpl&&typeof T==="function"?T(rv.tpl):null,done=CD_REV_DONE.has(rv.st),due=done||rv.missing?"":cdRevDue(c,x,rv),q=v=>esc(v).replace(/'/g,"\\'");
     /* employee profile (noNext): the reviewer's name is the title, their role ("Crew Manager", no "review") leads the secondary line, then the review form name; the drawer keeps role → name · form */
-    const roleL=self?"Self Review":`${rv.role} review`,who=[noNext?(self?"Self Review":rv.pending?"Peer nominee":rv.role):(rv.by||"Not assigned"),t&&t.name,due&&`Due ${due}`].filter(Boolean).join(noNext?" • ":" · ");   /* employee profile: big dots, like the card header's secondary line */
+    const roleL=self?"Self Review":`${rv.role} review`,who=[noNext?(self?"Self Review":rv.pending?"Peer nominee":rv.role):(rv.by||"Not assigned"),t&&t.name,due&&`Due ${due}`].filter(Boolean).join(" · ");   /* small dots, same color as the line */
     const a=rv.missing?(noNext?[["Assign Reviewer",`cdAssignDlg('${c.id}',${x.id},'${q(rv.role)}')`]]:acts([["Assign",`cdAssignDlg('${c.id}',${x.id},'${q(rv.role)}')`]]))   /* employee profile: Assign Reviewer instead of the No reviewer badge */
      :rv.pending&&noNext?[["Approve",`epPeerApprove(${x.id},'${q(rv.by)}')`],["Reject",`epPeerReject(${x.id},'${q(rv.by)}')`]]   /* employee profile: a nominated peer waits for the admin: Approve · Reject */
      :done?(noNext?[["View",`wzPvView(${x.id},'${self?"self":rv.mgr?"mgr":"c"}','${q(rv.by)}','${q(rv.tpl||"")}','${q(rv.role)}')`]]   /* employee profile: View Review opens the read-only form drawer (37-cycle-form-preview.js) */

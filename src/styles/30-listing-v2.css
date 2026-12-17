@@ -33,12 +33,6 @@ body.listpage-v2 .card .tbl th.num .ls-sort-i{order:-1}
 /* Header row 44px, body rows 56px (same as V1) */
 body.listpage-v2 .card .tbl th{height:40px}
 body.listpage-v2 .card .tbl td{height:56px}
-/* Action buttons: 36x36 with a 20px icon (V1 is 40x40); Continue setup / Reopen match the 36px height */
-body.listpage-v2 .card .tbl td.act .btn.ghost{width:36px;height:36px;padding:8px}
-body.listpage-v2 .card .tbl td.act .btn.ghost{color:var(--text-tertiary,#667085)}   /* row icon buttons (assign, kebab): tertiary text color, like the tertiary icon button */
-body.listpage-v2 .card .tbl td.act .btn.ghost:is(:hover,[aria-expanded=true]){color:var(--text-secondary,#344054)}
-body.listpage-v2 .card .tbl td.act .btn.ghost.fav{color:#F59E0B}
-body.listpage-v2 .card .tbl td.act .cd-tert{height:36px}
 
 /* Search: tertiary-gray border on hover, blue border + 4px ring while typing (focus wins over hover); 20px "x" at the right end when it has text */
 body.listpage-v2 .tools .srch{transition:border-color .12s,box-shadow .12s}
@@ -162,8 +156,6 @@ body.cd-people-v2 .cd-card .cd-tbl :is(th,td).cbx{width:52px}
 body.cd-people-v2 .cd-tbl-fixed .c-cbx{width:52px}
 body.cd-people-v2 .cd-card .cd-tbl th.ls-th{padding:0}
 body.cd-people-v2 .cd-card .cd-tbl th .ls-sort{padding:0 16px}
-/* row actions: 36x36 with a 20px icon (V1 is 40x40), like the Review Cycles table */
-body.cd-people-v2 .cd-card .cd-tbl .cd-kb{width:36px;height:36px;padding:8px}
 /* status badges in the table: the header status badge's box (.cd-name .pill, 18-cycle-detail-layout.css) — 2px x 12px,
    1px border, 16px corners, 14/500, 20px line, -2% letter-spacing, 8px gap (26px tall); status colors stay */
 body.cd-people-v2 .cd-card .cd-tbl .pill{gap:8px;box-sizing:border-box;padding:2px 12px;border-width:1px;border-style:solid;border-radius:16px;
@@ -178,8 +170,6 @@ body.listpage-v2 .cyctbl .cl-sub{display:block;margin-top:2px;font-size:12px;fon
 /* Employees tab: Reject on a pending peer nomination */
 /* peer pending approval (reviewer rows, employee profile): Approve = primary icon button (check), Reject = tertiary icon button (x) — gray at rest, error red on hover */
 .lb-icon-btn.peer-approval__reject:hover:not(:disabled){background:#FEF3F2;color:#D92D20}
-.cd-tert.cd-tert--danger{color:#D92D20}
-.cd-tert.cd-tert--danger:hover{background:#FEF3F2}
 
 /* Created By: 32px avatar + name, 8px apart; the name truncates */
 .person-cell{display:flex;align-items:center;gap:8px;min-width:0}

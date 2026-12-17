@@ -46,7 +46,7 @@ function wrTabs(bare){const a=WA(),n=wrCount();
 function wrList(){const a=WA(),es=a.lang==="ES",items=wReceived();
  const ST={ns:["Not Started","Sin empezar",""],ip:["In Progress","En progreso","b"],sub:["Submitted","Enviada","g"]};
  const row=x=>{const st=wrStatus(x),lab=ST[st],by=x.locked?x.p.mgr.by:x.by;
-  const meta=`<span class="wa-meta">${st==="sub"?`<span>${es?"Enviada":"Submitted"} ${wMDY(x.d.on)}</span>`:`<span>${es?lab[1]:lab[0]}</span>`}<span class="wa-meta__dot">•</span><span>${esc(by)}</span></span>`;
+  const meta=`<span class="wa-meta">${st==="sub"?`<span>${es?"Enviada":"Submitted"} ${wMDY(x.d.on)}</span>`:`<span>${es?lab[1]:lab[0]}</span>`}<span class="wa-meta__dot">·</span><span>${esc(by)}</span></span>`;
   return st==="sub"
    ?`<button class="wa-task wa-task--review" onclick="wrOpen('${x.cid}')">${wLead(cdScoreBadge(x.r,"Rating","wa-rbadge"))}<span class="grow"><b>${esc(wrTitle(x.cid,es))}</b>${meta}</span><span class="wa-task__icon">${chev}</span></button>`
    :`<div class="wa-task wa-task--review locked" aria-disabled="true">${st==="ip"?wRing(typeof mtPct==="function"?mtPct({p:x.p,k:"mgr"}):50):wLead('<span class="wa-ck" aria-hidden="true"></span>')}<span class="grow"><b>${esc(wrTitle(x.cid,es))}</b>${meta}</span></div>`};
@@ -96,7 +96,7 @@ function wResult(){if(FEATURES.oldReceived)return wResultOld();
  const it={id:"rcv",cy:wrTitle(x.cid,false),cyes:wrTitle(x.cid,true),t:wrTitle(x.cid,false),tes:wrTitle(x.cid,true),sub:"",ses:"",tpl:{sections:[{n:"Overall",nes:"General",qs:qs0},{n:"By area",nes:"Por área",qs:qs1}]},done:{on:d.on,ans}};
  const _items=wItems,_lang=langT;let h;a.item="rcv";wItems=()=>[it];langT=()=>"";   /* no EN / ES switch on a received review */
  try{h=wForm(false)}finally{wItems=_items;langT=_lang}
- const dot='<span class="wa-meta__dot">•</span>',st=FEATURES.workerAck&&x.ack?`<span class="wa-chip g"><img src="/assets/check-success-16.svg" width="16" height="16" alt=""> ${L("acked")}</span>`:"";
+ const dot='<span class="wa-meta__dot">·</span>',st=FEATURES.workerAck&&x.ack?`<span class="wa-chip g"><img src="/assets/check-success-16.svg" width="16" height="16" alt=""> ${L("acked")}</span>`:"";
  h=h.replace(/<div class="wa-fh__meta">[\s\S]*?<\/div>/,`<div class="wa-fh__meta"><span>${esc(x.by)}</span><span class="wa-fh__item">${dot}<span>${es?"Enviada":"Submitted"} ${d.on}</span></span>${st?`<span class="wa-fh__item">${dot}${st}</span>`:""}</div>`)
   .replace(/<div class="wa-detailsbar">[\s\S]*?<\/button><\/div>/,"")
   .replace(/<div class="wa-formhead">[\s\S]*?<\/div>/,`${wzPvRating(x.r)}<div class="wa-formhead"><h2>${es?"Evaluación del gerente":"Manager Review"}</h2></div>`);

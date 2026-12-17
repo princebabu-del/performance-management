@@ -71,7 +71,7 @@ function chip(it){const es=WA().lang==="ES";if(it.done)return `<span class="wa-s
 /* Review rows: cycle name on top, then "Self" or "For <name>" · due / completed */
 /* "Due soon" window: due within 3 days (today, tomorrow, day after) of the prototype's fixed today (Tue Nov 3, 2026) → yellow alert-triangle + "(N days)" */
 function wSoon(it){if(it.done||it.over||!it.due)return 0;const t=Date.parse(it.due+" 12:00");if(isNaN(t))return 0;const n=Math.round((t-Date.parse("Nov 3, 2026 12:00"))/864e5);return n>=0&&n<=2?n+1:0}
-function wDots(t){return String(t).replace(/ · /g,' <span class="wa-meta__dot">•</span> ')}
+function wDots(t){return String(t).replace(/ · /g,' <span class="wa-meta__dot">·</span> ')}
 /* Due date as a badge: gray = due, yellow = due soon, red = overdue */
 function wDue(it,es){if(!it.due)return "";const soon=wSoon(it);
  if(soon)return `<span class="wa-due wa-due--soon">${es?"Vence":"Due"} ${wMDY(it.due)}</span>`;
@@ -81,7 +81,7 @@ function wMeta(it){const es=WA().lang==="ES",soon=wSoon(it),who=it.who?esc(it.wh
  const dd=wMDY(it.due||""),cls=soon?"wa-meta__soon":it.over?"wa-meta__over":"";
  const end=it.done?`<span>${es?"Enviada":"Submitted"} ${wMDY(it.done.on)}</span>`:it.due||it.over?`<span class="${cls}">${it.over?(es?"Vencida":"Overdue"):(es?"Vence":"Due")} ${dd}</span>`:"";
  const sub=!it.cy&&(es?it.ses:it.sub)?`<span>${wDots(es?it.ses:it.sub)}</span>`:"",rest=who?`<span>${who}</span>`:sub;   /* tasks without a cycle line (e.g. Nominate peers) keep their secondary text */
- return `<span class="wa-meta">${end}${rest&&end?`<span class="wa-meta__dot">•</span>`:""}${rest}</span>`}
+ return `<span class="wa-meta">${end}${rest&&end?`<span class="wa-meta__dot">·</span>`:""}${rest}</span>`}
 /* 32px status icon in the row's 40px slot (Figma review item): green check = submitted, empty circle = due, amber triangle = due soon, red alert = overdue */
 /* the 40px-tall container the 32px status circle / rating badge sits in, centered (Figma Progress Indicator) */
 function wLead(h){return `<span class="wa-lead">${h}</span>`}

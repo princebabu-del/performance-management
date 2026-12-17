@@ -28,3 +28,15 @@ function ddFilter(el){const q=el.value.trim().toLowerCase(),pop=el.closest(".dro
 document.addEventListener("keydown",e=>{if(e.key!=="ArrowDown"||!e.target.classList||!e.target.classList.contains("dropdown__search-input"))return;
  const l=ddListOf(e.target),f=l&&[...l.querySelectorAll("button:not(:disabled),input:not(:disabled)")].find(x=>x.offsetParent);
  if(f){e.preventDefault();f.focus()}});
+
+/* side: a menu opens under its button, left-aligned. When it would run past the right edge of the space it lives in
+   (the nearest ancestor that clips, e.g. a drawer, or the window) and there is more room on the left, it flips to
+   .dropdown__menu--end (right edges aligned, opens leftwards). Menus are re-rendered as strings, so every new menu is measured. */
+function ddSide(m){if(getComputedStyle(m).position!=="absolute")return;
+ let r=window.innerWidth,l=0;for(let a=m.parentElement;a&&a!==document.body;a=a.parentElement){const ox=getComputedStyle(a).overflowX;
+  if(ox!=="visible"){const b=a.getBoundingClientRect();r=Math.min(r,b.right);l=Math.max(l,b.left);break}}
+ const mr=m.getBoundingClientRect(),btn=m.parentElement.getBoundingClientRect(),E=8;
+ if(mr.right>r-E&&btn.right-l>r-btn.left)m.classList.add("dropdown__menu--end")}
+new MutationObserver(ms=>{for(const x of ms)for(const n of x.addedNodes){if(n.nodeType!==1)continue;
+ (n.matches(".dropdown__menu")?[n]:[...n.querySelectorAll(".dropdown__menu")]).forEach(ddSide)}})
+ .observe(document.body,{childList:true,subtree:true});

@@ -18,7 +18,6 @@
 .nominee--option{padding:10px 12px;border-bottom:0;cursor:pointer}
 .nominee--option:hover{background:#F9FAFB}
 .nominate__menu-empty{padding:12px;font-size:14px;line-height:20px;color:#667085}
-.nominee .lb-btn--tertiary:not(:disabled),.nominee .lb-icon-btn--tertiary:not(:disabled){color:#344054}   /* secondary text color for the icon + label */
 .nominee__text{min-width:0}.nominee__text b{display:block;font-size:14px;line-height:20px;font-weight:500;color:#101828;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nominee__text .wa-sub{font-weight:500;padding-top:2px}   /* job title under the name: medium, 2px under it */
 .nominee .wa-chip{margin-top:0;flex:none}

@@ -28,8 +28,8 @@ The New Review Cycle editor uses these classes (header, date picker, reviewer ta
 | `danger` | `#D92D20` fill, white text, `#B42318` on hover | Confirm button of a destructive dialog, in place of primary (Close cycle, Cancel cycle) |
 | `secondary` | White, 1px `#D0D5DD` border, `#344054` text | Other actions next to it |
 | `secondary-blue` | White, 1px `#B2CCFF` border, `#2970FF` text, `#F5F8FF` on hover | A second action that should stand out more than gray |
-| `tertiary` | No fill or border, `#475467` text, `#F2F4F7` on hover | Low-emphasis actions in content, row actions |
-| `tertiary-blue` | No fill or border, `#2970FF` text, `#EFF4FF` on hover | Row actions that move work forward (Continue setup, Reopen) |
+| `tertiary` | No fill or border, `#344054` text (secondary text color), `#F2F4F7` on hover | Low-emphasis actions in content, row actions |
+| `tertiary-blue` | No fill or border, `#2970FF` text, `#EFF4FF` on hover; add `lb-btn--selected` for a `#D1E0FF` fill while something is applied (filter with picks) | Row actions that move work forward (Continue setup, Reopen) |
 | `link-gray` | `#475467` text, underline on hover | Inline text actions |
 | `link-blue` | `#2970FF` text, underline on hover | Inline actions that stand out or navigate |
 
@@ -37,8 +37,8 @@ The New Review Cycle editor uses these classes (header, date picker, reviewer ta
 
 | Size | Height / icon box | Side padding | Text |
 | --- | --- | --- | --- |
-| `xs` | 32px | 12px; 10px with an icon + label (icon-only: 6px) | 14 / 600 |
-| `sm` | 36px | 14px; 12px with an icon + label (icon-only: 8px) | 14 / 600 |
+| `xs` | 32px | 12px, with or without an icon (icon-only: 6px) | 14 / 600 |
+| `sm` | 36px | 14px; 12px with an icon + label (icon-only: 6px) | 14 / 600 |
 | `lg` (default) | 40px | 16px (icon: 12px) | 14/20 600 |
 
 Icons are 20px in every size. All buttons have 8px corners.

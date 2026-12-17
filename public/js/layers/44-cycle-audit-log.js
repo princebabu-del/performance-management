@@ -22,7 +22,7 @@ function caStamp(ts){const d=new Date(ts),p=n=>String(n).padStart(2,"0"),h=d.get
 function caRow(e){return `<li class="version-history__item"><div class="version-item version-item--static"><span class="version-item__rail" aria-hidden="true"></span><span class="version-item__body">
   <span class="version-item__title">${CA_KINDS[e.kind]}</span>
   ${e.note?`<span class="version-item__note">${esc(e.note)}</span>`:""}
-  <span class="version-item__stamp">${caStamp(e.ts)}<span class="cd-dot" aria-hidden="true"> • </span><span class="version-item__by">${av(e.by,24)}<span>${esc(e.by)}</span></span></span></span></div></li>`}
+  <span class="version-item__stamp">${caStamp(e.ts)}<span class="cd-dot" aria-hidden="true"> · </span><span class="version-item__by">${av(e.by,24)}<span>${esc(e.by)}</span></span></span></span></div></li>`}
 function cycAuditClose(){const el=document.getElementById("cycAuditPanel");if(el)el.remove()}
 function cycAuditOpen(cid){const c=C(cid);if(!c)return;cycAuditClose();
  const el=document.createElement("aside");el.id="cycAuditPanel";el.className="settings-panel version-history cycle-audit side-drawer side-drawer--right";el.setAttribute("role","dialog");el.setAttribute("aria-label","Activity");

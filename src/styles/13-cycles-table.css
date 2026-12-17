@@ -115,10 +115,10 @@
 /* Questionnaires table: Actions header lines up with the right-aligned icon buttons */
 .tpltbl th.act{text-align:right}
 .tpltbl td.act{width:1%;white-space:nowrap}
-/* Questionnaires row actions: favourite + kebab use the review cycles table's ghost icon button */
+/* Questionnaires row actions: favourite + kebab = shared 32px tertiary icon buttons */
 .tpltbl .tpl-act{display:flex;align-items:center;justify-content:flex-end;gap:4px}
-.tpltbl .tpl-act .btn.fav{color:#F59E0B}
-.tpltbl .tpl-act .btn.fav svg{fill:#F59E0B}
+.tpltbl .tpl-act .lb-icon-btn.fav{color:#F59E0B}
+.tpltbl .tpl-act .lb-icon-btn.fav svg{fill:#F59E0B}
 /* row kebab menus inside a table scroller float so the scroller can't clip them (placed by layer 22) */
 /* z-index 44: above page content, below the top bar (45), drawers (50), modals (60) and toasts (70) */
 .tw .kebab>.action-menu:not(.cd-kb-menu){position:fixed;top:0;left:0;right:auto;z-index:44}
@@ -130,7 +130,7 @@
 .ov .att .t,.ov .hrow-t{font-size:14px;font-weight:600}
 .ov .att .d,.ov .hrow-m{font-size:14px;font-weight:400;color:var(--mute)}
 /* metadata separator dot */
-.sep{display:inline-block;margin:0 6px;color:#D0D5DD;font-weight:700}
+.sep{display:inline-block;margin:0 6px;color:inherit}
 /* overview lists: dividers inset to the row padding instead of running edge to edge */
 .ov .att.task,.ov .hrow{position:relative;border-top:0}
 .ov .att.task+.att.task::before,.ov .hrow+.hrow::before{content:"";position:absolute;top:0;left:20px;right:20px;border-top:1px solid var(--line)}

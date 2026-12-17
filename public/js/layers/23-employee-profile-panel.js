@@ -1,5 +1,5 @@
 /* ===== Employee profile panel (Resources → employee), per Figma "Employee info" (Desktop-UX 39133:21561)
-   Header (photo · name · employee code • role · history · status) · left nav · section cards · Cancel / Save.
+   Header (photo · name · employee code · role · history · status) · left nav · section cards · Cancel / Save.
    "Performance" is the new nav item: it carries the profile's rating, reviews and badges. ===== */
 const EP_TABS=["Employee Info","Projects","Cost Codes","Paystubs","Pay Rates","Benefits","Deductions","Reimbursements","Assignments","Credentials","Documents","Performance","Roles & Permissions","Attendance Exceptions","Awards"];
 const EP_PAY=["Paystubs","Pay Rates","Benefits","Deductions","Reimbursements"];
@@ -135,11 +135,11 @@ function epRating(e){const rp=ratedPackets(e);
   <div class="ep-rate__hero" aria-hidden="true"><span class="ep-rate__rays"></span><span class="ep-rate__badge">${n}</span></div></section>`}
 
 /* Performance tab: once the Overall Rating card has scrolled under the top of the panel, a small sticky bar shows the same rating:
-   level-colored rating badge (average, one decimal) · level name • "Average across N shared review cycles" (same line as the card). Hidden (and out of the tab order) until then.
+   level-colored rating badge (average, one decimal) · level name · "Average across N shared review cycles" (same line as the card). Hidden (and out of the tab order) until then.
    No shared rating yet → no bar. */
 function epRateSticky(e){const rp=ratedPackets(e);if(!rp.length)return "";
  const avg=rp.reduce((a,p)=>a+(p.adj||p.rating),0)/rp.length,lv=Math.min(5,Math.max(1,Math.round(avg))),n=avg.toFixed(1),lvl=D.settings.levels[lv-1]||"";
- return `<div class="ep-rate-sticky" aria-hidden="true"><span class="rating-badge n${lv} ep-rate-sticky__badge">${n}</span><span class="ep-rate-sticky__level">${esc(lvl)}</span><span class="ep-sub__dot" aria-hidden="true">•</span><span class="ep-rate-sticky__desc">Average across ${rp.length} shared review cycle${rp.length>1?"s":""}</span></div>`}
+ return `<div class="ep-rate-sticky" aria-hidden="true"><span class="rating-badge n${lv} ep-rate-sticky__badge">${n}</span><span class="ep-rate-sticky__level">${esc(lvl)}</span><span class="ep-sub__dot" aria-hidden="true">·</span><span class="ep-rate-sticky__desc">Average across ${rp.length} shared review cycle${rp.length>1?"s":""}</span></div>`}
 function epRateScroll(m){const card=m.querySelector(".ep-rate"),bar=m.querySelector(".ep-rate-sticky");if(!card||!bar)return;
  const on=card.getBoundingClientRect().bottom<m.getBoundingClientRect().top+bar.offsetHeight;
  if(m.classList.contains("is-stuck")!==on){m.classList.toggle("is-stuck",on);bar.setAttribute("aria-hidden",String(!on))}}
@@ -160,7 +160,7 @@ function openProfile(eid,tab,cid){const e=E(eid);tab=EP_ALIAS[tab]||tab;
  S.pkOpen=null;
  const enter=!$("#layer .ep");/* animate only on first open, not when switching sections */
  $("#layer").innerHTML=`<div class="dbg${enter?" ep-enter":""}" onclick="if(event.target===this)closeLayer()"><div class="ep" role="dialog" aria-modal="true" aria-labelledby="ep-name">
-  <header class="ep-hd"><div class="ep-who"><img class="ep-photo" src="/assets/profile/profile-photo.svg" width="48" height="48" alt=""><div class="ep-who__txt"><h2 id="ep-name" class="ep-name">${esc(e.name)}</h2><div class="ep-sub">${[e.code&&esc(e.code),epRole(e)].filter(Boolean).join(' <span class="ep-sub__dot" aria-hidden="true">•</span> ')}</div></div></div>
+  <header class="ep-hd"><div class="ep-who"><img class="ep-photo" src="/assets/profile/profile-photo.svg" width="48" height="48" alt=""><div class="ep-who__txt"><h2 id="ep-name" class="ep-name">${esc(e.name)}</h2><div class="ep-sub">${[e.code&&esc(e.code),epRole(e)].filter(Boolean).join(' <span class="ep-sub__dot" aria-hidden="true">·</span> ')}</div></div></div>
    <div class="ep-hd-acts"><button type="button" class="lb-icon-btn lb-icon-btn--secondary" aria-label="Audit log" data-tip="Audit log" onclick="toast('Profile audit log opens here.')">${ic("history","ep-hist__icon")}</button>
     <label class="ep-status"><span class="ep-dot" aria-hidden="true"></span><select aria-label="Employee status" onchange="this.parentElement.classList.toggle('off',this.value==='Disabled')"><option>Enabled</option><option>Disabled</option></select><img class="ep-car" src="/assets/chevron-down.svg" width="20" height="20" alt=""></label></div></header>
   <div class="ep-wrap"><nav class="ep-nav" aria-label="Employee sections">${tabs.map(t=>`<button type="button" class="ep-nav-i ${S.prTab===t?"on":""}" ${S.prTab===t?'aria-current="page"':""} onclick="epGo(${eid},'${t}')">${esc(t)}</button>`).join("")}</nav>

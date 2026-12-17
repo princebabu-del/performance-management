@@ -11,10 +11,6 @@
 .cs-kv-v{font-size:14px;font-weight:500;color:var(--ink);min-width:0;overflow-wrap:anywhere}
 @media (max-width:640px){.cs-kv{grid-template-columns:minmax(0,1fr);row-gap:2px}}
 
-/* borderless icon button */
-.icon-btn{width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:#4B5563;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
-.icon-btn:hover{background:var(--sub);color:var(--ink)}
-.icon-btn:focus-visible{outline:2px solid var(--link);outline-offset:1px}
 
 /* sortable table headers */
 .th-sort{display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;white-space:nowrap}

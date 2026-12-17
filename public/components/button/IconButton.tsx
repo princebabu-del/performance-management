@@ -63,17 +63,17 @@
  *   Variant     Default (bg / border / icon)         Hover                     Disabled
  *   ──────────  ───────────────────────────────────  ────────────────────────  ─────────────────────────────
  *   primary     #2970FF / #2970FF / #FFFFFF, xs sh.   #155EEF fill + border     #F2F4F7 / #EAECF0 / #98A2B3
- *   secondary   #FFFFFF / #D0D5DD / #344054, xs sh.   #F9FAFB fill, #101828     #FFFFFF / #EAECF0 / #D0D5DD
+ *   secondary   #FFFFFF / #D0D5DD / #344054, xs sh.   #F9FAFB fill, #344054     #FFFFFF / #EAECF0 / #D0D5DD
  *   secondary-  #FFFFFF / #B2CCFF / #2970FF, xs sh.   #F5F8FF fill, #84ADFF     #FFFFFF / #EAECF0 / #D0D5DD
  *     blue                                            border, #155EEF
- *   tertiary    none / none / #475467                  #F2F4F7 fill, #344054     icon #D0D5DD
+ *   tertiary    none / none / #344054                  #F2F4F7 fill, #344054     icon #D0D5DD
  *   tertiary-   none / none / #2970FF                  #EFF4FF fill, #155EEF     icon #D0D5DD
  *     blue
  *   link-gray   icon #475467                           icon #344054              icon #98A2B3
  *   link-blue   icon #2970FF                           icon #155EEF              icon #98A2B3
  *
- *   Pressed / open: when the button opens a menu or panel (kebab, filters), keep the hover
- *   background while it's open (aria-expanded="true"). Tertiary open = #EAECF0, tertiary blue
+ *   Pressed / open: when the button opens a menu or panel (kebab, filters), keep a fill
+ *   while it's open (aria-haspopup + aria-expanded="true"), no ring. Show / hide toggles get no fill. Tertiary open = #EAECF0, tertiary blue
  *   open = #D1E0FF, secondary blue open = #F5F8FF.
  *   Focus: primary / secondary use the 4px ring from Button; tertiary and links use a 2px
  *   #2970FF outline, 2px offset (keyboard only).

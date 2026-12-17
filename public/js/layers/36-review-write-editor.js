@@ -123,7 +123,7 @@ function rwSelfCard(html,p,e,c,submitted){const a=html.indexOf('<div class="card
 /* ---- Credentials section: Figma Exploration – Lumber Web App 916:885 (card) · 912:21891 (credential types) ----
    Verified check shows unless x.verified === false (Figma shows it on expired / expiring credentials too).
    Card: 56px type tile (colour + 44px white icon, 4px corners; Figma 64px scaled 7/8) · 16px · issuer 12/500 #344054, 16px lines (+ 16px green check when verified)
-   · name 16/600 #101828 (two lines max) · "Category • issued – expires" 14/400 #667085 (bullet #D0D5DD; expired → red alert-circle,
+   · name 16/600 #101828 (two lines max) · "Category · issued – expires" 14/400 #667085 (small dot, same color as the text; expired → red alert-circle,
    expiring soon → orange alert-triangle, 4px after). Text rows 4px apart; cards 16px apart with a #EAECF0 rule between.
    Icons: public/assets/credentials. Types: Certificate · Trainings · Membership · Licenses · Others · Education. */
 const RW_CRED_TYPES={certificate:["Certificates","#86CB3C"],training:["Trainings","#2ED3B7"],membership:["Memberships","#22CCEE"],
@@ -142,7 +142,7 @@ function rwCred(x,extra){const m=(typeof CERT_META!=="undefined"&&CERT_META[x.n]
   <div class="credential__text">
    <span class="credential__issuer"><span class="credential__issuer-name">${esc(x.by||m.by||"-")}</span>${x.verified!==false?`<span class="credential__verified" role="img" aria-label="Verified" data-tip="Verified">${icon("check-circle.svg")}</span>`:""}</span>
    <h4 class="credential__name">${esc(x.n)}</h4>
-   <span class="credential__meta"><span class="credential__meta-text">${esc(cat)}${dates?` <span class="credential__dot" aria-hidden="true">•</span> <span class="credential__dates">${dates}${flag?flag.replace("credential__flag","credential__flag credential__flag--inline"):""}</span>`:""}</span>${flag}</span>
+   <span class="credential__meta"><span class="credential__meta-text">${esc(cat)}${dates?` <span class="credential__dot" aria-hidden="true">·</span> <span class="credential__dates">${dates}${flag?flag.replace("credential__flag","credential__flag credential__flag--inline"):""}</span>`:""}</span>${flag}</span>
   </div>
  </article>`}
 /* also the "expiring soon" example: expires 12/24/2026 → orange alert-triangle after the dates */

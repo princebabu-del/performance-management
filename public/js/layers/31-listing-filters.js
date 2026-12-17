@@ -193,7 +193,7 @@ function cdUnratedRows(w){if(!w||!w.rating||w.rating==="No rating")return[];cons
  return rxKeys(x).map(k=>({k,t:T(rxRow(x,k).tpl)})).filter(o=>o.t&&!(o.t.sections||sampleSections(o.t.id)).some(s=>s.qs.some(q=>/scale|rating/i.test(q.type))))}
 /* flagged forms (Figma LMS 1053:20047): bordered card, one row each — form name left, "N questions • role" right */
 function cdUnratedList(bad){return `<div class="unrated-forms">${bad.map(o=>{const q=(o.t.sections||sampleSections(o.t.id)).reduce((n,s)=>n+s.qs.length,0);
- return `<div class="unrated-forms__row"><span class="unrated-forms__name">${esc(o.t.name)}</span><span class="unrated-forms__meta">${q} question${q===1?"":"s"} <span class="unrated-forms__dot" aria-hidden="true">•</span> ${esc(rxName(o.k))}</span></div>`}).join("")}</div>`}
+ return `<div class="unrated-forms__row"><span class="unrated-forms__name">${esc(o.t.name)}</span><span class="unrated-forms__meta">${q} question${q===1?"":"s"} <span class="unrated-forms__dot" aria-hidden="true">·</span> ${esc(rxName(o.k))}</span></div>`}).join("")}</div>`}
 function cdUnratedGo(){const w=W(),bad=cdUnratedRows(w).map(o=>o.k);bad.forEach(k=>{if(k==="Self")rxToggle(RX_SELF_OPT,false);else if(k==="Peers")rxPeersSet(false);else rxToggle(k,false)});closeModal();render()}
 var _createConfirm=createCycle;createCycle=function(...a){const w=W();if(!w||w.live)return _createConfirm(...a);
  const bad=cdUnratedRows(w);

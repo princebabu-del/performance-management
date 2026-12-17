@@ -15,7 +15,7 @@
 .ep-photo{display:block;flex-shrink:0}
 .ep-who__txt{display:grid;gap:2px;min-width:0}
 .ep-sub{font-size:14px;font-weight:500;line-height:20px;color:var(--text-tertiary,#667085)}
-.ep-sub__dot,.ep .pk-cyc .pk-dot{color:#D0D5DD}   /* big dots in the header and cycle card secondary lines: gray 300 */
+.ep-sub__dot,.ep .pk-cyc .pk-dot{color:inherit}   /* small separator dots take the color of their line */
 .ep-name{margin:0;font-size:24px;font-weight:700;color:var(--ep-ink);line-height:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ep-hd-acts{display:flex;align-items:center;gap:12px;flex-shrink:0}
 .ep-hd-acts .ep-hist__icon{width:20px;height:20px;fill:currentColor}
@@ -203,7 +203,7 @@
 
 /* Performance tab sticky rating bar (epRateSticky / epRateScroll): pinned flush to the top of .ep-main (top = minus its padding: sticky stops at the padding edge), edge to edge (cancels its 24px padding), 48px tall,
    white with a bottom rule. Takes no space in the flow; slides down (push-down) once the Overall Rating card has scrolled under it.
-   32×32 level-colored rating badge (6px corners, 12/600) · level 14/600 primary • (gray 300 dot) description 14/400 tertiary */
+   32×32 level-colored rating badge (6px corners, 12/600) · level 14/600 primary · (small dot, text color) description 14/400 tertiary */
 .ep-rate-sticky{position:sticky;top:-24px;z-index:3;display:flex;align-items:center;gap:8px;height:48px;margin:-24px -24px -24px;padding:0 24px;box-sizing:border-box;
  background:#fff;box-shadow:inset 0 -1px 0 var(--ep-g200,#EAECF0),0 1px 2px rgba(16,24,40,.05);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-100%);
  transition:transform .24s cubic-bezier(.22,1,.36,1),opacity .16s ease-out,visibility 0s linear .24s}
