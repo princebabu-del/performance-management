@@ -428,7 +428,7 @@ function qeLangsField(t){const open=RXP.id==="qeLangs",sel=QE_LANGS.filter(([c])
    <button type="button" class="dropdown__trigger multiselect__toggle" data-for="qeLangs" id="qeLangs" aria-haspopup="true" aria-expanded="${open}" aria-label="Form languages, ${sel.length} selected"></button></div>
   ${open?`<div class="dropdown__menu" data-for="qeLangs" role="group" aria-label="Form languages">${QE_LANGS.map(([c,l],i)=>`<label class="dropdown__option"><input class="checkbox" type="checkbox" id="qeLangOpt${i}" ${sel.some(x=>x[0]===c)?"checked":""} ${c==="EN"?'disabled title="English is always included"':""} onchange="qeLangToggle('${c}',this.checked,${i})"><span>${l}</span></label>`).join("")}</div>`:""}
  </div>`;
- return qeField("Languages","qeLangs",field,"Add Español to write the form in Spanish too.")}
+ return qeField("Languages","qeLangs",field)}
 /* Removing Español only hides the Spanish text; adding it back while the form is still being created (not yet Created) shows everything
    typed before. Once the form has been Created, adding Español back starts from empty Spanish fields (default scale labels). */
 function qeCreating(t){return t.status!=="Active"}

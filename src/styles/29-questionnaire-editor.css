@@ -217,12 +217,11 @@
 /* Add Question / Add Module: secondary sm (36px, 12px sides with an icon, xs shadow); 4px gray ring on keyboard focus and while its menu is open */
 .perf-v2 .divider-action__button.lb-btn{padding:0 12px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
 .perf-v2 .divider-action__button.lb-btn:focus-visible,.perf-v2 .divider-action__button.lb-btn[aria-expanded="true"]{outline:none;box-shadow:0 1px 2px rgba(16,24,40,.05),0 0 0 4px rgba(152,162,179,.14)}
-/* fields (InputField lg): label 14/600 #101828, "*" 2px after; 40px input, 14/20 regular; hint 14/400 #667085, 6px below */
+/* fields (InputField lg): label 14/600 #101828, "*" 2px after; 40px input, 14/20 regular; hint 14/400 #667085, 8px below (the field gap) */
 .perf-v2 .settings-panel .field__label{font-weight:500}
 .perf-v2 .settings-panel .field__label .required-mark{margin-left:2px}
 .perf-v2 .settings-panel .input:not(textarea){height:40px;font-weight:400}
 .perf-v2 .settings-panel textarea.input{font-weight:400}
-.perf-v2 .settings-panel .field__hint{margin-top:-2px}
 .perf-v2 .settings-panel .field__hint:not(.field__hint--ai){color:#667085}
 .perf-v2 .field__hint--ai .lb-btn{display:inline-flex;margin-left:4px;vertical-align:baseline}
 /* fixed scale levels are read-only fields: #F9FAFB fill, #EAECF0 border, #344054 text */
