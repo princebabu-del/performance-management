@@ -66,6 +66,7 @@
 .cd-tbl th{background:#F9FAFB;border-right:0;border-bottom:1px solid var(--cd-g200);height:40px;padding:0 24px;font-size:14px;font-weight:500;line-height:20px;letter-spacing:-.28px;color:var(--cd-g600)}
 .cd-tbl td{height:56px;padding:8px 24px;border-top:0;border-bottom:1px solid var(--cd-g200);font-size:14px;line-height:20px;font-weight:500;letter-spacing:-.28px;color:#000}
 .cd-tbl td.tab-num{color:#1D2939}
+.cd-tbl td:has(> :is(.inp,.input,select,textarea)){padding-left:4px;padding-right:4px}   /* cells holding a field: 4px left/right */
 .cd-due-soon{color:#B54708;white-space:nowrap}   /* warning yellow: due today / within 3 days */
 .cd-tbl th.cbx,.cd-tbl td.cbx{width:44px;padding-left:24px;padding-right:0}
 .cd-who{display:flex;align-items:center;gap:12px;min-width:0}
