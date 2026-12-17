@@ -387,7 +387,9 @@ textarea.inp{height:76px;padding:10px 12px;resize:vertical}
 /* shared table (.cd-card > .tw > table.tbl.cd-tbl): level · English name · Español name */
 .set-lvl{table-layout:fixed;width:100%}
 .set-lvl .set-lvl__level{width:144px}   /* fits "Numeric Scale" on one line with 16px padding */
-.set-lvl .inp{width:100%}
+.set-lvl .inp{width:100%;border-color:transparent;background:transparent}   /* no border at rest; border + focus ring only while editing */
+.set-lvl .inp:hover:not(:focus){border-color:var(--line2);background:var(--surface)}   /* hover: the field's normal border */
+.set-lvl .inp:focus{outline:none;border-color:#2970FF;background:var(--surface);box-shadow:0 0 0 4px rgba(41,112,255,.16)}
 .set-lvl .cs-stars{font-size:18px;gap:2px}
 /* Settings › Review defaults: field fills the row, 24px after the longest label (rows share columns) */
 .card.set-pols{display:grid;grid-template-columns:max-content minmax(0,1fr)}
