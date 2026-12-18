@@ -1,7 +1,7 @@
 /* ===== New Review Cycle: focused full-page editor (Figma LMS 1024:14407).
    Sub header (Exit · title · Save as Draft / Create) over a grey canvas with stacked 900px cards.
    No stepper: Cycle Details, then the important cards from the old Reviews step. People are still assigned afterwards from the list. ===== */
-const FC_REPEATS=["Every month","Every 3 months","Every 6 months","Every year"];
+const FC_REPEATS=["Every year","Every 6 months","Every 3 months","Every month"];   /* longest first in the Repeats dropdown */
 /* older pattern/draft values map onto the new list; anything else (One time, Rolling) shows as not set */
 const fcRecur=w=>{const v={"Every quarter":"Every 3 months"}[w.recur]||w.recur;w.recur=FC_REPEATS.includes(v)?v:"";return w.recur};
 /* mandatory question: a "*" after the text (PTO prototype .req: same color as the question, 2px gap). Hidden from screen readers; the field carries aria-required */

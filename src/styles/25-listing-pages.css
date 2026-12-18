@@ -89,7 +89,6 @@ body.listpage .card .tbl input[type=checkbox]:focus-visible{outline:2px solid #2
    Review Cycles: Assign Review Cycle (or Continue setup on drafts) + More Options · Questionnaires: Add to Favourites + More Options.
    Buttons sit 8px apart in every actions column.
    Icons are the Figma assets (public/assets/icons) used as masks so they take the button's color. */
-body.listpage .card .tbl .cyc-act,body.listpage .card .tbl .tpl-act{gap:8px}
 /* row actions: shared 32px buttons (Continue setup = .lb-btn--xs tertiary-blue, icons = .lb-icon-btn--xs tertiary); only the Figma icons are set here */
 .tbl td.act .kebab:has(.action-menu)>.lb-icon-btn{background:#EAECF0;color:#344054}   /* kebab while its menu is open = tertiary [aria-expanded] look: fill, no ring */
 body.listpage .card .tbl td.act .lb-icon-btn svg.i{width:20px;height:20px;background:currentColor;
@@ -127,14 +126,16 @@ body.listpage .card .pgfoot .pg button:disabled{color:#D0D5DD}
 .tbl th.act,.tbl td.act,.cd-tbl th.cd-act,.cd-tbl td.cd-act{width:1%;white-space:nowrap}
 
 /* 8px between buttons in every actions column (cycle detail People table too) */
-.cd-acts-c{gap:8px}
+.cd-acts-c,.table-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.tbl :is(th,td).act{text-align:right}
 
 /* Pinned action column (Review Cycles table, .tw.pin-r = more columns scrolled under it): 1px #EAECF0 stroke on its
    left edge, plus the existing soft shadow. Inset, so it doesn't change the column width. */
 .tw.pin-r .cyctbl td.act,.tw.pin-r .cyctbl th.act{box-shadow:inset 1px 0 0 #EAECF0,-6px 0 6px -4px rgba(16,24,40,.12)}
 
-/* Action column: 12px left/right padding in every table (actColFit() reads this when sizing .cd-tbl-fixed) */
-body.listpage .card .tbl th.act,body.listpage .card .tbl td.act,.cd-tbl th.cd-act,.cd-tbl td.cd-act{padding-left:12px;padding-right:12px}
+/* Action column: 8px left/right padding in every table (actColFit() reads this when sizing .cd-tbl-fixed).
+   Buttons in it are the shared 32px size (.lb-btn--xs / .lb-icon-btn--xs), 8px apart. */
+.tbl th.act,.tbl td.act,body.listpage .card .tbl th.act,body.listpage .card .tbl td.act,.cd-tbl th.cd-act,.cd-tbl td.cd-act{padding-left:8px;padding-right:8px}
 /* People table: its % columns add up to 92%, and a fixed-layout table spreads leftover width over every column
    (the action column too). Let the Questionnaire column take the leftover so the action column stays hugged. */
 .cd-tbl-fixed .c-tpl{width:auto}

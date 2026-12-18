@@ -26,7 +26,7 @@
 .tw.pin-l .cyctbl td:nth-child(2),.tw.pin-l .cyctbl th:nth-child(2){box-shadow:6px 0 6px -4px rgba(16,24,40,.12)}
 .tw.pin-r .cyctbl td.act,.tw.pin-r .cyctbl th.act{box-shadow:-6px 0 6px -4px rgba(16,24,40,.12)}
 .cyctbl th.act,.cyctbl td.act{width:1%;white-space:nowrap;text-align:right}
-.cyctbl .cyc-act{display:flex;align-items:center;justify-content:flex-end;gap:12px}
+.cyctbl .cyc-act{display:flex;align-items:center;justify-content:flex-end;gap:8px}
 /* button group (Figma 7724:20393): Live / Closed on the overview Cycles card */
 .bgrp{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;flex-shrink:0}
 .bgrp button{height:40px;padding:0 16px;border:0;background:var(--surface);font-size:14px;font-weight:500;color:var(--ink2);cursor:pointer;white-space:nowrap}
@@ -116,7 +116,7 @@
 .tpltbl th.act{text-align:right}
 .tpltbl td.act{width:1%;white-space:nowrap}
 /* Questionnaires row actions: favourite + kebab = shared 32px tertiary icon buttons */
-.tpltbl .tpl-act{display:flex;align-items:center;justify-content:flex-end;gap:4px}
+.tpltbl .tpl-act{display:flex;align-items:center;justify-content:flex-end;gap:8px}
 .tpltbl .tpl-act .lb-icon-btn.fav{color:#F59E0B}
 .tpltbl .tpl-act .lb-icon-btn.fav svg{fill:#F59E0B}
 /* row kebab menus inside a table scroller float so the scroller can't clip them (placed by layer 22) */

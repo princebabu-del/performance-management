@@ -19,7 +19,7 @@ body.listpage-v2 .card>.tw:first-child thead tr:first-child th:last-child{border
 body.listpage-v2 .card>.tw:last-child tbody tr:last-child td:first-child{border-bottom-left-radius:11px}
 body.listpage-v2 .card>.tw:last-child tbody tr:last-child td:last-child{border-bottom-right-radius:11px}
 
-/* Table cells: 16px left/right padding (V1 is 24px); action column 8px (V1 is 12px) */
+/* Table cells: 16px left/right padding (V1 is 24px); action column 8px */
 body.listpage-v2 .card .tbl th,body.listpage-v2 .card .tbl td,
 body.listpage-v2 .card .tbl th.cbx,body.listpage-v2 .card .tbl td.cbx{padding-left:16px;padding-right:16px}
 body.listpage-v2 .card .tbl th.act,body.listpage-v2 .card .tbl td.act{padding-left:8px;padding-right:8px}
