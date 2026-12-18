@@ -25,6 +25,7 @@
 /* filters: a row of text buttons (Crew ⌄) that open the shared multi-select menu; picked ones become "Crew (2) ×" pills */
 .am-filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px 8px;margin-bottom:0}
 .am-fdd{position:relative}
+.am-fdd>.lb-btn--tertiary[aria-haspopup][aria-expanded="true"]{border-color:#D0D5DD;background:#fff;box-shadow:0 0 0 4px #F2F4F7}   /* open filter: same as the question card's answer-type button (29-questionnaire-editor.css) — gray border, white fill, 4px #F2F4F7 ring */
 .am-fdd .dropdown__menu{width:280px}
 .am-filters--all{flex-wrap:wrap}
 .am-filters>*{flex:none}

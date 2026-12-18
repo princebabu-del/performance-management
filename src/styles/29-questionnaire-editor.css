@@ -115,11 +115,11 @@
 .divider-action__button img{display:block}
 
 /* ---- answer-type menu (Figma command menu: 280px, 8px in, items 2px × 8px, content 10px × 12px, 40px featured icon, 14/500 + 14/400) ---- */
-.type-menu{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);z-index:10;width:280px;max-height:min(420px,60vh);overflow-y:auto;box-sizing:border-box;padding:8px 0;
+.type-menu{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);z-index:10;width:320px;max-height:min(420px,60vh);overflow-y:auto;box-sizing:border-box;padding:8px 0;
   background:#fff;border:1px solid #EAECF0;border-radius:8px;box-shadow:0 20px 24px -4px rgba(16,24,40,.08),0 8px 8px -4px rgba(16,24,40,.03)}
 .type-menu__item{display:flex;align-items:center;gap:8px;width:calc(100% - 16px);margin:2px 8px;padding:10px 12px;box-sizing:border-box;border:0;border-radius:8px;background:none;cursor:pointer;text-align:left;font-family:var(--f)}
 .type-menu__item:hover,.type-menu__item:focus-visible{outline:none;background:#F9FAFB}
-.type-menu__text{display:flex;flex-direction:column;min-width:0;font-size:14px;line-height:normal}
+.type-menu__text{display:flex;flex-direction:column;min-width:0;font-size:14px;line-height:20px}
 .type-menu__title{font-weight:500;color:var(--text-primary)}
 .type-menu__description{font-weight:400;color:var(--text-tertiary)}
 /* 40px featured icon: #F9FAFB fill in the menu, white in the panel; 1px #EAECF0, 8px corners, 20px icon */
@@ -128,7 +128,7 @@
 .featured-icon__svg{display:block}
 
 /* ---- settings panel (Figma "Course Settings" / "Module Settings"): 560px, 24px in, groups 32px apart split by #EAECF0 rules ---- */
-.settings-panel{flex:0 0 560px;max-width:560px;box-sizing:border-box;position:sticky;top:75px;align-self:flex-start;height:calc(100vh - 75px);overflow-y:auto;
+.settings-panel{flex:0 0 560px;max-width:560px;box-sizing:border-box;position:sticky;top:75px;align-self:flex-start;height:calc(100vh - 75px - var(--proto-bar-h,0px));overflow-y:auto;
   display:flex;flex-direction:column;background:#fff;border-left:1px solid #EAECF0}   /* same stroke as the top bar's bottom rule (.editor__header) */
 /* header (Figma LMS 1129:14349 "Slide out menu header"): 16px in, 8px gaps, #EAECF0 bottom rule;
    [← back 36px] title 20/600 black [× close 36px]; both buttons 8px padding, 8px radius, 20px #344054 icon. Review Form Settings has no back;
@@ -299,7 +299,7 @@
 .question-card__type-button svg{color:#667085}
 .question-card__type-button:hover,.question-card__type-button[aria-expanded="true"]{background:#F2F4F7}
 .question-card__type-button:focus-visible{outline:2px solid #2970FF;outline-offset:2px}
-.type-menu.type-menu--card{left:auto;right:0;transform:none;width:320px}
+.type-menu.type-menu--card{left:auto;right:0;transform:none}
 .type-menu__item.is-active,.type-menu__item.is-active:hover,.type-menu__item.is-active:focus-visible{background:#EFF4FF}
 .type-menu__item.is-active .type-menu__title{color:#0040C1}
 .type-menu__check{display:block;flex:none;width:20px;height:20px;margin-left:auto}
@@ -431,10 +431,10 @@
 .type-menu__title{color:#101828}
 .type-menu__description{color:#667085}
 .type-menu__item:is(:hover,:focus-visible,.is-active) .featured-icon{background:#fff}
-/* …with the same paddings as our other dropdowns (28-dropdown-menu.css / action menu): 4px around the list, options 8px × 12px with no gap between them */
-.type-menu{padding:4px}
-.type-menu__item{width:100%;height:32px;margin:0;padding:6px 12px}
-.type-menu__item+.type-menu__item{margin-top:4px}   /* 32px items, 4px apart (same as every dropdown menu) */
+/* …with the same paddings as our other dropdowns (28-dropdown-menu.css / action menu): 4px around the list, options 6px × 12px, 4px gap between them */
+.type-menu{display:flex;flex-direction:column;gap:4px;padding:4px}   /* items 4px apart */
+.type-menu__item{width:100%;flex:none;margin:0;padding:6px 12px}   /* 6px × 12px in */
+.type-menu__item:not(:has(.type-menu__description)){height:32px}   /* plain one-line options only; icon + description rows (Add Question menu) keep their natural height */
 /* card answer type while its menu is open: the field focus ring (InputField.tsx › FOCUS) — blue border + 4px ring, white fill */
 .question-card__type-button[aria-expanded="true"]{border-color:#2970FF;background:#fff;box-shadow:0 0 0 4px rgba(41,112,255,.16)}
 /* reordering questions (V2): no outline on the card under the pointer — a 2px blue line in the 16px gap between cards marks the drop spot */
@@ -642,7 +642,7 @@
 /* ===== V2 Preview bar = a floating bar fixed at the bottom of the screen, centred, hugging its content
    (English · Español | Web · Mobile App, 16px apart); white, 1px #EAECF0, 12px corners, 8px in, lifted with a soft shadow.
    It's out of the flow, so the sheet / phone no longer move down for it; the canvas keeps 104px of bottom room so nothing hides behind it ===== */
-.perf-v2 .canvas-toolbar.canvas-toolbar--card{position:fixed;left:0;right:0;bottom:24px;z-index:15;width:max-content;max-width:calc(100% - 48px);margin:0 auto;padding:8px;gap:16px;
+.perf-v2 .canvas-toolbar.canvas-toolbar--card{position:fixed;left:0;right:0;bottom:calc(24px + var(--proto-bar-h,0px));z-index:15;width:max-content;max-width:calc(100% - 48px);margin:0 auto;padding:8px;gap:16px;
   box-shadow:0 12px 16px -4px rgba(16,24,40,.08),0 4px 6px -2px rgba(16,24,40,.03)}
 .perf-v2 .canvas-toolbar.canvas-toolbar--card .canvas-toolbar__actions{margin-left:0}
 .perf-v2 .editor__canvas:has(>.canvas-toolbar--card){padding-bottom:104px}

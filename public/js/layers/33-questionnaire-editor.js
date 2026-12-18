@@ -288,7 +288,7 @@ function qeModQuestions(si,s){const t=bT(),n=s.qs.length;
 /* move / duplicate a question from Module Settings without leaving it */
 function qeModMoveQ(si,from,to){const qs=bT().sections[si].qs;if(to<0||to>=qs.length||to===from)return;const [q]=qs.splice(from,1);qs.splice(to,0,q);S.bld.sel=null;render()}
 function qeModDupQ(si,qi){const qs=bT().sections[si].qs;qs.splice(qi+1,0,JSON.parse(JSON.stringify(qs[qi])));S.bld.sel=null;render()}
-function qeOpenQuestion(si,qi){qeSelect(si,qi);const c=document.querySelector(".question-card.is-selected");if(c)c.scrollIntoView({block:"center",behavior:"smooth"})}
+function qeOpenQuestion(si,qi){qeSelect(si,qi);const c=document.querySelector(".question-card.is-selected");if(c)qeScrollTo(c,"center")}
 /* module description typed on the sheet or in Module Settings: save it and mirror it into the other place */
 function qeSecDescSet(si,k,v,fromPanel){bT().sections[si][k]=v;const sheetLang=qeEsOn()?"descEs":"desc";
  if(fromPanel){if(k===sheetLang)qeSetText("qeSecDesc"+si,v)}else if(S.bld.mod===si&&(S.bld.setLang==="ES")===(k==="descEs"))qeSetText(k==="descEs"?"qeModDescEs":"qeModDesc",v)}
@@ -300,7 +300,7 @@ function qeSecRowMenu(t,si){const n=t.sections.length;
   qeMenuItem(qeMenuMask("copy-03.svg"),"Duplicate",`qeDupSection(${si})`),
   qeMenuItem(qeMenuMask("trash-04.svg"),"Delete",`qeDelSection(${si})`,true)])}
 /* Add Question from the panel: a Numeric scale question at the end of that module, selected (Question Settings opens) and scrolled into view */
-function qeAddQuestionFromPanel(si){qeAddQuestion(si,"Numeric scale");const c=document.querySelector(".question-card.is-selected");if(c)c.scrollIntoView({block:"center",behavior:"smooth"})}
+function qeAddQuestionFromPanel(si){qeAddQuestion(si,"Numeric scale");const c=document.querySelector(".question-card.is-selected");if(c)qeScrollTo(c,"center")}
 function qeMoveSection(si,d){const t=bT(),j=si+d;if(j<0||j>=t.sections.length)return;S.bld.mod=null;const [x]=t.sections.splice(si,1);t.sections.splice(j,0,x);S.bld.sel=null;render();qeJump(j)}
 /* answer preview inside the block: scale levels / options as boxes (number + label); other types keep their field preview */
 function qeAnswerBoxes(q,si,qi,body,ro){const es=qeEsOn(),k=es?1:0;
@@ -828,7 +828,13 @@ function qePanel(on){S.bld.panel=on;if(!on){S.bld.sel=null;S.bld.mod=null}render
 function qeName(v){const t=bT();t.name=v;if(v.trim())qeClearErr(["qeName","qeSheetTitle"]);qeSetText("qeTitle",v,qeNameOr(t));if(S.bld.lang!=="ES")qeSetText("qeSheetTitle",v,qeNameOr(t));qeSetText("qeName",v)}
 function qeSecRow(si,v){const el=document.getElementById("qeSecRow"+si);if(el)el.textContent=v;if(S.bld.mod===si)qeSetText("qeModName",v)}
 /* scroll the canvas to a module; from the settings panel's Modules list (flash) it also outlines the module in blue for 300ms once the scroll settles */
-function qeJump(si,flash){const el=document.getElementById("qeSec"+si);if(!el)return;el.scrollIntoView({block:"start",behavior:"smooth"});if(!flash)return;
+/* Scroll only the canvas's own scroller to an element (block "start" | "center"). scrollIntoView also scrolls every
+   ancestor when the target can't reach the requested spot (e.g. the last module), which drags the side panel along. */
+function qeScrollTo(el,block){let s=el.parentElement;while(s&&s!==document.body){const o=getComputedStyle(s).overflowY;if((o==="auto"||o==="scroll")&&s.scrollHeight>s.clientHeight)break;s=s.parentElement}
+ if(!s||s===document.body)s=document.scrollingElement;const win=s===document.scrollingElement,r=el.getBoundingClientRect(),vTop=win?0:s.getBoundingClientRect().top,vH=win?window.innerHeight:s.clientHeight,
+ m=parseFloat(getComputedStyle(el).scrollMarginTop)||0,top=block==="center"?r.top-vTop-(vH-r.height)/2:r.top-vTop-m;
+ s.scrollTo({top:Math.max(0,Math.min(s.scrollTop+top,s.scrollHeight-s.clientHeight)),behavior:"smooth"})}
+function qeJump(si,flash){const el=document.getElementById("qeSec"+si);if(!el)return;qeScrollTo(el,"start");if(!flash)return;
  let done=false;const go=()=>{if(done)return;done=true;window.removeEventListener("scrollend",go);el.classList.add("is-flash");setTimeout(()=>el.classList.remove("is-flash"),300)};
  window.addEventListener("scrollend",go,{once:true});setTimeout(go,700)}   /* no scroll needed / no scrollend support: flash anyway */
 function qeToggleAdd(si){S.bld.add=S.bld.add===si?null:si;render();qeAddBtnFocus(si,true)}
@@ -837,13 +843,13 @@ function qeAddBtnFocus(k,keep){const b=typeof k==="string"?document.querySelecto
 /* a new question opens ready to type: V2 puts the cursor in its field on the card (text selected, scrolled into view), like a new module's name;
    V1 keeps Question Settings' field */
 function qeAddQuestion(si,type,at){const s=bT().sections[si],qi=at==null?s.qs.length:at;s.qs.splice(qi,0,qeNewQ(type));S.bld.add=null;qeSelect(si,qi);
- const el=document.getElementById(qeV2()?`qt${si}_${qi}`:"qeQEn");if(el){if(qeV2())el.scrollIntoView({block:"center",behavior:"smooth"});el.focus({preventScroll:qeV2()});el.select()}}
+ const el=document.getElementById(qeV2()?`qt${si}_${qi}`:"qeQEn");if(el){if(qeV2())qeScrollTo(el,"center");el.focus({preventScroll:qeV2()});el.select()}}
 /* V2: the separator between two modules — and the rule under the header, above the first module; hovering it shows Add Module,
    which inserts a module right there (styles: .divider-action--insert) */
 function qeInsertModule(si){return `<div class="divider-action divider-action--insert">${qeDividerBtn(qeL("Add Module","Agregar módulo"),`qeAddSection(${si})`)}</div>`}
 function qeAddSection(at){const t=bT(),si=at==null?t.sections.length:at;t.sections.splice(si,0,{n:qeV2()?`Module ${t.sections.length+1}`:"New module",qs:[qeNewQ("Numeric scale")]});
  if(qeV2())qeShowModule(si);else qeSelect(si,0);   /* V2: a new module opens Module Settings, no question selected */
- const el=document.querySelector(`#qeSec${si} .question-section__name`);if(el){el.scrollIntoView({block:"center",behavior:"smooth"});el.focus({preventScroll:true});el.select()}}
+ const el=document.querySelector(`#qeSec${si} .question-section__name`);if(el){qeScrollTo(el,"center");el.focus({preventScroll:true});el.select()}}
 /* Suggested modules (shown as "Suggested Modules:" under the form; code names stay QE_STANDARD / qeAddStandard) = ready-made question sets used in US construction field reviews (crews, foremen, superintendents), each with Spanish text.
    Question: [type, English, Spanish, {req (default true), low (comment on low ratings, scales), help:[en,es], o:[[en,es],…] for selects}] */
 var QE_STD={   // var, not const: no TDZ if a load-time render reaches it (layers render on load)
@@ -995,7 +1001,7 @@ function qeCreateForm(){const t=bT();t.status="Active";t.ver++;t.upd="Today";t.s
 const _bPublishReq=bPublish;bPublish=function(...a){if(!qeV2())return _bPublishReq(...a);
  const t=bT(),n=Object.keys(qeErrors(t)).filter(k=>!/^o\d/.test(k)).length;S.bld.check=true;   // one item per question for its options, not per empty option
  if(n){S.bld.lang="EN";S.bld.setLang="EN";S.bld.preview=false;S.bld.add=null;S.bld.typeFor=null;render();   // errors are on the English fields
-  const f=document.querySelector(".editor__canvas .bad")||document.querySelector(".editor__canvas .questionnaire-sheet__error");if(f){f.scrollIntoView({block:"center",behavior:"smooth"});f.focus({preventScroll:true})}
+  const f=document.querySelector(".editor__canvas .bad")||document.querySelector(".editor__canvas .questionnaire-sheet__error");if(f){qeScrollTo(f,"center");f.focus({preventScroll:true})}
   toast(`Fix ${n} item${n>1?"s":""} first.`);return}
  return _bPublishReq(...a)};
 /* V2 drag look: the browser's faded drag image is replaced by a full-opacity copy of the question card / module that follows the cursor;

@@ -46,10 +46,10 @@
 
 /* ---- Small segmented (variant "segmented" + size "sm"): Figma Exploration – Lumber Web App 892:19935 "Horizontal tabs".
    Track: #F2F4F7 fill, 1px #EAECF0 border (same colours as the large track, Figma 899:811), 4px corners, 1px in, no gap; height from content (32px).
-   Button: 4px × 12px, 2px corners, 4px to the badge, label 14/600 lh 20px -0.28px #344054. Selected: white, sm shadow, text primary #101828.
+   Button: 4px × 12px, 2px corners, 8px gap to the badge, label 14/600 lh 20px -0.28px #344054. Selected: white, sm shadow, text primary #101828.
    Badge: 2px × 8px, 1px #EAECF0, 16px corners, #F9FAFB, 12/500 lh 16px -0.24px #344054, max 100px; same on the selected button. */
 .lb-bgrp--segmented.lb-bgrp--sm{height:auto;gap:0;padding:1px;border:1px solid #D0D5DD;box-shadow:none;border-radius:4px;background:#F2F4F7;justify-content:center}
-.lb-bgrp--segmented.lb-bgrp--sm .lb-bgrp__btn{height:auto;padding:4px 12px;gap:4px;border-radius:2px;font-size:14px;font-weight:600;line-height:20px;letter-spacing:-.28px}
+.lb-bgrp--segmented.lb-bgrp--sm .lb-bgrp__btn{height:auto;padding:4px 12px;gap:8px;border-radius:2px;font-size:14px;font-weight:600;line-height:20px;letter-spacing:-.28px}
 .lb-bgrp--segmented.lb-bgrp--sm .lb-bgrp__btn:hover:not(.is-selected):not(:disabled){background:rgba(255,255,255,.7)}
 .lb-bgrp--segmented.lb-bgrp--sm .lb-bgrp__badge{height:20px;padding:1px 8px;font-size:12px;font-weight:500;line-height:16px;letter-spacing:-.24px}
 .lb-bgrp--segmented.lb-bgrp--sm .lb-bgrp__btn.is-selected .lb-bgrp__badge:not([class*="--"]){background:#2970FF;border-color:#2970FF;color:#FFFFFF}
