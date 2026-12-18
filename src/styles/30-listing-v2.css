@@ -206,9 +206,9 @@ body.editor-white .editor__main{gap:40px;padding:8px 0 24px}
 body.editor-white .editor__main>.section{background:none;border:0;border-radius:0;padding:0;box-shadow:none}
 body.editor-white .editor__main>.section+.section{border-top:2px solid #F2F4F7;padding-top:40px}
 
-/* section nav: current item on light grey (the Cards page colour), hover a step lighter */
+/* section nav: current item on the single-select dropdown's selected fill (#EFF4FF), hover light grey */
 body.editor-white .editor__nav-item:hover{background:#F9FAFB}
-body.editor-white .editor__nav-item.on{background:#F2F4F7}
+body.editor-white .editor__nav-item.on{background:#EFF4FF}
 /* items: 8px top/bottom, 12px sides; 20px text line → 36px tall */
 body.editor-white .editor__nav-item{height:40px;box-sizing:border-box;padding:10px 12px}
 body.editor-white .editor__nav-label{line-height:20px}
