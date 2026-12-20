@@ -18,7 +18,7 @@ const ALL=[
  {link:"expenses",title:"Expenses"},
  {link:"payroll",title:"Pay",subs:[["view","Payroll validation"],["overview","Payroll overview"],["drafts","Payroll drafts"],["history","Payroll history"],["manage","Company info"],["workforceJunctionBenefit","Benefits"]]},
  {link:"scheduler",title:"Scheduler",subs:[["projects","Project"],["serviceorders","Service order"]]},
- {link:"resources",title:"Resources",subs:[["users","Users",[["onboarding","Onboarding users"],["active","Active users"]]],["map","Map"],["equipment","Equipment"]]},
+ {link:"resources",title:"Resources",subs:[["users","People"],["map","Map"],["equipment","Equipment"]]},
  {link:"reports",title:"Reports"},
  {link:"documents",title:"Documents",subs:[["project","Project"],["payroll","Payroll"],["onboarding","Onboarding"],["data_vault","Data vault"]]},
  {link:"hr",title:"HR",subs:[["hiring","Hiring"],["onboarding","Onboarding"],["lumber_onboarding","Templates"],["hr_onboarding","HR onboarding"],["benefit_admin","Benefits eligibility grouping"],["benefit_admin_console","SSO to benefits junction"],["credentials","Credential management"]]},
@@ -70,7 +70,8 @@ function subMenu(item){
  /* V2: HR lists Hiring · Templates · HR Dashboard above the benefits items (no Onboarding / HR onboarding) */
  const subs=item.link==="hr"&&v2Nav()?[["hiring","Hiring"],["lumber_onboarding","Templates"],["hr_dashboard","HR Dashboard"],...item.subs.filter(([l])=>l.startsWith("benefit")||l==="credentials")]:item.subs||[];
  return subs.flatMap(([l,t,kids])=>{
-  if(item.link==="resources"&&l==="users")return {label:t,sel:S.view==="users",children:kids.map(([kl,kt])=>({label:kt,sel:S.view==="users"&&kl==="active",go:()=>{closeAll();nav("users")}}))};
+  /* Resources › People: a plain link to the People page, no submenu (the page has its own Employees · Contractors · Crews tabs) */
+  if(item.link==="resources"&&l==="users")return {label:t,sel:["users","useradd"].includes(S.view),go:()=>{closeAll();nav("users")}};
   /* V2: Performance sits in HR right above Credential management — a plain link, no submenu (the page has its own tabs) */
   if(item.link==="hr"&&l==="credentials"&&v2Nav())
    return [{label:"Performance",sel:perfTabList().some(([v])=>navOn(v)),go:()=>perfGo(role(),ROLE_HOME[role()]),testid:"nav-hr-performance"},{label:t,go:soon(t)}];
@@ -98,7 +99,7 @@ function openMenu(level,anchor,items,opt={}){
  closeFrom(level);
  const el=document.createElement("div");
  /* opt.dd: the shared dropdown component (.dropdown__menu › .dropdown__list › .dropdown__option, 28-dropdown-menu.css) —
-    used for the HR menu on V2. Plain links only (no children / badges); the current page gets the gray selected row (no check). */
+    used for every header tab menu. Plain links only (no children; a count badge shows on the right); the current page gets the gray selected row (no check). */
  el.className=opt.dd?"dropdown__menu nav-dropdown":"lt-menu "+(opt.cls||"");el.setAttribute("role","menu");
  const list=document.createElement("div");list.className=opt.dd?"dropdown__list":"lt-list";el.appendChild(list);
  if(opt.cap){const c=document.createElement("div");c.className="lt-cap";c.textContent=opt.cap;list.appendChild(c)}
@@ -108,7 +109,7 @@ function openMenu(level,anchor,items,opt={}){
   b.type="button";b.setAttribute("role","menuitem");
   if(it.testid)b.dataset.testid=it.testid;
   if(opt.dd){b.className="dropdown__option select__option"+(it.sel?" on":"");if(it.sel)b.setAttribute("aria-current","page");
-   b.innerHTML=`<span>${esc(it.label)}</span>`;
+   b.innerHTML=`<span>${esc(it.label)}</span>${it.badge?`<span class="lt-badge">${it.badge}</span>`:""}`;
    b.addEventListener("click",e=>{e.stopPropagation();if(it.go)it.go()});list.appendChild(b);return}
   b.className="lt-mi"+(it.sel?" sel":"");
   b.innerHTML=`<span class="lt-l">${esc(it.label)}${it.sub?`<span class="lt-sub">${esc(it.sub)}</span>`:""}</span>${it.badge?`<span class="lt-badge">${it.badge}</span>`:""}${it.children?svg("right"):""}`;
@@ -150,7 +151,7 @@ function appBtn(item,sel){
   e.stopPropagation();
   if(stack[0]&&stack[0].anchor===b){closeAll();return}
   if(!has){soon(item.title)();return}
-  openMenu(0,b,subMenu(item),item.link==="hr"&&v2Nav()?{dd:true}:{cls:"tab",childCls:"tab nested"});
+  openMenu(0,b,subMenu(item),{dd:true});   // every header tab opens the shared dropdown (same as HR on V2)
  });
  return b;
 }

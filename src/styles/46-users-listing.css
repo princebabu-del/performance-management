@@ -1,0 +1,12 @@
+/* Resources › Users table card (layers/46-users-listing.js): 8px corners. Inner corner cells use 7px (8px minus the 1px card border),
+   overriding the 12px / 11px V2 listing card in 30-listing-v2.css. */
+body.listpage-v2 .pagebody>.card:has(.usrtbl){border-radius:8px}
+body.listpage-v2 .card:has(.usrtbl)>.tw:first-child thead tr:first-child th:first-child{border-top-left-radius:7px}
+body.listpage-v2 .card:has(.usrtbl)>.tw:first-child thead tr:first-child th:last-child{border-top-right-radius:7px}
+body.listpage-v2 .card:has(.usrtbl)>.tw:last-child tbody tr:last-child td:first-child{border-bottom-left-radius:7px}
+body.listpage-v2 .card:has(.usrtbl)>.tw:last-child tbody tr:last-child td:last-child{border-bottom-right-radius:7px}
+
+/* action column: pinned to the right (sticky via .cyctbl th.act / td.act, 13-cycles-table.css) with a 1px left stroke;
+   the scroll shadow from Review Cycles (.tw.pin-r) still shows next to it when more columns sit under it */
+body.listpage-v2 .card .usrtbl :is(th,td).act{box-shadow:inset 1px 0 0 #EAECF0}
+body.listpage-v2 .tw.pin-r .usrtbl :is(th,td).act{box-shadow:inset 1px 0 0 #EAECF0,-6px 0 6px -4px rgba(16,24,40,.12)}

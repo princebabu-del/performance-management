@@ -50,3 +50,4 @@
 @import "./43-cycle-audit-log.css"; /* Review cycle audit log drawer */
 @import "./44-notification-config.css"; /* Toggle + Settings > Time Tracking > Notification Configuration */
 @import "./45-proto-bar-clearance.css"; /* All overlays stop above the prototype bar */
+@import "./46-users-listing.css"; /* Resources › Users listing: 8px table card */

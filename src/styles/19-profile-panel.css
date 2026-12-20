@@ -30,11 +30,12 @@
 
 /* nav + content */
 .ep-wrap{flex:1;display:flex;min-height:0}
-.ep-nav{width:280px;flex-shrink:0;display:flex;flex-direction:column;padding:12px 8px;border-right:1px solid var(--ep-g200);overflow-y:auto}
-/* items match the New Review Cycle section nav (.editor__nav-item): 8px 12px, 14px / 20px, #344054, 36px tall; semibold here */
-.ep-nav-i{display:block;width:100%;padding:8px 12px;border:0;border-radius:8px;background:transparent;font:inherit;font-size:14px;font-weight:500;line-height:20px;letter-spacing:.07px;color:var(--text-secondary,#344054);text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ep-nav-i:hover{background:var(--ep-g50)}
-.ep-nav-i.on{background:var(--ep-g100)}
+.ep-nav{width:240px;flex-shrink:0;display:flex;flex-direction:column;padding:12px;border-right:1px solid var(--ep-g200);overflow-y:auto}
+/* same as the Filters drawer category list (.fpane .fcat, 26-listing-filters.css): 240px, 12px padding, 40px items (text centred: 10px 12px; block, so long names still get "…"), no gap,
+   14 / 20 medium #344054, selected = the single-select dropdown's selected fill (#EFF4FF), hover = light gray (#F9FAFB, same as the New Review Cycle section nav) on unselected items */
+.ep-nav-i{display:block;flex-shrink:0;box-sizing:border-box;width:100%;height:40px;padding:10px 12px;border:0;border-radius:8px;background:transparent;font:inherit;font-size:14px;font-weight:500;line-height:20px;color:#344054;text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ep-nav-i:hover:not(.on){background:#F9FAFB}
+.ep-nav-i.on{background:#EFF4FF}
 .ep-nav-i:focus-visible{outline:2px solid var(--ep-blue);outline-offset:-2px}
 .ep-main{flex:1;min-width:0;overflow:auto;background:var(--ep-g100);padding:24px}
 .ep-stack{display:grid;gap:16px;align-content:start}
