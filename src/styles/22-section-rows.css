@@ -262,7 +262,7 @@ html.is-keyboard .input.bad:is(:focus,:focus-visible,.open){border-color:#DC2626
 .setting__remove-icon{width:20px;height:20px;background:currentColor;-webkit-mask:url(/assets/icons/trash-04.svg) center/20px 20px no-repeat;mask:url(/assets/icons/trash-04.svg) center/20px 20px no-repeat}
 
 /* reviewer menu: 1px divider under Reporting Manager, inside the menu padding like the options */
-.dropdown__divider{flex:none;margin:0;padding:0}   /* divider item: its own row, spaced only by the menu/list 4px gap */
+.dropdown__divider{flex:none;margin:0;padding:4px 0}   /* divider item: its own row, 4px above and below the line (the list has no gap) */
 .dropdown__divider-line{display:block;height:1px;margin:0;border:0;background:#EAECF0}   /* plain color, not --fc-card-line: that var only exists inside the editor, so the line was invisible in the Assign drawer */
 
 /* Editing a started (active / paused) cycle: only the reviewers' setup is open; the rest is shown but locked */

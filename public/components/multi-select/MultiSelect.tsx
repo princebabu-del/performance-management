@@ -14,7 +14,7 @@
  *   ├──────────────────────────────────────────────┤   ← 1px #EAECF0 divider
  *   │ ┌──────────────────────────────────────────┐ │   ← list: 4px padding, no gap
  *   │ │ ☐ Select all                             │ │   ← optional, no border / margin of its own
- *   │ │──────────────────────────────────────────│ │   ← divider item (div.dropdown__divider > hr), flush between rows
+ *   │ │──────────────────────────────────────────│ │   ← divider item (div.dropdown__divider > hr), 4px padding above and below
  *   │ │ ☑ Ana Lopez                              │ │   ← option: 40px, 10px 12px padding, checkbox + 8px gap
  *   │ │   Foreman                                │ │   ← secondary line, 12px #667085, 2px gap
  *   │ │ ☐ Worker                       Same role │ │   ← trailing meta, 12px medium #667085
@@ -91,7 +91,7 @@
  *     ├ div.dropdown__search                             optional search row (40px, divider under it)
  *     └ div.dropdown__list
  *       ├ label.dropdown__option.dropdown__option--all   optional "Select all"
- *       ├ div.dropdown__divider[role=separator]          divider item after Select all: 1px #EAECF0 hr.dropdown__divider-line, no margin/padding
+ *       ├ div.dropdown__divider[role=separator]          divider item after Select all: 4px 0 padding around a 1px #EAECF0 hr.dropdown__divider-line
  *       └ label.dropdown__option                         checkbox + text (+ span.dropdown__meta meta)
  *
  * ─────────────────────────────────────────────────────────────────────────────
@@ -510,10 +510,10 @@ const srOnly: React.CSSProperties = {
 
 /* ───────────── Divider item ───────────── */
 
-/** Its own row in the list (no margin / padding): the list has no gap, so the 1px line sits flush between rows. */
+/** Its own row in the list: 4px top/bottom padding around the 1px line (the list has no gap). */
 function MenuDivider() {
   return (
-    <div role="separator" style={{ flex: "none", margin: 0, padding: 0 }}>
+    <div role="separator" style={{ flex: "none", margin: 0, padding: "4px 0" }}>
       <hr style={{ display: "block", height: 1, margin: 0, border: 0, background: T.color.divider }} />
     </div>
   );

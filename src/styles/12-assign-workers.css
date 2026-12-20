@@ -38,8 +38,8 @@
 .am-db .cd-s{display:flex;align-items:center;gap:8px}
 .am-dot{flex:none;width:3px;height:3px;border-radius:50%;background:currentColor}   /* separator dot: same color as the text around it */
 .am-db .cd-asg-t{gap:2px}
-.am-db .am-row.all,.am-db .cd-asg-o{padding:6px 12px}   /* Select all + worker rows: 6px top/bottom, 12px left/right */
-.am-list{display:flex;flex-direction:column;gap:4px}   /* 4px gap between rows */
+.am-db .am-row.all,.am-db .cd-asg-o{padding:10px 12px}   /* Select all + worker rows: 10px top/bottom, 12px left/right (Select all = 40px) */
+.am-list{display:flex;flex-direction:column;gap:0}   /* no gap between rows */
 
 /* search = the shared SearchBar (public/components/search-bar): 12px sides, 20px #667085 icon, 14/20 regular text, #7D89B0 placeholder, hover/focus borders, × when filled */
 .am-db .srch{padding:0 12px;color:#667085;transition:border-color .12s,box-shadow .12s}
@@ -49,7 +49,7 @@
 .am-db .srch__input{-webkit-appearance:none;appearance:none;font-family:inherit;font-weight:400;color:#101828;height:20px}
 .am-db .srch__input::placeholder{color:#7D89B0;opacity:1}
 .am-db .srch__input::-webkit-search-cancel-button,.am-db .srch__input::-webkit-search-decoration{-webkit-appearance:none;display:none}
-.am-divider{padding:0}   /* divider under Select all: the list's 4px gap spaces it, the line is its own element */
+.am-divider{padding:4px 0}   /* divider under Select all: 4px above and below the line (the list has no gap), the line is its own element */
 .am-divider__line{display:block;height:1px;margin:0;border:0;background:#EAECF0}
 /* Select all row: same hover look as the worker rows (.cd-asg-o); checked rows get no fill, the checkbox carries the state */
 .am-db .am-row.all{border-radius:8px}

@@ -3,7 +3,7 @@
 /* options pane header: "N selected" (14px medium) on the left, the category's Reset as a link button (14px semibold) on the right */
 .lf-pane{gap:16px}
 /* searchable lists (participants table): search bar under the header, groups split by a divider */
-.lf-srch.cd-srch{width:auto;height:40px;box-sizing:border-box;margin:0 8px;padding:0 14px;gap:8px;border:1px solid #D0D5DD;border-radius:8px;background:#fff;color:#667085;transition:border-color .12s,box-shadow .12s}
+.lf-srch.cd-srch{width:auto;height:40px;box-sizing:border-box;margin:0 12px;padding:0 14px;gap:8px;border:1px solid #D0D5DD;border-radius:8px;background:#fff;color:#667085;transition:border-color .12s,box-shadow .12s}
 .lf-srch.cd-srch:hover{border-color:var(--text-tertiary)}
 .lf-srch.cd-srch:focus-within{border-color:#2970FF;box-shadow:0 0 0 4px rgba(41,112,255,.16)}
 .lf-srch .i{width:20px;height:20px;flex-shrink:0}
@@ -11,9 +11,9 @@
 .lf-srch input::placeholder{color:#7D89B0;opacity:1}
 .lf-grp{display:flex;flex-direction:column;gap:0}
 .lf-opt[hidden],.lf-grp[hidden],.lf-div[hidden],.lf-none[hidden]{display:none!important}
-.lf-div{border:0;border-top:1px solid #EAECF0;margin:16px 0}
-.lf-none{margin:0;padding:0 8px;font-size:14px;line-height:20px;color:#667085}
-.lf-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:0 8px}   /* 8px sides: lines up with the option rows' 8px padding */
+.lf-div{border:0;border-top:1px solid #EAECF0;margin:4px 0}   /* divider between groups: 4px above and below the line, like the list dividers */
+.lf-none{margin:0;padding:0 12px;font-size:14px;line-height:20px;color:#667085}
+.lf-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:0 12px}   /* 12px sides: lines up with the option rows' 12px padding */
 .lf-n{font-size:14px;font-weight:500;line-height:20px;color:#344054}
 .lf-reset{margin-left:auto;border:0;background:none;padding:0;font:600 14px/20px var(--f);color:#2970FF;cursor:pointer}
 .lf-reset:hover:not(:disabled){text-decoration:underline;text-underline-offset:2px}
@@ -37,7 +37,7 @@
    From / To: 44px, 14px side padding, #D0D5DD border (#2970FF on the active one), 16px medium, placeholder #98A2B3, 20px calendar icon.
    Calendar: month row (8px icon buttons, 16px semibold #344054), Mo–Su header (14px medium), 40px day cells (14px regular #344054;
    outside the month #667085; today #F2F4F7 medium; picked #2970FF white medium), days in between on a #EFF4FF band. */
-.lf-dr{display:flex;flex-direction:column;gap:16px;min-width:0;padding:0 8px}   /* 8px sides: lines up with "N selected" */
+.lf-dr{display:flex;flex-direction:column;gap:16px;min-width:0;padding:0 12px}   /* 12px sides: lines up with "N selected" */
 .lf-dr-in{display:flex;gap:12px}
 .lf-dr-f{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:8px;height:40px;box-sizing:border-box;padding:0 14px;border:1px solid #D0D5DD;border-radius:8px;background:#fff;cursor:text}
 .lf-dr-f.on{border-color:#2970FF}
@@ -79,22 +79,22 @@
    280px category column with 12px padding, options pane with 24px top/bottom and 16px left/right padding, 16px between items ---------- */
 .drawer:has(.fpane) .dh{padding:24px}
 .fpane{grid-template-columns:240px minmax(0,1fr)}
-.fpane .fcat{padding:12px;gap:2px}
+.fpane .fcat{padding:12px;gap:0}
 .fpane .fopt{padding:24px 16px;gap:16px}
 @media (max-width:640px){.fpane{grid-template-columns:1fr}}
 
 /* Filters drawer: push in / push out come from .dr-push (03-drawers.css); .dr-still skips the slide-in on a redraw inside the open drawer */
 .dbg.dr-push.dr-still:not(.dr-leave),.dbg.dr-push.dr-still:not(.dr-leave) .drawer{animation:none}
-/* category items: 8px 12px padding (height follows) · option rows (checkbox containers): 8px padding all round, no margin */
-.fpane .fcat button.on{background:#F2F4F7}   /* selected category */
-.fpane .fcat button,.fpane .fcat button.on{box-sizing:border-box;align-items:center;padding:8px 12px;font-size:14px;font-weight:500;line-height:20px;color:#344054}
-.fpane .fopt .opt{padding:8px;margin:0}
+/* category items: 40px tall, 0 12px padding, no gap between them · option rows (checkbox containers): 40px, 10px 12px padding, no margin */
+.fpane .fcat button.on{background:#EFF4FF}   /* selected category: the single-select dropdown's selected fill */
+.fpane .fcat button,.fpane .fcat button.on{box-sizing:border-box;align-items:center;height:40px;padding:0 12px;font-size:14px;font-weight:500;line-height:20px;color:#344054}
+.fpane .fopt .opt{min-height:40px;box-sizing:border-box;padding:10px 12px;margin:0}
 /* selected-count badge on a category: subtle blue */
 .fpane .fcat .cntpill.n{background:#EFF4FF;border-color:#D1E0FF;color:#155EEF;font-size:12px;line-height:18px;padding:0 8px}
-/* option row hover: light gray background over the row's 8px padding */
+/* option row hover: light gray background over the row's padding */
 .fpane .fopt .opt{border-radius:8px;transition:background-color .12s}
 .fpane .fopt .opt:hover{background:#F9FAFB}
-/* all checkbox options sit in one container with no gap between rows (each row's 8px padding spaces them) */
+/* all checkbox options sit in one container with no gap between rows (each row's 10px padding spaces them) */
 .lf-opts{display:flex;flex-direction:column;gap:0}
 /* the options pane's single column can't grow past the pane (date picker, long labels) */
 .fpane .fopt{grid-template-columns:minmax(0,1fr)}

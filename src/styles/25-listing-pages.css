@@ -89,7 +89,7 @@ body.listpage .card .tbl input[type=checkbox]:focus-visible{outline:2px solid #2
    Review Cycles: Assign Review Cycle (or Continue setup on drafts) + More Options · Questionnaires: Add to Favourites + More Options.
    Buttons sit 8px apart in every actions column.
    Icons are the Figma assets (public/assets/icons) used as masks so they take the button's color. */
-/* row actions: shared 32px buttons (Continue setup = .lb-btn--xs tertiary-blue, icons = .lb-icon-btn--xs tertiary); only the Figma icons are set here */
+/* row actions: shared default 40px buttons (Continue setup = .lb-btn tertiary-blue, icons = .lb-icon-btn tertiary); only the Figma icons are set here */
 .tbl td.act .kebab:has(.action-menu)>.lb-icon-btn{background:#EAECF0;color:#344054}   /* kebab while its menu is open = tertiary [aria-expanded] look: fill, no ring */
 body.listpage .card .tbl td.act .lb-icon-btn svg.i{width:20px;height:20px;background:currentColor;
  -webkit-mask:var(--lp-ico) center/20px 20px no-repeat;mask:var(--lp-ico) center/20px 20px no-repeat}

@@ -132,7 +132,7 @@
 .cd-tbl tr.cd-sub-row.cd-flat-row.click:hover td{background:#F9FAFB}
 /* role label lines up with the reviewee's name: chevron 24 − 10 margin + gap 12 + dot 9 − 6 + gap 12 + avatar 32 + gap 12 */
 .cd-role{padding-left:85px;font-size:14px;font-weight:400;color:#475467;white-space:nowrap}
-/* row actions: kebab = shared 32px tertiary icon button (.lb-icon-btn--xs) */
+/* row actions: kebab = shared 40px tertiary icon button (.lb-icon-btn) */
 .cd-tbl th.cd-act,.cd-tbl td.cd-act{width:150px;text-align:right}
 .cd-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* questionnaire column */

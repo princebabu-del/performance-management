@@ -79,8 +79,8 @@ body.listpage-v2 .listing-toolbar .srch__input::-webkit-search-decoration{-webki
 body.listpage-v2 .listing-toolbar .lb-btn.col-open,body.listpage-v2 .listing-toolbar .lb-btn.col-open:hover{background:#fff;color:#344054;box-shadow:0 1px 2px rgba(16,24,40,.05),0 0 0 4px rgba(152,162,179,.14)}
 
 /* Action buttons: assign / reopen + more options; the sizing row reserves two 36px buttons + 8px gap (V1 is 88px) */
-body.listpage-v2 .cl-sizer-act{width:72px}   /* 2 buttons x 32px + 8px gap */
-body.listpage-v2 .cl-sizer-act--kebab{width:32px}   /* Archive and Reopened rows have only the kebab */
+body.listpage-v2 .cl-sizer-act{width:88px}   /* 2 buttons x 40px + 8px gap */
+body.listpage-v2 .cl-sizer-act--kebab{width:40px}   /* Archive and Reopened rows have only the kebab */
 
 /* ---------- Overview (V2): same "Performance" header as the listing tabs — 24/32/0 padding, 16px to the tabs ---------- */
 body.perf-head .pagehead{display:flex;flex-direction:column;gap:16px;padding-top:24px}

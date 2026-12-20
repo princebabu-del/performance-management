@@ -93,7 +93,7 @@
 /* Columns dropdown (anchored 4px under the button; grey focus ring on the button while open) */
 .btn.col-open{border-color:#D0D5DD;box-shadow:0 1px 2px rgba(16,24,40,.05),0 0 0 4px rgba(152,162,179,.14)}
 .col-pop{--fc-blue:#2970FF;position:fixed;top:0;left:0;z-index:1300;width:260px;max-width:calc(100vw - 16px);max-height:min(480px,calc(100vh - 16px));overflow:auto;box-sizing:border-box;background:#fff;border:1px solid #EAECF0;border-radius:8px;box-shadow:0 12px 16px -4px rgba(16,24,40,.08),0 4px 6px -2px rgba(16,24,40,.03);padding:4px}
-.col-row{border-radius:8px;position:relative;display:flex;align-items:center;gap:8px;padding:8px 12px}   /* same option metrics as the shared dropdown (28-dropdown-menu.css): 8px 12px, 8px radius */
+.col-row{box-sizing:border-box;height:40px;border-radius:8px;position:relative;display:flex;align-items:center;gap:8px;padding:0 12px}   /* 40px rows, 0 12px padding, 8px radius; rows stack with no gap */
 .col-row:not(.lk):hover{background:#F9FAFB}
 .col-row.drag{opacity:.4}
 .col-row.bf:before,.col-row.af:after{content:"";position:absolute;left:12px;right:12px;height:2px;border-radius:1px;background:var(--fc-blue)}
@@ -115,7 +115,7 @@
 /* Questionnaires table: Actions header lines up with the right-aligned icon buttons */
 .tpltbl th.act{text-align:right}
 .tpltbl td.act{width:1%;white-space:nowrap}
-/* Questionnaires row actions: favourite + kebab = shared 32px tertiary icon buttons */
+/* Questionnaires row actions: favourite + kebab = shared 40px tertiary icon buttons */
 .tpltbl .tpl-act{display:flex;align-items:center;justify-content:flex-end;gap:8px}
 .tpltbl .tpl-act .lb-icon-btn.fav{color:#F59E0B}
 .tpltbl .tpl-act .lb-icon-btn.fav svg{fill:#F59E0B}

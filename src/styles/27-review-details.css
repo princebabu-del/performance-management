@@ -111,7 +111,7 @@
 .cd-card .cd-tbl :is(th,td).cd-dot-c,body.listpage .card .cyctbl :is(th,td).cd-dot-c{width:20px;min-width:20px;max-width:20px;padding:0;text-align:center;line-height:0}
 .cd-card .cd-tbl td.cd-dot-c>.rdot,.cyctbl td.cd-dot-c>.rdot{margin:0;vertical-align:middle;background:#F79009}
 
-/* row actions: shared 32px tertiary icon button (.lb-icon-btn--xs) with the Figma dots-vertical icon */
+/* row actions: shared 40px tertiary icon button (.lb-icon-btn) with the Figma dots-vertical icon */
 .cd-card .cd-tbl td.cd-act .lb-icon-btn svg.i{width:20px;height:20px;background:currentColor;
   -webkit-mask:url(/assets/icons/dots-vertical.svg) center/20px 20px no-repeat;mask:url(/assets/icons/dots-vertical.svg) center/20px 20px no-repeat}
 .cd-card .cd-tbl td.cd-act .lb-icon-btn svg.i>*{display:none}
