@@ -86,7 +86,7 @@ function uaCreate(){const u=S.ua,errs={};
  const [y,m,d]=u.hire.split("-").map(Number);
  D.emps.push({id,name,code:u.code.trim()||String(1100+id*7),type:u.role==="Office"||u.role==="Admin"||u.etype==="Salaried"?"Office":"Field",title:u.title.trim(),trade:"—",
   dept:u.dept||"—",crew:crew?crew.id:null,site:"—",sites:[],mgr:crew?crew.fm:"",hire:new Date(y,m-1,d).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}),
-  phone:!!u.phone.trim(),email:!!u.email.trim(),lang:u.lang==="Spanish"?"ES":"EN",certs:[],status:"Active",isMgr:u.role==="Foreman"});
+  phone:!!u.phone.trim(),email:!!u.email.trim(),phoneNum:u.phone.trim(),emailAddr:u.email.trim(),lang:u.lang==="Spanish"?"ES":"EN",certs:[],status:"Active",isMgr:u.role==="Foreman"});
  const e=E(id),tab=usrTabs().find(t=>t.f(e));
  S.ua=null;S.q="";nav("users",{usrTab:tab?tab.id:"Active"});
  toast(`${name} added.`,()=>{D.emps=D.emps.filter(x=>x.id!==id);render()})}

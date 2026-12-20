@@ -37,7 +37,7 @@
 .action-menu__icon:is([data-i=edit],[data-i=copy],[data-i=archive],[data-i=trash])>*{display:none}
 .action-menu__icon[data-i=edit]{--icon:url(/assets/icons/edit-05.svg)}
 .action-menu__icon[data-i=copy]{--icon:url(/assets/icons/copy-03.svg)}
-.action-menu__icon[data-i=archive]{--icon:url(/assets/icons/box.svg)}
+.action-menu__icon[data-i=archive]{--icon:url(/assets/icons/archive.svg)}
 .action-menu__icon[data-i=trash]{--icon:url(/assets/icons/trash-04.svg)}
 
 .action-menu__item--danger,.action-menu__item--danger .action-menu__icon{color:#D92D20}

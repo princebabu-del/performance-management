@@ -10,3 +10,7 @@ body.listpage-v2 .card:has(.usrtbl)>.tw:last-child tbody tr:last-child td:last-c
    the scroll shadow from Review Cycles (.tw.pin-r) still shows next to it when more columns sit under it */
 body.listpage-v2 .card .usrtbl :is(th,td).act{box-shadow:inset 1px 0 0 #EAECF0}
 body.listpage-v2 .tw.pin-r .usrtbl :is(th,td).act{box-shadow:inset 1px 0 0 #EAECF0,-6px 0 6px -4px rgba(16,24,40,.12)}
+
+/* pagination footer stays in the viewport: sticks to the bottom of the screen (above the prototype bar) while the rows scroll under it,
+   and settles back at the end of the card when you reach the last row */
+body.listpage-v2 .card:has(.usrtbl)>.pgfoot{position:sticky;bottom:var(--proto-bar-space,0px);z-index:3;background:#fff;border-radius:0 0 7px 7px}

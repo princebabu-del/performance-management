@@ -27,12 +27,20 @@ function usrCols(){return [
  {k:"role",l:"Role",sv:usrRole,td:e=>`<td>${clT(usrRole(e))}</td>`},
  {k:"title",l:"Job Title",sv:e=>e.title,td:e=>`<td>${clT(esc(e.title))}</td>`},
  {k:"crew",l:"Crew",sv:usrCrew,td:e=>`<td>${clT(esc(usrCrew(e)))}</td>`},
- {k:"dept",l:"Department",sv:e=>e.dept,td:e=>`<td>${clT(esc(e.dept))}</td>`}]}
+ {k:"dept",l:"Department",sv:e=>e.dept,td:e=>`<td>${clT(esc(e.dept))}</td>`},
+ {k:"email",l:"Email",sv:e=>e.email?usrEmail(e):"",td:e=>`<td>${clT(esc(usrEmail(e)))}</td>`},
+ {k:"phone",l:"Phone",sv:e=>e.phone?usrPhone(e):"",td:e=>`<td class="tab-num nw">${esc(usrPhone(e))}</td>`},
+ {k:"union",l:"Union",sv:usrUnion,td:e=>`<td>${usrUnion(e)}</td>`}]}
+/* contact + union (sample data only says whether each exists): email = first.last@example.com, phone = a 555 number from the employee ID */
+function usrEmail(e){if(e.emailAddr)return e.emailAddr;return e.email?e.name.toLowerCase().replace(/[^a-z ]/g,"").trim().replace(/\s+/g,".")+"@example.com":"—"}
+function usrPhone(e){if(e.phoneNum)return e.phoneNum;if(!e.phone)return"—";const n=String(e.code).replace(/\D/g,"").padStart(4,"0").slice(-4);return `(555) ${String(200+e.id%700).padStart(3,"0")}-${n}`}
+function usrUnion(e){return e.union?"Yes":"No"}
 /* column choices + order, same model as Review Cycles (clOrder / clColsOn): locked columns first, the rest in the saved order */
 function usrOrder(){const C_=usrCols(),all=C_.map(x=>x.k),o=Array.isArray(S.usrOrder)?S.usrOrder.filter(k=>all.includes(k)):[];
  const rest=[...o];all.forEach((k,i)=>{if(!rest.includes(k))rest.splice(Math.min(i,rest.length),0,k)});
  const lock=C_.filter(x=>x.lock).map(x=>x.k);return [...lock,...rest.filter(k=>!lock.includes(k))]}
 function usrColsOn(){const C_=usrCols();if(!Array.isArray(S.usrCols))S.usrCols=C_.filter(x=>!x.off).map(x=>x.k);
+ if(!S._usrColsV2){S._usrColsV2=1;["email","phone","union"].forEach(k=>{if(!S.usrCols.includes(k))S.usrCols.push(k)})}   // Email · Phone · Union are new: on for choices saved before them
  return usrOrder().map(k=>C_.find(x=>x.k===k)).filter(x=>x.lock||S.usrCols.includes(x.k))}
 function usrSortVal(e,k){const x=usrCols().find(x=>x.k===k);return x?x.sv(e):""}
 COLV.users={cols:usrCols,order:usrOrder,on:usrColsOn,onKey:()=>"usrCols",orderKey:()=>"usrOrder"};
@@ -49,7 +57,8 @@ LF_CATS.users={
  "Role":{opts:()=>["Foreman","Office","Worker"],val:usrRole},
  "Job Title":{opts:()=>lfSorted(D.emps.map(e=>e.title)),val:e=>e.title},
  "Crew":{opts:()=>lfSorted(D.emps.map(usrCrew)),val:usrCrew},
- "Department":{opts:()=>lfSorted(D.emps.map(e=>e.dept)),val:e=>e.dept}};
+ "Department":{opts:()=>lfSorted(D.emps.map(e=>e.dept)),val:e=>e.dept},
+ "Union":{opts:()=>["Yes","No"],val:usrUnion}};
 
 /* row kebab (same markup as the Review Forms row menu, tplMenu in app.js): Edit · Archive, or Restore on the Archive tab */
 function usrMenu(e){const id="um"+e.id,arch=e.status==="Archived";
@@ -78,6 +87,7 @@ const USR_EMPTY={Active:["No active employees","Employees you add show up here, 
  LOA:["No employees on leave","Employees on a leave of absence show up here until they return to work."],
  Archive:["No archived employees","Employees you archive move here. Their history stays, and you can restore them anytime."]};
 
+/* no Add Employee on the LOA / Archive tabs (new employees start as Active or New Hires), like Review Cycles' Archive tab */
 V.users=()=>{
  if(!usrTabs().some(t=>t.id===S.usrTab))S.usrTab="Active";
  const tabs=usrTabs(),tab=tabs.find(t=>t.id===S.usrTab);
@@ -91,7 +101,7 @@ V.users=()=>{
   {active:"Employees",label:"People",cls:"perf-tabs",onSelect:t=>`toast('${t} is unchanged in this prototype.')`});
  return `<div class="ph"><div><h1>People</h1></div></div>${head}
  ${lsV2Tools({seg,empty:tabEmpty,bulk:sel.length?bulkBar(sel.length,[]):"",id:"uq",label:"Search employees",ph:"Search employee",
-  add:["LOA","Archive"].includes(S.usrTab)?"":`<button type="button" class="lb-btn lb-btn--primary" onclick="uaStart()"><span class="lb-btn__icon lb-btn__icon--plus" aria-hidden="true"></span><span class="lb-btn__label">Add Employee</span></button>`})}   // no Add Employee on LOA / Archive (new employees start as Active or New Hires), like Review Cycles' Archive tab
+  add:["LOA","Archive"].includes(S.usrTab)?"":`<button type="button" class="lb-btn lb-btn--primary" onclick="uaStart()"><span class="lb-btn__icon lb-btn__icon--plus" aria-hidden="true"></span><span class="lb-btn__label">Add Employee</span></button>`})}
  ${list.length?`<div class="card"><div class="tw"><table class="tbl cyctbl usrtbl${usrDotOn()?" has-dot":""}"><thead><tr><th class="cbx"><input type="checkbox" aria-label="Select all employees" ${all?"checked":""} ${some?'data-indet="1" aria-checked="mixed"':""} onchange="S.sel=new Set(this.checked&&!this.hasAttribute('data-indet')?[${list.map(e=>e.id)}]:[]);S.menu=null;render()"></th>${usrDotTh()}${cols.map(x=>lsTh("users",x.k,x.l,"","first")).join("")}<th class="act"></th></tr></thead><tbody>${pgRows(list,pk).map(e=>{const on=S.sel.has(e.id);
   return `<tr class="click${on?" sel":""}" onclick="openProfile(${e.id},'Employee Info')"><td class="cbx" onclick="event.stopPropagation()"><input type="checkbox" aria-label="Select ${esc(e.name)}" ${on?"checked":""} onchange="this.checked?S.sel.add(${e.id}):S.sel.delete(${e.id});S.menu=null;render()"></td>${usrDotCell(e)}${cols.map(x=>x.td(e)).join("")}<td class="act" onclick="event.stopPropagation()"><div class="cyc-act">${usrMenu(e)}</div></td></tr>`}).join("")}</tbody></table></div>${pgFoot(list.length,pk)}</div>`
   :lsV2Empty("employees",tab.label,USR_EMPTY[S.usrTab],tabEmpty)}`};
