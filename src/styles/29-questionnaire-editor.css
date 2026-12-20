@@ -432,9 +432,9 @@
 .type-menu__description{color:#667085}
 .type-menu__item:is(:hover,:focus-visible,.is-active) .featured-icon{background:#fff}
 /* …with the same paddings as our other dropdowns (28-dropdown-menu.css / action menu): 4px around the list, options 6px × 12px, 4px gap between them */
-.type-menu{display:flex;flex-direction:column;gap:4px;padding:4px}   /* items 4px apart */
-.type-menu__item{width:100%;flex:none;margin:0;padding:6px 12px}   /* 6px × 12px in */
-.type-menu__item:not(:has(.type-menu__description)){height:32px}   /* plain one-line options only; icon + description rows (Add Question menu) keep their natural height */
+.type-menu{display:flex;flex-direction:column;gap:0;padding:4px}   /* no gap between items */
+.type-menu__item{width:100%;flex:none;margin:0;padding:10px 12px}   /* 10px × 12px in */
+.type-menu__item:not(:has(.type-menu__description)){height:40px}   /* plain one-line options only; icon + description rows (Add Question menu) keep their natural height */
 /* card answer type while its menu is open: the field focus ring (InputField.tsx › FOCUS) — blue border + 4px ring, white fill */
 .question-card__type-button[aria-expanded="true"]{border-color:#2970FF;background:#fff;box-shadow:0 0 0 4px rgba(41,112,255,.16)}
 /* reordering questions (V2): no outline on the card under the pointer — a 2px blue line in the 16px gap between cards marks the drop spot */

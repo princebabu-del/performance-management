@@ -9,7 +9,7 @@
  *                                          ⋮   ← trigger (icon button, data-tip="More Options")
  *   ┌──────────────────────────────────────┐
  *   │ ┌──────────────────────────────────┐ │   ← container: 4px padding
- *   │ │ ↓  Move Down                     │ │   ← item: 32px, 6px 12px padding, 8px radius
+ *   │ │ ↓  Move Down                     │ │   ← item: 40px, 10px 12px padding, 8px radius
  *   │ │ ⧉  Duplicate                     │ │
  *   │ │ 🗑  Delete                        │ │   ← danger item: red text + icon
  *   │ └──────────────────────────────────┘ │
@@ -34,7 +34,7 @@
  *   Container       #FFF · 1px #EAECF0 · 8px radius · 4px padding
  *                   shadow 0 12px 16px -4px rgba(16,24,40,.08), 0 4px 6px -2px rgba(16,24,40,.03)
  *                   min-width 200px, otherwise as wide as the longest label (labels never wrap)
- *   Item            32px · 6px 12px padding · 8px radius · 4px gap between items
+ *   Item            40px · 10px 12px padding · 8px radius · no gap between items
  *   Label           Inter 14/20 medium · #101828 (text-primary)
  *   Icon            20 × 20 · #344054 · 1.5px stroke · 8px before the label
  *   Danger          label + icon #D92D20
@@ -106,8 +106,8 @@ export const ACTION_MENU_TOKENS = {
     shadow: "0 12px 16px -4px rgba(16,24,40,.08), 0 4px 6px -2px rgba(16,24,40,.03)",
   },
   item: {
-    height: 32,
-    padding: "6px 12px",
+    height: 40,
+    padding: "10px 12px",
     radius: 8,
     gap: 8,
     fontFamily: "Inter, sans-serif",
@@ -213,7 +213,7 @@ export function ActionMenu({ items, onClose, label, style }: ActionMenuProps) {
       aria-label={label}
       style={{
         position: "absolute", top: 34, right: 0, zIndex: 25,
-        display: "flex", flexDirection: "column", gap: 4,
+        display: "flex", flexDirection: "column", gap: 0,
         minWidth: T.container.minWidth, width: "max-content", padding: T.container.padding,
         background: T.container.background, border: T.container.border, borderRadius: T.container.radius,
         boxShadow: T.container.shadow, ...style,

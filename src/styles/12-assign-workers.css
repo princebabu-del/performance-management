@@ -51,10 +51,9 @@
 .am-db .srch__input::-webkit-search-cancel-button,.am-db .srch__input::-webkit-search-decoration{-webkit-appearance:none;display:none}
 .am-divider{padding:0}   /* divider under Select all: the list's 4px gap spaces it, the line is its own element */
 .am-divider__line{display:block;height:1px;margin:0;border:0;background:#EAECF0}
-/* Select all row: same hover / checked look as the worker rows (.cd-asg-o) */
+/* Select all row: same hover look as the worker rows (.cd-asg-o); checked rows get no fill, the checkbox carries the state */
 .am-db .am-row.all{border-radius:8px}
 .am-db .am-row.all:hover{background:#F9FAFB}
-.am-db .am-row.all:has(input:checked){background:#EFF4FF}
 .am-dot--inline{display:inline-block;vertical-align:middle;margin:0 8px}   /* dot between the cycle name and role in the drawer header */
 /* worker / reviewer person rows: 32px avatar, locked so nothing can shrink or stretch it (drawer + Assign Reviewer dropdown) */
 .am-db .cd-asg-o .cd-av,.assign-menu .cd-av{box-sizing:border-box;width:32px;min-width:32px;height:32px;min-height:32px;flex:none;font-size:12px}

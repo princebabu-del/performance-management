@@ -149,7 +149,6 @@
 .cd-asg-list{max-height:320px;overflow:auto;margin:0 -8px 8px;padding:0 8px}
 .cd-asg-o{display:flex;align-items:center;gap:12px;padding:8px;border-radius:8px;cursor:pointer}
 .cd-asg-o:hover{background:#F9FAFB}
-.cd-asg-o:has(input:checked){background:#EFF4FF}
 .cd-asg-o input{flex-shrink:0;margin:0}
 .cd-asg-t{display:flex;flex-direction:column;min-width:0;flex:1}
 /* Review drawer: one section per cycle, stacked */

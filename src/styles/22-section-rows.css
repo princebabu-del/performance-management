@@ -9,8 +9,8 @@
    top bar, section nav, cards, and what renders outside .editor — dialogs and drawers in #layer, toasts in #toastHost, fixed popovers. */
 body.focusmode{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 
-/* section nav: 240px wide. The page grid (nav | 900px cards | summary) is in 24-cycle-summary.css */
-.editor__nav{flex:0 0 240px;gap:0}
+/* section nav: 200px wide. The page grid (nav | 900px cards | summary) is in 24-cycle-summary.css */
+.editor__nav{flex:0 0 200px;gap:0}
 /* section nav (Figma Exploration – Lumber Web App 785:34389): text only, 14/500 #344054, 40px tall (10×12 in), no gap, 8px corners, current on white */
 .editor__nav-item{gap:8px;height:40px;box-sizing:border-box;padding:10px 12px;border-radius:8px}   /* 40px items, no gap */
 .editor__nav-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:500;line-height:20px;letter-spacing:.07px;color:#344054}
@@ -147,11 +147,11 @@ html.is-keyboard .input.bad:is(:focus,:focus-visible,.open){border-color:#DC2626
 /* selects in the table: 12px left / 36px right padding, 16px chevron 12px from the right */
 .editor__main .questionnaire-picker__trigger,.editor__main .due-date__from .select__trigger{padding-left:12px;padding-right:36px;background-position:right 12px center;background-size:16px 16px}
 
-/* Questionnaire dropdown in the reviewer table: rows follow the standard single-select (.select__option / .dropdown__option) — 8px 12px padding (28-dropdown-menu.css),
+/* Questionnaire dropdown in the reviewer table: rows follow the standard single-select (.select__option / .dropdown__option) — 10px 12px padding (28-dropdown-menu.css),
    14/500 #101828 one-line name (… when long), #F9FAFB hover / keyboard focus, #EFF4FF fill + #0040C1 name on the chosen row, which ends in the
    standard 16px #2970FF check. Details line: 12px tertiary "Type · N questions · Preview" (medium), where Preview (blue semibold link) opens the
    questionnaire preview. Clicking anywhere else on the row picks it. */
-.questionnaire-picker__menu .questionnaire-picker__option{flex-shrink:0;gap:0;padding:8px 10px;cursor:pointer}   /* flex-shrink:0 — the list is a fixed-height scroller; without it rows get squashed below their padding */
+.questionnaire-picker__menu .questionnaire-picker__option{flex-shrink:0;gap:0;padding:10px 12px;cursor:pointer}   /* flex-shrink:0 — the list is a fixed-height scroller; without it rows get squashed below their padding */
 .questionnaire-picker__menu .questionnaire-picker__option:hover,.questionnaire-picker__menu .questionnaire-picker__option:has(.questionnaire-picker__name-button:focus-visible){background:#F9FAFB}
 .questionnaire-picker__menu .questionnaire-picker__option:has(.questionnaire-picker__name-button:focus-visible){box-shadow:inset 0 0 0 2px rgba(41,112,255,.4)}
 /* the chosen questionnaire: #EFF4FF fill (also on hover and keyboard focus) and #0040C1 name, same as the other single-selects */
@@ -228,10 +228,10 @@ html.is-keyboard .input.bad:is(:focus,:focus-visible,.open){border-color:#DC2626
 
 /* Apply to all reviewers: checkbox row at the top of the Questionnaire menu (under the search) and of the Due Date
    "counted from" menu, above the options, since it's ticked before picking. 1px divider below it. */
-:is(.questionnaire-picker__apply-all,.dropdown__apply-all){display:flex;align-items:center;gap:8px;margin:0;padding:12px;border-bottom:1px solid #EAECF0;border-radius:0;
+:is(.questionnaire-picker__apply-all,.dropdown__apply-all){display:flex;align-items:center;gap:8px;margin:0;padding:10px 12px;border-bottom:1px solid #EAECF0;border-radius:0;
  font-size:14px;font-weight:500;line-height:20px;color:#101828;cursor:pointer}
 :is(.questionnaire-picker__apply-all,.dropdown__apply-all):hover{background:#F9FAFB}
-.dropdown__menu>.dropdown__apply-all{padding:12px;margin:0;border-radius:8px 8px 0 0}   /* no margin: the row sits directly above the options */
+.dropdown__menu>.dropdown__apply-all{padding:10px 12px;margin:0;border-radius:8px 8px 0 0}   /* no margin: the row sits directly above the options */
 
 /* Rule-based settings ("Every [2] months till […]", "[3] occurrences", "[1] peers", "[3] months"): the text between the
    fields is regular weight (400). Steppers, line breaks and hidden labels are left alone. */

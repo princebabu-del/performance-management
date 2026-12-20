@@ -1,9 +1,9 @@
 /* New Review Cycle page grid + Cycle Summary card.
-   Grid (PTO prototype V5): section nav 240px | section cards up to 1200px | summary 320px, 16px apart, centred.
+   Grid (PTO prototype V5): section nav 200px | section cards up to 1200px | summary 320px, 16px apart, centred.
    Summary (Figma "Exploration – Lumber Web App" 785:34406): #D1E0FF frame, 1px in, 8px corners; header 12×16 in,
    12/600 lh 1.35 +0.48px uppercase #344054; white inner panel 8px corners, 16px in, rows 8px apart;
    row = 16px #079455 check (2px from the top) · 8px · 14/400 lh 1.4 +0.14px #344054. Markup: 29-cycle-summary.js */
-.editor__body{display:grid;grid-template-columns:240px minmax(0,1200px) 320px;justify-content:center;align-items:start;column-gap:16px;row-gap:24px}
+.editor__body{display:grid;grid-template-columns:200px minmax(0,1200px) 320px;justify-content:center;align-items:start;column-gap:16px;row-gap:24px}
 .editor__main{min-width:0}
 
 .summary-rail{position:sticky;top:99px;display:flex;flex-direction:column;gap:12px;min-width:0}   /* summary + caution card, one sticky column */
@@ -18,7 +18,7 @@
 
 /* not enough room for three columns: the summary moves under the cards */
 @media (max-width:1400px){
-  .editor__body{grid-template-columns:240px minmax(0,1200px)}
+  .editor__body{grid-template-columns:200px minmax(0,1200px)}
   .summary-rail{grid-column:2;position:static}
 }
 /* the section nav is hidden at this width (15-focused-editor.css): one column */
