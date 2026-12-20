@@ -30,13 +30,13 @@ const QE_STANDARD=["Safety","Quality and rework","Attendance and reliability","L
 const qeIconBtnCls=danger=>qeV2()?`lb-icon-btn lb-icon-btn--tertiary lb-icon-btn--sm${danger?" icon-button--danger":""}`:`icon-button${danger?" icon-button--danger":""}`;
 /* 20px icon from an asset file: V2 masks it in currentColor (follows the button's state colours), V1 keeps the <img> */
 const qeAssetIcon=file=>qeV2()?`<span class="lb-icon-btn__icon icon-mask" style="--lb-icon:url(${file})" aria-hidden="true"></span>`:`<img src="${file}" width="20" height="20" alt="">`;
-/* "+ label" secondary button: V2 = lb-btn secondary sm; V1 = .button (+ small) */
-function qeAddBtn(label,onclick,small,attrs=""){
- return qeV2()?`<button type="button" class="lb-btn lb-btn--secondary lb-btn--sm" onclick="${onclick}"${attrs}><span class="lb-btn__icon lb-btn__icon--plus" aria-hidden="true"></span><span class="lb-btn__label">${label}</span></button>`
+/* "+ label" secondary button: V2 = lb-btn secondary, 36px (sm) by default or 32px (size "xs": sidebar Add Module / Add Question, Suggested Modules chips); V1 = .button (+ small) */
+function qeAddBtn(label,onclick,small,attrs="",size="sm"){
+ return qeV2()?`<button type="button" class="lb-btn lb-btn--secondary lb-btn--${size}" onclick="${onclick}"${attrs}><span class="lb-btn__icon lb-btn__icon--plus" aria-hidden="true"></span><span class="lb-btn__label">${label}</span></button>`
   :`<button type="button" class="button ${small?"button--small ":""}button--with-icon" onclick="${onclick}"${attrs}><img src="/assets/plus-gray-20.svg" width="20" height="20" alt="">${label}</button>`}
-/* divider-row button (Add Question / Add Module): V2 = lb-btn secondary sm, keeps .divider-action__button as the JS hook */
-function qeDividerBtn(label,onclick,attrs=""){
- return qeV2()?`<button type="button" class="lb-btn lb-btn--secondary lb-btn--sm divider-action__button"${attrs} onclick="${onclick}"><span class="lb-btn__icon lb-btn__icon--plus" aria-hidden="true"></span><span class="lb-btn__label">${label}</span></button>`
+/* divider-row button (Add Question / Add Module): V2 = lb-btn secondary, 36px (sm) by default, 40px with size "" (canvas Add Question); keeps .divider-action__button as the JS hook */
+function qeDividerBtn(label,onclick,attrs="",size="sm"){
+ return qeV2()?`<button type="button" class="lb-btn lb-btn--secondary${size?` lb-btn--${size}`:""} divider-action__button"${attrs} onclick="${onclick}"><span class="lb-btn__icon lb-btn__icon--plus" aria-hidden="true"></span><span class="lb-btn__label">${label}</span></button>`
   :`<button type="button" class="divider-action__button"${attrs} onclick="${onclick}"><img src="/assets/plus-gray-20.svg" width="20" height="20" alt="">${label}</button>`}
 const qeLinkBtnCls=()=>qeV2()?"lb-btn lb-btn--link-blue lb-btn--sm":"link-button";
 /* checkbox size: sm (16px box, 4px corners, 12px tick) — V2 settings use the same checkbox as the question card's Required; V1 too */
@@ -118,7 +118,7 @@ function qeSheet(t,n,m){if(S.bld.lang==="BOTH"&&qeV2())S.bld.lang="EN";const liv
    ${pv?"":qeAddQ(si)}
   </section>`).join("")}
   ${pv?"":`<div class="divider-action">${qeDividerBtn(qeL("Add Module","Agregar módulo"),"qeAddSection()")}</div>${qeErr("empty")?`<div class="questionnaire-sheet__error">${qeErrMsg("empty")}</div>`:""}
-  ${std.length?`<div class="standard-sections"><div class="standard-sections__card"><span class="standard-sections__label">${qeL("Suggested Modules:","Módulos sugeridos:")}</span><div class="chip-buttons">${std.map(x=>qeAddBtn(qeL(x,QE_ES.std[x]||x),`qeAddStandard('${x}')`,true)).join("")}</div></div></div>`:""}`}
+  ${std.length?`<div class="standard-sections"><div class="standard-sections__card"><span class="standard-sections__label">${qeL("Suggested Modules:","Módulos sugeridos:")}</span><div class="chip-buttons">${std.map(x=>qeAddBtn(qeL(x,QE_ES.std[x]||x),`qeAddStandard('${x}')`,true,"","xs")).join("")}</div></div></div>`:""}`}
  </article>`}
 /* sheet title + description in the selected language: Español shows the Spanish (or "Needs Spanish"), Both adds an ES line under each */
 function qeSheetHead(t,lang){if(qeV2()&&!S.bld.preview)return qeSheetHeadEdit(t,lang);const nm=esc(qeNameOr(t)),miss=v=>`<span class="question-card__missing">${v}</span>`;
@@ -159,7 +159,7 @@ function qeSecNameEs(s,si,pv){const aiTag=s.ai&&s.ai.es?QE_AI_TAG:"";
 /* "Add Question" on the section's bottom rule; opens the answer-type menu (Figma "Add Module" + Resource Link / Document menu) */
 function qeAddQ(si){const open=S.bld.add===si;
  return `<div class="divider-action">
-  ${qeDividerBtn(qeL("Add Question","Agregar pregunta"),`qeToggleAdd(${si})`,` aria-haspopup="menu" aria-expanded="${open}"`)}
+  ${qeDividerBtn(qeL("Add Question","Agregar pregunta"),`qeToggleAdd(${si})`,` aria-haspopup="menu" aria-expanded="${open}"`,"")}
   ${open?qeTypeMenu(si):""}
  </div>`}
 /* "Require a comment on low ratings" on a card: a plain-language note with a chat icon (14/400 tertiary, 16px icon, 6px gap) — styles: .low-rating-note */
@@ -169,7 +169,7 @@ function qeTypeMenu(si,at){return `<div class="type-menu" role="menu" aria-label
    answer-type menu and inserts the question right there (before question qi). S.bld.add = "si_qi" while its menu is open. Styles: .question-insert */
 function qeInsertQ(si,qi){const k=`${si}_${qi}`,open=S.bld.add===k;
  const l=qeL("Add Question","Agregar pregunta");
- return `<div class="question-insert${open?" is-open":""}"><button type="button" class="lb-icon-btn lb-icon-btn--secondary lb-icon-btn--sm question-insert__button" aria-label="${l}" data-tip="${l}" aria-haspopup="menu" aria-expanded="${open}" data-add="${k}" onclick="qeToggleAdd('${k}')"><span class="lb-btn__icon lb-btn__icon--plus" aria-hidden="true"></span></button>${open?qeTypeMenu(si,qi):""}</div>`}
+ return `<div class="question-insert${open?" is-open":""}"><button type="button" class="lb-icon-btn lb-icon-btn--secondary lb-icon-btn--xs question-insert__button" aria-label="${l}" data-tip="${l}" aria-haspopup="menu" aria-expanded="${open}" data-add="${k}" onclick="qeToggleAdd('${k}')"><span class="lb-btn__icon lb-btn__icon--plus" aria-hidden="true"></span></button>${open?qeTypeMenu(si,qi):""}</div>`}
 function qeCard(q,si,qi,num,count){if(qeV2())return S.bld.preview?qeCardV2Static(q,si,qi,num):qeCardV2(q,si,qi,num,count);
  const pv=!!S.bld.preview,on=!pv&&!!(S.bld.sel&&S.bld.sel[0]===si&&S.bld.sel[1]===qi),lang=S.bld.lang,es=lang==="ES",both=lang==="BOTH";
  const inline=qeV2()&&!pv;   // V2 Edit: the question is typed straight on the card (focusing it selects the card)
@@ -284,7 +284,7 @@ function qeModQuestions(si,s){const t=bT(),n=s.qs.length;
   return `<div class="section-list__item" role="button" tabindex="0" data-qi="${qi}" onclick="${open}" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();${open}}">
    ${grip}<span class="section-list__number">${qeNum(t,si,qi)}.</span><span class="section-list__name">${esc((q.t||"").trim()||"Untitled question")}</span>
    ${qeErr(`q${si}_${qi}`)?`<span class="section-list__error" role="img" aria-label="Has errors" data-tip="Has errors"></span>`:""}${menu}</div>`}).join("");
- return qeGroup("Questions",`${rows?`<div class="section-list">${rows}</div>`:""}${qeAddBtn("Add Question",`qeAddQuestionFromPanel(${si})`)}`)}
+ return qeGroup("Questions",`${rows?`<div class="section-list">${rows}</div>`:""}${qeAddBtn("Add Question",`qeAddQuestionFromPanel(${si})`,false,"","xs")}`)}
 /* move / duplicate a question from Module Settings without leaving it */
 function qeModMoveQ(si,from,to){const qs=bT().sections[si].qs;if(to<0||to>=qs.length||to===from)return;const [q]=qs.splice(from,1);qs.splice(to,0,q);S.bld.sel=null;render()}
 function qeModDupQ(si,qi){const qs=bT().sections[si].qs;qs.splice(qi+1,0,JSON.parse(JSON.stringify(qs[qi])));S.bld.sel=null;render()}
@@ -498,7 +498,7 @@ function qeTplSettings(t){
   ${QE_DIVIDER}
   ${qeGroup("Modules",`
    ${t.sections.length?`<div class="section-list">${t.sections.map((s,i)=>`<div class="section-list__item" role="button" tabindex="0" data-si="${i}" onclick="qeOpenModule(${i})" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();qeOpenModule(${i})}">${qeSecGrip(t.sections.length,"section-list__item")}<span class="section-list__name" id="qeSecRow${i}">${esc(s.n)}</span>${qeV2()?`${qeSecHasErr(i)?`<span class="section-list__error" role="img" aria-label="Has errors" data-tip="Has errors"></span>`:""}${qeSecRowMenu(t,i)}`:`<span class="section-list__count">${s.qs.length}</span>`}</div>`).join("")}</div>`:""}
-   ${qeAddBtn("Add Module","qeAddSection()")}`)}
+   ${qeAddBtn("Add Module","qeAddSection()",false,"","xs")}`)}
  </div>`}
 /* Spanish field in Question Settings: typed by hand, or filled by "Translate with AI" (flagged until edited or marked checked) */
 function qeEsField(label,id,k,src,q,si,qi,input,ph="Type it in Spanish"){const ai=q.ai&&q.ai[k];

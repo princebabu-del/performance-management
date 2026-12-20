@@ -19,7 +19,7 @@
 .tasks-card__subheader{margin-bottom:4px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;line-height:1.35;letter-spacing:.08em;text-transform:uppercase;color:var(--text-tertiary,#667085)}
 .tasks-card__subcount{letter-spacing:0;text-transform:none;min-width:20px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:#F2F4F7;font-size:12px;font-weight:500;line-height:18px;text-align:center;color:var(--text-secondary,#344054)}
 .task-row__tile{width:40px;height:40px;flex-shrink:0;box-sizing:border-box;border-radius:10px;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center}
-.task-row__tile svg.i{width:20px;height:20px}
+.task-row__icon{width:20px;height:20px}   /* 20px Figma icon, coloured by the tile (icon-mask) */
 /* reviewee avatar (missing reviewer, review to give): gray, same 40px as the icon tile */
 .task-row__avatar{width:40px;height:40px;font-size:14px;font-weight:600}
 .task-row__tile--review{background:#EFF4FF;border-color:#D1E0FF;color:#2970FF}
@@ -30,7 +30,7 @@
 .tasks-card__more{display:inline-flex;align-items:center;gap:4px;margin:0;line-height:20px;color:#2970FF}   /* --fc-blue isn't defined on the card */
 .tasks-card__more svg.i{width:16px;height:16px}
 .tasks-card__more--less{color:var(--text-tertiary,#667085)}
-.task-row__text{flex:1;min-width:0}
+.task-row__text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}   /* label → meta 2px */
 .task-row__label{font-size:14px;font-weight:600;line-height:20px;color:var(--text-primary,#101828)}
 .task-row__meta{font-size:14px;font-weight:400;line-height:20px;color:var(--text-tertiary,#667085)}
 .task-row__actions{display:flex;gap:8px;flex-shrink:0}

@@ -87,9 +87,9 @@ function mgrTasks(){
 const _mtRowMgr=mtRow;
 mtRow=function(t){if(t.kind!=="crew")return _mtRowMgr(t);
  const c=C(t.cid);
- return `<div class="task-row"><span class="task-row__tile task-row__tile--review" aria-hidden="true">${ic("users")}</span>
+ return `<div class="task-row"><span class="task-row__tile task-row__tile--review" aria-hidden="true"><span class="task-row__icon icon-mask" style="--lb-icon:url(/assets/users-01-20.svg)"></span></span>
   <div class="task-row__text"><div class="task-row__label">${t.n} crew review${t.n>1?"s":""} to give</div><div class="task-row__meta">${[esc(c.name),t.due?`Due ${t.due}`:""].filter(Boolean).join(SEP)}</div></div>
-  <div class="task-row__actions"><button type="button" class="lb-btn lb-btn--secondary lb-btn--sm" onclick="nav('crew')"><span class="lb-btn__label">Rate Crew</span></button></div></div>`};
+  <div class="task-row__actions"><button type="button" class="lb-btn lb-btn--secondary lb-btn--xs" onclick="nav('crew')"><span class="lb-btn__label">Rate Crew</span></button></div></div>`};
 V.stasks=V.ftasks=()=>`<div class="ph"><div><h1>Performance</h1></div></div>
  <div class="dgrid ov"><div class="dcol g12 my-tasks">${adminTasksCard(null,mgrTasks())}</div></div>`;
 /* manager tabs on V2: same header as the admin's Overview (page tabs under one "Performance" title). A page's own title and subtitle drop out

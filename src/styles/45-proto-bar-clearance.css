@@ -1,0 +1,9 @@
+/* ---------- The prototype bar (18-proto-bar.css) is a separate block under the design, never on top of it.
+   Every full-viewport layer (drawer + scrim, modal scrim, form preview, side drawers) ends at the bar's top edge
+   instead of the viewport's bottom. Loaded last so it wins over each layer's own inset/height rules. ---------- */
+:root{--proto-bar-space:calc(var(--proto-bar-h,0px) + env(safe-area-inset-bottom,0px))}
+.dbg,.mbg,.form-preview{bottom:var(--proto-bar-space)}
+.side-drawer.settings-panel,
+.side-drawer.settings-panel.cycle-audit{bottom:var(--proto-bar-space);height:auto;max-height:none}
+/* the bar now owns the safe-area inset, so the drawer footer doesn't pad for it twice */
+.drawer .df{padding-bottom:12px}

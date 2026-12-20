@@ -27,7 +27,7 @@ function cycAuditClose(){const el=document.getElementById("cycAuditPanel");if(el
 function cycAuditOpen(cid){const c=C(cid);if(!c)return;cycAuditClose();
  const el=document.createElement("aside");el.id="cycAuditPanel";el.className="settings-panel version-history cycle-audit side-drawer side-drawer--right";el.setAttribute("role","dialog");el.setAttribute("aria-label","Activity");
  el.innerHTML=`<header class="settings-panel__header"><div class="side-drawer__heading"><h2 class="settings-panel__title">Activity</h2></div>
-  <button type="button" class="lb-icon-btn lb-icon-btn--tertiary lb-icon-btn--sm" aria-label="Close Activity" data-tip="Close" onclick="cycAuditClose()"><span class="lb-icon-btn__icon icon-mask" style="--lb-icon:url(/assets/x-close-header-20.svg)" aria-hidden="true"></span></button></header>
+  <button type="button" class="lb-icon-btn lb-icon-btn--tertiary" aria-label="Close Activity" data-tip="Close" onclick="cycAuditClose()"><span class="lb-icon-btn__icon icon-mask" style="--lb-icon:url(/assets/x-close-header-20.svg)" aria-hidden="true"></span></button></header>
   <div class="settings-panel__body side-drawer__body"><div class="version-history__sections">${caGroups(cycAuditList(c)).map(g=>`<section class="version-history__group"><h3 class="version-history__date">${g.month}</h3><ol class="version-history__list">${g.items.map(caRow).join("")}</ol></section>`).join("")}</div></div>`;
  const nav=document.getElementById("ltBar"),top=nav?Math.round(nav.getBoundingClientRect().bottom):0;   /* opens under the top nav, whatever its height */
  el.style.setProperty("--ca-top",Math.max(top,0)+"px");

@@ -67,7 +67,7 @@ function vhRow(v,sel){return `<li class="version-history__item${v.i===sel?" is-s
 function vhPanel(t){const sel=S.bld.vh.sel,list=vhList(t);if(sel>=list.length)S.bld.vh.sel=0;
  return `<aside class="settings-panel version-history" aria-label="Version History">
   <header class="settings-panel__header"><h2 class="settings-panel__title">Version History</h2>
-   <button type="button" class="lb-icon-btn lb-icon-btn--tertiary lb-icon-btn--sm" aria-label="Close Version History" data-tip="Close" onclick="vhClose()"><span class="lb-icon-btn__icon icon-mask" style="--lb-icon:url(/assets/x-close-header-20.svg)" aria-hidden="true"></span></button></header>
+   <button type="button" class="lb-icon-btn lb-icon-btn--tertiary" aria-label="Close Version History" data-tip="Close" onclick="vhClose()"><span class="lb-icon-btn__icon icon-mask" style="--lb-icon:url(/assets/x-close-header-20.svg)" aria-hidden="true"></span></button></header>
   <div class="settings-panel__body"><div class="version-history__sections">${vhGroups(list).map(g=>`<section class="version-history__group"><h3 class="version-history__date">${g.month}</h3><ol class="version-history__list">${g.items.map(v=>vhRow(v,S.bld.vh.sel)).join("")}</ol></section>`).join("")}</div></div></aside>`}
 /* the selected version in the form: exactly the editor's Preview tab (toolbar with language + Web / Mobile App, then the Web preview or phone) over a copy
    of the form's content. The toolbar stays usable; the form itself is inert so nothing in the old version can be changed */

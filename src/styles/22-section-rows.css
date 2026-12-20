@@ -121,7 +121,7 @@ html.is-keyboard .input.bad:is(:focus,:focus-visible,.open){border-color:#DC2626
 .editor__main .reviewer-table__row>.c{justify-self:stretch;display:flex;justify-content:center;align-items:center}
 /* every cell fills its row's full height (44px rows, 1px rule inside) with its content centred in it —
    header text by line-height (keeps the … truncation), field cells by flex */
-.editor__main .reviewer-table__row--head>*{align-self:stretch;line-height:43px}
+.editor__main .reviewer-table__row--head>*{align-self:stretch;line-height:39px}   /* 40px header (1px rule inside), like the other tables */
 .editor__main .reviewer-table__row--body>*{align-self:stretch}
 .editor__main .reviewer-table__row--body>:not(:first-child):not(.c){display:flex;align-items:center}
 .editor__main .reviewer-table__row--body>:not(:first-child):not(.c)>:not(.sr-only){flex:1 1 auto;min-width:0}

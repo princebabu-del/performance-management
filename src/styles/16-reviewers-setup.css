@@ -66,10 +66,10 @@
 .reviewer-table__row>*{min-width:0}
 /* Reviewer column stays pinned on the left while the table scrolls; it covers the row's 16px left padding */
 .reviewer-table__row>:first-child{position:sticky;left:0;z-index:2;align-self:stretch;margin-left:-16px;padding-left:16px;line-height:43px;background:#fff;transition:box-shadow .15s}
-.reviewer-table__row--head>:first-child{background:#F9FAFB}
+.reviewer-table__row--head>:first-child{background:#F9FAFB;line-height:39px}
 .reviewer-table__scroll.is-scrolled .reviewer-table__row>:first-child{box-shadow:inset -1px 0 0 #EAECF0}   /* scrolled: 1px right stroke, no shadow */
 .reviewer-table__row .c{text-align:center;justify-self:center}
-.reviewer-table__row--head{height:44px;background:#F9FAFB;border-radius:12px 12px 0 0;font-size:14px;font-weight:600;color:#344054;line-height:20px;white-space:nowrap}
+.reviewer-table__row--head{height:40px;min-height:40px;background:#F9FAFB;border-radius:12px 12px 0 0;font-size:14px;font-weight:600;color:#344054;line-height:20px;white-space:nowrap}
 .reviewer-table__row--head>div{overflow:hidden;text-overflow:ellipsis}
 .reviewer-table__row--body{height:44px}
 .reviewer-table__name{font-weight:600;font-size:14px;line-height:20px;color:#101828;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -112,7 +112,7 @@
 .reviewer-table__check{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;line-height:20px;color:#101828}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .reviewer-table__na{color:#98A2B3}
-.reviewer-table__total{display:flex;align-items:center;gap:4px;min-height:44px;padding:0 16px;background:#F9FAFB;border-radius:0 0 12px 12px;font-size:14px;line-height:20px;box-sizing:border-box}
+.reviewer-table__total{display:flex;align-items:center;gap:4px;height:40px;padding:0 16px;background:#F9FAFB;border-radius:0 0 12px 12px;font-size:14px;line-height:20px;box-sizing:border-box}
 .reviewer-table__total #rxSplitBtn{margin-left:auto}   /* label → value 4px; Split Evenly sits at the right end */
 .reviewer-table__total-label{font-weight:600;color:#101828}
 .reviewer-table__total-value{font-weight:600}
@@ -165,7 +165,7 @@
 .dialog__backdrop{position:absolute;left:-120px;top:-120px;width:336px;height:336px;pointer-events:none;-webkit-mask:url(/assets/dlg-pattern-mask.svg) center/336px 336px no-repeat;mask:url(/assets/dlg-pattern-mask.svg) center/336px 336px no-repeat}
 .dialog__backdrop img{display:block}
 .dialog__close{position:absolute;top:16px;right:16px;z-index:1;display:flex;padding:10px;border:0;background:none;border-radius:8px;cursor:pointer}
-.dialog__close:not(.lb-icon-btn){box-sizing:border-box;width:36px;height:36px;padding:0;align-items:center;justify-content:center}   /* confirmation dialog: 36×36 close button */
+.dialog__close:not(.lb-icon-btn){box-sizing:border-box;width:40px;height:40px;padding:0;align-items:center;justify-content:center}   /* close buttons in dialogs are 40×40 */
 .dialog__close.lb-icon-btn{padding:0}   /* exit dialog: shared tertiary icon button (40px box, 20px x) */
 .dialog__close:hover{background:#F2F4F7}
 .dialog__close:focus-visible{outline:2px solid var(--fc-blue);outline-offset:0}

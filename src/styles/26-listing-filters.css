@@ -80,7 +80,7 @@
 .drawer:has(.fpane) .dh{padding:24px}
 .fpane{grid-template-columns:240px minmax(0,1fr)}
 .fpane .fcat{padding:12px;gap:0}
-.fpane .fopt{padding:24px 16px;gap:16px}
+.fpane .fopt{padding:24px 12px;gap:16px}   /* options pane: 12px left / right */
 @media (max-width:640px){.fpane{grid-template-columns:1fr}}
 
 /* Filters drawer: push in / push out come from .dr-push (03-drawers.css); .dr-still skips the slide-in on a redraw inside the open drawer */

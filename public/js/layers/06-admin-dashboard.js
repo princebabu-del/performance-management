@@ -97,7 +97,8 @@ function mtTasks(){
  return out}
 /* one source for the My Tasks count: used by the card header and the Overview badge in the top nav */
 function myTaskCount(){return mtTasks().length}
-const MT_TILE={review:"edit",assign:"useradd",nominee:"users",remind:"bell"};
+/* tile icons (Figma 1141:28028): users-01 for peer nominations, bell-ringing-02 for overdue reminders; tinted by the tile through a mask */
+const MT_TILE={nominee:"/assets/users-01-20.svg",remind:"/assets/bell-ringing-02-20.svg"};
 /* the cycle's reviewee role (Worker, Project Manager…), not the person's job title; clReviewee lives in layer 12 (load-time renders run before it) */
 function mtRole(c){const r=typeof clReviewee==="function"?clReviewee(c):"";return r&&r!=="—"?esc(r):""}
 /* in-progress review: how much of the form is answered. Real answers when the draft has any, else a stable made-up 20–80% per review (the seed data has no answers) */
@@ -121,12 +122,12 @@ function mtRow(t){const p=t.p,e=E(p.eid),c=C(p.cid),pid=typeof p.id==="number"?p
   acts=[["Assign Reviewer",`mtAssignDlg(${pid},${mtJs(t.role)})`]]}
  else{const u=D.emps.find(x=>x.name===t.peer);
   label=`Approve ${u?mtName(u,c):esc(t.peer)} as a peer reviewer`;meta=[`Nominated by ${mtName(e,c)}`,esc(c.name)];
-  acts=[["Reject",`cdPeerReject(${pid},${mtJs(t.peer)})`,"lb-btn lb-btn--tertiary lb-btn--sm task-row__reject"],["Approve",`cdPeerApprove(${pid},${mtJs(t.peer)})`]]}
+  acts=[["Reject",`cdPeerReject(${pid},${mtJs(t.peer)})`,"lb-btn lb-btn--tertiary lb-btn--xs task-row__reject"],["Approve",`cdPeerApprove(${pid},${mtJs(t.peer)})`]]}
  /* people tasks (missing reviewer, review to give) lead with the reviewee's gray avatar; the rest keep their icon tile */
- const lead=t.kind==="assign"||t.kind==="review"?av(e.name,40).replace('class="avatar"','class="avatar task-row__avatar" aria-hidden="true"'):`<span class="task-row__tile task-row__tile--${t.kind}" aria-hidden="true">${ic(MT_TILE[t.kind])}</span>`;
+ const lead=t.kind==="assign"||t.kind==="review"?av(e.name,40).replace('class="avatar"','class="avatar task-row__avatar" aria-hidden="true"'):`<span class="task-row__tile task-row__tile--${t.kind}" aria-hidden="true"><span class="task-row__icon icon-mask" style="--lb-icon:url(${MT_TILE[t.kind]})"></span></span>`;
  return `<div class="task-row">${lead}
   <div class="task-row__text"><div class="task-row__label">${label}</div><div class="task-row__meta">${meta.filter(Boolean).join(SEP)}</div></div>
-  <div class="task-row__actions">${prog}${acts.map(a=>`<button type="button" class="${a[2]||"lb-btn lb-btn--secondary lb-btn--sm"}" onclick="${a[1]}"><span class="lb-btn__label">${a[0]}</span></button>`).join("")}</div></div>`}
+  <div class="task-row__actions">${prog}${acts.map(a=>`<button type="button" class="${a[2]||"lb-btn lb-btn--secondary lb-btn--xs"}" onclick="${a[1]}"><span class="lb-btn__label">${a[0]}</span></button>`).join("")}</div></div>`}
 /* My Tasks card: one list of every open task. Own function so the V2 "My Tasks" tab (layers/34-listing-v2.js) can render it on its own. */
 /* filter (small segmented control) under the heading: All + one chip per task kind that has tasks (S.mtFilter; a filter with nothing left falls back to All) */
 const MT_FILTERS=[["remind","Overdue"],["assign","Missing reviewer"],["nominee","Peer nominations"],["review","My reviews"]];
