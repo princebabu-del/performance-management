@@ -20,7 +20,7 @@ body.focusmode{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:graysc
 
 /* the question column (PTO prototype V5 markup, fcQ in 13-focused-cycle-editor.js): question, optional description 2px under it */
 .setting-label{display:flex;flex-direction:column;gap:2px;min-width:0}
-.setting-title{font-size:14px;font-weight:600;line-height:1.4;letter-spacing:-.28px;color:#101828}
+.setting-title{font-size:14px;font-weight:600;line-height:1.4;letter-spacing:-.28px;color:var(--text-primary)}
 .setting-desc{box-sizing:border-box;font-size:12px;font-weight:500;line-height:1.4;color:#667085;text-wrap:pretty}
 
 /* fields: question left, everything else (input, errors, nested options) stacked in the answer column */
