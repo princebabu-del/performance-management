@@ -39,7 +39,7 @@ function wrsClose(){const a=WA();if(!a.sheet)return;   /* slides back down (scri
  if(sh.classList.contains("wa--out"))return;
  ph.querySelectorAll(".wa-sheet,.wa-sheet__scrim").forEach(n=>n.classList.add("wa--out"));ph.classList.add("wa--out");
  setTimeout(()=>{if(WA().sheet){WA().sheet=false;waRender()}},220)}
-function wrsSheet(it){const pk=wrsPacket(it),who=pk&&E(pk.eid)?E(pk.eid).name:"",x=`<svg class="ph" viewBox="0 0 256 256" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg>`;
+function wrsSheet(it){const pk=wrsPacket(it),who=pk&&E(pk.eid)?E(pk.eid).name:"",x=`<svg class="ph" viewBox="0 0 256 256" width="24" height="24" fill="currentColor" aria-hidden="true"><path transform="scale(12.8)" d="M15 5L5 15M5 5L15 15" fill="none" stroke="currentColor" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
  return `<div class="wa-sheet__scrim" onclick="wrsClose()"></div>
  <div class="wa-sheet" role="dialog" aria-modal="true" aria-label="${L("rdTitle")}">
   <div class="wa-sheet__head"><h2>${L("rdTitle")}${who?`<span class="wa-sheet__who">: ${esc(who)}</span>`:""}</h2><button type="button" class="wa-sheet__x" aria-label="${L("rdClose")}" onclick="wrsClose()">${x}</button></div>
@@ -84,7 +84,7 @@ function wrsLangClose(){const a=WA();if(!a.langPick)return;
  setTimeout(()=>{if(WA().langPick){WA().langPick=null;render()}},220)}
 function wrsLangGo(){const a=WA(),p=a.langPick;if(!p)return;a.lang=p.sel;a.langPick=null;render()}   /* the review page is already open behind the sheet */
 function wrsLangSheet(){const a=WA(),p=a.langPick,es=a.lang==="ES";
- const x=`<svg class="ph" viewBox="0 0 256 256" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg>`;
+ const x=`<svg class="ph" viewBox="0 0 256 256" width="24" height="24" fill="currentColor" aria-hidden="true"><path transform="scale(12.8)" d="M15 5L5 15M5 5L15 15" fill="none" stroke="currentColor" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
  const T_=k=>WX[es?"ES":"EN"][k];
  return `<div class="wa-sheet__scrim${p.shown?" wa--still":""}" onclick="wrsLangClose()"></div>
  <div class="wa-sheet${p.shown?" wa--still":""}" role="dialog" aria-modal="true" aria-label="${T_("lgTitle")}">
@@ -127,7 +127,7 @@ function wDone(){const a=WA(),it=wItems().find(x=>x.id===a.doneItem),es=a.lang==
  const rt=wDoneRating(it),rr=rt?Math.round(rt):0,title=es?"Evaluación enviada":"Review Submitted";
  const body=peer?(es?`Su evaluación anónima de <b>${esc(it.who)}</b> en <b>${cyc}</b> se envió. Gracias por sus comentarios.`:`Your anonymous review of <b>${esc(it.who)}</b> for <b>${cyc}</b> has been submitted. Thanks for your feedback.`)
   :(es?`Su evaluación de <b>${cyc}</b> se envió. Su gerente la revisará pronto.`:`Your review for <b>${cyc}</b> has been submitted. Your manager will review it soon.`);
- const x=`<svg class="ph" viewBox="0 0 256 256" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg>`;
+ const x=`<svg class="ph" viewBox="0 0 256 256" width="20" height="20" fill="currentColor" aria-hidden="true"><path transform="scale(12.8)" d="M15 5L5 15M5 5L15 15" fill="none" stroke="currentColor" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
  const ok=`<svg class="ph" viewBox="0 0 256 256" width="36" height="36" fill="currentColor" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>`;
  const foot=`<div class="wa-foot"><button type="button" class="lb-btn lb-btn--secondary wa-draft" onclick="wGo('list')">${es?"Cerrar":"Close"}</button>${nx?`<button type="button" class="wa-submit" onclick="wGo('form','${nx.id}')">${es?"Siguiente evaluación":"Next Review"}</button>`:""}</div>`;
  const card=rt?`<div class="wa-done__card submitted-dialog__hero${rr<5?` submitted-dialog__hero--r${rr}`:""}"><div class="wa-done__hero" aria-hidden="true"><span class="submitted-dialog__rays"></span><span class="submitted-dialog__badge">${rr}</span></div><p class="wa-done__level"><b>${rr} · ${esc(wrLevel(rr))}</b>.</p></div>`:"";

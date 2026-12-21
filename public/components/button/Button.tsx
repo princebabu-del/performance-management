@@ -160,12 +160,12 @@ const SHADOW_XS = "0 1px 2px rgba(16,24,40,.05)";
 
 export const BUTTON_TOKENS = {
   font: { family: "Inter", weight: 600, lineHeight: 20 },   // every size: 14px text on a 20px line
-  radius: 8,
+  radius: 8,   // xs (32px): 6
   gap: 8,
   iconSize: 20,
   size: {
     /** paddingXWithIcon: icon + label (leading or trailing icon, or the loading spinner). */
-    xs: { height: 32, paddingX: 12, paddingXWithIcon: 12, fontSize: 14 },
+    xs: { height: 32, paddingX: 12, paddingXWithIcon: 12, fontSize: 14, radius: 6 },
     sm: { height: 36, paddingX: 14, paddingXWithIcon: 12, fontSize: 14 },
     lg: { height: 40, paddingX: 16, fontSize: 14 },
   },
@@ -326,13 +326,13 @@ export const LinkBlueButton = (p: Omit<ButtonProps, "variant">) => <Button {...p
 /* ───────────── State gallery (every variant × size × state) ───────────── */
 
 const PlusIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.67" strokeLinecap="round">
-    <path d="M10 4.167v11.666M4.167 10h11.666" />
+  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+    <path d="M9.99935 4.16602V15.8327M4.16602 9.99935H15.8327" />
   </svg>
 );
 const ChevronDownIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.67" strokeLinecap="round" strokeLinejoin="round">
-    <path d="m5 7.5 5 5 5-5" />
+  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M5 7.5L10 12.5L15 7.5" />
   </svg>
 );
 

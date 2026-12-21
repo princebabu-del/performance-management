@@ -401,7 +401,7 @@
 }
 
 /* side panel › Modules: 20px reorder grip before each name (only when there are 2+ modules); drag it to reorder, same drop line as the sheet */
-.section-list__handle{flex:none;display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;cursor:grab}   /* 32px button (lb-icon-btn--xs size), 20px grip */
+.section-list__handle{flex:none;display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:6px;cursor:grab}   /* 32px button (lb-icon-btn--xs size), 20px grip */
 .section-list__handle:hover{background:#F2F4F7}
 .section-list__handle img{display:block}
 /* panel list rows: grip and kebab icons in tertiary text (#667085) */
@@ -488,7 +488,7 @@
 .section-list__item:only-child{border-radius:7px}
 .section-list__item .question-card__menu{opacity:0;transition:opacity .12s}
 .section-list__item:is(:hover,:focus-within) .question-card__menu,.section-list__item .question-card__menu:has(.action-menu){opacity:1}
-.section-list__item .question-card__menu>.lb-icon-btn{width:32px;height:32px;border-radius:8px}   /* 32px button (lb-icon-btn--xs size), 20px icon */
+.section-list__item .question-card__menu>.lb-icon-btn{width:32px;height:32px;border-radius:6px}   /* 32px button (lb-icon-btn--xs size), 20px icon */
 .section-list__item .question-card__menu .question-menu{top:36px;right:0;z-index:50}
 .section-list__item:has(.action-menu){z-index:2}
 /* Add Module's divider rule runs the sheet's full width, edge to edge, like the rules between modules */

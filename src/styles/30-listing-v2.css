@@ -39,8 +39,7 @@ body.listpage-v2 .tools .srch{transition:border-color .12s,box-shadow .12s}
 body.listpage-v2 .tools .srch:hover{border-color:var(--text-tertiary)}
 body.listpage-v2 .tools .srch:focus-within{border-color:#2970FF;box-shadow:0 0 0 4px rgba(41,112,255,.16)}
 body.listpage-v2 .tools .srch input{flex:1 1 auto;min-width:0}
-.srch__clear{display:flex;flex-shrink:0;width:20px;height:20px;padding:0;margin-left:auto;border:0;border-radius:4px;background:none;cursor:pointer}
-.srch__clear img{display:block}
+.srch__clear{display:flex;align-items:center;justify-content:center;flex-shrink:0;width:20px;height:20px;padding:0;margin-left:auto;border:0;border-radius:4px;background:none;cursor:pointer}
 .srch__clear:focus-visible{outline:2px solid #2970FF;outline-offset:2px}
 
 /* ---------- Toolbar: [segmented control][bulk bar] ……… [Search 320px][Filters][Columns][Add], 12px apart ---------- */

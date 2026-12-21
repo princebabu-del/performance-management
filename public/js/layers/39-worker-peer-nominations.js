@@ -36,9 +36,9 @@ function wnSend(){const s=wnState(),es=WA().lang==="ES";if(!s.picks.length)retur
 /* After sending: each pick shows its approval status, read from the packet (rejected = removed from it) */
 function wnStatus(name){const p=wnPacket(),r=p&&(p.peers||[]).find(x=>(x.by||x.name)===name);return !r?"no":r.ap==="pending"?"wait":"ok"}
 
-const wnX=`<svg class="ph" viewBox="0 0 256 256" width="16" height="16" fill="currentColor"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg>`;
-const wnPlus=`<svg class="ph" viewBox="0 0 256 256" width="16" height="16" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></svg>`;
-const wnGlass=`<svg class="ph" viewBox="0 0 256 256" width="20" height="20" fill="currentColor"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg>`;
+const wnX=`<svg class="ph" viewBox="0 0 256 256" width="16" height="16" fill="currentColor"><path transform="scale(12.8)" d="M15 5L5 15M5 5L15 15" fill="none" stroke="currentColor" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const wnPlus=`<svg class="ph" viewBox="0 0 256 256" width="16" height="16" fill="currentColor"><path transform="scale(12.8)" d="M9.99935 4.16602V15.8327M4.16602 9.99935H15.8327" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const wnGlass=`<svg class="ph" viewBox="0 0 256 256" width="20" height="20" fill="currentColor"><path transform="scale(12.8)" d="M17.5 17.5L13.875 13.875M15.8333 9.16667C15.8333 12.8486 12.8486 15.8333 9.16667 15.8333C5.48477 15.8333 2.5 12.8486 2.5 9.16667C2.5 5.48477 5.48477 2.5 9.16667 2.5C12.8486 2.5 15.8333 5.48477 15.8333 9.16667Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
 function wNominate(){const a=WA(),es=a.lang==="ES",it=wItems().find(x=>x.id==="nom"),max=wnMax(),s=wnState(),sent=D.wnom;
  const picks=sent?sent.names:s.picks,full=picks.length>=max;
@@ -49,7 +49,7 @@ function wNominate(){const a=WA(),es=a.lang==="ES",it=wItems().find(x=>x.id==="n
  const sel=sent?rows:(chips?`<div class="nominate__chips">${chips}</div>`:"");
  const q=s.q.trim().toLowerCase(),pool=wnPeople().filter(e=>!picks.includes(e.name)&&(!q||e.name.toLowerCase().split(" ").some(w=>w.startsWith(q))));
  const menu=full?`<div class="nominate__menu-empty">${L("nomFull")}</div>`:pool.length?pool.map(e=>`<div class="nominee nominee--option" role="option" onmousedown="event.preventDefault()" onclick="wnAdd('${esc(e.name).replace(/'/g,"\\'")}')">${who(e)}</div>`).join(""):`<div class="nominate__menu-empty">${L("nomEmpty")}</div>`;
- const find=sent?sel:`<div class="nominate__field${q?" is-open":""}"><label class="nominate__search">${wnGlass}<input id="wnQ" type="search" placeholder="${L("nomSearch")}" value="${esc(s.q)}" oninput="wnSearch(this.value)" autocomplete="off"${full?" disabled":""} role="combobox" aria-expanded="true">${q?`<button type="button" class="nominate__clear" aria-label="Clear" onmousedown="event.preventDefault()" onclick="wnSearch('')"><span aria-hidden="true"></span></button>`:""}</label></div>
+ const find=sent?sel:`<div class="nominate__field${q?" is-open":""}"><label class="nominate__search">${wnGlass}<input id="wnQ" type="search" placeholder="${L("nomSearch")}" value="${esc(s.q)}" oninput="wnSearch(this.value)" autocomplete="off"${full?" disabled":""} role="combobox" aria-expanded="true">${q?`<button type="button" class="nominate__clear" aria-label="Clear" onmousedown="event.preventDefault()" onclick="wnSearch('')"><span class="clearable__icon" aria-hidden="true"></span></button>`:""}</label></div>
   ${sel}${full?`<div class="nominate__note">${L("nomFull")}</div>`:""}`;
  const prog=`<span>${L("nomAdded")(picks.length,max)}</span><div class="wa-bar"><i style="width:${pct(picks.length,max)}%"></i></div>`;
  return `<div class="wa-page"><div class="wa-scroll wa-body nominate" onscroll="wnScroll(this)">

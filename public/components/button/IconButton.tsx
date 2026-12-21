@@ -102,11 +102,11 @@ import { BUTTON_TOKENS, ButtonSpinner, type ButtonSize, type ButtonVariant } fro
 /* ───────────── Tokens (keep in sync with the CSS) ───────────── */
 
 export const ICON_BUTTON_TOKENS = {
-  radius: 8,
+  radius: 8,   // xs (32px): 6
   linkFocusRadius: 4,
   iconSize: 20,
   size: {
-    xs: { box: 32, padding: 6, linkIcon: 16 },
+    xs: { box: 32, padding: 6, linkIcon: 16, radius: 6 },
     sm: { box: 36, padding: 8, linkIcon: 16 },
     lg: { box: 40, padding: 10, linkIcon: 20 },
   },
@@ -192,8 +192,8 @@ export const LinkBlueIconButton = (p: Omit<IconButtonProps, "variant">) => <Icon
 /* ───────────── State gallery (every variant × size × state) ───────────── */
 
 const PlusIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.67" strokeLinecap="round">
-    <path d="M10 4.167v11.666M4.167 10h11.666" />
+  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+    <path d="M9.99935 4.16602V15.8327M4.16602 9.99935H15.8327" />
   </svg>
 );
 const DotsVerticalIcon = () => (

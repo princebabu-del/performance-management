@@ -55,7 +55,7 @@
 /* search: 40px, 320px, 14px in, 8px to the 20px icon, #D0D5DD border; 14/20 medium #101828 text */
 .cd-tools .cd-srch{width:240px;height:40px;box-sizing:border-box;padding:0 14px;gap:8px;border:1px solid #D0D5DD;border-radius:8px;background:#fff;color:#667085}
 .cd-tools .cd-srch .i{width:20px;height:20px}
-.cd-tools .cd-srch input{height:20px;font-size:14px;line-height:20px;font-weight:500;color:#101828}
+.cd-tools .cd-srch input{height:20px;font-size:14px;line-height:20px;font-weight:500;color:var(--text-primary)}
 .cd-tools .cd-srch input::placeholder{color:#7D89B0;opacity:1}
 /* Filters: 40px secondary button, 16px in, 14/20 semibold #344054, xs shadow */
 .cd-tools .cd-btn{height:40px;box-sizing:border-box;padding:0 16px;gap:8px;border:1px solid #D0D5DD;border-radius:8px;background:#fff;
@@ -119,9 +119,9 @@
 /* pagination: 16px × 24px, 32px controls */
 .cd-card .pgfoot{padding:16px 24px;border-top:1px solid #EAECF0}
 .cd-card .pgfoot .pp{gap:8px;font-size:14px;font-weight:500;letter-spacing:-.28px;color:#344054}
-.cd-card .pgfoot .pp select{height:32px;min-width:74px;padding:0 8px 0 12px;border:1px solid #D0D5DD;border-radius:4px;font-size:14px;line-height:20px;font-weight:500;color:#101828}
+.cd-card .pgfoot .pp select{height:32px;min-width:74px;padding:0 8px 0 12px;border:1px solid #D0D5DD;border-radius:4px;font-size:14px;line-height:20px;font-weight:500;color:var(--text-primary)}
 .cd-card .pgfoot .pg{gap:4px}
-.cd-card .pgfoot .pg button,.cd-card .pgfoot .pg span{min-width:32px;height:32px;border-radius:4px;font-size:14px;font-weight:400;color:rgba(0,0,0,.87)}
+.cd-card .pgfoot .pg button,.cd-card .pgfoot .pg span{min-width:32px;height:32px;border-radius:6px;font-size:14px;font-weight:400;color:rgba(0,0,0,.87)}
 .cd-card .pgfoot .pg button.on{background:#F2F4F7;font-weight:400}
 .cd-card .pgfoot .pg button:disabled{color:#D0D5DD}
 

@@ -19,7 +19,7 @@
  *   .srch                       role="search", flex row, 8px gap, 12px side padding
  *   ├ svg.srch__icon            20px search-md icon, #667085, aria-hidden
  *   ├ input.srch__input         type="search", no border / outline, fills the row
- *   └ button.srch__clear        20px x-close (x-close-20-tertiary.svg), only when there's text
+ *   └ button.srch__clear        20px hit, 16px Phosphor x-circle fill (span.clearable__icon, #98A2B3, hover #667085), only when there's text
  *
  * ─────────────────────────────────────────────────────────────────────────────
  * SIZES
@@ -43,7 +43,7 @@
  *   Focus        #2970FF   —                     + 0 0 0 4px rgba(41,112,255,.16) ring while active. Focus wins over hover
  *   Filled       #D0D5DD   #101828               × appears at the right end
  *   Disabled     #EAECF0   #98A2B3               #F9FAFB fill, icon #D0D5DD
- *   Clear ×      —         —                     20px, 4px radius, 2px #2970FF focus outline,
+ *   Clear ×      —         —                     16px x-circle fill #98A2B3 (hover #667085) in a 20px hit, 4px radius, 2px #2970FF focus outline,
  *                                                tooltip "Clear search"
  *   Border + ring transition 120ms.
  *
@@ -73,7 +73,7 @@ export const SEARCH_BAR_TOKENS = {
   },
   font: { family: "Inter", weight: 400 },   // regular
   iconColor: "#667085",
-  clear: { size: 20, radius: 4, focus: "2px solid #2970FF" },
+  clear: { size: 16, hit: 20, radius: 4, color: "#98A2B3", hoverColor: "#667085", focus: "2px solid #2970FF" },
   state: {
     default:  { bg: "#FFFFFF", border: "#D0D5DD", color: "#101828", placeholder: "#7D89B0" },
     hover:    { border: "#667085" },
@@ -122,8 +122,8 @@ export function SearchBar({
       className={["srch", size !== "lg" && `srch--${size}`, disabled && "is-disabled", className].filter(Boolean).join(" ")}
       style={width != null ? { width } : undefined}
     >
-      <svg className="srch__icon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.67" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="m17.5 17.5-2.917-2.917m2.084-5a7.083 7.083 0 1 1-14.167 0 7.083 7.083 0 0 1 14.167 0Z" />
+      <svg className="srch__icon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M17.5 17.5L13.875 13.875M15.8333 9.16667C15.8333 12.8486 12.8486 15.8333 9.16667 15.8333C5.48477 15.8333 2.5 12.8486 2.5 9.16667C2.5 5.48477 5.48477 2.5 9.16667 2.5C12.8486 2.5 15.8333 5.48477 15.8333 9.16667Z" />
       </svg>
       <input
         ref={input}
@@ -138,7 +138,7 @@ export function SearchBar({
       />
       {value && !disabled && (
         <button type="button" className="srch__clear" aria-label="Clear search" data-tip="Clear search" onClick={clear}>
-          <img src="/assets/x-close-20-tertiary.svg" width={20} height={20} alt="" />
+          <span className="clearable__icon" aria-hidden="true" />
         </button>
       )}
     </div>

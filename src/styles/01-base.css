@@ -24,9 +24,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 /* icons: Phosphor (regular, 256 grid) — filled shapes, so fill = text color and no stroke. ic() in app.js draws them.
    The kebab (more / kebab) is the Figma dots-vertical (885:1472): a 1.25px outline on a 20 grid. */
 svg.i{width:18px;height:18px;fill:currentColor;stroke:none;vertical-align:middle;flex-shrink:0}
-svg.i.i--kebab{fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+svg.i.i--kebab{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 /* assign (useradd / userplus) = Figma users-plus, same as the listing table: 1.67px outline on a 20 grid */
-svg.i.i--users-plus{fill:none;stroke:currentColor;stroke-width:1.67;stroke-linecap:round;stroke-linejoin:round}
+svg.i.i--users-plus{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 svg.i.i--trash{fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}   /* trash-04 (the New Review Cycle delete icon) is a stroke icon */
 svg.i.i--archive{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}   /* archive = Figma "box" (1143:28036): a 1.5px stroke icon */
 /* inline Phosphor icons outside ic() (svg.ph): beat older outline rules (fill:none / stroke) on their containers.
@@ -35,7 +35,7 @@ svg.ph{stroke:none!important}
 /* inline icons with class "ph" also match the page-header .ph rule below (margin-bottom:18px), which pushed them off-center */
 svg.ph{margin:0}
 svg.ph[fill="currentColor"],svg.ph:not([fill]){fill:currentColor!important}
-.ci-img svg.ph,.ci-ok svg.ph,.ci-wi svg.ph{fill:#fff!important}
+.ci-img svg.ph,.ci-ok svg.ph,.ci-wi svg.ph{color:#fff;fill:#fff!important}
 svg.i.s{width:15px;height:15px}
 input[type=radio],input[type=checkbox]{accent-color:var(--blue);width:17px;height:17px;margin:0;flex-shrink:0}
 input[type=checkbox]{width:20px;height:20px}   /* checkboxes next to 14px labels: 20px box */
@@ -52,7 +52,7 @@ input[type=checkbox]{width:20px;height:20px}   /* checkboxes next to 14px labels
 .tm .new{margin-left:4px}
 .tright{margin-left:auto;display:flex;align-items:center;gap:16px}
 .co{border:1px solid #6B6B6B;border-radius:6px;padding:6px 12px;white-space:nowrap}
-.avatar{width:30px;height:30px;border-radius:50%;background:#EAECF0;box-shadow:inset 0 0 0 1px #D0D5DD;color:#344054;font-size:12px;font-weight:600;line-height:1.25;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.avatar{width:30px;height:30px;border-radius:50%;background:#EAECF0;box-shadow:inset 0 0 0 1px #EAECF0;color:#344054;font-size:12px;font-weight:600;line-height:1.25;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
 .avatar,.cd-av,.dav{position:relative}
 .av-photo{position:absolute;inset:0;border-radius:50%;background-size:cover;background-position:center;box-shadow:inset 0 0 0 1px #D0D5DD}
 
@@ -101,7 +101,7 @@ input[type=checkbox]{width:20px;height:20px}   /* checkboxes next to 14px labels
 .btn.p:hover{background:var(--blue-h)}
 .btn.d{color:var(--red);border-color:#FCA5A5}
 .btn.d.solid{background:var(--red);color:#fff;border-color:var(--red)}
-.btn.s{height:32px;padding:0 12px;font-size:14px;border-radius:7px}
+.btn.s{height:32px;padding:0 12px;font-size:14px;border-radius:6px}
 .btn.xs{height:28px;padding:0 10px;font-size:14px;border-radius:6px}
 .btn.ghost{border-color:transparent;background:transparent}
 .btn.ghost:hover{background:var(--sub)}

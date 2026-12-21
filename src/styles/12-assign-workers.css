@@ -46,7 +46,7 @@
 .am-db .srch:hover{border-color:var(--text-tertiary)}
 .am-db .srch:focus-within{border-color:#2970FF;box-shadow:0 0 0 4px rgba(41,112,255,.16)}
 .am-db .srch__icon{flex:none;width:20px;height:20px;margin:0}
-.am-db .srch__input{-webkit-appearance:none;appearance:none;font-family:inherit;font-weight:400;color:#101828;height:20px}
+.am-db .srch__input{-webkit-appearance:none;appearance:none;font-family:inherit;font-weight:400;color:var(--text-primary);height:20px}
 .am-db .srch__input::placeholder{color:#7D89B0;opacity:1}
 .am-db .srch__input::-webkit-search-cancel-button,.am-db .srch__input::-webkit-search-decoration{-webkit-appearance:none;display:none}
 .am-divider{padding:4px 0}   /* divider under Select all: 4px above and below the line (the list has no gap), the line is its own element */

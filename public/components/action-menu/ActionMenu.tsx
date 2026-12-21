@@ -237,8 +237,8 @@ export function ActionMenuStates() {
     <div style={{ display: "flex", gap: 32, padding: 24, fontFamily: T.item.fontFamily }}>
       <div style={box}>
         <ActionMenu label="Icon + label" onClose={noop} style={{ top: 0, left: 0, right: "auto" }} items={[
-          { label: "Move Up", icon: <Icon d="M10 15.8V4.2M4.2 10L10 4.2l5.8 5.8" />, onSelect: noop },
-          { label: "Move Down", icon: <Icon d="M10 4.2v11.6M15.8 10L10 15.8 4.2 10" />, onSelect: noop },
+          { label: "Move Up", icon: <Icon d="M9.99935 15.8327V4.16602M15.8327 9.99935L9.99935 4.16602L4.16602 9.99935" />, onSelect: noop },
+          { label: "Move Down", icon: <Icon d="M9.99935 4.16602V15.8327M4.16602 9.99935L9.99935 15.8327L15.8327 9.99935" />, onSelect: noop },
           { label: "Duplicate", icon: <img src="/assets/icons/copy-03.svg" width={20} height={20} alt="" />, onSelect: noop },
           { label: "Delete", icon: <img src="/assets/icons/trash-04.svg" width={20} height={20} alt="" />, danger: true, onSelect: noop },
         ]} />

@@ -25,7 +25,7 @@
 .ep-status:focus-within{border-color:#2970FF;box-shadow:0 1px 2px rgba(16,24,40,.05),0 0 0 4px rgba(41,112,255,.16)}
 .ep-status .ep-dot{position:absolute;left:12px;top:50%;width:8px;height:8px;border-radius:50%;background:#17B26A;transform:translateY(-50%);pointer-events:none}
 .ep-status.off .ep-dot{background:#98A2B3}
-.ep-status select{appearance:none;-webkit-appearance:none;width:100%;height:100%;padding:0 40px 0 28px;border:0;background:none;font:inherit;font-size:14px;font-weight:500;line-height:20px;color:#101828;cursor:pointer;outline:none}
+.ep-status select{appearance:none;-webkit-appearance:none;width:100%;height:100%;padding:0 40px 0 28px;border:0;background:none;font:inherit;font-size:14px;font-weight:500;line-height:20px;color:var(--text-primary);cursor:pointer;outline:none}
 .ep-status .ep-car{position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none}
 
 /* nav + content */
@@ -51,7 +51,7 @@
 .ep-ctl{min-width:0}
 .ep-inp{display:block}
 .ep .ldp-btn.ep-date{display:flex}
-.ep-inp,.ep .ldp-btn.ep-date{width:100%;height:40px;padding:0 8px 0 9.6px;background:#fff;border:1px solid var(--ep-g300);border-radius:8px;font:inherit;font-size:14px;font-weight:600;color:#101828}
+.ep-inp,.ep .ldp-btn.ep-date{width:100%;height:40px;padding:0 8px 0 9.6px;background:#fff;border:1px solid var(--ep-g300);border-radius:8px;font:inherit;font-size:14px;font-weight:600;color:var(--text-primary)}
 .ep-inp::placeholder{color:var(--ep-ink);opacity:.42}
 .ep-inp:hover,.ep .ldp-btn.ep-date:hover{border-color:#98A2B3}
 .ep-inp:focus,.ep .ldp-btn.ep-date:focus-visible{outline:none;border-color:var(--ep-blue);box-shadow:0 0 0 1px var(--ep-blue)}
@@ -133,7 +133,7 @@
 .ep .ep-cyc-q:hover{border-color:#667085}
 .ep .ep-cyc-q:focus-within{border-color:#2970FF;box-shadow:0 0 0 4px rgba(41,112,255,.16)}
 .ep .ep-cyc-q .srch__icon{flex:none;width:20px;height:20px;margin:0}
-.ep .ep-cyc-q .srch__input{flex:1 1 auto;min-width:0;height:20px;-webkit-appearance:none;appearance:none;font-family:inherit;font-size:14px;font-weight:400;line-height:20px;color:#101828}
+.ep .ep-cyc-q .srch__input{flex:1 1 auto;min-width:0;height:20px;-webkit-appearance:none;appearance:none;font-family:inherit;font-size:14px;font-weight:400;line-height:20px;color:var(--text-primary)}
 .ep .ep-cyc-q .srch__input::placeholder{color:#7D89B0;opacity:1}
 .ep .ep-cyc-q .srch__input::-webkit-search-cancel-button,.ep .ep-cyc-q .srch__input::-webkit-search-decoration{-webkit-appearance:none;display:none}
 .ep .ep-cyc-q .srch__clear{display:none}
@@ -156,7 +156,7 @@
  -webkit-mask:linear-gradient(to right,transparent,#000 40%);mask:linear-gradient(to right,transparent,#000 40%)}
 .ep-rate__rays{position:absolute;left:50%;top:50%;width:320px;height:320px;transform:translate(calc(-50% + 36px),-50%);background:var(--tone);pointer-events:none;
  -webkit-mask:url(/assets/submitted-rays.svg) center/320px 320px no-repeat;mask:url(/assets/submitted-rays.svg) center/320px 320px no-repeat}
-.ep-rate__badge{position:relative;box-sizing:border-box;display:flex;align-items:center;justify-content:center;min-width:80px;min-height:80px;padding:16px 8px;border-radius:12px;background:var(--tone);
+.ep-rate__badge{position:relative;box-sizing:border-box;display:flex;align-items:center;justify-content:center;min-width:80px;min-height:80px;padding:16px 8px;border-radius:8px;background:var(--tone);
  font-size:40px;font-weight:600;line-height:1.2;color:#fff;font-variant-numeric:tabular-nums;text-align:center}
 @media (max-width:640px){.ep-rate__hero{width:200px;padding-left:40px}.ep-rate__rays{transform:translate(calc(-50% + 20px),-50%)}}
 /* Performance tab: cycle metric cards under the role segmented control + search. 4 equal cards, 8px apart: white, 1px #EAECF0 border, 8px radius;
@@ -209,7 +209,7 @@
  background:#fff;box-shadow:inset 0 -1px 0 var(--ep-g200,#EAECF0),0 1px 2px rgba(16,24,40,.05);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-100%);
  transition:transform .24s cubic-bezier(.22,1,.36,1),opacity .16s ease-out,visibility 0s linear .24s}
 .ep-main.is-stuck .ep-rate-sticky{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:transform .24s cubic-bezier(.22,1,.36,1),opacity .16s ease-out,visibility 0s}   /* slides down from above the top edge; slides back up when it hides */
-.ep-rate-sticky__badge{flex:none;width:32px;height:32px;padding:0;box-sizing:border-box;border-radius:6px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.ep-rate-sticky__badge{flex:none;width:32px;height:32px;padding:0;box-sizing:border-box;border-radius:8px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
 .ep-rate-sticky__level{flex:none;white-space:nowrap;font-size:14px;font-weight:600;line-height:20px;color:var(--text-primary,#101828)}   /* the rating itself is the emphasis */
 .ep-rate-sticky__desc{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:400;line-height:20px;color:var(--text-tertiary,#667085)}
 @media (max-width:760px){.ep-rate-sticky{top:-16px;margin:-16px -16px -16px;padding:0 16px}}   /* .ep-main padding is 16px here */

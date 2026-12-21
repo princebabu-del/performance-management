@@ -26,8 +26,8 @@
 
 .f3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 @media (max-width:640px){.f3{grid-template-columns:minmax(0,1fr)}}
-input.dt{font-family:var(--f);font-size:14px;color:#101828}
-.ldp-btn.dt{font-family:var(--f);font-size:14px;color:#101828}
+input.dt{font-family:var(--f);font-size:14px;color:var(--text-primary)}
+.ldp-btn.dt{font-family:var(--f);font-size:14px;color:var(--text-primary)}
 
 
 .lwarn{display:grid;gap:8px;margin-top:14px}

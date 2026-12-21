@@ -175,9 +175,8 @@ export function SelectField({
           </button>
           {showClear && (
             <button type="button" className="clearable__button" aria-label="Remove" data-tip="Remove" data-tip-delay="300" onClick={onClear}>
-              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-                <circle cx="8" cy="8" r="7" fill="currentColor" />
-                <path d="m10 6-4 4m0-4 4 4" stroke="#fff" strokeWidth="1.33" strokeLinecap="round" />
+              <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
+                <path fill="currentColor" fillRule="evenodd" clipRule="evenodd" d="M10.0007 0.833984C4.93804 0.833984 0.833984 4.93804 0.833984 10.0007C0.833984 15.0633 4.93804 19.1673 10.0007 19.1673C15.0633 19.1673 19.1673 15.0633 19.1673 10.0007C19.1673 4.93804 15.0633 0.833984 10.0007 0.833984ZM13.0899 6.9114C13.4153 7.23683 13.4153 7.76447 13.0899 8.08991L11.1792 10.0007L13.0899 11.9114C13.4153 12.2368 13.4153 12.7645 13.0899 13.0899C12.7645 13.4153 12.2368 13.4153 11.9114 13.0899L10.0007 11.1792L8.08991 13.0899C7.76447 13.4153 7.23683 13.4153 6.9114 13.0899C6.58596 12.7645 6.58596 12.2368 6.9114 11.9114L8.82214 10.0007L6.9114 8.08991C6.58596 7.76447 6.58596 7.23683 6.9114 6.9114C7.23683 6.58596 7.76447 6.58596 8.08991 6.9114L10.0007 8.82214L11.9114 6.9114C12.2368 6.58596 12.7645 6.58596 13.0899 6.9114Z" />
               </svg>
             </button>
           )}

@@ -1,14 +1,14 @@
 /* Buttons: text buttons (.lb-btn) and icon-only buttons (.lb-icon-btn).
    Spec: Button.tsx / IconButton.tsx · Usage: README.md. Keep the values in sync with BUTTON_TOKENS.
    Variants: primary · secondary · secondary-blue · tertiary · tertiary-blue · link-gray · link-blue
-   Sizes: xs 32px · sm 36px · lg 40px (default, not written out). Heights include the 1px border. */
+   Sizes: xs 32px · sm 36px · lg 40px (default, not written out). Heights include the 1px border. Radius 8px; xs (32px) 6px. */
 
 /* ---------- Text button ---------- */
 .lb-btn{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;margin:0;padding:0 16px;
  border:1px solid transparent;border-radius:8px;background:transparent;cursor:pointer;white-space:nowrap;text-decoration:none;
  font-family:'Inter',-apple-system,'Segoe UI',Roboto,sans-serif;font-size:14px;font-weight:600;line-height:20px;
  transition:background .12s,border-color .12s,color .12s,box-shadow .12s}
-.lb-btn--xs{height:32px;padding:0 12px;font-size:14px}   /* 12px sides with or without an icon */
+.lb-btn--xs{height:32px;padding:0 12px;font-size:14px;border-radius:6px}   /* 12px sides with or without an icon */
 .lb-btn--sm{height:36px;padding:0 14px;font-size:14px}
 .lb-btn:disabled,.lb-btn[aria-disabled="true"]{cursor:not-allowed}
 /* 20px icons (svg / img / mask span), always currentColor */
@@ -80,7 +80,7 @@
 :where(.lb-icon-btn){box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;margin:0;padding:0;
  border:1px solid transparent;border-radius:8px;background:transparent;cursor:pointer;transition:background .12s,border-color .12s,color .12s,box-shadow .12s}
 .lb-icon-btn--sm{width:36px;height:36px}
-.lb-icon-btn--xs{width:32px;height:32px}
+.lb-icon-btn--xs{width:32px;height:32px;border-radius:6px}
 .lb-icon-btn:disabled{cursor:not-allowed}
 .lb-icon-btn>svg,.lb-icon-btn>img,.lb-icon-btn__icon{display:block;flex:none;width:20px;height:20px}
 .lb-icon-btn--link-gray,.lb-icon-btn--link-blue{width:auto;height:auto;border:0;border-radius:4px}

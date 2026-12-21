@@ -195,8 +195,8 @@ function qeCard(q,si,qi,num,count){if(qeV2())return S.bld.preview?qeCardV2Static
  const arrow=n=>`<svg class="action-menu__icon ph" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">${n}</svg>`;   // Phosphor path markup
  const mask=f=>`<span class="action-menu__icon action-menu__icon--mask" style="--icon:url(/assets/icons/${f})" aria-hidden="true"></span>`;
  const kebab=`<div class="question-card__actions kebab"><button type="button" class="${qeIconBtnCls()}" aria-label="Question actions" aria-haspopup="menu" aria-expanded="${open}" data-tip="More Options" onclick="toggleMenu('${menuId}',event)">${qeAssetIcon("/assets/icons/dots-vertical.svg")}</button>${open?`<div class="action-menu question-menu" role="menu" aria-label="Question actions">${[
-   qi>0?mi(arrow('<path d="M205.66,117.66a8,8,0,0,1-11.32,0L136,59.31V216a8,8,0,0,1-16,0V59.31L61.66,117.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0l72,72A8,8,0,0,1,205.66,117.66Z"/>'),"Move Up",`bMove(${si},${qi},-1)`):"",
-   qi<count-1?mi(arrow('<path d="M205.66,149.66l-72,72a8,8,0,0,1-11.32,0l-72-72a8,8,0,0,1,11.32-11.32L120,196.69V40a8,8,0,0,1,16,0V196.69l58.34-58.35a8,8,0,0,1,11.32,11.32Z"/>'),"Move Down",`bMove(${si},${qi},1)`):"",
+   qi>0?mi(arrow('<path transform="scale(12.8)" d="M9.99935 15.8327V4.16602M15.8327 9.99935L9.99935 4.16602L4.16602 9.99935" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'),"Move Up",`bMove(${si},${qi},-1)`):"",
+   qi<count-1?mi(arrow('<path transform="scale(12.8)" d="M9.99935 4.16602V15.8327M4.16602 9.99935L9.99935 15.8327L15.8327 9.99935" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'),"Move Down",`bMove(${si},${qi},1)`):"",
    mi(mask("copy-03.svg"),"Duplicate",`qeDuplicate(${si},${qi})`),
    count>1?mi(mask("trash-04.svg"),"Delete",`qeDelete(${si},${qi})`," action-menu__item--danger"):""].join("")}</div>`:""}</div>`;
  if(pv)return `<div class="question-card question-card--static">${qeCardInner(q,si,qi,num,txt,help,body,"",trans,false,aiTag)}</div>`;
@@ -208,10 +208,10 @@ ${qeCardInner(q,si,qi,num,txt,help,body,kebab,trans,true,aiTag)}
    Question card: #F9FAFB shell, 1px #EAECF0, 12px corners, 2px in →
      top bar (4px in, 16px gaps): grip + "QUESTION n" (12/600, 0.96px tracking, caps) · answer type (36px, 14/500, chevron) · Required (16px checkbox) · kebab
      block (white, 1px #EAECF0, 8px corners, 16px in, 12px gaps): question field (8px × 6px in, 16/400) · answer preview 8px in (options 1px #D0D5DD boxes, 80% opacity) · help text. */
-const QE_CARET='<svg class="ph" width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg>';
-const QE_CARET_UP='<svg class="ph" width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66,165.66a8,8,0,0,1-11.32,0L128,91.31,53.66,165.66a8,8,0,0,1-11.32-11.32l80-80a8,8,0,0,1,11.32,0l80,80A8,8,0,0,1,213.66,165.66Z"/></svg>';   // open menu
-const QE_UP='<path d="M205.66,117.66a8,8,0,0,1-11.32,0L136,59.31V216a8,8,0,0,1-16,0V59.31L61.66,117.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0l72,72A8,8,0,0,1,205.66,117.66Z"/>';
-const QE_DOWN='<path d="M205.66,149.66l-72,72a8,8,0,0,1-11.32,0l-72-72a8,8,0,0,1,11.32-11.32L120,196.69V40a8,8,0,0,1,16,0V196.69l58.34-58.35a8,8,0,0,1,11.32,11.32Z"/>';
+const QE_CARET='<svg class="ph" width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path transform="scale(12.8)" d="M5 7.5L10 12.5L15 7.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const QE_CARET_UP='<svg class="ph" width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path transform="scale(12.8)" d="M15 12.5L10 7.5L5 12.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';   // open menu
+const QE_UP='<path transform="scale(12.8)" d="M9.99935 15.8327V4.16602M15.8327 9.99935L9.99935 4.16602L4.16602 9.99935" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>';
+const QE_DOWN='<path transform="scale(12.8)" d="M9.99935 4.16602V15.8327M4.16602 9.99935L9.99935 15.8327L15.8327 9.99935" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>';
 /* shared kebab + action menu (S.menu / toggleMenu: outside click and Escape close it) */
 function qeKebab(menuId,label,items){const open=S.menu===menuId,list=items.filter(Boolean);if(!list.length)return "";
  return `<div class="kebab question-card__menu"><button type="button" class="${qeIconBtnCls()}" aria-label="${label}" aria-haspopup="menu" aria-expanded="${open}" data-tip="More Options" onclick="event.stopPropagation();toggleMenu('${menuId}',event)">${qeAssetIcon("/assets/icons/dots-vertical.svg")}</button>${open?`<div class="action-menu question-menu" role="menu" aria-label="${label}">${list.join("")}</div>`:""}</div>`}
@@ -294,7 +294,7 @@ function qeSecDescSet(si,k,v,fromPanel){bT().sections[si][k]=v;const sheetLang=q
  if(fromPanel){if(k===sheetLang)qeSetText("qeSecDesc"+si,v)}else if(S.bld.mod===si&&(S.bld.setLang==="ES")===(k==="descEs"))qeSetText(k==="descEs"?"qeModDescEs":"qeModDesc",v)}
 function qeSecRowMenu(t,si){const n=t.sections.length;
  return qeKebab(`qe-row-${si}`,"Module actions",[
-  qeMenuItem(qeMenuArrow('<path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/>'),"Add Question",`qeAddQuestionFromPanel(${si})`),
+  qeMenuItem(qeMenuArrow('<path transform="scale(12.8)" d="M9.99935 4.16602V15.8327M4.16602 9.99935H15.8327" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'),"Add Question",`qeAddQuestionFromPanel(${si})`),
   si>0?qeMenuItem(qeMenuArrow(QE_UP),"Move Up",`qeMoveSection(${si},-1)`):"",
   si<n-1?qeMenuItem(qeMenuArrow(QE_DOWN),"Move Down",`qeMoveSection(${si},1)`):"",
   qeMenuItem(qeMenuMask("copy-03.svg"),"Duplicate",`qeDupSection(${si})`),

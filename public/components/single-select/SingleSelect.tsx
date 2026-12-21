@@ -47,7 +47,7 @@
  *   Search row      40px field in a 4px-padded row (48px + divider), no border at rest, doesn't scroll. Focus: blue border + ring.
  *                   20px #667085 magnifier at 12px left · 8px gap · 14/20 regular #101828 text · #98A2B3 placeholder.
  *                   1px #EAECF0 divider under it. No box around the input, no focus border or ring.
- *   Search clear    16px x-close in text-tertiary #667085, 8px after the text, shown once there is text; empties the search
+ *   Search clear    16px Phosphor x-circle (fill), placeholder #98A2B3 (hover #667085), 8px after the text, shown once there is text; empties the search
  *   Option          40px one-line (10px 12px padding) · 60px two-line (10px 12px) · 8px radius
  *   Primary text    Inter 14/20 medium · #101828 (text-primary)
  *   Secondary text  Inter 12/18 medium · #667085 (text-tertiary) · 2px under the primary line
@@ -161,7 +161,7 @@ const MENU_TOKENS = {
     rowPadding: 4, height: 40, radius: 8, paddingX: 12, iconSize: 20, iconGap: 8, fontSize: 14, lineHeight: 20, fontWeight: 400,
     text: "#101828", placeholder: "#98A2B3", icon: "#667085", divider: "#EAECF0",
     focus: { border: "#2970FF", ring: "0 0 0 4px rgba(41,112,255,.16)" },
-    clear: { size: 16, hit: 20, right: 10, gap: 8, color: "#667085" },   // × once there is text, text-tertiary
+    clear: { size: 16, hit: 20, right: 10, gap: 8, color: "#98A2B3", hoverColor: "#667085" },   // x-circle fill once there is text, placeholder gray
   },
   list: { padding: 4, gap: 0, maxVisible: 7 },
   option: {
@@ -233,9 +233,9 @@ function MenuSearch({ value, onChange, placeholder = "Search", inputRef, onKeyDo
   const [focused, setFocused] = React.useState(false);
   return (
     <div style={{ flex: "none", position: "relative", padding: S.rowPadding, borderBottom: `1px solid ${S.divider}` }}>
-      <svg width={S.iconSize} height={S.iconSize} viewBox="0 0 256 256" fill={S.icon} aria-hidden="true"
+      <svg width={S.iconSize} height={S.iconSize} viewBox="0 0 20 20" fill="none" stroke={S.icon} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
         style={{ position: "absolute", left: S.rowPadding + S.paddingX, top: "50%", transform: "translateY(-50%)", pointerEvents: "none" }}>
-        <path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z" />
+        <path d="M17.5 17.5L13.875 13.875M15.8333 9.16667C15.8333 12.8486 12.8486 15.8333 9.16667 15.8333C5.48477 15.8333 2.5 12.8486 2.5 9.16667C2.5 5.48477 5.48477 2.5 9.16667 2.5C12.8486 2.5 15.8333 5.48477 15.8333 9.16667Z" />
       </svg>
       <input
         ref={inputRef}
@@ -270,8 +270,8 @@ function MenuSearch({ value, onChange, placeholder = "Search", inputRef, onKeyDo
             display: "flex", alignItems: "center", justifyContent: "center",
           }}
         >
-          <svg width={S.clear.size} height={S.clear.size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <path d="M15 5L10 10M10 10L5 15M10 10L5 5M10 10L15 15" stroke={S.clear.color} strokeWidth="1.66667" strokeLinecap="round" strokeLinejoin="round" />
+          <svg width={S.clear.size} height={S.clear.size} viewBox="0 0 20 20" aria-hidden="true">
+            <path fill={S.clear.color} fillRule="evenodd" clipRule="evenodd" d="M10.0007 0.833984C4.93804 0.833984 0.833984 4.93804 0.833984 10.0007C0.833984 15.0633 4.93804 19.1673 10.0007 19.1673C15.0633 19.1673 19.1673 15.0633 19.1673 10.0007C19.1673 4.93804 15.0633 0.833984 10.0007 0.833984ZM13.0899 6.9114C13.4153 7.23683 13.4153 7.76447 13.0899 8.08991L11.1792 10.0007L13.0899 11.9114C13.4153 12.2368 13.4153 12.7645 13.0899 13.0899C12.7645 13.4153 12.2368 13.4153 11.9114 13.0899L10.0007 11.1792L8.08991 13.0899C7.76447 13.4153 7.23683 13.4153 6.9114 13.0899C6.58596 12.7645 6.58596 12.2368 6.9114 11.9114L8.82214 10.0007L6.9114 8.08991C6.58596 7.76447 6.58596 7.23683 6.9114 6.9114C7.23683 6.58596 7.76447 6.58596 8.08991 6.9114L10.0007 8.82214L11.9114 6.9114C12.2368 6.58596 12.7645 6.58596 13.0899 6.9114Z" />
           </svg>
         </button>
       )}
@@ -487,18 +487,18 @@ export interface SingleSelectProps<V extends string = string> {
 
 const Chevron = ({ up = false }: { up?: boolean }) => (
   <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-    <path d={up ? "M15 12.5L10 7.5L5 12.5" : "M5 7.5L10 12.5L15 7.5"} stroke={T.color.icon} strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
+    <path d={up ? "M15 12.5L10 7.5L5 12.5" : "M5 7.5L10 12.5L15 7.5"} stroke={T.color.icon} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 const Check = () => (
-  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" style={{ flex: "none", marginLeft: T.option.checkGap }}>
-    <path d="M13.3333 4L6 11.3333L2.66667 8" stroke={T.color.blue} strokeWidth="1.33333" strokeLinecap="round" strokeLinejoin="round" />
+  <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true" style={{ flex: "none", marginLeft: T.option.checkGap }}>
+    <path d="M16.6673 5L7.50065 14.1667L3.33398 10" stroke={T.color.blue} strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
-/* clear: solid x-circle, 16px, #98A2B3 (Figma Exploration – Lumber Web App 800:34496) */
+/* clear: solid x-circle, 16px, #98A2B3 (Figma Exploration – Lumber Web App, Icons 1147:28044) */
 const Close = ({ color = "#98A2B3" }: { color?: string }) => (
-  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-    <path transform="translate(0.6667 0.6667)" fillRule="evenodd" clipRule="evenodd" fill={color} d="M7.33333 0C3.28325 0 0 3.28325 0 7.33333C0 11.3834 3.28325 14.6667 7.33333 14.6667C11.3834 14.6667 14.6667 11.3834 14.6667 7.33333C14.6667 3.28325 11.3834 0 7.33333 0ZM9.80474 4.86193C10.0651 5.12228 10.0651 5.54439 9.80474 5.80474L8.27614 7.33333L9.80474 8.86193C10.0651 9.12228 10.0651 9.54439 9.80474 9.80474C9.54439 10.0651 9.12228 10.0651 8.86193 9.80474L7.33333 8.27614L5.80474 9.80474C5.54439 10.0651 5.12228 10.0651 4.86193 9.80474C4.60158 9.54439 4.60158 9.12228 4.86193 8.86193L6.39052 7.33333L4.86193 5.80474C4.60158 5.54439 4.60158 5.12228 4.86193 4.86193C5.12228 4.60158 5.54439 4.60158 5.80474 4.86193L7.33333 6.39052L8.86193 4.86193C9.12228 4.60158 9.54439 4.60158 9.80474 4.86193Z" />
+  <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+    <path fillRule="evenodd" clipRule="evenodd" fill={color} d="M10.0007 0.833984C4.93804 0.833984 0.833984 4.93804 0.833984 10.0007C0.833984 15.0633 4.93804 19.1673 10.0007 19.1673C15.0633 19.1673 19.1673 15.0633 19.1673 10.0007C19.1673 4.93804 15.0633 0.833984 10.0007 0.833984ZM13.0899 6.9114C13.4153 7.23683 13.4153 7.76447 13.0899 8.08991L11.1792 10.0007L13.0899 11.9114C13.4153 12.2368 13.4153 12.7645 13.0899 13.0899C12.7645 13.4153 12.2368 13.4153 11.9114 13.0899L10.0007 11.1792L8.08991 13.0899C7.76447 13.4153 7.23683 13.4153 6.9114 13.0899C6.58596 12.7645 6.58596 12.2368 6.9114 11.9114L8.82214 10.0007L6.9114 8.08991C6.58596 7.76447 6.58596 7.23683 6.9114 6.9114C7.23683 6.58596 7.76447 6.58596 8.08991 6.9114L10.0007 8.82214L11.9114 6.9114C12.2368 6.58596 12.7645 6.58596 13.0899 6.9114Z" />
   </svg>
 );
 
@@ -650,7 +650,7 @@ export function SingleSelect<V extends string = string>({
           onClick={() => { window.clearTimeout(clrTimer.current); setClrTip(false); pick(""); }}
           style={{
             position: "absolute", right: 40, top: "50%", transform: "translateY(-50%)",
-            width: 24, height: 24, padding: 0, border: 0, borderRadius: 6, cursor: "pointer",
+            width: 20, height: 20, padding: 0, border: 0, borderRadius: 6, cursor: "pointer",
             display: wrapHover || fieldFocus ? "flex" : "none", alignItems: "center", justifyContent: "center",
             background: "none",
           }}
