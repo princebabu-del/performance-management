@@ -121,7 +121,7 @@
 .link-button{margin-left:auto;border:0;background:none;padding:0;color:var(--fc-blue);font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
 .link-button:hover{text-decoration:underline}
 /* Self Review / peers / additional settings: checkbox + label + description */
-.sub-settings{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:14px;color:var(--text-secondary)}
+.sub-settings{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:14px;color:var(--text-primary)}
 .input--number{width:80px;height:40px;font-size:14px}
 .input--number:disabled{background:#F9FAFB;color:#98A2B3;cursor:not-allowed}
 .sub-settings .error-text{flex-basis:100%;padding:0}
@@ -226,7 +226,7 @@ input.radio:focus-visible{outline:2px solid var(--fc-blue);outline-offset:2px}
 /* Review Schedule › At regular intervals: number boxes and the "till" select share one 40px height */
 .review-schedule .sub-settings .input:not(.multiselect){height:40px;box-sizing:border-box}
 /* …and the words between the fields use the same type as the text inside them */
-.review-schedule .sub-settings,.review-schedule .sub-settings .input--number{font-size:14px;font-weight:500;color:var(--text-secondary)}
+.review-schedule .sub-settings,.review-schedule .sub-settings .input--number{font-size:14px;font-weight:500;color:var(--text-primary)}
 .review-schedule .sub-settings .input--number{color:var(--text-primary)}
 .review-schedule .sub-settings .error-text{font-weight:400}
 

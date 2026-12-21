@@ -207,16 +207,16 @@ html.is-keyboard .input.bad:is(:focus,:focus-visible,.open){border-color:#DC2626
 /* Review schedule › At regular intervals ("Every [1] months till [select] [12] months after the start date"):
    the words between the fields use 14px medium secondary #344054 (like "peers" and "months" elsewhere);
    the number boxes use the same value style as every other field on the page (primary #101828). */
-.editor__main .review-schedule .sub-settings{font-size:14px;font-weight:500;line-height:1.4;color:var(--text-secondary)}
+.editor__main .review-schedule .sub-settings{font-size:14px;font-weight:500;line-height:1.4;color:var(--text-primary)}
 .editor__main .review-schedule .sub-settings .input,.editor__main .review-schedule .sub-settings .input--number{font-size:14px;font-weight:400;color:var(--text-primary)}
 
 .editor__main .dropdown:has(#rxProjs){width:min(100%,560px)}
 /* Repeats: the select, then "[N] occurrences" beside it once an option is picked */
 .inline-fields{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.inline-fields__text{font-size:14px;font-weight:400;color:var(--text-secondary)}   /* "occurrences": same 14px regular as the other rule-based setting text */
+.inline-fields__text{font-size:14px;font-weight:400;color:var(--text-primary)}   /* "occurrences": same 14px regular as the other rule-based setting text */
 .inline-fields__select{width:200px;flex:0 0 200px}   /* Repeats: Repeat and Up to / Unlimited selects, 200px each */
 .editor__main .inline-fields .input--number{font-size:14px;font-weight:400;color:var(--text-primary)}
-.editor__main .inline-fields .choice-item__text{color:var(--text-secondary)}   /* words beside fields ("months after end date") match the filled value */
+.editor__main .inline-fields .choice-item__text{color:var(--text-primary)}   /* words beside fields ("months after end date") = primary, like the filled value */
 /* mandatory questions: "*" right after the text, same color as the question (PTO prototype .req) */
 .required-mark{color:inherit;margin-left:2px}
 
