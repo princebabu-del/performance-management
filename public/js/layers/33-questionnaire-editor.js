@@ -1,6 +1,6 @@
 /* ===== Add / Edit Questionnaire: full-page editor laid out like LMS course creation
    (Figma LMS 1:17984 page · 1:19383 settings panel · 1129:14348 Question Settings + panel header). Styles: src/styles/29-questionnaire-editor.css
-   Top bar: same as New Review Cycle (fcHeader) — Exit | questionnaire name · Edit / Preview · Save as Draft · Publish.
+   Top bar: same as New Review Cycle (fcHeader) — Exit | questionnaire name · Edit / Preview · Save as Draft · Publish (no Save as Draft on Active (V2) or Archived forms).
    Left: grey canvas with one white sheet (name, type, length note, then each section's question cards, "Add Question" under each section, "Add Section" at the end).
    Right: 560px settings panel. Nothing selected → Questionnaire Settings; a question selected → Question Settings (← back, × close).
    Canvas toolbar: English · Español · Both segmented control (S.bld.lang EN / ES / BOTH; V2: Preview only, V2 Edit has none). Spanish is typed by hand or filled by "Translate with AI";
@@ -79,7 +79,7 @@ function qeHeader(t){
  return `<header class="editor__header">
   <div class="editor__heading"><button type="button" class="lb-btn lb-btn--link-gray editor__exit" onclick="qeExit()"><span class="lb-btn__icon lb-btn__icon--close" aria-hidden="true"></span><span class="lb-btn__label">Exit</span></button><span class="editor__divider" aria-hidden="true"></span>${qeV2()&&t.status==="Draft"&&!(t.isNew&&!t.saved)?`<div class="editor__title-group"><h1 class="editor__title" id="qeTitle">${esc(qeNameOr(t))}</h1>${pill("Draft")}</div>`:`<h1 class="editor__title" id="qeTitle">${esc(qeNameOr(t))}</h1>`}</div>
   <div class="editor__actions"><div class="editor__push${typeof vhOn==="function"&&vhOn()?" is-pushed":""}"${typeof vhOn==="function"&&vhOn()?" inert aria-hidden=\"true\"":""}>${typeof vhAvail==="function"&&vhAvail(t)?`<button type="button" class="lb-icon-btn lb-icon-btn--secondary editor__history" aria-label="Version History" data-tip="Version History" onclick="vhOpen()"><span class="lb-icon-btn__icon icon-mask" style="--lb-icon:url(/assets/icons/clock-counter-clockwise.svg)" aria-hidden="true"></span></button>`:""}${btnGroup([{id:"Edit",label:"Edit"},{id:"Preview",label:"Preview"}],{active:S.bld.preview?"Preview":"Edit",label:"Editor mode",variant:"segmented",onSelect:id=>`qeMode(${id==="Preview"})`})}
-   ${qeV2()&&t.status==="Active"?"":`<button type="button" class="lb-btn lb-btn--secondary editor__save" id="qeSaveBtn" onclick="qeSave()">Save as Draft</button>`}
+   ${(qeV2()&&t.status==="Active")||t.status==="Archived"?"":`<button type="button" class="lb-btn lb-btn--secondary editor__save" id="qeSaveBtn" onclick="qeSave()">Save as Draft</button>`}
    <button type="button" class="lb-btn lb-btn--primary" onclick="bPublish()">${t.status==="Active"?"Publish Changes":t.status==="Archived"?"Republish":"Publish"}</button></div></div>
  </header>`}
 /* fallback title while the name field is empty: V2 says "New Review Form", V1 keeps "Untitled questionnaire" */
@@ -163,7 +163,8 @@ function qeAddQ(si){const open=S.bld.add===si;
   ${open?qeTypeMenu(si):""}
  </div>`}
 /* "Require a comment on low ratings" on a card: a plain-language note with a chat icon (14/400 tertiary, 16px icon, 6px gap) — styles: .low-rating-note */
-function qeLowNote(){return `<p class="low-rating-note">${ic("chat","low-rating-note__icon")}<span>${qeL("A rating of 1 or 2 asks the reviewer to explain why","Una calificación de 1 o 2 pide al evaluador que explique por qué")}</span></p>`}
+function qeLowNote(q){const n=lowMax(q),en=n===1?"1":n===2?"1 or 2":`1 to ${n}`,es=n===1?"1":n===2?"1 o 2":`1 a ${n}`;
+ return `<p class="low-rating-note">${ic("chat","low-rating-note__icon")}<span>${qeL(`A rating of ${en} asks the reviewer to explain why`,`Una calificación de ${es} pide al evaluador que explique por qué`)}</span></p>`}
 function qeTypeMenu(si,at){return `<div class="type-menu" role="menu" aria-label="Answer type">${QT.map(x=>`<button type="button" role="menuitem" class="type-menu__item" onclick="qeAddQuestion(${si},'${x}'${at!=null?`,${at}`:""})">${qeFeatured(x)}<span class="type-menu__text"><span class="type-menu__title">${qeTypeName(x)}</span><span class="type-menu__description">${qeTypeDesc(x)}</span></span></button>`).join("")}</div>`}
 /* Cards (V2 Edit): the 16px gap between two question cards — hovering it shows a rule with Add Question centred on it, which opens the
    answer-type menu and inserts the question right there (before question qi). S.bld.add = "si_qi" while its menu is open. Styles: .question-insert */
@@ -329,7 +330,7 @@ function qeCardV2Static(q,si,qi,num){const es=qeEsOn(),txt=es?(q.es||q.t):q.t,he
    <p class="question-card__question">${esc(txt)}${q.req?`<span class="required-mark" aria-label="${qeL("Required","Obligatorio")}">*</span>`:""}</p>
    ${qeAnswerBoxes(q,si,qi,qeCardBody(q,es,si,qi),true)}
    ${help?`<p class="question-card__help">${esc(help)}</p>`:""}
-   ${q.low?qeLowNote():""}
+   ${q.low?qeLowNote(q):""}
   </div>
  </div>`}
 /* typing an option on the card: save it and mirror it into Question Settings when that shows the same language */
@@ -356,7 +357,7 @@ function qeCardV2(q,si,qi,num,count){const on=!!(S.bld.sel&&S.bld.sel[0]===si&&S
    <div class="field-group"><input class="question-card__input${!es&&qeErr(`q${si}_${qi}`)?" bad":""}" id="qt${si}_${qi}" maxlength="${QE_MAX.q}" value="${esc(es?q.es||"":q.t)}" placeholder="${es?esc(qeEsDefault(q.t)||"Ingrese la pregunta"):"Enter your question"}" aria-label="Question ${num}${es?" in Spanish":""}" onclick="event.stopPropagation()" onfocus="qeFocusQ(${si},${qi})" onkeydown="event.stopPropagation()" oninput="${es?`qeEsInput(${si},${qi},'es',this.value)`:`bTxt(${si},${qi},'t',this.value)`}" autocomplete="off">${es?"":qeErrMsg(`q${si}_${qi}`)}</div>
    <div class="field-group">${qeAnswerBoxes(q,si,qi,body)}${es?"":qeErr(`opt${si}_${qi}`)?`<p class="error-text field__error" id="qoErr${si}_${qi}" role="alert">${esc(qeErr(`opt${si}_${qi}`))}</p>`:""}</div>
    ${help?`<p class="question-card__help">${esc(help)}</p>`:""}
-   ${q.low?qeLowNote():""}
+   ${q.low?qeLowNote(q):""}
   </div>
  </div>`}
 /* field previews for the non-option answer types (same as the classic card) */
@@ -393,13 +394,28 @@ function qeCardInner(q,si,qi,num,txt,help,body,actions,trans,drag,aiTag){return 
   <div class="question-card__tags"><span class="tag">${qeTypeName(q.type)}</span>${aiTag}${q.cond!=="Everyone"?`<span class="tag">${qeL("Only","Solo")}: ${esc(q.cond)}</span>`:""}</div>
   ${help?`<p class="question-card__help">${esc(help)}</p>`:""}
   ${body}
-  ${q.low?qeLowNote():""}`}
+  ${q.low?qeLowNote(q):""}`}
 
 /* ---- settings panel ---- */
 const qeGroup=(title,body)=>`<section class="settings-panel__group"><h3 class="settings-panel__group-title">${title}</h3>${body}</section>`;
 const qeField=(label,id,control,hint)=>`<div class="field"><label class="field__label" for="${id}" id="${id}Q">${label}</label>${control}${hint?`<p class="field__hint">${hint}</p>`:""}</div>`;
 const qeCheck=(checked,onchange,title,desc)=>`<label class="check-option"><input class="${qeCbCls()}" type="checkbox" ${checked?"checked":""} onchange="${onchange}"><span class="check-option__text"><span class="check-option__title">${title}</span>${desc?`<span class="check-option__description">${desc}</span>`:""}</span></label>`;
 const QE_DIVIDER=`<hr class="settings-panel__divider">`;
+/* "Require a comment on ratings of [N] or lower": checkbox + the standard number stepper (1–5) inline in the label. Typing is digits only and
+   clamps to 1–5 as you type (empty → 1 on blur); ▲ is disabled at 5, ▼ at 1. Styles: .check-option--inline */
+var QE_LOW_MIN=1,QE_LOW_MAX=5;
+function qeLowStepBtns(n){return `<span class="number-stepper__buttons"><button type="button" tabindex="-1" aria-label="Increase" ${n>=QE_LOW_MAX?"disabled":""} onmousedown="event.preventDefault()" onclick="event.preventDefault();qeLowStep(this,1)"><img src="/assets/chevron-down.svg" class="up" width="12" height="12" alt=""></button><button type="button" tabindex="-1" aria-label="Decrease" ${n<=QE_LOW_MIN?"disabled":""} onmousedown="event.preventDefault()" onclick="event.preventDefault();qeLowStep(this,-1)"><img src="/assets/chevron-down.svg" width="12" height="12" alt=""></button></span>`}
+function qeLowCheck(q,si,qi,set){const n=lowMax(q);
+ const field=`<span class="number-stepper number-stepper--fluid"><input class="input input--number" id="qeLowMax" type="number" inputmode="numeric" min="${QE_LOW_MIN}" max="${QE_LOW_MAX}" value="${n}" aria-label="Lowest rating that needs a comment" data-si="${si}" data-qi="${qi}" onclick="event.preventDefault()" onkeydown="if(!/^[0-9]$/.test(event.key)&&event.key.length===1&&!event.metaKey&&!event.ctrlKey)event.preventDefault()" oninput="qeLowIn(this)" onblur="qeLowIn(this,true)">${qeLowStepBtns(n)}</span>`;
+ return `<label class="check-option check-option--inline"><input class="${qeCbCls()}" type="checkbox" ${q.low?"checked":""} onchange="${set("low","this.checked")};render()"><span class="check-option__text"><span class="check-option__title inline-fields">Require a comment on ratings of ${field} or lower</span></span></label>`}
+function qeLowIn(el,done){let v=parseInt(el.value,10);
+ if(isNaN(v)){if(!done)return;v=QE_LOW_MIN}
+ v=Math.min(QE_LOW_MAX,Math.max(QE_LOW_MIN,v));if(el.value!==String(v))el.value=v;
+ const q=bT().sections[+el.dataset.si].qs[+el.dataset.qi];q.lowMax=v;
+ const b=el.parentNode.querySelectorAll(".number-stepper__buttons button");b[0].disabled=v>=QE_LOW_MAX;b[1].disabled=v<=QE_LOW_MIN;
+ if(q.low)qeLiveCard()}
+function qeLowStep(btn,d){const i=btn.closest(".number-stepper").querySelector("input");const v=(parseInt(i.value,10)||QE_LOW_MIN)+d;
+ if(v<QE_LOW_MIN||v>QE_LOW_MAX)return;i.value=v;qeLowIn(i);i.focus()}
 /* header: [← back 36px] title [× close 36px]. back = true (V1: back to Questionnaire Settings) or the onclick that goes up one level (V2).
    V2 title follows the page — Review Form Settings › Module Settings › Question Settings; ← goes up a level (Question → its Module → Review Form),
    × always closes the panel. Only the body slides on a page switch (qePanelPage); the header swaps in place. */
@@ -528,9 +544,9 @@ function qeQSettings(x){const {si,qi,q}=x,set=(k,v)=>`bT().sections[${si}].qs[${
   ${qeGroup("Answer",`
    ${qeField("Answer Type"+QE_REQ,"qeAns",fcSel({id:"qeAns",value:q.type,options:QT.map(v=>({v,t:qeTypeName(v),s:(QE_TYPES[v]||[""])[0]})),ph:"Select",pick:"qePickAnswer"}))}
    ${qeOptions(q,si,qi)}
-   ${/scale|rating/i.test(q.type)?qeCheck(q.low,`${set("low","this.checked")};render()`,"Require a comment on ratings of 2 or lower"):""}`)}`}
+   ${/scale|rating/i.test(q.type)?qeLowCheck(q,si,qi,set):""}`)}`}
   ${QE_DIVIDER}
-  ${qeV2()?qeGroup("Additional Settings",`${/scale|rating/i.test(q.type)?qeCheck(q.low,`${set("low","this.checked")};render()`,"Require a comment on ratings of 2 or lower"):""}
+  ${qeV2()?qeGroup("Additional Settings",`${/scale|rating/i.test(q.type)?qeLowCheck(q,si,qi,set):""}
    ${qeCheck(q.req,`${set("req","this.checked")};render()`,"Required")}`)   /* V2: both question checkboxes live here */
   :qeGroup("Access",qeCheck(q.req,`${set("req","this.checked")};render()`,"Required"))}
  </div>`}
@@ -722,7 +738,7 @@ function qeSaveSync(){const b=document.getElementById("qeSaveBtn"),t=S.bld&&bT()
  b.textContent=clean?"Saved":"Save as Draft";b.classList.toggle("is-saved",clean);b.disabled=clean}
 function qeSave(){if(QE_SAVING)return;QE_SAVING=true;qeSaveSync();
  setTimeout(()=>{QE_SAVING=false;if(S.view!=="builder"||!S.bld)return;const t=bT();
-  t.upd="Today";t.saved=true;if(t.status==="Starter")t.status="Active";if(t.status==="Archived"&&qeV2())t.status="Draft";   /* Publish Again › edit › Save as Draft: it leaves the Archive for Drafts */
+  t.upd="Today";t.saved=true;if(t.status==="Starter")t.status="Active";   /* archived forms have no Save as Draft — they only Republish */
   if(S.newCo)D.checklist[2]=true;   // what bSave does, without its toast — the button says Saved
   S.bld.snap=qeSnap(t);render()},1200)}
 ["input","change","click"].forEach(ev=>document.addEventListener(ev,()=>{if(S.view==="builder")setTimeout(qeSaveSync,0)},true));

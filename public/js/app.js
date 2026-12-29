@@ -1161,7 +1161,7 @@ function qCard(q,si,j,on){
  const txt=S.bld.lang==="ES"?(q.es||`<span style="color:var(--amber)">Needs Spanish · ${esc(q.t)}</span>`):esc(q.t);
  const L=D.settings.levels;
  const body=q.type==="Numeric scale"?`<div class="scale">${[1,2,3,4,5].map(n=>`<span title="${L[n-1]}">${n}</span>`).join("")}</div>`:q.type==="Star rating"?`<div class="scale">${"★★★★★".split("").map(s=>`<span>${s}</span>`).join("")}</div>`:q.type==="Named-level scale"?`<div class="scale">${["Below","Meets","Exceeds"].map(s=>`<span>${s}</span>`).join("")}</div>`:q.type==="Paragraph"||q.type==="Short text"?`<div class="inp" style="margin-top:10px;height:${q.type==="Paragraph"?60:38}px;background:var(--sub)"></div>`:q.type==="E-signature"?`<div class="inp" style="margin-top:10px;height:50px;background:var(--sub);display:flex;align-items:center" ><span class="dim sm">Sign here</span></div>`:`<div class="dim sm" style="margin-top:8px">${q.type}</div>`;
- return `<div class="qcard ${on?"on":""}" onclick="S.bld.sel=[${si},${j}];render()"><div class="row"><span class="dim">${ic("drag","s")}</span><span class="qt grow" id="qt${si}_${j}">${txt}${q.req?' <span class="req">*</span>':""}</span>${q.cond!=="Everyone"?`<span class="tag">Only: ${q.cond}</span>`:""}</div>${q.help?`<div class="dim sm" style="margin-top:4px">${esc(q.help)}</div>`:""}${body}${q.low?`<div class="dim sm" style="margin-top:6px">Comment required for ratings of 2 or lower</div>`:""}</div>`;
+ return `<div class="qcard ${on?"on":""}" onclick="S.bld.sel=[${si},${j}];render()"><div class="row"><span class="dim">${ic("drag","s")}</span><span class="qt grow" id="qt${si}_${j}">${txt}${q.req?' <span class="req">*</span>':""}</span>${q.cond!=="Everyone"?`<span class="tag">Only: ${q.cond}</span>`:""}</div>${q.help?`<div class="dim sm" style="margin-top:4px">${esc(q.help)}</div>`:""}${body}${q.low?`<div class="dim sm" style="margin-top:6px">Comment required for ratings of ${lowMax(q)} or lower</div>`:""}</div>`;
 }
 function qProps(q,si,qi){
  const set=(k,v)=>`bT().sections[${si}].qs[${qi}].${k}=${v}`;
@@ -1170,7 +1170,7 @@ function qProps(q,si,qi){
  <div><label class="fl">Pregunta · Español</label><textarea class="inp" style="height:60px" placeholder="Add Spanish text" oninput="bTxt(${si},${qi},'es',this.value)">${esc(q.es)}</textarea><button class="link sm" onclick="${set("es","'[ES] '+bT().sections["+si+"].qs["+qi+"].t")};render();toast('Draft translation added. Review before publishing.')">Suggest translation</button></div>
  <div><label class="fl">Answer type</label><select class="inp" onchange="${set("type","this.value")};render()">${QT.map(x=>`<option ${q.type===x?"selected":""}>${x}</option>`).join("")}</select></div>
  <label class="opt"><span class="sw"><input type="checkbox" ${q.req?"checked":""} onchange="${set("req","this.checked")};render()"><span></span></span> Required</label>
- ${/scale|rating/i.test(q.type)?`<label class="opt"><input type="checkbox" ${q.low?"checked":""} onchange="${set("low","this.checked")};render()"> Require a comment on ratings of 2 or lower</label>`:""}
+ ${/scale|rating/i.test(q.type)?`<label class="opt"><input type="checkbox" ${q.low?"checked":""} onchange="${set("low","this.checked")};render()"> Require a comment on ratings of ${lowMax(q)} or lower</label>`:""}
  <div><label class="fl">Helper text</label><input class="inp" value="${esc(q.help)}" oninput="${set("help","this.value")}" placeholder="Shown under the question"></div>
  <div><label class="fl">Show this question to</label><select class="inp" onchange="${set("cond","this.value")};render()">${["Everyone","Foremen and lead hands","Apprentices","Office employees","Union workers"].map(x=>`<option ${q.cond===x?"selected":""}>${x}</option>`).join("")}</select></div>
  <div class="row"><button class="btn xs" onclick="const s=bT().sections[${si}];s.qs.splice(${qi}+1,0,JSON.parse(JSON.stringify(s.qs[${qi}])));S.bld.sel=[${si},${qi+1}];render()">${ic("copy","s")} Duplicate</button>${bT().sections[si].qs.length>1?`<button class="btn xs d" onclick="bT().sections[${si}].qs.splice(${qi},1);S.bld.sel=[${si},0];render()">Delete</button>`:""}</div></div>`;
@@ -1563,6 +1563,8 @@ const lvl=(i,L)=>(L==="ES"?(D.settings.levelsEs||LV_ES):D.settings.levels)[i];  
 function dataNote(){return ""}
 const qText=(q,L,e)=>(L==="ES"&&q.es?q.es:q.t).replace("{name}",e?e.name.split(" ")[0]:"them");
 /* Number answer: the same input + stacked stepper buttons the settings use (.number-stepper, rxStepB in layer 14); attrs = name / value / disabled. Function declaration so earlier layers can call it. */
+/* "Require a comment on ratings of N or lower": N is q.lowMax (1–5), 2 when unset */
+function lowMax(q){const n=parseInt(q&&q.lowMax,10);return n>=1&&n<=5?n:2}
 function numStepper(attrs){return `<span class="number-stepper number-stepper--fluid" style="max-width:200px"><input class="input input--number" type="number" inputmode="numeric" ${attrs}>${typeof rxStepB==="string"?rxStepB:""}</span>`}
 /* ---------- E-signature: an inline field in the form (Type · Draw · Upload tabs over a 132px box, no dialog) ----------
    The answer is a hidden <input name="q{k}">: typed → the name, drawn / uploaded → an image data URL (readForm picks it up like any answer).
@@ -1682,7 +1684,7 @@ function formBody(t,ans,{L="EN",e,ro=false,err=new Set(),preview=false,self=fals
 function qCard(q,si,j,on){
  const txt=S.bld.lang==="ES"?(q.es||`<span style="color:var(--amber)">Needs Spanish · ${esc(q.t)}</span>`):esc(q.t);
  const body=/scale/i.test(q.type)?`<div class="scale">${[1,2,3,4,5].map(n=>`<span title="${lvl(n-1,S.bld.lang)}">${n}<small>${lvl(n-1,S.bld.lang).split(" ")[0]}</small></span>`).join("")}</div>`:(q.o?`<div class="ochips">${q.o.map(o=>`<span>${q.type==="Multi-select"?"☐":"○"} ${esc(S.bld.lang==="ES"?o[1]:o[0])}</span>`).join("")}</div>`:q.type==="Paragraph"?`<div class="finp ta" style="background:var(--sub);height:56px;margin-top:10px"></div>`:q.type==="E-signature"?`<div class="sigbox" style="margin-top:10px">Sign here</div>`:`<div class="finp" style="background:var(--sub);margin-top:10px;max-width:${q.type==="Number"?"200px":"100%"}"></div>`);
- return `<div class="qcard ${on?"on":""}" onclick="S.bld.sel=[${si},${j}];render()"><div class="row"><span class="dim">${ic("drag","s")}</span><span class="qt grow" id="qt${si}_${j}">${txt}${q.req?' <span class="req">*</span>':""}</span><span class="tag">${q.type}</span>${q.cond!=="Everyone"?`<span class="tag">Only: ${q.cond}</span>`:""}</div>${q.help?`<div class="dim sm" style="margin-top:4px">${esc(q.help)}</div>`:""}${body}${q.low?`<div class="dim sm" style="margin-top:6px">Comment required for ratings of 2 or lower</div>`:""}</div>`;
+ return `<div class="qcard ${on?"on":""}" onclick="S.bld.sel=[${si},${j}];render()"><div class="row"><span class="dim">${ic("drag","s")}</span><span class="qt grow" id="qt${si}_${j}">${txt}${q.req?' <span class="req">*</span>':""}</span><span class="tag">${q.type}</span>${q.cond!=="Everyone"?`<span class="tag">Only: ${q.cond}</span>`:""}</div>${q.help?`<div class="dim sm" style="margin-top:4px">${esc(q.help)}</div>`:""}${body}${q.low?`<div class="dim sm" style="margin-top:6px">Comment required for ratings of ${lowMax(q)} or lower</div>`:""}</div>`;
 }
 
 /* ---------- FOREMAN: My Reviews ---------- */
@@ -1761,7 +1763,7 @@ function wrSave(){wrCollect();const w=S.wr,p=PK(w.pid);if(w.kind==="mgr"&&p.mgr.
 function wrSubmit(){wrCollect();const w=S.wr,p=PK(w.pid),e=E(p.eid),t=T(tplOf(p,w.kind)),a=p.ans[w.kind]||{},err=new Set();
  t.sections.forEach((s,si)=>s.qs.forEach((q,qi)=>{const k=si+"_"+qi,v=a[k];if(q.cond!=="Everyone"&&!e.title.match(/Lead|Foreman/))return;
   if(q.req&&(v===undefined||v===""||v===false||(Array.isArray(v)&&!v.length)))err.add(k);
-  if(q.low&&v&&+v<=2&&!(a["c"+k]||"").trim())err.add(k)}));
+  if(q.low&&v&&+v<=lowMax(q)&&!(a["c"+k]||"").trim())err.add(k)}));
  if(!a.certack)err.add("cert");
  S.wrErr=err;
  if(err.size){render();const f=document.querySelector(".qerr");if(f)f.scrollIntoView({block:"center",behavior:"smooth"});toast(`${err.size} item${err.size>1?"s":""} to finish before submitting.`);return}

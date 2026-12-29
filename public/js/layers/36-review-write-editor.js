@@ -225,14 +225,14 @@ function rwAnswer(q,k,v,{ro,e,L}){const nm="q"+k,es=L==="ES",tx=x=>(es&&x[1])||x
  if(q.type==="Paragraph")return `<div class="answer-field"><textarea class="input input--textarea" name="${nm}" ${ro?"disabled":""} placeholder="${ph||(es?"Escriba su respuesta":"Type your answer")}">${esc(v||"")}</textarea></div>`;
  if(q.type==="Short text")return `<div class="answer-field"><input class="input" name="${nm}" value="${esc(v||"")}" ${ro?"disabled":""} placeholder="${ph||(es?"Escriba su respuesta":"Type your answer")}" autocomplete="off"></div>`;
  return `<div class="answer-field answer-field--short">${field(q,k,v,{L:L||"EN",mode:"web",ro,e})}</div>`}
-function rwCard(q,k,num,a,{ro,e,err,L}){const v=a[k],low=q.low&&v&&+v<=2,bad=err.has(k),es=L==="ES",help=es?(q.hes||q.help):q.help;
+function rwCard(q,k,num,a,{ro,e,err,L}){const v=a[k],low=q.low&&v&&+v<=lowMax(q),bad=err.has(k),es=L==="ES",help=es?(q.hes||q.help):q.help;
  return `<div class="question-card question-card--v2 question-card--static review-question${bad?" qerr":""}" id="wq${k}" role="group" aria-label="${es?"Pregunta":"Question"} ${num}">
   <div class="question-card__bar question-card__bar--static"><div class="question-card__bar-start"><span class="question-card__label">${es?"Pregunta":"Question"} ${num}</span>${q.cond!=="Everyone"?`<span class="tag">${es?"Solo":"Only"}: ${esc(q.cond)}</span>`:""}</div></div>
   <div class="question-card__block">
    <p class="question-card__question">${esc(qText(q,L||"EN",e))}${q.req?`<span class="required-mark" aria-label="${es?"Obligatorio":"Required"}">*</span>`:""}</p>
    ${rwAnswer(q,k,v,{ro,e,L})}
    ${help?`<p class="question-card__help">${esc(help)}</p>`:""}
-   ${low?`<div class="answer-field review-question__why"><label class="field__label">${es?"Explique su calificación":"Explain your rating"} <span class="required-mark">*</span></label><textarea class="input input--textarea" name="c${k}" ${ro?"disabled":""} placeholder="${es?"Describa qué motivó esta calificación. Obligatorio para calificaciones de 2 o menos.":"Describe what led to this rating. Required for ratings of 2 or lower. The employee will see this."}">${esc(a["c"+k]||"")}</textarea></div>`:""}
+   ${low?`<div class="answer-field review-question__why"><label class="field__label">${es?"Explique su calificación":"Explain your rating"} <span class="required-mark">*</span></label><textarea class="input input--textarea" name="c${k}" ${ro?"disabled":""} placeholder="${es?"Describa qué motivó esta calificación. Obligatorio para calificaciones de ${lowMax(q)} o menos.":"Describe what led to this rating. Required for ratings of ${lowMax(q)} or lower. The employee will see this."}">${esc(a["c"+k]||"")}</textarea></div>`:""}
    ${bad?`<p class="error-text review-question__error" role="alert">${low&&!a["c"+k]?(es?"Agregue el motivo de esta calificación.":"Add a reason for this rating."):(es?"Responda esta pregunta para enviar.":"Answer this question to submit.")}</p>`:""}
   </div>
  </div>`}
@@ -303,7 +303,7 @@ const _wrSubmitRw=wrSubmit;
    missing; missing answers go straight to the error state. Save Changes on a submitted review doesn't ask. */
 function rwMissing(){wrCollect();const w=S.wr,p=PK(w.pid),e=E(p.eid),t=T(tplOf(p,w.kind)),a=(p.ans||{})[w.kind]||{};let n=0;
  t.sections.forEach((s,si)=>s.qs.forEach((q,qi)=>{const k=si+"_"+qi,v=a[k];if(q.cond!=="Everyone"&&!e.title.match(/Lead|Foreman/))return;
-  if(q.req&&(v===undefined||v===""||v===false||(Array.isArray(v)&&!v.length)))n++;else if(q.low&&v&&+v<=2&&!(a["c"+k]||"").trim())n++}));
+  if(q.req&&(v===undefined||v===""||v===false||(Array.isArray(v)&&!v.length)))n++;else if(q.low&&v&&+v<=lowMax(q)&&!(a["c"+k]||"").trim())n++}));
  if(!a.certack)n++;return n}
 wrSubmit=function(...args){if(!rwOn())return _wrSubmitRw(...args);
  const w=S.wr,p=PK(w.pid),it=rwItem(p,w.kind);

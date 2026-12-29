@@ -28,7 +28,7 @@ function waRender(skip){if(!skip)waCollect();const sc=document.querySelector(".w
 function waChange(){const a=WA();if(a.err&&a.err.size){waCollect();const it=wItems().find(x=>x.id===a.item);a.err=waErrors(it,a.ans)}waRender()}
 function waErrors(it,ans){const err=new Set();it.tpl.sections.forEach((s,si)=>s.qs.forEach((q,qi)=>{const k=si+"_"+qi,v=ans[k];
   if(q.req&&(v===undefined||v===""||v===false||(Array.isArray(v)&&!v.length)))err.add(k);
-  if(q.low&&v&&+v<=2&&!(ans["c"+k]||"").trim())err.add(k)}));if(wAckNeeded(it)&&!ans.certack)err.add("cert");return err}
+  if(q.low&&v&&+v<=lowMax(q)&&!(ans["c"+k]||"").trim())err.add(k)}));if(wAckNeeded(it)&&!ans.certack)err.add("cert");return err}
 /* Reviewing someone else (peer review): confirm their credentials were looked at, last thing in the form, like the web review (36-review-write-editor.js) */
 function wAckNeeded(it){return !!(it&&it.who&&!it.done)}
 function wAck(it,ans,ro,a){

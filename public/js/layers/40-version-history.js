@@ -4,6 +4,8 @@
    S.bld.vh = {sel: index in the list (0 = current)} while open, null / absent when closed.
    Prototype data: there's no stored history, so earlier versions are derived from the live form (vhSnap drops a question per step back, then a module). */
 var VH_PEOPLE=["Prince Babu","Maria Gonzalez","Daniel Brooks","Priya Nair","Tom Becker"];
+/* employee codes shown after the name on each version ("Name・Code") */
+var VH_CODES={"Prince Babu":"1007","Maria Gonzalez":"1042","Daniel Brooks":"1063","Priya Nair":"1085","Tom Becker":"1091"};
 /* prototype: only a published form has earlier versions (a new form or a draft has just the current one) */
 function vhCount(t){return t.status==="Active"&&!(t.isNew&&!t.saved)?5:1}
 /* the button and panel exist only when the form has more than one version */
@@ -62,7 +64,7 @@ function vhRow(v,sel){return `<li class="version-history__item${v.i===sel?" is-s
   <span class="version-item__rail" aria-hidden="true"></span>
   <span class="version-item__body">
    <span class="version-item__title">${v.stamp}</span>
-   <span class="version-item__by">${av(v.by,24)}<span>${esc(v.by)}</span></span>
+   <span class="version-item__by">${av(v.by,24)}<span>${esc(v.by)}${VH_CODES[v.by]?`・${esc(VH_CODES[v.by])}`:""}</span></span>
   </span></button></li>`}
 function vhPanel(t){const sel=S.bld.vh.sel,list=vhList(t);if(sel>=list.length)S.bld.vh.sel=0;
  return `<aside class="settings-panel version-history" aria-label="Version History">

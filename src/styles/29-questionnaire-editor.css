@@ -741,6 +741,12 @@ body:has(.drag-ghost) .question-insert{pointer-events:none}
 /* settings panel checkboxes (Require a comment on low ratings, Required, …): title 14/500 primary, description 14/400 tertiary */
 .perf-v2 .settings-panel .check-option__title{font-size:14px;font-weight:500;color:var(--text-primary)}
 .perf-v2 .settings-panel .check-option__description{font-size:14px;font-weight:400;letter-spacing:0;color:var(--text-tertiary)}
+/* "Require a comment on ratings of [N] or lower": checkbox centred on the 40px number field, 12px between the field and the words beside it */
+.check-option--inline{align-items:center}
+.check-option--inline .check-option__title.inline-fields{flex-wrap:nowrap;white-space:nowrap}
+.check-option--inline .input--number{font-size:14px;font-weight:400;line-height:20px;color:var(--text-primary)}
+.number-stepper__buttons button:disabled{cursor:not-allowed;opacity:.4}
+.number-stepper__buttons button:disabled:hover{background:#F2F4F7}
 
 /* ===== V2 Preview footer bar, dark (Figma BuilderFax by Lumber 21940:181624 "Text Property Bar") — Review Form editor › Preview and the
    review cycle preview drawer. Gray/800 #1D2939, 2px in, 8px corners, 2px between items, 1px Gray/700 divider (36px) between the

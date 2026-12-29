@@ -237,6 +237,6 @@ const _wzSaveMod=wzSave;wzSave=function(...a){_wzSaveMod(...a);const w=W(),c=w&&
  const n=new Date();c.modISO=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`;c.modBy="Rachel Kim";c.modTime=nowHM()};
 
 /* Questionnaires, Archive tab: Enable makes the questionnaire active again and opens it in the editor */
-/* V1: Enable turns the form on and opens it. V2 Publish Again opens the archived form in the editor (Save as Draft · Publish): it stays archived until it is published */
+/* V1: Enable turns the form on and opens it. V2 Publish Again opens the archived form in the editor (Republish only, no Save as Draft): it stays archived until it is published */
 function tplEnable(id){const t=T(id);if(!t)return;if(typeof listpageV2==="function"&&listpageV2()){openBuilder(id);return}
  t.status="Active";S.tplTab="Active";openBuilder(id);toast(`${t.name} enabled.`)}
