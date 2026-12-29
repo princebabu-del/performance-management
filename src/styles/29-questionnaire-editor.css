@@ -747,6 +747,7 @@ body:has(.drag-ghost) .question-insert{pointer-events:none}
 .check-option--inline .check-option__title.inline-fields{flex-wrap:nowrap;white-space:nowrap}
 .check-option--inline .number-stepper--fluid{width:80px;flex:0 0 80px}
 .check-option--inline .input--number{font-size:14px;font-weight:400;line-height:20px;color:var(--text-primary)}
+.check-option--inline .input--number:disabled{background:#F9FAFB;color:#98A2B3;cursor:not-allowed}   /* box unchecked: same disabled look as the editor's other fields */
 .number-stepper__buttons button:disabled{cursor:not-allowed;opacity:.4}
 .number-stepper__buttons button:disabled:hover{background:#F2F4F7}
 
