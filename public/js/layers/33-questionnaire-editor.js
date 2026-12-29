@@ -397,7 +397,7 @@ function qeCardInner(q,si,qi,num,txt,help,body,actions,trans,drag,aiTag){return 
   ${q.low?qeLowNote(q):""}`}
 
 /* ---- settings panel ---- */
-const qeGroup=(title,body)=>`<section class="settings-panel__group"><h3 class="settings-panel__group-title">${title}</h3>${body}</section>`;
+const qeGroup=(title,body,cls)=>`<section class="settings-panel__group${cls?" "+cls:""}"><h3 class="settings-panel__group-title">${title}</h3>${body}</section>`;
 const qeField=(label,id,control,hint)=>`<div class="field"><label class="field__label" for="${id}" id="${id}Q">${label}</label>${control}${hint?`<p class="field__hint">${hint}</p>`:""}</div>`;
 const qeCheck=(checked,onchange,title,desc)=>`<label class="check-option"><input class="${qeCbCls()}" type="checkbox" ${checked?"checked":""} onchange="${onchange}"><span class="check-option__text"><span class="check-option__title">${title}</span>${desc?`<span class="check-option__description">${desc}</span>`:""}</span></label>`;
 const QE_DIVIDER=`<hr class="settings-panel__divider">`;
@@ -547,7 +547,7 @@ function qeQSettings(x){const {si,qi,q}=x,set=(k,v)=>`bT().sections[${si}].qs[${
    ${/scale|rating/i.test(q.type)?qeLowCheck(q,si,qi,set):""}`)}`}
   ${QE_DIVIDER}
   ${qeV2()?qeGroup("Additional Settings",`${/scale|rating/i.test(q.type)?qeLowCheck(q,si,qi,set):""}
-   ${qeCheck(q.req,`${set("req","this.checked")};render()`,"Required")}`)   /* V2: both question checkboxes live here */
+   ${qeCheck(q.req,`${set("req","this.checked")};render()`,"Required")}`,"settings-panel__group--additional")   /* V2: both question checkboxes live here */
   :qeGroup("Access",qeCheck(q.req,`${set("req","this.checked")};render()`,"Required"))}
  </div>`}
 /* Answer Options (Question Settings › Answer): English + Spanish side by side.
