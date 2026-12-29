@@ -1455,10 +1455,10 @@ function wzReview(w,pool,iss){
    a channel's message fields show only while it is on. State per message in S.msgCh[name] = {email, sms}, both on by default. */
 function msgCh(name){S.msgCh=S.msgCh||{};return S.msgCh[name]||(S.msgCh[name]={email:true,sms:true})}
 function msgChFlip(name,ch){const c=msgCh(name);c[ch]=!c[ch];render()}
-function msgChannels(name,body){const c=msgCh(name),n=esc(name).replace(/'/g,"\\'"),chip=t=>esc(t).replace(/\{(\w+)\}/g,'<span class="vchip">$1</span>');
+function msgChannels(name,body){const c=msgCh(name),n=esc(name).replace(/'/g,"\\'");
  const checks=greet=>`<div class="msg-channel__checks"><label class="opt"><input class="checkbox" type="checkbox"${greet?" checked":""}> Include greetings in the message</label><label class="opt"><input class="checkbox" type="checkbox"> Set to default message</label></div>`;
  const ch=(k,label,fields)=>`<div class="msg-channel"><label class="msg-channel__head">${ncToggle(c[k],`msgChFlip('${n}','${k}')`,`${label} for ${name}`)}<span class="msg-channel__title">${label}</span></label>${c[k]?`<div class="msg-channel__body">${fields}</div>`:""}</div>`;
- return `<div class="msg-channels">${ch("email","Email Message",`<div class="msg-channel__greeting">Hi <span class="vchip">User</span> , ${chip(body)}</div><textarea class="inp msg-channel__text" aria-label="Email message for ${esc(name)}">${esc(body)}</textarea>${checks(true)}`)}${ch("sms","SMS",`<textarea class="inp msg-channel__text" aria-label="SMS for ${esc(name)}">${esc(body)}</textarea>${checks(false)}`)}</div>`}
+ return `<div class="msg-channels">${ch("email","Email Message",`<div class="msg-channel__greeting">Hi <span class="vchip">User</span> ,</div><textarea class="inp msg-channel__text" aria-label="Email message for ${esc(name)}">${esc(body)}</textarea>${checks(true)}`)}${ch("sms","SMS",`<textarea class="inp msg-channel__text" aria-label="SMS for ${esc(name)}">${esc(body)}</textarea>${checks(false)}`)}</div>`}
 
 /* ---------- SETTINGS (lean) ---------- */
 /* Review defaults (Reviewer sees Self Review, Reviewee sees results) moved into each cycle: New Review Cycle > Reviewers */
