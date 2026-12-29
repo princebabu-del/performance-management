@@ -138,6 +138,15 @@ body.setmode .main{background:#fff}
 .set-fields .field__label{font-size:14px;font-weight:600;line-height:20px;color:#344054}
 .set-sub{margin:0;font-size:18px;font-weight:600;line-height:28px;color:#475467}
 .set-after{display:grid;gap:20px;padding-top:20px;border-top:1px solid var(--line)}
+/* Performance messages: Email Message + SMS channels, each behind a toggle (app.js msgChannels) */
+.msg-channels{display:grid;gap:24px}
+.msg-channel{display:grid;gap:16px}
+.msg-channel__head{display:inline-flex;align-items:center;gap:12px;justify-self:start;cursor:pointer}
+.msg-channel__title{font-size:16px;font-weight:500;line-height:24px;color:#101828}
+.msg-channel__body{display:grid;gap:12px}
+.msg-channel__greeting{font-size:14px;line-height:20px;color:#101828}
+.msg-channel__text{height:96px}
+.msg-channel__checks{display:flex;flex-wrap:wrap;gap:8px 24px}
 .acc .ag{padding:16px 18px;background:#F2F4F7;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:14px;font-weight:500;line-height:20px;color:#667085;text-transform:uppercase}
 .acc>.ag:first-child{border-top:0}
 .acc .ag+.ai{border-top:0}

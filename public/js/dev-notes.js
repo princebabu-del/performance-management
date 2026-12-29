@@ -111,7 +111,7 @@ const NOTES={
   ["Where it lives","Performance settings are part of Settings > HR, after Document Management. There is no separate Performance tab. The side nav stays pinned below the top bar while the page scrolls."],
   ["Performance Rating Scale","Level names for 1–5 (and Stars when that format is on). Changing a name does not rewrite past ratings; closed cycles keep the scale they ran with."],
   ["Performance Cycle Reopening","Roles that can reopen a closed cycle. Admin and HR Admin are always included and can't be removed. A cycle can only be reopened by these roles, inside the cycle's reopen window."],
-  ["Employee Communication","Performance messages (Review to Complete, Self Review Ready, Reminder, Results Ready) sit in the Messaging list under a PERFORMANCE subheader, after Learning. Text and email, English and Spanish."],
+  ["Employee Communication","Performance messages (Review to Complete, Self Review Ready, Reminder, Results Ready) sit in the Messaging list under a PERFORMANCE subheader, after Learning. Each opens to an Email Message and an SMS toggle (both on by default); a channel's message fields show only while its toggle is on. English and Spanish."],
   ["Set per cycle, not here","Self Review visibility, Results visibility, anonymous feedback and Peer nomination are set in each cycle (New Review Cycle > Reviewers and Review Details > Settings)."],
   ["Changes apply","New cycles only. Running cycles keep the values they started with."]
  ]},
