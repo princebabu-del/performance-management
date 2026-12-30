@@ -276,7 +276,7 @@ function cdOccRow(c,p){const g=k=>c[k]!=null?c[k]:(c.wz||{})[k],n=+g("probEvery"
  if(typeof clType!=="function"||clType(c)!=="New Hire Review"||g("probSched")!=="interval"||!(n>=1))return "";
  const occ=cdOccurrence(E(p.eid),n,g("probTill")==="period"?+g("probTillN"):0);if(!occ)return "";
  const span=7+(cdCols().chev?1:0)+(cdCols().dot?1:0)+(cdRated(c)?1:0);   /* one cell across the whole row (re-measured from the header after render: cdOccFit) */
- return `<tr class="cd-occ-row"><td colspan="${span}"><span class="cd-occ-row__label">${fcOrd(occ.n)} cycle<span class="cd-occ-row__dot" aria-hidden="true">•</span>${occ.date}</span></td></tr>`}
+ return `<tr class="cd-occ-row"><td colspan="${span}"><span class="cd-occ-row__label">${fcOrd(occ.n)} on ${occ.long}</span></td></tr>`}
 /* the subheader cell spans every header column, whatever columns are shown */
 function cdOccFit(){document.querySelectorAll(".cd-tbl tr.cd-occ-row>td").forEach(td=>{const h=td.closest("table").querySelector("thead tr");if(!h)return;
  const n=[...h.cells].reduce((a,c)=>a+c.colSpan,0);if(n&&td.colSpan!==n)td.colSpan=n})}
@@ -287,7 +287,7 @@ function cdOccurrence(e,every,till){const m=String((e&&e.hire)||"").match(/^(?:(
  const start=new Date(+m[3],mon,+(m[2]||1)),today=new Date(TODAY),at=k=>{const d=new Date(start.getFullYear(),start.getMonth()+k*every,1);d.setDate(Math.min(start.getDate(),new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return d};
  let k=1;while(at(k)<today)k++;
  if(till>=every)k=Math.min(k,Math.floor(till/every));
- const d=at(k),z=v=>String(v).padStart(2,"0");return {n:k,date:`${z(d.getMonth()+1)}/${z(d.getDate())}/${d.getFullYear()}`}}
+ const d=at(k),z=v=>String(v).padStart(2,"0");return {n:k,date:`${z(d.getMonth()+1)}/${z(d.getDate())}/${d.getFullYear()}`,long:`${"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ")[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`}}
 /* Bulk action bar (Figma: Bulk Action Panel): "N selected" · actions · ✕, 12px after the segmented control.
    Actions that don't fit move, from the end, into a "More" dropdown — cdBulkFit() measures after every render and on resize. */
 function cdBulkBar(sel,selP){if(S.quick==="Removed")return bulkBar(sel.length,[["undo","Add Back",`cdRestoreMany([${sel}])`]]);
