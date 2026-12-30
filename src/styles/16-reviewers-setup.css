@@ -124,6 +124,10 @@
 .sub-settings{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:14px;color:var(--text-primary)}
 .input--number{width:80px;height:40px;font-size:14px}
 .input--number:disabled{background:#F9FAFB;color:#98A2B3;cursor:not-allowed}
+/* weightage field in a cycle with no overall rating: disabled, stepper hidden */
+.percent-input.is-dis{background:#F9FAFB;cursor:not-allowed}
+.percent-input.is-dis input,.editor__main .percent-input.is-dis input{color:#98A2B3;cursor:not-allowed}
+.percent-input.is-dis .number-stepper__buttons{visibility:hidden;opacity:0}
 .sub-settings .error-text{flex-basis:100%;padding:0}
 
 /* rating scale */

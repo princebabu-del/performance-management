@@ -58,11 +58,11 @@ function fcLiveCancel(){wzCollect();const w=W();if(w._live===liveSnap(w))return 
 /* fcCreate validates the form, then calls createCycle(): for a live edit, confirm and save onto the cycle instead */
 const _createLive=createCycle;createCycle=function(...a){const w=W();if(!w||!w.live)return _createLive(...a);
  const c=C(w.id),n=D.packets.filter(p=>p.cid===c.id&&p.exc!=="Removed").length,up=cycUpcoming(c),rad=(v,t,on)=>`<label class="choice-item"><input class="radio" type="radio" name="liveApply" value="${v}" ${on?"checked":""}><span>${t}</span></label>`;
- /* rated cycle: forms without a rated question are listed here too; saving removes the reviewers using them (same check as publishing, 31-listing-filters.js) */
+ /* rated cycle: forms without a rated question (used by a reviewer with weightage above 0%) are listed here too; their weightage has to go to 0% first (same check as publishing, 31-listing-filters.js) */
  const bad=typeof cdUnratedRows==="function"?cdUnratedRows(w):[],list=bad.length?`${cdUnratedList(bad)}`:"",
   apply=up.length?`<div class="field"><label class="field__label confirm-dialog__group-label">This is a recurring cycle. Apply these changes to:</label><div class="choice-list" role="radiogroup">${rad("this","Only this cycle",true)}${rad("all","This cycle and all upcoming recurring cycles",false)}</div></div>`:"";
  cycleActionDialog({icon:"warning",warn:true,title:bad.length?"Review forms need a rating question":`Save changes to ${c.status.toLowerCase()} cycle?`,
-  desc:bad.length?"This is a rated cycle, so each review form must include at least one question that contributes to the overall rating. Update the following form to continue.":`This cycle is ${c.status.toLowerCase()} with <b>${n} ${n===1?"employee":"employees"}</b>. Saving these changes will update the current cycle${up.length?" and all upcoming scheduled cycles":""}. Changes to review forms will also reopen submitted reviews for resubmission.`,
+  desc:bad.length?CD_UNRATED_DESC:`This cycle is ${c.status.toLowerCase()} with <b>${n} ${n===1?"employee":"employees"}</b>. Saving these changes will update the current cycle${up.length?" and all upcoming scheduled cycles":""}. Changes to review forms will also reopen submitted reviews for resubmission.`,
   body:list+apply,confirm:bad.length?"":"Save Changes",dismiss:"Keep Editing",onOk:()=>{const r=document.querySelector("input[name=liveApply]:checked");if(bad.length)return closeModal();closeModal();fcLiveSave(r&&r.value==="all")}})};
 function fcLiveSave(all){const w=W(),c=C(w.id),s=toISO(w.start),e=toISO(w.end);
  Object.assign(c,{name:w.name.trim(),recurring:w.recur||"",rating:w.rating,rx:JSON.parse(JSON.stringify(w.rx))});

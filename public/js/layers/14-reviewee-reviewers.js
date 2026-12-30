@@ -35,6 +35,8 @@ function rxRow(x,k){const ed=S.view==="wizard",r=x.rows[k]||(x.rows[k]={w:0,seeS
  if(r.tpl===undefined||(r.tpl&&(!T(r.tpl)||T(r.tpl).status==="Archived")))r.tpl=ed?"":rxDefTpl(x,k);else if(!r.tpl&&!ed)r.tpl=rxDefTpl(x,k);return r}
 const rxName=k=>k==="Self"?"Self Review":k==="Peers"?"Peer nominees":k;
 /* ---- weightage ---- */
+/* a rated cycle has an overall rating format; "No rating" cycles don't weigh reviewers */
+const rxRated=w=>!!w&&!!w.rating&&w.rating!=="No rating";
 const rxTotal=x=>rxKeys(x).reduce((a,k)=>a+(+rxRow(x,k).w||0),0);
 function rxSplitRows(x){const K=rxKeys(x);if(!K.length)return;const b=Math.floor(100/K.length);let extra=100-b*K.length;K.forEach(k=>{rxRow(x,k).w=b+(extra-->0?1:0)})}
 /* already split evenly = totals 100% and no two weights differ by more than 1 (100 doesn't always divide evenly, e.g. 34/33/33) */
@@ -227,13 +229,14 @@ function rxRzStart(e,i){e.preventDefault();e.stopPropagation();if(typeof lpTipHi
  addEventListener("mousemove",move);addEventListener("mouseup",up)}
 /* Reviewee sees results = Never: the reviewee sees no reviews, so "Visible to reviewee" and "Anonymous" show unchecked and disabled.
    Each row's own choices (r.revSees / r.anon) are kept and come back when another option is picked. */
-function rxTable(w,x){const K=rxKeys(x),t=rxTotal(x),sv=x.self,s=toISO(w.start),e=toISO(w.end),never=x.results==="Never",RX_NEVER_TIP="Reviewee view reviews is set to Never";
+function rxTable(w,x){const K=rxKeys(x),t=rxTotal(x),sv=x.self,s=toISO(w.start),e=toISO(w.end),never=x.results==="Never",RX_NEVER_TIP="Reviewee view reviews is set to Never",
+  unrated=!rxRated(w);   // no overall rating: weightage doesn't apply, so the fields are disabled and the Total Weightage footer is gone
  if(!K.length)return "";
  const na=`<span class="reviewer-table__na"><span class="sr-only">Not applicable</span></span>`;   // visually empty; screen readers still hear "Not applicable"
  const rows=K.map(k=>{const r=rxRow(x,k),self=k==="Self";
   return `<div class="reviewer-table__row reviewer-table__row--body">
    <div class="reviewer-table__name">${rxName(k)}</div>
-   <div class="reviewer-table__weight"><div class="sr-only" aria-hidden="true">Weightage (%)</div><div class="percent-input"><input type="number" inputmode="numeric" min="0" max="100" step="1" value="${r.w}" aria-label="Weightage for ${rxName(k)}, percent" oninput="rxW('${k}',this)" onblur="rxWBlur('${k}',this)">${rxStepB}</div></div>
+   <div class="reviewer-table__weight"><div class="sr-only" aria-hidden="true">Weightage (%)</div><div class="percent-input${unrated?" is-dis":""}"><input type="number" inputmode="numeric" min="0" max="100" step="1" value="${r.w}" ${unrated?"disabled":""} aria-label="Weightage for ${rxName(k)}, percent" oninput="rxW('${k}',this)" onblur="rxWBlur('${k}',this)">${rxStepB}</div></div>
    <div class="reviewer-table__questionnaire"><div class="sr-only" aria-hidden="true">Questionnaire</div>${rxTplField(x,k)}</div>
    <div class="reviewer-table__due"><div class="sr-only" aria-hidden="true">Due date</div>${rxDueCell(w,k,r)}</div>
    ${sv?`<div class="c ${self?"na":""}">${self?na:rxCk(r.seeSelf,`rxRowSet('${k}','seeSelf',this.checked)`,"Can view Self Review")}</div>`:""}
@@ -243,10 +246,10 @@ function rxTable(w,x){const K=rxKeys(x),t=rxTotal(x),sv=x.self,s=toISO(w.start),
  return `<div class="reviewer-table" role="group" aria-labelledby="rxTableQ">${fcQ("How should each reviewer review them?"+FC_REQ,{id:"rxTableQ"})}<div class="reviewer-table__frame ${sv?"":"noself"}"><div class="reviewer-table__scroll">
   ${rxHead(sv)}
   ${rows}</div>
-  <div class="reviewer-table__total"><span class="reviewer-table__total-label">Total Weightage:</span><span id="rxTotal" class="reviewer-table__total-value ${t===100?"is-ok":"is-bad"}">${t}%</span><button type="button" class="lb-btn lb-btn--link-blue lb-btn--sm" id="rxSplitBtn" ${rxIsEven(x)?"disabled":""} onclick="rxSplit()">Split Evenly</button></div>
- </div>${fcMsg(w,"tpl")}${fcMsg(w,"weight")}${fcMsg(w,"due")}
+  ${unrated?"":`<div class="reviewer-table__total"><span class="reviewer-table__total-label">Total Weightage:</span><span id="rxTotal" class="reviewer-table__total-value ${t===100?"is-ok":"is-bad"}">${t}%</span><button type="button" class="lb-btn lb-btn--link-blue lb-btn--sm" id="rxSplitBtn" ${rxIsEven(x)?"disabled":""} onclick="rxSplit()">Split Evenly</button></div>`}
+ </div>${fcMsg(w,"tpl")}${unrated?"":fcMsg(w,"weight")}${fcMsg(w,"due")}
  ${rxDefaultsNote(x,K)}
- ${fcInfo("If an employee doesn't have one of the assigned reviewers, that reviewer's weightage is distributed evenly among their remaining reviewers.",{cls:"split-note"})}</div>`}
+ ${unrated?"":fcInfo("If an employee doesn't have one of the assigned reviewers, that reviewer's weightage is distributed evenly among their remaining reviewers.",{cls:"split-note"})}</div>`}
 /* Settings › Performance › Review defaults apply to every cycle. When this table turns on
    "View Self Review" or "Visible to reviewee", say when that actually happens and where to change it. */
 /* Reviewer sees Self Review / Reviewee sees results: per-cycle choices (values kept from the old company settings) */
@@ -604,7 +607,7 @@ fcCreate=function(){wzCollect();RXP.id=null;const w=W(),x=rxInit(w),s=toISO(w.st
  if(w.ctype==="Project Completion Review"&&w.projMode==="specific"&&!(w.projs||[]).length)errs.projs="Select at least one project";
  if(!rxReady(w,x))errs.reviewee="Select who is going to be reviewed";
  if(!K.length)errs.revs="Pick at least one reviewer, or include a Self Review";
- else if(t!==100)errs.weight=`Weightage must add up to 100%. It's ${t}% now.`;
+ else if(rxRated(w)&&t!==100)errs.weight=`Weightage must add up to 100%. It's ${t}% now.`;
  const noTpl=K.filter(k=>!rxRow(x,k).tpl);
  if(noTpl.length)errs.tpl=`Select a questionnaire for ${noTpl.map(rxName).join(", ")}`;
  const lateDue=K.filter(k=>rxDueBad(w,rxRow(x,k)));

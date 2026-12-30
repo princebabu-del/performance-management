@@ -190,7 +190,7 @@ html.is-keyboard .input.bad:is(:focus,:focus-visible,.open){border-color:#DC2626
 .editor__main .choice--self-eval{align-self:flex-start;margin-top:4px}
 
 /* Repeats note (warning / info): inside the Repeats answer column, under the fields. One 12px gap (the column's own gap, no margin) */
-.editor__main .setting-list>.setting>.setting__control:has(>.repeat-note){gap:12px}
+.editor__main .setting-list>.setting>.setting__control:has(>.repeat-note),.editor__main .setting-list>.setting>.setting__control:has(>.probation-note){gap:12px}   /* note under the field: 12px below it */
 .editor__main .repeat-note[hidden]{display:none}
 /* numbered list of upcoming cycles inside the note */
 .repeat-note__list{margin:4px 0 8px;padding:0;list-style:none}

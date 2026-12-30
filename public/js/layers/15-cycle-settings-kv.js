@@ -67,7 +67,7 @@ rxRating=function(w){if(!RX_FMTS.some(f=>f.k===w.rating)||(w.rating==="Stars"&&!
   <div class="setting-list"><div class="setting">${fcQ("Rating format"+FC_REQ,{id:"rxFmtQ"})}
    ${fcSel({id:"rxFmt",value:w.rating,options:RX_FMTS.filter(o=>o.k!=="Stars"||(window.FEATURES&&FEATURES.stars)).map(o=>({v:o.k,t:RX_FMT_LBL[o.k]||o.n})),ph:"Select",pick:"rxFmtPick"})}
   </div></div><!--fc-rate-->
-  ${w.rating==="No rating"?banner("info",`Employees see the written feedback only, without a score.`,{cls:"rating-none"}):csScale(w.rating)}</section>`};
+  ${w.rating==="No rating"?banner("info",`Employees see the written feedback only, without a score. The weightage fields in the reviewer table are disabled, since there's no overall rating to weigh.`,{cls:"rating-none"}):csScale(w.rating)}</section>`};
 /* Rating format pick (same single-select dropdown as Review type / Repeats, 30-single-select.js) */
 function rxFmtPick(v){if(v){W().rating=v;render()}}
 /* a row is {k, v} (plain text, escaped here) or {k, html}; note = HTML shown under the value */

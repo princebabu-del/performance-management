@@ -268,7 +268,26 @@ function cdEmpGroup(c,p){const e=E(p.eid),at=cdNeedsAttn(c,p),open=S.empOpen.has
   <td>${cdPill(p.exc==="Removed"?"Removed":c.status==="Scheduled"?"Not started":cycCancelled(c)&&!allDone?"Cancelled":allDone?"Completed":"In progress")}</td>
   <td class="cd-act" onclick="event.stopPropagation()">${cdKebab("eg-"+p.id,`Actions for ${e.name}`,p.exc==="Removed"?[["undo","Add Back",`cdRestoreMany([${p.id}])`]]:[["user","View Employee Profile",`openProfile(${e.id},'Performance & Skills','${c.id}')`],...cdRemAllItem(c,p),...(cdDoneRevs(c,p).length===1?[["eye","View Review",cdViewJs(p,cdDoneRevs(c,p)[0])]]:[]),...(cdReopenedCyc(c)&&cdDoneRevs(c,p).length?[["undo","Reopen",`cdReopenMany([${p.id}])`]]:[]),...(c.status==="Closed"?[]:[["trash","Remove",`actRemove([${p.id}])`,1]])])}</td></tr>`;
  if(!open)return head;
- return head+R.map((r,i)=>cdRevRow(c,p,r,i,R,gid)).join("")}
+ return head+cdOccRow(c,p)+R.map((r,i)=>cdRevRow(c,p,r,i,R,gid)).join("")}
+/* New Hire Review "At regular intervals": each employee is reviewed every N months from their start date, so an expanded employee's
+   reviewers sit under a 32px subheader naming the review they belong to: "MM/DD/YYYY • 1st cycle" (12px caps, tertiary).
+   The one-time "At the end of probation" schedule has a single review, so no subheader. Today's review = the first one on or after today. */
+function cdOccRow(c,p){const g=k=>c[k]!=null?c[k]:(c.wz||{})[k],n=+g("probEvery");
+ if(typeof clType!=="function"||clType(c)!=="New Hire Review"||g("probSched")!=="interval"||!(n>=1))return "";
+ const occ=cdOccurrence(E(p.eid),n,g("probTill")==="period"?+g("probTillN"):0);if(!occ)return "";
+ const span=7+(cdCols().chev?1:0)+(cdCols().dot?1:0)+(cdRated(c)?1:0);   /* one cell across the whole row (re-measured from the header after render: cdOccFit) */
+ return `<tr class="cd-occ-row"><td colspan="${span}"><span class="cd-occ-row__label">${occ.date}<span class="cd-occ-row__dot" aria-hidden="true">•</span>${fcOrd(occ.n)} cycle</span></td></tr>`}
+/* the subheader cell spans every header column, whatever columns are shown */
+function cdOccFit(){document.querySelectorAll(".cd-tbl tr.cd-occ-row>td").forEach(td=>{const h=td.closest("table").querySelector("thead tr");if(!h)return;
+ const n=[...h.cells].reduce((a,c)=>a+c.colSpan,0);if(n&&td.colSpan!==n)td.colSpan=n})}
+const _renderOcc=render;render=function(...a){const r=_renderOcc(...a);cdOccFit();return r};
+/* start date from the profile ("Aug 5, 2026", "Feb 2026" or "2019"; no day = the 1st), then every N months; till = max months after the start (0 = no cap) */
+function cdOccurrence(e,every,till){const m=String((e&&e.hire)||"").match(/^(?:([A-Za-z]{3})[a-z]*\s+(?:(\d{1,2}),\s*)?)?(\d{4})$/);if(!m)return null;
+ const mon=m[1]?"JanFebMarAprMayJunJulAugSepOctNovDec".indexOf(m[1].slice(0,1).toUpperCase()+m[1].slice(1).toLowerCase())/3:0;if(mon<0)return null;
+ const start=new Date(+m[3],mon,+(m[2]||1)),today=new Date(TODAY),at=k=>{const d=new Date(start.getFullYear(),start.getMonth()+k*every,1);d.setDate(Math.min(start.getDate(),new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return d};
+ let k=1;while(at(k)<today)k++;
+ if(till>=every)k=Math.min(k,Math.floor(till/every));
+ const d=at(k),z=v=>String(v).padStart(2,"0");return {n:k,date:`${z(d.getMonth()+1)}/${z(d.getDate())}/${d.getFullYear()}`}}
 /* Bulk action bar (Figma: Bulk Action Panel): "N selected" · actions · ✕, 12px after the segmented control.
    Actions that don't fit move, from the end, into a "More" dropdown — cdBulkFit() measures after every render and on resize. */
 function cdBulkBar(sel,selP){if(S.quick==="Removed")return bulkBar(sel.length,[["undo","Add Back",`cdRestoreMany([${sel}])`]]);

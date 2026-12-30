@@ -78,7 +78,10 @@ function fcProbation(w){const nh=w.ctype==="New Hire Review";
   :`${fcNumIn("fcProjTillIn",w.projTillN,fcErr(w,"projTillN"),"Months after the completion date","fcProjTillN(this)",36)}<span>months after the completion date</span>`;
  return `<div class="setting">${fcQ("Review schedule",{id:"fcProbQ"})}
   <div class="choice-group review-schedule"><div class="choice-list" role="radiogroup" aria-labelledby="fcProbQ">${rad("end",FC_SCHED_END[w.ctype])}${rad("interval","At regular intervals")}</div>
-  ${w.probSched==="interval"?`<div class="sub-settings"><span>Every</span>${fcNumIn("fcEveryIn",w.probEvery,fcErr(w,"probEvery"),"Review every how many months","fcEvery(this)",12)}<span>months till</span>${till}${fcNestMsg(w,"probEvery")}${fcNestMsg(w,"probTillN")}${fcNestMsg(w,"projTillN")}</div>`:""}</div></div>`}
+  ${w.probSched==="interval"?`<div class="sub-settings"><span>Every</span>${fcNumIn("fcEveryIn",w.probEvery,fcErr(w,"probEvery"),"Review every how many months","fcEvery(this)",12)}<span>months till</span>${till}${fcNestMsg(w,"probEvery")}${fcNestMsg(w,"probTillN")}${fcNestMsg(w,"projTillN")}</div>`:""}</div>
+  ${nh&&!fcProbationSet()?`<div class="probation-note">${banner("warning",`Your company doesn't have a probation period configured yet.`,{icon:"alert-warning-fill.svg"})}</div>`:""}</div>`}
+/* company setting: is a probation period configured? (Scenarios › Features › Probation period configured; off = not configured) */
+function fcProbationSet(){return !!(window.FEATURES&&FEATURES.probation)}
 /* question column (PTO prototype V5 .setting-label): the question, and an optional description under it.
    o.for → a <label> for that control; o.id → the question's id (for aria-labelledby); o.d / o.did → description text / its id */
 function fcQ(t,o={}){const id=o.id?` id="${o.id}"`:"";

@@ -188,9 +188,11 @@ function confirmDialog({title,desc,note="",confirm="Confirm",cancel="Cancel",ico
 
 /* Create confirmation (Figma LMS 1161:13618): Create on a new review cycle asks first, then createCycle() runs and shows the
    success dialog. Editing a live cycle (w.live) keeps its own "Save changes" path (16-edit-cycle.js), no confirmation. */
-/* Rated cycle: every form in it needs at least one rated question (scale / rating). Forms without one are listed; the admin goes back to change them, or those reviewers are removed from the cycle. */
+/* Rated cycle: a reviewer whose form has no rated question (scale / rating) can't carry weightage. Only reviewers with weightage above 0% are
+   listed; the admin goes back and sets their weightage to 0% (or adds a rated question to the form). A 0% reviewer with an unrated form is fine. */
+const CD_UNRATED_DESC="This is a rated cycle, but the following review forms don't have a question that contributes to the overall rating. To continue, set these reviewers' weightage to 0%, or add a rated question to their form.";
 function cdUnratedRows(w){if(!w||!w.rating||w.rating==="No rating")return[];const x=rxInit(w);
- return rxKeys(x).map(k=>({k,t:T(rxRow(x,k).tpl)})).filter(o=>o.t&&!(o.t.sections||sampleSections(o.t.id)).some(s=>s.qs.some(q=>/scale|rating/i.test(q.type))))}
+ return rxKeys(x).filter(k=>(+rxRow(x,k).w||0)>0).map(k=>({k,t:T(rxRow(x,k).tpl)})).filter(o=>o.t&&!(o.t.sections||sampleSections(o.t.id)).some(s=>s.qs.some(q=>/scale|rating/i.test(q.type))))}
 /* flagged forms (Figma LMS 1053:20047): bordered card, one row each — form name left, "N questions • role" right */
 function cdUnratedList(bad){return `<div class="unrated-forms">${bad.map(o=>{const q=(o.t.sections||sampleSections(o.t.id)).reduce((n,s)=>n+s.qs.length,0);
  return `<div class="unrated-forms__row"><span class="unrated-forms__name">${esc(o.t.name)}</span><span class="unrated-forms__meta">${q} question${q===1?"":"s"} <span class="unrated-forms__dot" aria-hidden="true">·</span> ${esc(rxName(o.k))}</span></div>`}).join("")}</div>`}
@@ -198,7 +200,7 @@ function cdUnratedGo(){const w=W(),bad=cdUnratedRows(w).map(o=>o.k);bad.forEach(
 var _createConfirm=createCycle;createCycle=function(...a){const w=W();if(!w||w.live)return _createConfirm(...a);
  const bad=cdUnratedRows(w);
  if(bad.length)return cycleActionDialog({icon:"warning",warn:true,title:"Review forms need a rating question",
-  desc:"This is a rated cycle, so each review form must include at least one question that contributes to the overall rating. Update the following form to continue.",
+  desc:CD_UNRATED_DESC,
   body:cdUnratedList(bad),
   dismiss:"Keep Editing",confirm:"",onOk:closeModal});
  confirmDialog({icon:"check",tone:"primary",title:"Are you sure you want to create?",
