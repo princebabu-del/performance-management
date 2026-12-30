@@ -276,7 +276,7 @@ function cdOccRow(c,p){const g=k=>c[k]!=null?c[k]:(c.wz||{})[k],n=+g("probEvery"
  if(typeof clType!=="function"||clType(c)!=="New Hire Review"||g("probSched")!=="interval"||!(n>=1))return "";
  const occ=cdOccurrence(E(p.eid),n,g("probTill")==="period"?+g("probTillN"):0);if(!occ)return "";
  const span=7+(cdCols().chev?1:0)+(cdCols().dot?1:0)+(cdRated(c)?1:0);   /* one cell across the whole row (re-measured from the header after render: cdOccFit) */
- return `<tr class="cd-occ-row"><td colspan="${span}"><span class="cd-occ-row__label">${occ.date}<span class="cd-occ-row__dot" aria-hidden="true">•</span>${fcOrd(occ.n)} cycle</span></td></tr>`}
+ return `<tr class="cd-occ-row"><td colspan="${span}"><span class="cd-occ-row__label">${fcOrd(occ.n)} cycle<span class="cd-occ-row__dot" aria-hidden="true">•</span>${occ.date}</span></td></tr>`}
 /* the subheader cell spans every header column, whatever columns are shown */
 function cdOccFit(){document.querySelectorAll(".cd-tbl tr.cd-occ-row>td").forEach(td=>{const h=td.closest("table").querySelector("thead tr");if(!h)return;
  const n=[...h.cells].reduce((a,c)=>a+c.colSpan,0);if(n&&td.colSpan!==n)td.colSpan=n})}
