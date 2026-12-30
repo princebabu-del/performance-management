@@ -236,7 +236,7 @@ function rxTable(w,x){const K=rxKeys(x),t=rxTotal(x),sv=x.self,s=toISO(w.start),
  const rows=K.map(k=>{const r=rxRow(x,k),self=k==="Self";
   return `<div class="reviewer-table__row reviewer-table__row--body">
    <div class="reviewer-table__name">${rxName(k)}</div>
-   <div class="reviewer-table__weight"><div class="sr-only" aria-hidden="true">Weightage (%)</div><div class="percent-input${unrated?" is-dis":""}"><input type="number" inputmode="numeric" min="0" max="100" step="1" value="${r.w}" ${unrated?"disabled":""} aria-label="Weightage for ${rxName(k)}, percent" oninput="rxW('${k}',this)" onblur="rxWBlur('${k}',this)">${rxStepB}</div></div>
+   <div class="reviewer-table__weight"><div class="sr-only" aria-hidden="true">Weightage (%)</div><div class="percent-input${unrated?" is-dis":""}" ${unrated?`data-tip="Weightage only applies to rated cycles. Pick a rating format to set it."`:""}><input type="number" inputmode="numeric" min="0" max="100" step="1" value="${r.w}" ${unrated?"disabled":""} aria-label="Weightage for ${rxName(k)}, percent" oninput="rxW('${k}',this)" onblur="rxWBlur('${k}',this)">${rxStepB}</div></div>
    <div class="reviewer-table__questionnaire"><div class="sr-only" aria-hidden="true">Questionnaire</div>${rxTplField(x,k)}</div>
    <div class="reviewer-table__due"><div class="sr-only" aria-hidden="true">Due date</div>${rxDueCell(w,k,r)}</div>
    ${sv?`<div class="c ${self?"na":""}">${self?na:rxCk(r.seeSelf,`rxRowSet('${k}','seeSelf',this.checked)`,"Can view Self Review")}</div>`:""}
